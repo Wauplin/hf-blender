@@ -1,0 +1,140 @@
+plan,flavor,job,name,stage,message,created,queue_s,run_s,billed_min,usd,cpu,cores
+matrix,rtx-pro-6000,6b2c53c21ba84414f28d3bbb,rtx-pro-6000-eevee-light,COMPLETED,,1798067139,4.6,63.3,2,0.0917,Intel(R) Xeon(R) Platinum 8559C,23
+matrix,rtx-pro-6000,6b2c53c2b24e6835cb626c43,rtx-pro-6000-cycles-light,COMPLETED,,1798067139,5.0,65.2,2,0.0917,Intel(R) Xeon(R) Platinum 8559C,23
+matrix,a100-large,6b2c53c2b24e6835cb626c4c,a100-large-light,COMPLETED,,1798067139,7.6,68.3,2,0.0833,Intel(R) Xeon(R) Platinum 8275CL CPU @ 3.00GHz,12
+matrix,h200,6b2c53c2b24e6835cb626c4f,h200-light,COMPLETED,,1798067139,21.5,62.3,2,0.1667,Intel(R) Xeon(R) Platinum 8488C,23
+matrix,l40sx1,6b2c53c2b24e6835cb626c40,l40sx1-cycles-light,COMPLETED,,1798067139,19.3,78.2,3,0.09,AMD EPYC 7R13 Processor,8
+matrix,l40sx1,6b2c53c21ba84414f28d3bb4,l40sx1-eevee-light,COMPLETED,,1798067139,25.1,70.2,2,0.06,AMD EPYC 7R13 Processor,8
+matrix,rtx-pro-6000,6b2c53c2b24e6835cb626c49,rtx-pro-6000-cycles-glass,COMPLETED,,1798067139,4.9,96.4,3,0.1375,Intel(R) Xeon(R) Platinum 8559C,23
+matrix,rtx-pro-6000,6b2c53c2b24e6835cb626c4e,rtx-pro-6000-eevee-forest,COMPLETED,,1798067139,5.3,100.4,3,0.1375,Intel(R) Xeon(R) Platinum 8559C,23
+matrix,a10g-large,6b2c53c21ba84414f28d3baf,a10g-large-eevee-light,COMPLETED,,1798067139,9.9,99.4,3,0.075,AMD EPYC 7R32,12
+matrix,a10g-small,6b2c53c2b24e6835cb626c2e,a10g-small-eevee-light,COMPLETED,,1798067138,5.4,104.4,3,0.05,AMD EPYC 7R32,3
+matrix,rtx-pro-6000,6b2c53c2b24e6835cb626c47,rtx-pro-6000-cycles-forest,COMPLETED,,1798067139,14.3,95.3,3,0.1375,Intel(R) Xeon(R) Platinum 8559C,23
+matrix,a10g-large,6b2c53c2b24e6835cb626c3a,a10g-large-cycles-forest,COMPLETED,,1798067139,9.9,101.5,3,0.075,AMD EPYC 7R32,12
+matrix,l4x1,6b2c53c2b24e6835cb626c31,l4x1-eevee-light,COMPLETED,,1798067139,29.6,109.4,2,0.0267,AMD EPYC 7R13 Processor,8
+matrix,l40sx1,6b2c53c21ba84414f28d3bb0,l40sx1-cycles-forest,COMPLETED,,1798067139,5.2,146.6,4,0.12,AMD EPYC 7R13 Processor,8
+matrix,a10g-small,6b2c53c21ba84414f28d3b94,a10g-small-cycles-light,COMPLETED,,1798067138,6.1,157.5,4,0.0667,AMD EPYC 7R32,3
+matrix,l4x1,6b2c53c21ba84414f28d3ba2,l4x1-cycles-forest,COMPLETED,,1798067138,5.8,160.6,4,0.0533,AMD EPYC 7R13 Processor,8
+matrix,rtx-pro-6000,6b2c53c21ba84414f28d3bbe,rtx-pro-6000-cycles-interior,COMPLETED,,1798067139,5.4,196.7,4,0.1833,Intel(R) Xeon(R) Platinum 8559C,23
+matrix,t4-small,6b2c53c21ba84414f28d3b85,t4-small-eevee-light,COMPLETED,,1798067138,5.0,199.8,5,0.0333,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+matrix,l40sx1,6b2c53c21ba84414f28d3bae,l40sx1-eevee-forest,COMPLETED,,1798067139,25.1,180.6,4,0.12,AMD EPYC 7R13 Processor,8
+matrix,l4x1,6b2c53c2b24e6835cb626c1e,l4x1-cycles-light,COMPLETED,,1798067138,48.1,158.2,4,0.0533,AMD EPYC 7R13 Processor,8
+matrix,a10g-small,6b2c53c21ba84414f28d3b8a,a10g-small-cycles-forest,COMPLETED,,1798067138,12.0,194.6,5,0.0833,AMD EPYC 7R32,3
+matrix,l4x1,6b2c53c11ba84414f28d3b83,l4x1-cycles-glass,COMPLETED,,1798067138,4.5,205.6,5,0.0667,AMD EPYC 7R13 Processor,8
+matrix,a10g-small,6b2c53c21ba84414f28d3b8f,a10g-small-cycles-glass,COMPLETED,,1798067138,5.4,220.7,5,0.0833,AMD EPYC 7R32,3
+matrix,rtx-pro-6000,6b2c53c2b24e6835cb626c4b,rtx-pro-6000-cycles-volumetrics,COMPLETED,,1798067139,6.6,234.9,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+matrix,a10g-small,6b2c53c2b24e6835cb626c1a,a10g-small-eevee-forest,COMPLETED,,1798067138,4.9,239.7,5,0.0833,AMD EPYC 7R32,3
+matrix,l40sx1,6b2c53c2b24e6835cb626c3d,l40sx1-cycles-glass,COMPLETED,,1798067139,99.4,155.5,3,0.09,AMD EPYC 7R13 Processor,8
+matrix,t4-small,6b2c53c21ba84414f28d3b89,t4-small-cycles-forest,COMPLETED,,1798067138,4.4,262.9,6,0.04,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+matrix,a10g-large,6b2c53c21ba84414f28d3bad,a10g-large-cycles-light,COMPLETED,,1798067139,155.0,155.6,3,0.075,AMD EPYC 7R32,12
+matrix,a10g-large,6b2c53c21ba84414f28d3bab,a10g-large-cycles-glass,COMPLETED,,1798067139,155.1,159.6,3,0.075,AMD EPYC 7R32,12
+matrix,l4x1,6b2c53c21ba84414f28d3b92,l4x1-eevee-forest,COMPLETED,,1798067138,4.7,325.9,7,0.0933,AMD EPYC 7R13 Processor,8
+matrix,l40sx1,6b2c53c21ba84414f28d3bb2,l40sx1-cycles-interior,COMPLETED,,1798067139,101.6,244.7,5,0.15,AMD EPYC 7R13 Processor,8
+matrix,a10g-large,6b2c53c2b24e6835cb626c39,a10g-large-eevee-forest,COMPLETED,,1798067139,116.4,240.0,5,0.125,AMD EPYC 7R32,12
+matrix,t4-small,6b2c53c21ba84414f28d3b8e,t4-small-cycles-glass,COMPLETED,,1798067138,5.0,350.2,7,0.0467,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+matrix,t4-small,6b2c53c11ba84414f28d3b81,t4-small-cycles-light,COMPLETED,,1798067138,4.2,354.3,7,0.0467,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+matrix,a10g-small,6b2c53c2b24e6835cb626c1d,a10g-small-cycles-interior,COMPLETED,,1798067138,4.9,381.0,8,0.1333,AMD EPYC 7R32,3
+matrix,l40sx1,6b2c53c21ba84414f28d3bb3,l40sx1-cycles-volumetrics,COMPLETED,,1798067139,155.8,319.9,6,0.18,AMD EPYC 7R13 Processor,8
+matrix,a10g-large,6b2c53c2b24e6835cb626c3b,a10g-large-cycles-interior,COMPLETED,,1798067139,221.1,279.0,5,0.125,AMD EPYC 7R32,12
+matrix,a10g-small,6b2c53c2b24e6835cb626c20,a10g-small-cycles-volumetrics,COMPLETED,,1798067138,5.8,535.7,10,0.1667,AMD EPYC 7R32,3
+matrix,l4x1,6b2c53c2b24e6835cb626c1f,l4x1-cycles-interior,COMPLETED,,1798067138,53.5,509.4,9,0.12,AMD EPYC 7R13 Processor,8
+matrix,t4-small,6b2c53c2b24e6835cb626c23,t4-small-eevee-forest,COMPLETED,,1798067138,4.6,592.0,11,0.0733,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+matrix,a10g-large,6b2c53c2b24e6835cb626c3c,a10g-large-cycles-volumetrics,COMPLETED,,1798067139,221.1,384.3,7,0.175,AMD EPYC 7R32,12
+matrix,t4-medium,6b2c53c21ba84414f28d3bbd,t4-medium-forest,COMPLETED,,1798067139,17.5,661.5,12,0.12,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,7
+matrix,l4x1,6b2c53c1b24e6835cb626c0b,l4x1-cycles-volumetrics,COMPLETED,,1798067138,147.7,666.9,12,0.16,AMD EPYC 7R13 Processor,8
+matrix,t4-small,6b2c53c2b24e6835cb626c0e,t4-small-cycles-interior,COMPLETED,,1798067138,4.4,876.0,16,0.1067,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+cpu,cpu-upgrade,6b2c53c2b24e6835cb626c0d,cpu-upgrade-motion_graphics,COMPLETED,,1798067138,10.3,17.1,2,0.001,AMD EPYC 7R13 Processor,8
+cpu,cpu-xl,6b2c53c2b24e6835cb626c19,cpu-xl-isometric_room,COMPLETED,,1798067138,4.8,36.5,2,0.0333,AMD EPYC 7R13 Processor,16
+cpu,cpu-xl,6b2c53c2b24e6835cb626c35,cpu-xl-motion-hd,COMPLETED,,1798067139,9.8,35.3,2,0.0333,AMD EPYC 7R13 Processor,16
+cpu,cpu-upgrade,6b2c53c2b24e6835cb626c17,cpu-upgrade-motion-hd,COMPLETED,,1798067138,4.7,58.6,2,0.001,AMD EPYC 7R13 Processor,8
+cpu,cpu-performance,6b2c53c21ba84414f28d3b96,cpu-performance-motion-hd,COMPLETED,,1798067138,70.1,25.4,2,0.0633,AMD EPYC 7R13 Processor,32
+cpu,cpu-upgrade,6b2c53c21ba84414f28d3b8d,cpu-upgrade-isometric_room,COMPLETED,,1798067138,5.8,87.2,3,0.0015,AMD EPYC 7R13 Processor,8
+cpu,cpu-performance,6b2c53c2b24e6835cb626c27,cpu-performance-isometric_room,COMPLETED,,1798067138,74.7,21.8,2,0.0633,AMD EPYC 7R13 Processor,32
+cpu,cpu-upgrade,6b2c53c2b24e6835cb626c16,cpu-upgrade-product,COMPLETED,,1798067138,10.1,93.8,3,0.0015,AMD EPYC 7R13 Processor,8
+cpu,cpu-upgrade,6b2c53c2b24e6835cb626c12,cpu-upgrade-motion-eevee,COMPLETED,,1798067138,9.8,99.8,3,0.0015,AMD EPYC 7R13 Processor,8
+cpu,cpu-performance,6b2c53c21ba84414f28d3b87,cpu-performance-forest_or_city,COMPLETED,,1798067138,8.9,104.7,3,0.095,AMD EPYC 7R13 Processor,32
+cpu,cpu-performance,6b2c53c21ba84414f28d3b95,cpu-performance-motion-eevee,COMPLETED,,1798067138,71.0,54.8,2,0.0633,AMD EPYC 7R13 Processor,32
+cpu,cpu-xl,6b2c53c2b24e6835cb626c36,cpu-xl-motion-eevee,COMPLETED,,1798067139,13.9,115.2,3,0.05,AMD EPYC 7R13 Processor,16
+cpu,cpu-xl,6b2c53c2b24e6835cb626c1c,cpu-xl-forest_or_city,COMPLETED,,1798067138,12.0,161.1,4,0.0667,AMD EPYC 7R13 Processor,16
+cpu,cpu-upgrade,6b2c53c21ba84414f28d3b98,cpu-upgrade-forest_or_city,COMPLETED,,1798067138,5.8,234.4,5,0.0025,AMD EPYC 7R13 Processor,8
+cpu,cpu-upgrade,6b2c53c21ba84414f28d3b91,cpu-upgrade-glass_caustics,COMPLETED,,1798067138,4.8,261.5,6,0.003,AMD EPYC 7R13 Processor,8
+cpu,cpu-upgrade,6b2c53c2b24e6835cb626c13,cpu-upgrade-volumetrics,COMPLETED,,1798067138,12.1,559.0,11,0.0055,AMD EPYC 7R13 Processor,8
+cpu,cpu-xl,6b2c53c21ba84414f28d3b93,cpu-xl-interior,COMPLETED,,1798067138,5.5,603.9,11,0.1833,AMD EPYC 7R13 Processor,16
+cpu,cpu-upgrade,6b2c53c2b24e6835cb626c11,cpu-upgrade-interior,COMPLETED,,1798067138,10.8,604.2,11,0.0055,AMD EPYC 7R13 Processor,8
+cpu,cpu-performance,6b2c53c21ba84414f28d3b90,cpu-performance-interior,COMPLETED,,1798067138,70.4,603.7,11,0.3483,AMD EPYC 7R13 Processor,32
+scaling,rtx-pro-6000,6b2c5469b24e6835cb626df3,rtx-pro-6000-motion_graphics,COMPLETED,,1798067306,6.6,30.1,2,0.0917,Intel(R) Xeon(R) Platinum 8559C,23
+scaling,l4x1,6b2c5469b24e6835cb626df6,l4x1-motion_graphics,COMPLETED,,1798067306,4.8,33.1,2,0.0267,AMD EPYC 7R13 Processor,8
+scaling,rtx-pro-6000,6b2c54691ba84414f28d3d5e,rtx-pro-6000-product,COMPLETED,,1798067306,5.7,81.3,2,0.0917,Intel(R) Xeon(R) Platinum 8559C,23
+scaling,rtx-pro-6000,6b2c54691ba84414f28d3d69,rtx-pro-6000-isometric_room,COMPLETED,,1798067306,15.1,75.3,2,0.0917,Intel(R) Xeon(R) Platinum 8559C,23
+scaling,rtx-pro-6000,6b2c54691ba84414f28d3d65,rtx-pro-6000-eevee,COMPLETED,,1798067306,6.9,101.4,3,0.1375,Intel(R) Xeon(R) Platinum 8559C,23
+scaling,l4x1,6b2c5469b24e6835cb626df5,l4x1-product,COMPLETED,,1798067306,4.2,163.5,4,0.0533,AMD EPYC 7R13 Processor,8
+scaling,l4x1,6b2c54691ba84414f28d3d67,l4x1-isometric_room,COMPLETED,,1798067306,43.1,134.4,3,0.04,AMD EPYC 7R13 Processor,8
+scaling,l4x1,6b2c54691ba84414f28d3d6b,l4x1-eevee,COMPLETED,,1798067306,11.3,193.6,4,0.0533,AMD EPYC 7R13 Processor,8
+scaling,rtx-pro-6000,6b2c54691ba84414f28d3d60,rtx-pro-6000-glass_caustics,COMPLETED,,1798067306,6.6,373.3,7,0.3208,Intel(R) Xeon(R) Platinum 8559C,23
+scaling,rtx-pro-6000,6b2c5469b24e6835cb626de9,rtx-pro-6000-forest_or_city,COMPLETED,,1798067306,5.0,394.4,8,0.3667,Intel(R) Xeon(R) Platinum 8559C,23
+scaling,l4x1,6b2c5469b24e6835cb626dfc,l4x1-forest_or_city,COMPLETED,,1798067306,23.9,489.8,9,0.12,AMD EPYC 7R13 Processor,8
+scaling,l4x1,6b2c5469b24e6835cb626dee,l4x1-glass_caustics,COMPLETED,,1798067306,4.3,640.9,12,0.16,AMD EPYC 7R13 Processor,8
+scaling,rtx-pro-6000,6b2c5469b24e6835cb626de6,rtx-pro-6000-interior,COMPLETED,,1798067306,4.5,749.7,13,0.5958,Intel(R) Xeon(R) Platinum 8559C,23
+scaling,rtx-pro-6000,6b2c5469b24e6835cb626df7,rtx-pro-6000-volumetrics,COMPLETED,,1798067306,14.6,909.2,16,0.7333,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c5469b24e6835cb626df9,motion_graphics-0,COMPLETED,,1798067306,15.1,49.2,2,0.0917,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c54691ba84414f28d3d66,isometric_room-0,COMPLETED,,1798067306,15.1,160.6,4,0.1833,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c5469b24e6835cb626dfb,product-0,COMPLETED,,1798067306,15.1,175.7,4,0.1833,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c54691ba84414f28d3d63,glass_caustics-1,COMPLETED,,1798067306,5.9,253.9,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c54691ba84414f28d3d62,glass_caustics-3,COMPLETED,,1798067306,5.6,253.9,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c5469b24e6835cb626e08,glass_caustics-0,COMPLETED,,1798067306,14.5,253.8,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c5469b24e6835cb626dfa,glass_caustics-2,COMPLETED,,1798067306,15.1,261.0,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546a1ba84414f28d3d7e,volumetrics-1,COMPLETED,,1798067306,16.5,279.0,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c5469b24e6835cb626e07,interior-3,COMPLETED,,1798067306,16.5,277.0,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c54691ba84414f28d3d75,interior-4,COMPLETED,,1798067306,16.5,284.1,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c5469b24e6835cb626e09,interior-1,COMPLETED,,1798067306,14.5,286.0,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c54691ba84414f28d3d73,interior-5,COMPLETED,,1798067306,14.5,288.0,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c5469b24e6835cb626e06,interior-0,COMPLETED,,1798067306,16.5,288.1,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546ab24e6835cb626e18,volumetrics-4,COMPLETED,,1798067306,40.4,272.9,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546ab24e6835cb626e16,interior-7,COMPLETED,,1798067306,39.0,274.5,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546ab24e6835cb626e19,volumetrics-2,COMPLETED,,1798067306,41.4,275.9,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546ab24e6835cb626e1a,interior-6,COMPLETED,,1798067306,45.0,279.9,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c5469b24e6835cb626dfe,forest_or_city-1,COMPLETED,,1798067306,5.8,320.1,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c54691ba84414f28d3d64,forest_or_city-0,COMPLETED,,1798067306,6.9,321.1,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546a1ba84414f28d3d80,volumetrics-3,COMPLETED,,1798067306,62.5,273.9,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c54691ba84414f28d3d74,forest_or_city-2,COMPLETED,,1798067306,14.5,335.2,7,0.3208,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546a1ba84414f28d3d89,volumetrics-8,COMPLETED,,1798067306,95.0,276.1,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546a1ba84414f28d3d88,volumetrics-7,COMPLETED,,1798067306,112.9,272.0,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546a1ba84414f28d3d82,volumetrics-5,COMPLETED,,1798067306,109.9,274.8,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546a1ba84414f28d3d86,volumetrics-6,COMPLETED,,1798067306,118.2,274.0,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546ab24e6835cb626e17,volumetrics-0,COMPLETED,,1798067306,122.8,276.1,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546a1ba84414f28d3d8a,eevee,COMPLETED,,1798067306,91.6,316.2,7,0.3208,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c546ab24e6835cb626e22,volumetrics-9,COMPLETED,,1798067306,199.9,275.0,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+shots,rtx-pro-6000,6b2c5469b24e6835cb626e0a,interior-2,COMPLETED,,1798067306,203.2,275.5,6,0.275,Intel(R) Xeon(R) Platinum 8559C,23
+sweep,rtx-pro-6000,6b2c54df1ba84414f28d3e24,glass_caustics-3,COMPLETED,,1798067424,9.0,96.4,3,0.1375,Intel(R) Xeon(R) Platinum 8559C,23
+sweep,rtx-pro-6000,6b2c54e01ba84414f28d3e2a,glass_caustics-2,COMPLETED,,1798067424,68.0,69.1,2,0.0917,Intel(R) Xeon(R) Platinum 8559C,23
+sweep,rtx-pro-6000x2,6b2c54e01ba84414f28d3e29,eevee-unpinned,COMPLETED,,1798067424,115.2,50.1,2,0.1833,Intel(R) Xeon(R) Platinum 8559C,46
+sweep,rtx-pro-6000,6b2c54dfb24e6835cb626edc,isometric_room,COMPLETED,,1798067424,61.8,112.4,3,0.1375,Intel(R) Xeon(R) Platinum 8559C,23
+sweep,rtx-pro-6000,6b2c54e01ba84414f28d3e2c,product,COMPLETED,,1798067424,76.6,160.6,4,0.1833,Intel(R) Xeon(R) Platinum 8559C,23
+sweep,rtx-pro-6000,6b2c54df1ba84414f28d3e23,glass_caustics-1,COMPLETED,,1798067424,8.0,229.3,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+sweep,rtx-pro-6000,6b2c54df1ba84414f28d3e25,glass_caustics-0,COMPLETED,,1798067424,4.7,249.9,5,0.2292,Intel(R) Xeon(R) Platinum 8559C,23
+processes,rtx-pro-6000,6b2c54691ba84414f28d3d54,rtx-pro-6000-motion_graphics-cycles,COMPLETED,,1798067306,4.8,68.3,2,0.0917,Intel(R) Xeon(R) Platinum 8559C,23
+processes,rtx-pro-6000,6b2c54691ba84414f28d3d77,rtx-pro-6000-isometric_room-eevee,COMPLETED,,1798067306,16.5,101.3,3,0.1375,Intel(R) Xeon(R) Platinum 8559C,23
+processes,rtx-pro-6000,6b2c5469b24e6835cb626e0c,rtx-pro-6000-isometric_room-cycles,COMPLETED,,1798067306,16.6,106.3,3,0.1375,Intel(R) Xeon(R) Platinum 8559C,23
+processes,l40sx1,6b2c5469b24e6835cb626de2,l40sx1-motion_graphics-cycles,COMPLETED,,1798067306,42.9,85.4,2,0.06,AMD EPYC 7R13 Processor,8
+processes,rtx-pro-6000,6b2c546a1ba84414f28d3d7d,rtx-pro-6000-motion_graphics-eevee,COMPLETED,,1798067306,84.6,68.2,2,0.0917,Intel(R) Xeon(R) Platinum 8559C,23
+processes,a10g-small,6b2c5469b24e6835cb626de8,a10g-small-motion_graphics-cycles,COMPLETED,,1798067306,4.5,156.5,4,0.0667,AMD EPYC 7R32,3
+processes,a10g-small,6b2c54691ba84414f28d3d4c,a10g-small-motion_graphics-eevee,COMPLETED,,1798067306,5.4,154.6,4,0.0667,AMD EPYC 7R32,3
+processes,a10g-small,6b2c54691ba84414f28d3d4b,a10g-small-isometric_room-cycles,COMPLETED,,1798067306,4.9,168.4,4,0.0667,AMD EPYC 7R32,3
+processes,l40sx1,6b2c5469b24e6835cb626de5,l40sx1-motion_graphics-eevee,COMPLETED,,1798067306,92.0,88.4,3,0.09,AMD EPYC 7R13 Processor,8
+processes,t4-small,6b2c54691ba84414f28d3d50,t4-small-motion_graphics-eevee,COMPLETED,,1798067306,47.7,198.9,4,0.0267,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+processes,a10g-small,6b2c5469b24e6835cb626de4,a10g-small-isometric_room-eevee,COMPLETED,,1798067306,5.1,245.9,5,0.0833,AMD EPYC 7R32,3
+processes,l40sx1,6b2c54691ba84414f28d3d53,l40sx1-isometric_room-eevee,COMPLETED,,1798067306,132.2,125.5,3,0.09,AMD EPYC 7R13 Processor,8
+processes,l40sx1,6b2c54691ba84414f28d3d4d,l40sx1-isometric_room-cycles,COMPLETED,,1798067306,183.4,121.4,3,0.09,AMD EPYC 7R13 Processor,8
+processes,t4-small,6b2c54691ba84414f28d3d4a,t4-small-motion_graphics-cycles,COMPLETED,,1798067306,70.7,253.0,5,0.0333,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+processes,rtx-pro-6000,6b2c54691ba84414f28d3d72,rtx-pro-6000-forest_or_city-cycles,COMPLETED,,1798067306,16.6,323.2,7,0.3208,Intel(R) Xeon(R) Platinum 8559C,23
+processes,t4-small,6b2c5469b24e6835cb626de1,t4-small-isometric_room-cycles,COMPLETED,,1798067306,104.3,400.5,7,0.0467,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+processes,t4-small,6b2c54691ba84414f28d3d51,t4-small-isometric_room-eevee,COMPLETED,,1798067306,139.7,422.7,8,0.0533,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+processes,l40sx1,6b2c5469b24e6835cb626de7,l40sx1-forest_or_city-cycles,COMPLETED,,1798067306,146.2,584.4,11,0.33,AMD EPYC 7R13 Processor,8
+processes,a10g-small,6b2c54691ba84414f28d3d56,a10g-small-forest_or_city-cycles,COMPLETED,,1798067306,4.8,851.0,15,0.25,AMD EPYC 7R32,3
+multigpu,rtx-pro-6000x2,6b2c53c21ba84414f28d3ba8,rtx-pro-6000x2,COMPLETED,,1798067139,5.3,130.4,3,0.275,Intel(R) Xeon(R) Platinum 8559C,46
+multigpu,a10g-largex2,6b2c53c21ba84414f28d3ba7,a10g-largex2,COMPLETED,,1798067139,9.7,335.1,7,0.35,AMD EPYC 7R32,24
+multigpu,a10g-largex4,6b2c53c2b24e6835cb626c32,a10g-largex4,COMPLETED,,1798067139,384.0,326.1,6,0.5,AMD EPYC 7R32,48
+multigpu,l40sx4,6b2c53c21ba84414f28d3b88,l40sx4,ERROR,Job could not be scheduled: no l40sx4 machine became available within 20 min. Try again later or select a different hardware flavor.,1798067138,,,0,0.0,,
+tiles,l4x1,6b2c565e1ba84414f28d41fc,l4x1,COMPLETED,,1798067807,4.5,180.6,4,0.0533,AMD EPYC 7R13 Processor,8
+tiles,rtx-pro-6000,6b2c565e1ba84414f28d41fb,rtx-pro-6000,COMPLETED,,1798067807,4.8,360.8,7,0.3208,Intel(R) Xeon(R) Platinum 8559C,23
+tiles,t4-small,6b2c565e1ba84414f28d41fa,t4-small,COMPLETED,,1798067807,4.2,376.4,8,0.0533,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3

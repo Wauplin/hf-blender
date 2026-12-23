@@ -1,7 +1,7 @@
 """GPU flavors: live prices from the Hub, relative speeds and overheads from `data/hardware.json`."""
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cache
 from importlib.resources import files
 
@@ -20,10 +20,15 @@ class Flavor:
     gpu: str
     vram_gb: float
     availability: str
-    speed: dict  # {"cycles": 1.0, "eevee": 1.0}, relative to the reference flavor
+    speed: dict  # {"cycles": 1.0, "eevee": 1.0}, relative to the reference flavor, for a typical scene
     source: str  # "measured" or "placeholder"
     spread: float  # relative uncertainty of the speed
     supply: float = 8  # how many usually run at the same time; the others stay in the queue
+    split: dict = field(default_factory=dict)  # overhead, gpu and cpu of hardware.json, see planner.scaled_seconds
+
+    @property
+    def entry(self) -> dict:
+        return {"speed": self.speed, **self.split}
 
 
 def flavors(api) -> dict[str, Flavor]:
@@ -44,6 +49,7 @@ def flavors(api) -> dict[str, Flavor]:
             source=entry["source"],
             spread=entry["spread"],
             supply=entry["supply"],
+            split={key: entry[key] for key in ("overhead", "gpu", "cpu") if key in entry},
         )
     return found
 

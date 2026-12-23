@@ -1,15 +1,17 @@
 import pytest
 
 from hf_blender.billing import billed_minutes
-from hf_blender.hardware import Flavor
+from hf_blender.hardware import Flavor, data
 from hf_blender.planner import (
     ShotWork,
     _fill,
     duration,
     evaluate,
+    fixed_share,
     frame_curve,
     make_plan,
     sample_frames,
+    scaled_seconds,
     worst_gap,
 )
 
@@ -105,3 +107,17 @@ def test_never_more_workers_than_frames_and_enough_memory():
 
 def test_duration():
     assert [duration(s) for s in (5, 75, 3700)] == ["5s", "1m15s", "1h01m"]
+
+
+def test_scaling_follows_what_a_frame_is_made_of():
+    """Against our own measurements (docs/hardware.md, 2026-12-23): seconds per frame on t4-small, then on rtx-pro-6000."""
+    known = data()["flavors"]
+    t4, rtx = known["t4-small"], known["rtx-pro-6000"]
+    for engine, fixed, slow, fast in (
+        ("cycles", 0.0, 69.5, 8.05),  # GPU work: 8.6 times faster
+        ("cycles", 0.33, 50.4, 7.76),  # 48,000 instances: a third of the frame is CPU work
+        ("eevee", 0.0, 0.78, 0.35),  # mostly overhead: only 2.2 times faster
+    ):
+        assert scaled_seconds(slow, engine, 2.07, fixed, t4, rtx) == pytest.approx(fast, rel=0.25)
+    assert scaled_seconds(3.0, "cycles", 2.07, 0.2, t4, t4) == pytest.approx(3.0)
+    assert fixed_share(0.27) == 0 and fixed_share(0.69) == pytest.approx(0.57, abs=0.01)

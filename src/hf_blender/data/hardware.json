@@ -1,23 +1,26 @@
 {
   "about": [
     "Relative GPU speeds and overheads of the cost model (hf_blender/planner.py).",
-    "speed: frames per second relative to `reference` (l4x1 = 1), per engine. source: measured, one scene (tests/scenes/orbit.py in Cycles, 1080p, 128 samples; EEVEE is assumed equal) or placeholder (a guess). spread: relative uncertainty (1 sigma).",
-    "supply: how many we usually got at the same time on 2026-12-23 (docs/platform.md; t4-medium, a10g-large, a100-large, h200: a guess).",
+    "Measured on 2026-12-23, Blender 5.2.6, 1080p, 7 scenes in Cycles and 5 in EEVEE, the same frames everywhere: docs/hardware.md, made by benchmarks/hardware/analyse.py.",
+    "speed: frames per second relative to `reference` (l4x1 = 1), per engine, geometric mean of the scenes. For people; the planner uses the three below.",
+    "overhead: seconds per 1080p frame that no GPU shortens. gpu: speed of the GPU work alone. cpu: speed of the scene update (48,000 instances).",
+    "source: measured, or two scenes (a100-large, h200). spread: relative error of a frame time predicted from another GPU, on scenes left out of the fit.",
+    "supply: how many we usually got at the same time on 2026-12-23 (docs/platform.md, docs/hardware.md; t4-medium, a100-large, h200: a guess).",
     "seconds: fixed times of a run, as p50 and p90.",
-    "Only single-GPU flavors are planned: a multi-GPU flavor costs at least as much as the same number of single GPUs."
+    "Only single-GPU flavors are planned: a multi-GPU flavor costs at least as much as the same number of single GPUs, and is rarely free."
   ],
   "updated": "2026-12-23",
   "reference": "l4x1",
   "flavors": {
-    "t4-small": {"speed": {"cycles": 0.45, "eevee": 0.45}, "source": "one scene", "spread": 0.2, "supply": 20},
-    "t4-medium": {"speed": {"cycles": 0.45, "eevee": 0.45}, "source": "one scene", "spread": 0.2, "supply": 8},
-    "l4x1": {"speed": {"cycles": 1.0, "eevee": 1.0}, "source": "one scene", "spread": 0.2, "supply": 4},
-    "a10g-small": {"speed": {"cycles": 0.9, "eevee": 0.9}, "source": "one scene", "spread": 0.2, "supply": 10},
-    "a10g-large": {"speed": {"cycles": 0.9, "eevee": 0.9}, "source": "one scene", "spread": 0.2, "supply": 5},
-    "l40sx1": {"speed": {"cycles": 2.27, "eevee": 2.27}, "source": "one scene", "spread": 0.2, "supply": 4},
-    "a100-large": {"speed": {"cycles": 1.2, "eevee": 1.2}, "source": "placeholder", "spread": 0.3, "supply": 3},
-    "h200": {"speed": {"cycles": 1.8, "eevee": 1.8}, "source": "placeholder", "spread": 0.3, "supply": 5},
-    "rtx-pro-6000": {"speed": {"cycles": 2.92, "eevee": 2.92}, "source": "one scene", "spread": 0.2, "supply": 36}
+    "t4-small": {"speed": {"cycles": 0.43, "eevee": 0.53}, "source": "measured", "spread": 0.19, "supply": 20, "overhead": {"cycles": 0.32, "eevee": 0.31}, "gpu": {"cycles": 0.42, "eevee": 0.49}, "cpu": 0.49},
+    "t4-medium": {"speed": {"cycles": 0.43, "eevee": 0.53}, "source": "measured", "spread": 0.19, "supply": 8, "overhead": {"cycles": 0.32, "eevee": 0.31}, "gpu": {"cycles": 0.42, "eevee": 0.49}, "cpu": 0.67},
+    "l4x1": {"speed": {"cycles": 1.0, "eevee": 1.0}, "source": "measured", "spread": 0.27, "supply": 8, "overhead": {"cycles": 0.23, "eevee": 0.24}, "gpu": {"cycles": 1.0, "eevee": 1.0}, "cpu": 1.0},
+    "a10g-small": {"speed": {"cycles": 1.02, "eevee": 1.07}, "source": "measured", "spread": 0.15, "supply": 10, "overhead": {"cycles": 0.36, "eevee": 0.39}, "gpu": {"cycles": 1.13, "eevee": 1.35}, "cpu": 0.55},
+    "a10g-large": {"speed": {"cycles": 1.08, "eevee": 1.13}, "source": "measured", "spread": 0.14, "supply": 5, "overhead": {"cycles": 0.35, "eevee": 0.38}, "gpu": {"cycles": 1.14, "eevee": 1.44}, "cpu": 1.24},
+    "l40sx1": {"speed": {"cycles": 2.27, "eevee": 1.62}, "source": "measured", "spread": 0.23, "supply": 4, "overhead": {"cycles": 0.29, "eevee": 0.28}, "gpu": {"cycles": 2.87, "eevee": 2.1}, "cpu": 1.0},
+    "a100-large": {"speed": {"cycles": 0.84, "eevee": 0.75}, "source": "two scenes", "spread": 0.4, "supply": 3, "overhead": {"cycles": 0.35, "eevee": 0.4}, "gpu": {"cycles": 0.85, "eevee": 0.7}, "cpu": 1.0},
+    "h200": {"speed": {"cycles": 1.24, "eevee": 0.3}, "source": "two scenes", "spread": 0.4, "supply": 5, "overhead": {"cycles": 0.35, "eevee": 0.4}, "gpu": {"cycles": 1.3, "eevee": 0.25}, "cpu": 1.0},
+    "rtx-pro-6000": {"speed": {"cycles": 3.07, "eevee": 2.1}, "source": "measured", "spread": 0.16, "supply": 36, "overhead": {"cycles": 0.27, "eevee": 0.29}, "gpu": {"cycles": 3.94, "eevee": 3.36}, "cpu": 1.89}
   },
   "seconds": {
     "launch_solo": {"p50": 3, "p90": 5, "source": "measured"},
@@ -30,11 +33,11 @@
   },
   "quick": {
     "about": "Typical scenes, for estimates without a probe",
-    "cycles_megasamples_per_second": 60,
-    "eevee_seconds_per_frame_1080p": 1.0,
+    "cycles_megasamples_per_second": 36,
+    "eevee_seconds_per_frame_1080p": 1.2,
     "load": 5,
     "first": 5,
     "spread": 0.9,
-    "source": "placeholder"
+    "source": "geometric mean and median of the benchmark scenes on l4x1"
   }
 }

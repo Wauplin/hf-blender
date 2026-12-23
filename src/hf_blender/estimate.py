@@ -11,7 +11,7 @@ from dataclasses import asdict, dataclass, field, replace
 
 from . import hardware
 from .layout import shot_dir
-from .planner import Option, Plan, ShotWork, duration, evaluate, make_plan
+from .planner import Option, Plan, ShotWork, duration, evaluate, fixed_share, make_plan
 from .render import Run, ShotFiles, inspect_shots, render
 from .spec import Finish, RenderJob, UserError
 from .store import Store
@@ -179,6 +179,7 @@ def _probed_work(shot: ShotFiles) -> ShotWork:
         first=main["first_overhead"],
         error=main["error"],
         vram_gb=main["vram_mb"] / 1024,
+        fixed=fixed_share(main["half_size_ratio"]),
     )
 
 

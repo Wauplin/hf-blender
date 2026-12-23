@@ -41,6 +41,7 @@ class ShotWork:
     error: float  # relative standard error of the mean seconds per frame
     vram_gb: float = 0.0
     measured: bool = True
+    fixed: float = 0.0  # share of a frame that does not depend on its size (scene update on the CPU), see fixed_share
 
 
 @dataclass
@@ -205,11 +206,35 @@ def _seconds_on(shot: ShotWork, flavor: Flavor) -> tuple[float, float]:
         return shot.seconds[flavor.name], 0.03
     known = data()["flavors"]
     guesses = [
-        seconds * known[source]["speed"][shot.engine] / flavor.speed[shot.engine]
+        scaled_seconds(seconds, shot.engine, shot.megapixels, shot.fixed, known[source], flavor.entry)
         for source, seconds in shot.seconds.items()
     ]
-    spread = min(0 if source == data()["reference"] else known[source]["spread"] for source in shot.seconds)
-    return geometric_mean(guesses), math.hypot(flavor.spread, spread)
+    return geometric_mean(guesses), flavor.spread
+
+
+def scaled_seconds(seconds: float, engine: str, megapixels: float, fixed: float, source: dict, target: dict) -> float:
+    """Seconds per frame on GPU type `target`, from those measured on `source` (entries of hardware.json).
+
+    A frame is overhead (start, read back, denoise, save: about 0.3 s at 1080p on every machine, so a large GPU gains
+    nothing there), then in Cycles the scene update on the CPU (`fixed`, a share of the frame), then work of the GPU.
+    """
+    if "gpu" not in source or "gpu" not in target:
+        return seconds * source["speed"][engine] / target["speed"][engine]
+    size = 0.2 + 0.8 * megapixels / 2.0736
+    overhead = min(source["overhead"][engine] * size, 0.9 * seconds)
+    update = min(fixed * seconds, seconds - overhead) if engine == "cycles" else 0.0
+    gpu = seconds - overhead - update
+    return (
+        target["overhead"][engine] * size
+        + update * source["cpu"] / target["cpu"]
+        + gpu * source["gpu"][engine] / target["gpu"][engine]
+    )
+
+
+def fixed_share(half_size_ratio: float) -> float:
+    """Share of a frame that does not depend on its size, from (time at half size / time at full size). A frame made
+    only of GPU work gives 0.28, not 0.25."""
+    return min(1.0, max(0.0, (half_size_ratio - 0.28) / 0.72))
 
 
 def _lognormal(rng: random.Random, sigma: float) -> float:
