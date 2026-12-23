@@ -55,6 +55,7 @@ shot = "stack"
 at = 1.0
 position = "left"
 size = 96
+portrait = { position = "top", width = 0.8 }   # other values for vertical formats
 
 [[text]]
 style = "callout"

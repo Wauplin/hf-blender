@@ -409,7 +409,8 @@ class Callout(Overlay):
     def _best_side(self, x: float, length: float) -> int:
         """Outwards, away from the subject, when there is room for the label."""
         outwards = 1 if x >= self.fmt.width / 2 else -1
-        fits = {side: self.left <= x + side * length <= self.right for side in (-1, 1)}
+        edge = 0.025 * self.fmt.width  # a little outside of the safe area is better than over the subject
+        fits = {side: edge <= x + side * length <= self.fmt.width - edge for side in (-1, 1)}
         return outwards if fits[outwards] or not fits[-outwards] else -outwards
 
 

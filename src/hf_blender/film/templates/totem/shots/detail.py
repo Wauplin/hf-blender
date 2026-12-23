@@ -9,7 +9,7 @@ def build(ctx):
     kit.light.softbox(target=(0, 0, 1.6), scale=1.4, power=0.8)
 
     totem.build(ctx, totem.materials(ctx))
-    ctx.anchor("ring", (0.55, -0.3, 1.5))
+    ctx.anchor("ring", (-0.36, -0.36, 1.5))
 
     rig = kit.camera.Rig(lens=70, frames=(ctx.start, ctx.end))
     rig.dolly((-2.6, -5.2, 1.5), (1.3, -5.6, 2.2))

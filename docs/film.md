@@ -94,7 +94,8 @@ Use one or two kinds in a film, and plain cuts for the rest. `examples/transitio
 `point = [x, y]`, `detail`, `side`, `reach`), `end_card` (`detail`). `examples/text-styles` shows them all.
 
 Common keys: `position` (`top-left` ... `center` ... `bottom-right`), `offset`, `size` (thousandths of the short side), `width`
-(widest line, 0..1), `font`, `weight`, `color`, `align`, `shade` (soft halo that keeps words readable), `only = ["9:16"]`.
+(widest line, 0..1), `font`, `weight`, `color`, `align`, `shade` (soft halo that keeps words readable), `only = ["9:16"]`,
+`portrait = { position = "top", width = 0.8 }` (other values for vertical formats).
 Lines are balanced, long titles shrink to fit, and text stays inside the safe area; in vertical films this
 leaves the zones where social apps draw their buttons.
 

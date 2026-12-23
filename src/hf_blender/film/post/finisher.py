@@ -208,10 +208,13 @@ def finish(context) -> dict:
 
 
 def _check(film: Film, video: Path, frames: int) -> dict:
-    """The delivery check of the render layer, without the black frames that the fades of the film ask for."""
+    """The delivery check of the render layer, without the dark frames that its fades and dips ask for."""
     check = check_delivery(video, frames, film.fps)
     first, last = film.fade_in * film.fps, frames - film.fade_out * film.fps
-    check["black_frames"] = [n for n in check["black_frames"] if first < n <= last]
+    dips = [range(c.start, c.end) for c in timeline_module.build(film).cuts if c.transition.type == "dip"]
+    check["black_frames"] = [  # numbered from 1
+        n for n in check["black_frames"] if first < n <= last and not any(n - 1 in dip for dip in dips)
+    ]
     if not check["black_frames"]:
         check["problems"] = [p for p in check["problems"] if "black frames" not in p]
     return {**check, "ok": not check["problems"]}

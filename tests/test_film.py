@@ -162,6 +162,13 @@ def test_words_leave_before_the_transition(film):
     assert line.texts[0].end == line.cuts[0].start == 51
 
 
+def test_portrait_values_apply_to_vertical_formats_only(film):
+    head = HEAD + 'formats = ["16:9", "9:16"]\n'
+    text = '[[text]]\nstyle = "title"\ntext = "N"\nposition = "left"\nportrait = { position = "top" }\n'
+    texts = film(head + shot("a", 2) + text).texts
+    assert [(t.only, t.position) for t in texts] == [(("16:9",), "left"), (("9:16",), "top")]
+
+
 def test_catalog_is_consistent():
     for palette in catalog.PALETTES.values():
         assert set(palette) == set(catalog.PALETTE_ROLES)

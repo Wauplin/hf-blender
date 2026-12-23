@@ -249,8 +249,8 @@ def parse(data: dict[str, Any], root: Path, path: Path | None = None) -> Film:
     for duplicate in sorted({i for i in ids if ids.count(i) > 1}):
         problems.append(f'two shots have the id "{duplicate}"; give each its own')
     texts = [
-        _text(_Table(raw, f"[[text]] {i}", problems), ids, palette, fonts, [f.name for f in formats])
-        for i, raw in enumerate(top.take("text", list, []), 1)
+        _text(_Table(raw, f"[[text]] {where}", problems), ids, palette, fonts, [f.name for f in formats])
+        for where, raw in _texts_by_shape(top.take("text", list, []), formats)
     ]
     grade_table = _Table(top.take("grade", dict, {}), "[grade]", problems)
     grade = {k: grade_table.number(k, v, *catalog.GRADE_LIMITS[k]) for k, v in catalog.GRADE.items()}
@@ -435,6 +435,24 @@ def _transition(shot: _Table, palette: dict[str, str]) -> Transition:
         table.fail("'match' needs anchor = \"<name>\", exported by both shots with ctx.anchor()")
     table.close()
     return Transition(kind, duration, options)
+
+
+def _texts_by_shape(texts: list, formats: list[Format]) -> list[tuple[str, Any]]:
+    """`portrait = {...}` in a text holds other values for vertical films: it becomes a text of its own."""
+    result = []
+    for number, raw in enumerate(texts, 1):
+        if not isinstance(raw, dict) or not isinstance(raw.get("portrait"), dict):
+            result.append((str(number), raw))
+            continue
+        shown = raw.get("only") or [f.name for f in formats]
+        tall = [f.name for f in formats if f.aspect < 0.9 and f.name in shown]
+        wide = [name for name in shown if name not in tall]
+        base = {k: v for k, v in raw.items() if k != "portrait"}
+        if wide:
+            result.append((str(number), base | {"only": wide}))
+        if tall:
+            result.append((f"{number} portrait", base | raw["portrait"] | {"only": tall}))
+    return result
 
 
 def _text(table: _Table, shots: list[str], palette: dict, fonts: dict, formats: list[str]) -> Text:
