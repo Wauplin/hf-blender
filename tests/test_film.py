@@ -231,3 +231,11 @@ def test_still_renders_only_what_its_pictures_need(film):
     assert all(s.remote(s.settings)["key"] == full[s.name] for s in job.shots)
     with pytest.raises(UserError, match="no shot"):
         still_frames(loaded, "z:1")
+
+
+def test_leave_is_read_and_checked(film):
+    words = '[[text]]\nstyle = "title"\ntext = "x"\n'
+    assert film(HEAD + shot("a", 1) + words).texts[0].leave == 0.35
+    assert film(HEAD + shot("a", 1) + words + "leave = 0\n").texts[0].leave == 0
+    with pytest.raises(spec.FilmError, match="leave"):
+        film(HEAD + shot("a", 1) + words + "leave = -1\n")

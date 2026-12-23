@@ -17,8 +17,6 @@ from . import typeset
 from .easing import in_cubic, out_cubic, out_quint, ramp, smooth
 from .typeset import Block, Face, Line, Sprite, bgr, draw, fill, fit
 
-LEAVE = 0.35  # seconds of the exit
-
 # (name, at the start of the text?) -> position in the picture: (x, y in 0..1, radius, visible). None when not exported.
 AnchorLookup = Callable[..., "tuple[float, float, float, bool] | None"]
 
@@ -52,7 +50,8 @@ class Overlay:
 
     def draw(self, picture: np.ndarray, t: float, anchors: AnchorLookup = lambda name, first=False: None) -> None:
         """Draws the overlay at `t` seconds after its start. `leave` goes from 0 to 1 during the exit."""
-        leave = ramp(t, self.seconds - min(LEAVE, self.seconds / 3), min(LEAVE, self.seconds / 3))
+        exit_ = min(self.text.leave, self.seconds / 3)
+        leave = ramp(t, self.seconds - exit_, exit_) if exit_ else 0.0
         if self.text.plate and self.shaded:
             self.plate(picture, self.box(anchors), smooth(ramp(t, 0, 0.35)) * (1 - smooth(leave)))
         if self.shade is not None:

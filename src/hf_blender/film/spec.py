@@ -83,6 +83,7 @@ class Text:
     width: float | None  # widest line, as a fraction of the picture
     shade: float  # strength of the soft shadow which keeps text readable (of the veil, for an end card)
     plate: float | None  # opacity of the panel behind the words; None: only where they would be hard to read
+    leave: float  # seconds of the exit; 0: the words stay until the cut
     only: tuple[str, ...]  # formats that show it; empty: all
     options: dict[str, Any]
 
@@ -504,6 +505,7 @@ def _text(table: _Table, shots: list[str], palette: dict, fonts: dict, formats: 
         width=table.number("width", 0.0, 0, 1) or None,
         shade=table.number("shade", 0.88 if name == "end_card" else 0.5, 0, 1),
         plate=table.number("plate", 0.0, 0, 1) if "plate" in table.data else None if name in catalog.PLATED else 0.0,
+        leave=table.number("leave", 0.35, 0, 5),
         only=tuple(only),
         options=options,
     )
