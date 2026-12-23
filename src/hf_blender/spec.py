@@ -4,6 +4,7 @@ A shot is content-addressed: its key is `<name>-<hash8>`, where the hash covers 
 (source file, assets, settings, context, params). Same key = same frames, so finished frames are never paid twice.
 """
 
+import ast
 import hashlib
 import json
 from dataclasses import asdict, dataclass, field
@@ -94,6 +95,11 @@ class Shot:
             raise UserError(f"{self.source}: a scene is a .blend or a .py file.")
         if not self.source.is_file():
             raise UserError(f"{self.source} does not exist.")
+        if self.is_python:
+            try:
+                compile(self.source.read_bytes(), str(self.source), "exec", flags=ast.PyCF_ONLY_AST)
+            except (SyntaxError, ValueError) as error:
+                raise UserError(f"{self.source} is not valid Python: {error}") from None
         if self.frames and self.frames[0] > self.frames[1]:
             raise UserError(f"Frame range {self.frames[0]}-{self.frames[1]} is empty.")
         if self.frames and self.only:
@@ -169,7 +175,7 @@ class RenderJob:
     project: str
     shots: list[Shot]
     settings: Settings = field(default_factory=Settings)
-    fleet: list[tuple[str, int]] = field(default_factory=lambda: [("l4x1", 4)])  # (flavor, number of jobs)
+    fleet: list[tuple[str, int]] | None = None  # [(flavor, jobs)]. None: from the estimate, else a default
     finish: Finish = field(default_factory=Finish)
     slug: str = ""  # readable part of the run id
     kind: str = "render"  # "render", "still" or "estimate"
@@ -177,8 +183,7 @@ class RenderJob:
     queue_timeout: str = "10m"  # give up on a GPU that is not available after that
     max_attempts: int = 3  # per frame
     allow_cpu: bool = False
-    hold_workers: bool = False  # keep workers until the finish step ends, when it asks for more frames
-    repeat_first: bool = False  # probes: render the first frame twice, to separate warm-up from steady speed
+    on_request: bool = False  # render only what the finish step asks for (FinishContext.request); see remote/probe.py
     files: dict[str, str | Path] = field(default_factory=dict)  # extra {path in the run folder: local file} for finish
 
     def __post_init__(self):
@@ -187,7 +192,7 @@ class RenderJob:
 
     @property
     def workers(self) -> int:
-        return sum(count for _, count in self.fleet)
+        return sum(count for _, count in self.fleet or [])
 
     def settings_of(self, shot: Shot) -> Settings:
         return self.settings.merged(shot.settings)
@@ -198,7 +203,7 @@ class RenderJob:
         names = [shot.name for shot in self.shots]
         if len(set(names)) != len(names):
             raise UserError(f"Shot names must be unique, got {', '.join(names)}.")
-        if self.workers < 1 or any(count < 1 for _, count in self.fleet):
+        if self.fleet is not None and (not self.fleet or any(count < 1 for _, count in self.fleet)):
             raise UserError("The fleet needs at least one worker, for example --flavor l4x1 --workers 4.")
         if self.workers > 99:
             raise UserError(
@@ -207,7 +212,10 @@ class RenderJob:
             )
         for shot in self.shots:
             shot.validate()
-            self.settings_of(shot).validate()
+            settings = self.settings_of(shot)
+            settings.validate()
+            if settings.format == "exr" and self.finish.function == Finish.function:
+                raise UserError("EXR frames cannot be encoded directly: use --finish none, or your own finish step.")
 
 
 def file_hash(path: Path) -> str:

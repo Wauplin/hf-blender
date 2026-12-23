@@ -1,0 +1,297 @@
+"""Cost and time of a render before launching it. No network.
+
+A run of N workers ends at the time T where the useful seconds of all workers add up to the work:
+
+    sum over workers of max(0, T - arrival - setup) / (seconds to render everything alone on this GPU) = 1
+
+A worker arrives after its queue and boot, then loads the scene and warms up (setup). A late worker does less, as the
+real dispatcher does. Cost is the billed minutes of every job. Each uncertain quantity (queue, boot, speed of a GPU that
+was not probed, error of the sampled frames) is drawn at random a few hundred times, which gives p50 and p90.
+"""
+
+import math
+import random
+from dataclasses import asdict, dataclass, field
+from itertools import pairwise
+from statistics import mean
+
+from .billing import TAIL_SECONDS, billed_minutes
+from .hardware import Flavor, data
+
+WORKER_COUNTS = (1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 50, 64, 80, 99)
+DRAWS = 150
+Z90 = 1.2816  # 90th percentile of the normal law
+DEFAULT_TIME_VALUE = 0.10  # dollars that one minute of waiting is worth, for the balanced choice
+
+
+@dataclass
+class ShotWork:
+    """What is known of one shot. `seconds` maps a measured flavor to its mean seconds per frame."""
+
+    name: str
+    frames: int  # left to render
+    engine: str
+    megapixels: float
+    seconds: dict[str, float]
+    load: float  # scene load, seconds
+    first: float  # extra seconds of the first frame of a worker
+    error: float  # relative standard error of the mean seconds per frame
+    vram_gb: float = 0.0
+    measured: bool = True
+
+
+@dataclass
+class Option:
+    fleet: list[tuple[str, int]]  # [(flavor, jobs)]
+    time_p50: float  # seconds from launch to video
+    time_p90: float
+    cost_p50: float
+    cost_p90: float
+    measured: bool  # this scene was measured on these GPUs (otherwise scaled from another GPU, or a rule of thumb)
+    pareto: bool = False
+
+    @property
+    def workers(self) -> int:
+        return sum(count for _, count in self.fleet)
+
+    @property
+    def text(self) -> str:
+        return " + ".join(f"{count} x {flavor}" for flavor, count in self.fleet)
+
+
+@dataclass
+class Plan:
+    """Every option, and the recommended one with the reason."""
+
+    options: list[Option]
+    choice: Option
+    goal: str
+    why: str
+    notes: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        return {
+            "goal": self.goal,
+            "choice": asdict(self.choice),
+            "why": self.why,
+            "notes": self.notes,
+            "options": [asdict(option) for option in self.options],
+        }
+
+
+def frame_curve(samples: dict[int, float], first: int, last: int) -> tuple[float, float]:
+    """Mean seconds per frame over first..last from sampled frames, and its relative standard error.
+
+    Linear interpolation between samples. The error comes from how badly each sample is predicted by its neighbours.
+    """
+    frames = sorted(samples)
+    total = sum(_interpolate(samples, frames, f) for f in range(first, last + 1))
+    average = total / (last - first + 1)
+    if len(frames) < 3:
+        return average, 0.25
+    misses = []
+    for index in range(1, len(frames) - 1):
+        others = frames[:index] + frames[index + 1 :]
+        misses.append(samples[frames[index]] - _interpolate(samples, others, frames[index]))
+    spread = math.sqrt(mean(miss * miss for miss in misses)) / average
+    return average, max(0.02, spread / math.sqrt(len(frames)))
+
+
+def _interpolate(samples: dict[int, float], frames: list[int], frame: int) -> float:
+    if frame <= frames[0]:
+        return samples[frames[0]]
+    for left, right in pairwise(frames):
+        if frame <= right:
+            return samples[left] + (samples[right] - samples[left]) * (frame - left) / (right - left)
+    return samples[frames[-1]]
+
+
+def sample_frames(first: int, last: int, count: int) -> list[int]:
+    """`count` frames spread over a range: always the first and the last, and the middle from 3 on."""
+    total = last - first + 1
+    if total <= count:
+        return list(range(first, last + 1))
+    if count == 1:
+        return [first]
+    return sorted({first + round(i * (total - 1) / (count - 1)) for i in range(count)})
+
+
+def worst_gap(samples: dict[int, float]) -> int | None:
+    """The frame to render next: the middle of the gap where frame times differ most. None when all gaps are closed."""
+    gaps = [(abs(samples[b] - samples[a]) * (b - a), (a + b) // 2) for a, b in _pairs(sorted(samples)) if b - a > 1]
+    return max(gaps)[1] if gaps else None
+
+
+def _pairs(items: list[int]) -> list[tuple[int, int]]:
+    return list(pairwise(items))
+
+
+# ---- simulation
+
+
+def evaluate(work: list[ShotWork], fleet: list[tuple[Flavor, int]], draws: int = DRAWS) -> Option:
+    """Time and cost of rendering `work` on a fleet."""
+    names = [(flavor.name, count) for flavor, count in fleet]
+    rng = random.Random(str(names))  # same question, same answer
+    fixed = data()["seconds"]
+    jobs = [flavor for flavor, count in fleet for _ in range(count)]
+    speeds = {flavor.name: [_seconds_on(shot, flavor) for shot in work] for flavor, _ in fleet}
+    pixels = sum(shot.frames * shot.megapixels for shot in work)
+    longest_frame = max(seconds for shots in speeds.values() for seconds, _ in shots)
+    loads_each = max(1.0, len(work) / len(jobs))  # scenes that a worker loads
+    times, costs = [], []
+    for _ in range(draws):
+        errors = [_lognormal(rng, shot.error) for shot in work]
+        alone, setup = {}, {}  # per flavor: seconds to render everything alone, seconds before its first frame
+        for name, shots in speeds.items():
+            total = sum(shot.frames * seconds * error for shot, (seconds, _), error in zip(work, shots, errors))
+            alone[name] = total * _lognormal(rng, max(spread for _, spread in shots))
+            warm_ups = [s.load + s.first * seconds / _probe_seconds(s) for s, (seconds, _) in zip(work, shots)]
+            setup[name] = loads_each * mean(warm_ups) * _lognormal(rng, 0.15)
+        launch = _draw(rng, fixed["launch"])
+        starts = [
+            launch + _draw(rng, fixed["queue_low_availability" if job.availability == "low" else "queue"])
+            for job in jobs
+        ]
+        ready = [start + _draw(rng, fixed["boot"]) + setup[job.name] for start, job in zip(starts, jobs)]
+        end = _fill(ready, [1 / alone[job.name] for job in jobs]) + (0.5 * longest_frame if len(jobs) > 1 else 0)
+        finish = _draw(rng, fixed["finish"]) + pixels * _draw(rng, fixed["encode_per_megapixel_frame"])
+        times.append(end + finish)
+        clock = rng.uniform(0, 60)  # where in a clock minute the run starts, which billing depends on
+        gpu_end = clock + end + (finish if len(jobs) == 1 else 0) + TAIL_SECONDS
+        costs.append(
+            sum(billed_minutes(clock + start, gpu_end) * job.price for start, job in zip(starts, jobs) if start < end)
+        )
+    times.sort()
+    costs.sort()
+    return Option(
+        fleet=names,
+        time_p50=round(times[draws // 2], 1),
+        time_p90=round(times[draws * 9 // 10], 1),
+        cost_p50=round(costs[draws // 2], 4),
+        cost_p90=round(costs[draws * 9 // 10], 4),
+        measured=all(shot.measured and flavor.name in shot.seconds for shot in work for flavor, _ in fleet),
+    )
+
+
+def _fill(ready: list[float], rates: list[float]) -> float:
+    """The time T with sum(rate * max(0, T - r)) == 1: when workers that start at `ready` have done all the work."""
+    pairs = sorted(zip(ready, rates))
+    rate = offset = 0.0
+    for index, (start, speed) in enumerate(pairs):
+        rate += speed
+        offset += speed * start
+        end = (1 + offset) / rate
+        if index + 1 == len(pairs) or end <= pairs[index + 1][0]:
+            return end
+    raise AssertionError("no worker")
+
+
+def _probe_seconds(shot: ShotWork) -> float:
+    return next(iter(shot.seconds.values()))
+
+
+def _seconds_on(shot: ShotWork, flavor: Flavor) -> tuple[float, float]:
+    """(seconds per frame on this flavor, relative uncertainty of the scaling). Measured when it was probed."""
+    if flavor.name in shot.seconds:
+        return shot.seconds[flavor.name], 0.03
+    known = data()["flavors"]
+    source, seconds = next(iter(shot.seconds.items()))
+    ratio = known[source]["speed"][shot.engine] / flavor.speed[shot.engine]
+    return seconds * ratio, math.hypot(flavor.spread, 0 if source == data()["reference"] else known[source]["spread"])
+
+
+def _lognormal(rng: random.Random, sigma: float) -> float:
+    return math.exp(rng.gauss(0, sigma))
+
+
+def _draw(rng: random.Random, law: dict) -> float:
+    """A lognormal draw with the given p50 and p90."""
+    sigma = math.log(max(law["p90"] / max(law["p50"], 0.01), 1.0)) / Z90
+    return law["p50"] * math.exp(rng.gauss(0, sigma))
+
+
+# ---- choice
+
+
+def make_plan(
+    work: list[ShotWork],
+    flavors: list[Flavor],
+    max_workers: int = 50,
+    deadline: float | None = None,
+    budget: float | None = None,
+    time_value: float = DEFAULT_TIME_VALUE,
+) -> Plan:
+    """Evaluate every flavor and count, mark the Pareto front, choose for the goal (balanced by default)."""
+    frames = sum(shot.frames for shot in work)
+    need = max(shot.vram_gb for shot in work)
+    usable = [f for f in flavors if f.vram_gb >= need] or flavors
+    limit = min(max_workers, frames, 99)
+    counts = sorted({c for c in WORKER_COUNTS if c <= limit} | {limit})
+    options = [evaluate(work, [(flavor, count)]) for flavor in usable for count in counts]
+    mark_pareto(options)
+    notes = []
+    if skipped := [f.name for f in flavors if f.vram_gb < need]:
+        notes.append(f"Left out, less than the {need:.1f} GB of GPU memory that the scene uses: {', '.join(skipped)}.")
+    if any(f.source == "placeholder" for f in usable):
+        notes.append("Speeds between GPU types are placeholders, not measurements: probe a flavor before trusting it.")
+    choice, goal, why = choose(options, deadline, budget, time_value)
+    return Plan(options, choice, goal, why, notes)
+
+
+def mark_pareto(options: list[Option]) -> None:
+    """Pareto = no other option is both faster and cheaper."""
+    best = math.inf
+    for option in sorted(options, key=lambda o: (o.time_p50, o.cost_p50)):
+        option.pareto = option.cost_p50 < best
+        best = min(best, option.cost_p50)
+
+
+def choose(
+    options: list[Option], deadline: float | None, budget: float | None, time_value: float
+) -> tuple[Option, str, str]:
+    """(option, goal, one sentence that explains it)."""
+    if deadline is not None or budget is not None:
+        goal = " and ".join(
+            ([f"deadline {duration(deadline)}"] if deadline is not None else [])
+            + ([f"budget ${budget:.2f}"] if budget is not None else [])
+        )
+        good = [
+            o
+            for o in options
+            if (deadline is None or o.time_p90 <= deadline) and (budget is None or o.cost_p90 <= budget)
+        ]
+        if good and deadline is not None:
+            choice = min(good, key=lambda o: (o.cost_p50, o.time_p50))
+            return choice, goal, f"The least expensive option whose p90 time is within {duration(deadline)}."
+        if good:
+            choice = min(good, key=lambda o: (o.time_p50, o.cost_p50))
+            return choice, goal, f"The fastest option whose p90 cost is within ${budget:.2f}."
+        if deadline is not None:
+            choice = min(options, key=lambda o: o.time_p90)
+            return choice, goal, f"NOT REACHED: no option meets the {goal} at p90. This is the fastest one."
+        choice = min(options, key=lambda o: o.cost_p90)
+        return choice, goal, f"NOT REACHED: no option meets the {goal} at p90. This is the least expensive one."
+    choice = min(options, key=lambda o: o.cost_p50 + time_value * o.time_p50 / 60)
+    more = [
+        o for o in options if [f for f, _ in o.fleet] == [f for f, _ in choice.fleet] and o.workers > choice.workers
+    ]
+    why = f"Minimizes cost + waiting, one minute of waiting being worth ${time_value:.2f} (--time-value)"
+    if more:
+        following = min(more, key=lambda o: o.workers)
+        saved, extra = choice.time_p50 - following.time_p50, following.cost_p50 - choice.cost_p50
+        if saved > 0:
+            why += f": {following.workers} workers would save {duration(saved)} for ${max(extra, 0):.3f} more"
+        else:
+            why += f": {following.workers} workers would not be faster"
+    return choice, "balanced", why + "."
+
+
+def duration(seconds: float) -> str:
+    """75 -> "1m15s"."""
+    seconds = round(seconds)
+    if seconds < 60:
+        return f"{seconds}s"
+    if seconds < 3600:
+        return f"{seconds // 60}m{seconds % 60:02d}s"
+    return f"{seconds // 3600}h{seconds % 3600 // 60:02d}m"

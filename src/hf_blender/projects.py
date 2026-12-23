@@ -1,0 +1,42 @@
+"""PROJECT.md: the page of a project in the bucket, for the next agent. Rewritten after each run, notes are kept."""
+
+from concurrent.futures import ThreadPoolExecutor
+
+from .planner import duration
+from .store import Store
+
+NOTES = "## Notes"
+
+
+def list_runs(store: Store, project: str) -> list[dict]:
+    """The run.json of every run, oldest first."""
+    with ThreadPoolExecutor(8) as pool:
+        metas = pool.map(lambda run: store.run_file(project, run, "run.json"), store.runs(project))
+        return [meta for meta in metas if meta]
+
+
+def update_project_page(store: Store, project: str, description: str = "") -> None:
+    path = f"{project}/PROJECT.md"
+    page = (store.read(path) or b"").decode()
+    title, _, rest = page.partition("\n")
+    intro = description or rest.partition("\n## ")[0].strip() or "A Blender video made with hf-blender."
+    notes = page[page.index(NOTES) :] if NOTES in page else f"{NOTES}\nKept when this page is rewritten.\n"
+    runs = list_runs(store, project)
+    lines = [title or f"# {project}", "", intro, "", "## Runs", ""]
+    lines += ["| run | kind | status | frames | time | cost |", "|---|---|---|---|---|---|"]
+    for meta in reversed(runs[-30:]):
+        actual = meta.get("actual") or {}
+        time_s, cost = actual.get("time_s"), actual.get("cost_usd")
+        cells = [meta["run"], meta["kind"], actual.get("status", "running or not checked")]
+        cells += [str(actual.get("frames_rendered", "")), duration(time_s) if time_s else ""]
+        cells += [f"${cost:.3f}" if cost is not None else ""]
+        lines.append(f"| {' | '.join(cells)} |")
+    videos = [m for m in runs if ((m.get("actual") or {}).get("result") or {}).get("video")]
+    if videos:
+        best = videos[-1]
+        video = f"runs/{best['run']}/out/{best['actual']['result']['video']}"
+        lines[4:4] = [f"Latest video: `{video}`", ""]
+    lines += ["", "## Continue", ""]
+    lines += [f"- `hf blender status {project}`: the latest run", "- The scenes of a run are in `runs/<run>/source/`."]
+    lines += ["- Rendering an unchanged scene again reuses its frames.", "", notes.rstrip(), ""]
+    store.upload({path: "\n".join(lines).encode()})

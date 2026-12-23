@@ -1,0 +1,385 @@
+"""Launch a run and follow it. This is the API that the CLI and the film layer use.
+
+    run = render(RenderJob(...))          # blocks until the video exists, raises RenderError when it cannot
+    run = render(RenderJob(...), detach=True); ...; run.wait()
+    Run.open(store, "my-project")         # the latest run, from any machine
+
+The launcher uploads the scene, starts the jobs and may then disappear: the jobs only need the bucket.
+"""
+
+import json
+import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from . import jobs as jobs_api
+from .hardware import check_flavors
+from .layout import new_run_id, run_dir, shot_dir
+from .planner import Option, duration
+from .projects import update_project_page
+from .spec import RenderJob, UserError
+from .store import Store
+
+ENDED = ("done", "failed", "stopped")
+
+
+class RenderError(Exception):
+    """The run failed. The message holds the reason and what to do."""
+
+    def __init__(self, message: str, run: "Run"):
+        super().__init__(message)
+        self.run = run
+
+
+@dataclass
+class ShotFiles:
+    """A shot of the job, and what the bucket already has for it."""
+
+    remote: dict  # Shot.remote()
+    folder: str
+    files: dict[str, Path]  # {path in src/: local file}
+    stored: dict[str, int]  # {bucket path: size}
+    frames: set[int]  # already rendered
+    info: dict | None  # what Blender said of the scene, when it was opened before
+    probe: dict | None
+
+    @property
+    def missing(self) -> list[int] | None:
+        """Frames left to render. None while the range is unknown."""
+        span = self.remote["frames"] or (self.info or {}).get("frames")
+        if self.remote["only"]:
+            wanted = self.remote["only"]
+        elif span:
+            wanted = range(span[0], span[1] + 1)
+        else:
+            return None
+        return [frame for frame in wanted if frame not in self.frames]
+
+
+def inspect_shots(job: RenderJob, store: Store) -> list[ShotFiles]:
+    """Hash the shots and look them up in the bucket."""
+
+    def one(shot) -> ShotFiles:
+        remote = shot.remote(job.settings_of(shot))
+        folder = shot_dir(job.project, remote["key"])
+        stored = store.files(f"{folder}/")
+        description = store.read_json(f"{folder}/shot.json") if f"{folder}/shot.json" in stored else None
+        return ShotFiles(
+            remote=remote,
+            folder=folder,
+            files=shot.files(),
+            stored=stored,
+            frames=store.frames(job.project, remote["key"], stored),
+            info=(description or {}).get("info"),
+            probe=store.read_json(f"{folder}/probe.json") if f"{folder}/probe.json" in stored else None,
+        )
+
+    with ThreadPoolExecutor(8) as pool:
+        return list(pool.map(one, job.shots))
+
+
+def render(
+    job: RenderJob,
+    *,
+    detach: bool = False,
+    store: Store | None = None,
+    shots: list[ShotFiles] | None = None,
+    estimate: Option | None = None,
+    max_usd: float | None = None,
+    on_progress: Callable[[str], None] = lambda message: None,
+) -> "Run":
+    """Start a run. `estimate` is only recorded, to be compared with reality; `max_usd` stops the run when reached.
+
+    With several workers, scenes never seen before are first opened on the coordinator's CPU: a missing texture or a
+    script that raises costs a fraction of a cent, not a fleet.
+    """
+    launched = time.time()
+    job.validate()
+    if not job.fleet:
+        raise UserError("RenderJob.fleet is empty: give one, or let hf_blender.estimate.choose_fleet() decide.")
+    store = store or Store()
+    prices = jobs_api.prices(store.api)
+    check_flavors([flavor for flavor, _ in job.fleet], prices)
+    shots = shots or inspect_shots(job, store)
+    known = [shot.missing for shot in shots]
+    left = None if None in known or job.on_request else sum(map(len, known))
+    fleet = trim_fleet(job.fleet, left)
+    solo = sum(count for _, count in fleet) == 1
+    check = not solo and any(shot.info is None for shot in shots)
+
+    run_id = new_run_id(job.slug)
+    folder = run_dir(job.project, run_id)
+    options = {
+        "workers": sum(count for _, count in fleet),
+        "max_attempts": job.max_attempts,
+        "allow_cpu": job.allow_cpu or all(flavor.startswith("cpu") for flavor, _ in job.fleet),
+        "on_request": job.on_request,
+        "check_scenes": check,
+        "start_timeout": 900,
+        "coordinator_flavor": fleet[0][0] if solo else jobs_api.COORDINATOR_FLAVOR,
+        "prices": prices,
+        "max_usd": max_usd,
+    }
+    remote_job = {
+        "run": run_id,
+        "project": job.project,
+        "shots": [shot.remote for shot in shots],
+        "finish": asdict(job.finish),
+        "options": options,
+    }
+    meta = {
+        "run": run_id,
+        "project": job.project,
+        "kind": job.kind,
+        "launched": launched,
+        "fleet": fleet,
+        "shots": {shot.remote["name"]: shot.remote["key"] for shot in shots},
+        "settings": job.settings.explicit(),
+        "max_usd": max_usd,
+        "estimate": asdict(estimate) if estimate else None,
+        "actual": None,
+    }
+    uploads: dict = {f"{folder}/job.json": _encode(remote_job), f"{folder}/run.json": _encode(meta)}
+    uploads |= {f"{folder}/code/{path}": file for path, file in _package_files().items()}
+    uploads |= {f"{folder}/{path}": file for path, file in job.files.items()}
+    for shot in shots:
+        for path, file in shot.files.items():
+            uploads[f"{folder}/source/{shot.remote['name']}/{path}"] = file
+            if f"{shot.folder}/src/{path}" not in shot.stored:
+                uploads[f"{shot.folder}/src/{path}"] = file
+        if f"{shot.folder}/shot.json" not in shot.stored:
+            uploads[f"{shot.folder}/shot.json"] = _encode(shot.remote)
+    store.upload(uploads)
+
+    run = Run(store, job.project, run_id, meta, prices)
+    launcher = jobs_api.Launcher(store.api, store.bucket, job.project, run_id, job.timeout, job.queue_timeout)
+    try:
+        if solo:
+            started = [launcher.solo(fleet[0][0])]
+        else:
+            started = [launcher.coordinator()]
+            if check:
+                on_progress("checking the scenes on CPU before starting GPUs")
+                left = run._wait_for_check()
+                fleet = trim_fleet(fleet, left)
+            started += launcher.workers(fleet)
+    except BaseException as error:
+        run.stop()
+        if isinstance(error, (RenderError, KeyboardInterrupt)):
+            raise
+        raise UserError(f"Could not start the jobs, everything was cancelled: {error}") from error
+    meta |= {"fleet": fleet, "jobs": [started_job.id for started_job in started], "submitted": time.time()}
+    run.save()
+    on_progress(f"run {run_id}: {' + '.join(f'{count} x {flavor}' for flavor, count in fleet)}")
+    return run if detach else run.wait(on_progress)
+
+
+def trim_fleet(fleet: list[tuple[str, int]], frames: int | None) -> list[tuple[str, int]]:
+    """Never more workers than frames. Nothing to render: one cheap CPU job for the finish step."""
+    if frames is None:
+        return fleet
+    if frames == 0:
+        return [(jobs_api.COORDINATOR_FLAVOR, 1)]
+    trimmed = []
+    for flavor, count in fleet:
+        if count := min(count, frames - sum(c for _, c in trimmed)):
+            trimmed.append((flavor, count))
+    return trimmed
+
+
+def _package_files() -> dict[str, Path]:
+    """This package, sent with each run: the jobs execute the same code as the launcher."""
+    root = Path(__file__).parent
+    files = (p for p in root.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc")
+    return {f"hf_blender/{path.relative_to(root).as_posix()}": path for path in files}
+
+
+def _encode(data: dict) -> bytes:
+    return json.dumps(data, indent=1).encode()
+
+
+# ---- following a run
+
+
+@dataclass
+class Run:
+    """A run in the bucket: its description (`meta`, run.json), its live state (state.json) and its jobs."""
+
+    store: Store
+    project: str
+    id: str
+    meta: dict
+    _prices: dict[str, float] = field(default_factory=dict, repr=False)
+
+    @classmethod
+    def open(cls, store: Store, project: str, run: str | None = None) -> "Run":
+        """A run by id (or a part of it), else the latest of the project."""
+        runs = store.runs(project)
+        found = [name for name in runs if run in name] if run else runs
+        if not found:
+            hint = f"It has: {', '.join(runs[-5:])}." if runs else "See: hf blender projects"
+            raise UserError(f"No run {run or ''} in project {project!r}. {hint}")
+        meta = store.run_file(project, found[-1], "run.json")
+        if meta is None:
+            raise UserError(f"Run {found[-1]} has no run.json: it did not start.")
+        return cls(store, project, found[-1], meta)
+
+    @property
+    def folder(self) -> str:
+        return run_dir(self.project, self.id)
+
+    @property
+    def url(self) -> str:
+        return self.store.url(self.folder)
+
+    @property
+    def prices(self) -> dict[str, float]:
+        self._prices = self._prices or jobs_api.prices(self.store.api)
+        return self._prices
+
+    def save(self) -> None:
+        self.store.write_json(f"{self.folder}/run.json", self.meta)
+
+    def state(self) -> dict | None:
+        """The coordinator's latest report, a few seconds old. None before it starts."""
+        return self.store.read_json(f"{self.folder}/state.json")
+
+    def jobs(self) -> list:
+        return jobs_api.list_jobs(self.store.api, run=self.id)
+
+    def stop(self) -> int:
+        """Cancel every job of the run. Rendered frames stay: rendering again continues from them."""
+        return len(jobs_api.cancel(self.store.api, self.jobs()))
+
+    def _wait_for_check(self) -> int:
+        """Wait for the scenes to be opened on CPU. Returns the number of frames to render."""
+        while True:
+            state = self.state()
+            if state and state["checked"] and not state["error"]:
+                return state["frames"]["total"] - state["frames"]["reused"]
+            if state and state["status"] in ENDED or not state and not self._coordinator_active():
+                self._raise(self.state() or {})
+            time.sleep(1)
+
+    def _coordinator_active(self) -> bool:
+        lead = [job for job in self.jobs() if (job.labels or {}).get("role") in ("coordinator", "solo")]
+        return not lead or jobs_api.is_active(lead[0])
+
+    def wait(self, on_progress: Callable[[str], None] = lambda message: None, poll: float = 2.0) -> "Run":
+        """Block until the run ends, clean up its jobs, record the actual cost. Raises RenderError if it failed."""
+        shown, polls = "", 0
+        while True:
+            state, polls = self.state(), polls + 1
+            if state and state["status"] in ENDED:
+                break
+            if polls % 5 == 0 and not self._coordinator_active():
+                state = self.state()  # it may have ended normally in between
+                break
+            line = progress_line(state, self.meta)
+            if line != shown:
+                on_progress(line)
+                shown = line
+            time.sleep(poll)
+        self._clean_up()
+        self.finalize(state)
+        if not state or state["status"] != "done":
+            self._raise(state or {})
+        return self
+
+    def _clean_up(self, patience: float = 20) -> None:
+        """Workers leave by themselves within seconds; cancel the ones that are queued or stuck."""
+        deadline = time.monotonic() + patience
+        while active := [job for job in self.jobs() if jobs_api.is_active(job)]:
+            queued = [job for job in active if job.status.stage == "SCHEDULING"]
+            jobs_api.cancel(self.store.api, active if time.monotonic() > deadline else queued)
+            time.sleep(1)
+
+    def finalize(self, state: dict | None = None) -> dict | None:
+        """Once all jobs have ended, write what the run really took in run.json. Returns it, None while it runs."""
+        if self.meta.get("actual"):
+            return self.meta["actual"]
+        state = state or self.state() or {}
+        ours = self.jobs()
+        if not ours or any(jobs_api.is_active(job) for job in ours):
+            return None
+        times = state.get("times", {})
+        finished = times.get("finished")
+        launched = self.meta["launched"]
+        gpu = [job for job in ours if not str(job.flavor).startswith("cpu")]
+        status = state.get("status", "failed")
+        frames = state.get("frames", {})
+        self.meta["actual"] = {
+            "status": "stopped" if status == "running" else status,
+            "error": state.get("error"),
+            "time_s": round(finished - launched, 1) if finished else None,
+            "cost_usd": round(sum(jobs_api.cost(job, self.prices) for job in ours), 4),
+            "gpu_minutes": round(sum(map(jobs_api.seconds, gpu)) / 60, 2),
+            "frames_rendered": frames.get("done", 0) - frames.get("reused", 0),
+            "frames_reused": frames.get("reused", 0),
+            "first_frame_s": round(times["first_frame"] - launched, 1) if "first_frame" in times else None,
+            "last_frame_s": round(times["last_frame"] - launched, 1) if "last_frame" in times else None,
+            "result": state.get("finish"),
+        }
+        self.meta["actual"]["quote"] = quote_actual(self.meta, state)
+        self.save()
+        update_project_page(self.store, self.project)
+        return self.meta["actual"]
+
+    def _raise(self, state: dict) -> None:
+        reason = state.get("error")
+        if not reason and state.get("status") == "stopped":
+            reason = "The run was stopped."
+        if not reason:
+            lead = [job for job in self.jobs() if (job.labels or {}).get("role") in ("coordinator", "solo")]
+            tail = []
+            if lead:
+                tail = [
+                    f"Its job {lead[0].id} ended as {lead[0].status.stage}: {lead[0].status.message or 'no message'}"
+                ]
+                tail += list(self.store.api.fetch_job_logs(job_id=lead[0].id, tail=15))
+            reason = "The coordinator ended without a result.\n" + "\n".join(tail)
+        done = state.get("frames", {}).get("done")
+        saved = f"\n{done} finished frame(s) are saved: the same command renders only the rest." if done else ""
+        raise RenderError(f"{reason}{saved}\nFiles and logs: {self.url}", self)
+
+    def outputs(self) -> dict[str, str]:
+        """`{file name: hf:// URL}` of what the finish step made."""
+        prefix = f"{self.folder}/out/"
+        return {path[len(prefix) :]: self.store.url(path) for path in self.store.files(prefix)}
+
+    def download(self, target: str | Path) -> list[Path]:
+        return self.store.download(f"{self.folder}/out", Path(target))
+
+
+def progress_line(state: dict | None, meta: dict) -> str:
+    """One line, for humans: stage, frames, workers, dollars."""
+    if not state:
+        return "starting the coordinator"
+    frames, workers = state["frames"], state["workers"]
+    parts = [state["stage"]]
+    if frames["known"]:
+        parts.append(f"{frames['done']}/{frames['total']} frames")
+    alive = sum(worker["alive"] for worker in workers)
+    parts.append(f"{alive} working, {len(workers)} of {sum(count for _, count in meta['fleet'])} arrived")
+    if frames["reissued"]:
+        parts.append(f"{frames['reissued']} re-issued")
+    parts.append(f"${state['spend_usd']:.3f}")
+    return " | ".join(parts)
+
+
+def quote_actual(meta: dict, state: dict) -> str | None:
+    """One sentence that can be repeated as is."""
+    actual = meta["actual"]
+    if actual["status"] != "done" or not actual["time_s"]:
+        return None
+    info = next((shot["info"] for shot in state["shots"].values() if shot["info"]), {})
+    size = f" at {info['width']}x{info['height']}" if info else ""
+    fleet = " + ".join(f"{count} x {flavor}" for flavor, count in meta["fleet"])
+    day = time.strftime("%Y-%m-%d", time.gmtime(meta["launched"]))
+    reused = f" ({actual['frames_reused']} more reused)" if actual["frames_reused"] else ""
+    return (
+        f"{actual['frames_rendered']} frames{size} rendered{reused} in {duration(actual['time_s'])} "
+        f"for ${actual['cost_usd']:.3f} on {fleet} (measured, {day})."
+    )

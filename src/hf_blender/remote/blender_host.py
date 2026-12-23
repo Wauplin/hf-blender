@@ -243,12 +243,27 @@ def gl_renderer() -> str:
 # ---- rendering
 
 
-def render(frame: int, path: str) -> dict:
+def render(frame: int, path: str, scale: float = 1.0, samples: float = 1.0) -> dict:
+    """`scale` and `samples` multiply the settings of the scene for this frame only: probes use them."""
     scene = bpy.context.scene
+    sampler, name = (
+        (scene.cycles, "samples") if scene.render.engine == "CYCLES" else (scene.eevee, "taa_render_samples")
+    )
+    before = scene.render.resolution_percentage, getattr(sampler, name)
+    if scale != 1.0:
+        scene.render.resolution_percentage = max(1, round(before[0] * scale))
+    if samples != 1.0:
+        setattr(sampler, name, max(1, round(before[1] * samples)))
     started = time.monotonic()
     scene.frame_set(frame)
     scene.render.filepath = path
-    bpy.ops.render.render(write_still=True)
+    try:
+        bpy.ops.render.render(write_still=True)
+    finally:
+        if scale != 1.0:
+            scene.render.resolution_percentage = before[0]
+        if samples != 1.0:
+            setattr(sampler, name, before[1])
     if not os.path.exists(path) or not os.path.getsize(path):
         raise RuntimeError("Blender ended the render without writing an image.")
     return {"seconds": round(time.monotonic() - started, 4)}
@@ -260,7 +275,7 @@ def answer(command: dict) -> dict:
             started = time.monotonic()
             info = load(command["shot"], Path(command["folder"]), command["allow_cpu"])
             return {"ok": True, "seconds": round(time.monotonic() - started, 3), "info": info}
-        return {"ok": True, **render(command["frame"], command["path"])}
+        return {"ok": True, **render(**{key: value for key, value in command.items() if key != "cmd"})}
     except GpuError as error:
         return {"ok": False, "kind": "gpu", "error": str(error)}
     except SceneError as error:

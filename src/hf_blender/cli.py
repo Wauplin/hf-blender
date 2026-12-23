@@ -1,0 +1,546 @@
+"""`hf blender ...`: a thin layer over the Python API. Progress goes to stderr, results to stdout, `--json` for programs."""
+
+import argparse
+import json
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from . import __version__, hardware
+from . import jobs as jobs_api
+from .estimate import DEFAULT_FLAVORS, Goal, check_cap, choose_fleet, default_flavor, estimate
+from .layout import slugify
+from .planner import DEFAULT_TIME_VALUE, Option, duration
+from .projects import list_runs, update_project_page
+from .render import RenderError, Run, inspect_shots, progress_line, render
+from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_fleet, parse_frames
+from .store import Store
+
+STARTER = '''"""A scene for hf-blender: build(ctx) creates everything, Blender runs it on every worker."""
+
+import math
+
+import bpy
+
+
+def build(ctx):
+    scene = ctx.scene
+
+    world = bpy.data.worlds.new("World")
+    world.color = (0.02, 0.025, 0.04)
+    scene.world = world
+
+    material = bpy.data.materials.new("Paint")
+    shader = material.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = (0.9, 0.25, 0.05, 1)
+    shader.inputs["Roughness"].default_value = 0.25
+
+    bpy.ops.mesh.primitive_plane_add(size=60)
+    bpy.ops.mesh.primitive_torus_add(location=(0, 0, 1.3), major_segments=96, minor_segments=32)
+    ring = bpy.context.object
+    bpy.ops.object.shade_smooth()
+    ring.data.materials.append(material)
+    ring.rotation_euler = (0, 0, 0)
+    ring.keyframe_insert("rotation_euler", frame=ctx.frame_start)
+    ring.rotation_euler = (math.pi, 0, math.pi)
+    ring.keyframe_insert("rotation_euler", frame=ctx.frame_end)
+
+    bpy.ops.object.light_add(type="AREA", location=(4, -4, 6))
+    light = bpy.context.object
+    light.data.energy, light.data.size = 900, 4
+    light.rotation_euler = (0.75, 0, 0.785)
+
+    bpy.ops.object.camera_add(location=(0, -7, 2.6), rotation=(1.38, 0, 0))
+    scene.camera = bpy.context.object
+'''
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.run(args) or 0
+    except (UserError, RenderError) as error:
+        if getattr(args, "json", False):
+            print(json.dumps({"error": str(error)}))
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("\nInterrupted. A run that was launched goes on: hf blender status, hf blender stop", file=sys.stderr)
+        return 130
+
+
+def say(message: str) -> None:
+    print(message, file=sys.stderr, flush=True)
+
+
+def emit(args, data, text: str) -> None:
+    print(json.dumps(data, indent=1, default=str) if args.json else text)
+
+
+# ---- shared arguments
+
+
+def add_scene_arguments(parser) -> None:
+    parser.add_argument(
+        "scenes", nargs="*", metavar="SCENE", help=".blend, or .py with build(ctx). Several = one after the other"
+    )
+    parser.add_argument("--project", help="folder in your bucket (default: name of the scene)")
+    parser.add_argument("--frames", help="range, like 1-240 (default: the range of the scene)")
+    parser.add_argument("--assets", nargs="+", default=[], help="files or folders that the scene needs")
+    parser.add_argument("--camera", help="name of the camera to use")
+    parser.add_argument("--scene", help="scene name in the .blend")
+    parser.add_argument("--params", default="{}", help="JSON object, available as ctx.params")
+    look = parser.add_argument_group("quality (default: what the .blend says; 1080p, 128 samples for a .py)")
+    look.add_argument("--size", help="like 1920x1080")
+    look.add_argument("--fps", type=int)
+    look.add_argument("--engine", choices=Settings.ENGINES)
+    look.add_argument("--samples", type=int, help="samples per pixel")
+    look.add_argument(
+        "--noise", type=float, dest="noise_threshold", help="Cycles noise threshold, 0 = always all samples"
+    )
+    look.add_argument("--denoiser", choices=Settings.DENOISERS)
+    look.add_argument("--format", choices=Settings.FORMATS, help="format of the frames (default png)")
+    look.add_argument("--color-depth", type=int, choices=(8, 16))
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+
+
+def add_goal_arguments(parser) -> None:
+    goal = parser.add_argument_group("goal (default: balanced)")
+    goal.add_argument("--deadline", type=parse_duration, help="done within, like 5m (at p90)")
+    goal.add_argument("--budget", type=float, help="cost at most, in dollars (at p90)")
+    goal.add_argument("--time-value", type=float, help=f"dollars per minute of waiting (default {DEFAULT_TIME_VALUE})")
+    goal.add_argument("--max-workers", type=int, default=50)
+
+
+def parse_duration(text: str) -> float:
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(s|m|h)?", text.strip())
+    if not match:
+        raise argparse.ArgumentTypeError(f"{text!r}: use 90s, 5m or 1h")
+    return float(match[1]) * {"s": 1, "m": 60, "h": 3600, None: 60}[match[2]]
+
+
+def make_job(args, **options) -> RenderJob:
+    if not args.scenes:
+        raise UserError("Give a scene: a .blend, or a .py with build(ctx). Create one: hf blender init my-video")
+    size = re.fullmatch(r"(\d+)x(\d+)", args.size or "")
+    if args.size and not size:
+        raise UserError(f"Size {args.size!r}: use WIDTHxHEIGHT, like 1920x1080.")
+    settings = Settings(
+        engine=args.engine,
+        width=int(size[1]) if size else None,
+        height=int(size[2]) if size else None,
+        fps=args.fps,
+        samples=args.samples,
+        noise_threshold=args.noise_threshold,
+        denoiser=args.denoiser,
+        format=args.format,
+        color_depth=args.color_depth,
+        scale=getattr(args, "scale", None),
+    )
+    try:
+        params = json.loads(args.params)
+    except ValueError as error:
+        raise UserError(f"--params is not valid JSON: {error}") from None
+    shots = [
+        Shot(
+            source=scene,
+            frames=parse_frames(args.frames) if args.frames else None,
+            assets=args.assets,
+            camera=args.camera,
+            scene=args.scene,
+            params=params,
+        )
+        for scene in args.scenes
+    ]
+    return RenderJob(project=args.project or shots[0].name, shots=shots, settings=settings, **options)
+
+
+def make_goal(args) -> Goal:
+    return Goal(args.deadline, args.budget, args.time_value, args.max_workers)
+
+
+# ---- commands
+
+
+def cmd_init(args) -> None:
+    store = Store()
+    store.create()
+    project = slugify(args.project) if args.project else None
+    text = f"Bucket {store.bucket} is ready (private)."
+    scene = None
+    if project:
+        scene = Path(args.dir or project) / "scene.py"
+        if not scene.exists():
+            scene.parent.mkdir(parents=True, exist_ok=True)
+            scene.write_text(STARTER)
+        update_project_page(store, project, args.description or "")
+        text += f"\nProject {project}: {store.url(project)}\nStarter scene: {scene}\nLook at it:  hf blender still {scene} --project {project}"
+    emit(args, {"bucket": store.bucket, "project": project, "scene": str(scene) if scene else None}, text)
+
+
+def cmd_doctor(args) -> int:
+    """Each check: (name, function that returns a detail or raises)."""
+    store = Store()
+    checks = [
+        ("login", lambda: store.user),
+        ("bucket", lambda: store.folders() and store.bucket or store.bucket),
+        ("jobs", lambda: f"{len(jobs_api.list_jobs(store.api, active=True))} active hf-blender job(s)"),
+        ("image", lambda: f"{jobs_api.IMAGE} is {_image_stage(store)}"),
+        (
+            "gpus",
+            lambda: ", ".join(f.name for f in hardware.flavors(store.api).values() if f.availability == "available"),
+        ),
+    ]
+    results = []
+    for name, check in checks:
+        try:
+            results.append({"check": name, "ok": True, "detail": check()})
+        except Exception as error:
+            results.append({"check": name, "ok": False, "detail": str(error)})
+    if args.run_job and all(result["ok"] for result in results):
+        job = store.api.run_job(
+            image=jobs_api.IMAGE,
+            command=["blender", "--version"],
+            flavor="cpu-basic",
+            timeout="5m",
+            labels={**jobs_api.LABEL, "role": "doctor", **jobs_api.extra_labels()},
+        )
+        done = store.api.wait_for_job(job.id, timeout=300)
+        results.append(
+            {"check": "test job", "ok": done.status.stage == "COMPLETED", "detail": f"{done.status.stage} {job.url}"}
+        )
+    lines = [f"{'ok  ' if r['ok'] else 'FAIL'} {r['check']:9} {r['detail']}" for r in results]
+    emit(args, results, "\n".join(lines))
+    return 0 if all(result["ok"] for result in results) else 1
+
+
+def _image_stage(store: Store) -> str:
+    if not jobs_api.IMAGE.startswith("hf.co/spaces/"):
+        return "a custom image (not checked)"
+    stage = store.api.space_info(jobs_api.IMAGE.removeprefix("hf.co/spaces/")).runtime.stage
+    if stage in ("BUILD_ERROR", "CONFIG_ERROR", "NO_APP_FILE"):
+        raise UserError(f"{jobs_api.IMAGE} is broken ({stage}): set HF_BLENDER_IMAGE to another image.")
+    return stage.lower()
+
+
+def cmd_still(args) -> None:
+    frames = sorted({int(f) for f in args.at.split(",")}) if args.at else None
+    job = make_job(
+        args,
+        fleet=[(args.flavor or default_flavor(Store()), 1)],
+        kind="still",
+        slug="still",
+        finish=Finish("hf_blender.remote.finish:stills", {"max_size": args.max_size}),
+    )
+    for shot in job.shots:
+        shot.only = frames or [shot.frames[0] if shot.frames else 1]
+    run = render(job, on_progress=say)
+    target = Path(args.out or "hf-blender-out") / run.project / run.id
+    images = [str(path) for path in run.download(target)]
+    actual = run.meta["actual"]
+    text = "\n".join(images) + f"\n{duration(actual['time_s'])}, ${actual['cost_usd']:.3f}"
+    emit(args, {"images": images, "run": run.id, **actual}, text)
+
+
+def cmd_estimate(args) -> None:
+    job = make_job(args)
+    flavors = args.probe.split(",") if args.probe else None
+    result = estimate(
+        job, make_goal(args), flavors=flavors, samples=args.samples_per_shot, quick=args.quick, on_progress=say
+    )
+    data = result.to_dict()
+    if args.json:
+        print(json.dumps(data, indent=1))
+        return
+    plan = result.plan
+    for name, flavors_ in result.details.items():
+        for flavor, probe in flavors_.items():
+            print(
+                f"{name} on {flavor}: {probe['mean_seconds']:.2f}s/frame (+-{probe['error']:.0%}, "
+                f"{len(probe['frames'])} frames), load {probe['load']:.1f}s, first frame +{probe['first_overhead']:.1f}s, "
+                f"{probe['vram_mb'] / 1024:.1f} GB VRAM. Half size: x{probe['half_size_ratio']:.2f} time, "
+                f"half samples: x{probe['half_samples_ratio']:.2f}"
+            )
+    print()
+    print(option_table(plan.options, plan.choice))
+    print()
+    for note in plan.notes:
+        print(f"Note: {note}")
+    print(f"Recommended ({plan.goal}): {plan.choice.text}. {plan.why}")
+    print(result.quote)
+    if result.probes:
+        print(f"This probe cost ${data['probe_cost_usd']:.3f}; its frames are kept for the render.")
+
+
+def option_table(options: list[Option], choice: Option, rows: int = 12) -> str:
+    """The Pareto front (thinned out), with the choice."""
+    front = sorted((o for o in options if o.pareto or o is choice), key=lambda o: o.time_p50)
+    if len(front) > rows:
+        step = (len(front) - 1) / (rows - 1)
+        kept = {round(i * step) for i in range(rows)} | {front.index(choice)}
+        front = [option for index, option in enumerate(front) if index in kept]
+    lines = [f"  {'fleet':22}{'time p50':>10}{'p90':>9}{'cost p50':>11}{'p90':>9}   speed"]
+    for o in front:
+        mark = "->" if o is choice else "  "
+        lines.append(
+            f"{mark}{o.text:22}{duration(o.time_p50):>10}{duration(o.time_p90):>9}{o.cost_p50:>10.3f}${o.cost_p90:>8.3f}$   "
+            + ("measured" if o.measured else "extrapolated")
+        )
+    return "\n".join(lines)
+
+
+def cmd_render(args) -> None:
+    store = Store()
+    finish = Finish()
+    if args.finish == "none":
+        finish = Finish("hf_blender.remote.finish:none")
+    elif args.finish != "video":
+        finish = Finish(args.finish)
+    if args.workers and not args.flavor:
+        args.flavor = default_flavor(store)
+    explicit = args.flavor and (args.workers or ":" in args.flavor)
+    job = make_job(
+        args,
+        fleet=parse_fleet(args.flavor, args.workers) if explicit else None,
+        finish=finish,
+        slug=args.name or "",
+        timeout=args.timeout,
+        queue_timeout=args.queue_timeout,
+        max_attempts=args.max_attempts,
+        allow_cpu=args.allow_cpu,
+    )
+    job.validate()
+    shots = inspect_shots(job, store)
+    job.fleet, option, message = choose_fleet(job, shots, store, make_goal(args), None if explicit else args.flavor)
+    say(message)
+    if args.max_usd:
+        check_cap(job, shots, store, args.max_usd, option, args.force)
+    run = render(
+        job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=args.max_usd, on_progress=say
+    )
+    if args.detach:
+        text = f"{run.url}\nFollow: hf blender status {run.project} {run.id}\nStop:   hf blender stop {run.id}"
+        emit(args, {"project": run.project, **run.meta}, text)
+        return
+    files = [str(path) for path in run.download(args.out)] if args.out else []
+    emit(args, {**run.meta, "outputs": run.outputs(), "downloaded": files}, summary(run))
+
+
+def summary(run: Run) -> str:
+    """What a finished run gave, and how good its estimate was."""
+    actual = run.meta["actual"]
+    lines = []
+    if actual["status"] != "done":
+        lines.append(f"{run.id}: {actual['status']}, ${actual['cost_usd']:.3f}")
+        lines += [actual["error"]] if actual["error"] else []
+        return "\n".join(lines)
+    result = actual["result"] or {}
+    lines += [actual["quote"]] if actual["quote"] else []
+    if result.get("video"):
+        lines.append(f"{run.url}/out/{result['video']}")
+    if check := result.get("check"):
+        fine = f"{check['frames']} frames, {check['fps']:g} fps, {check['duration']}s, {check['size_mb']} MB"
+        lines.append(
+            f"Delivery check: ok, {fine}"
+            if check["ok"]
+            else f"Delivery check: LOOK AT IT: {'; '.join(check['problems'])}"
+        )
+    if planned := run.meta.get("estimate"):
+        lines.append(
+            f"Estimate was {duration(planned['time_p50'])} (p90 {duration(planned['time_p90'])}), "
+            f"${planned['cost_p50']:.3f} (p90 ${planned['cost_p90']:.3f}); actual {duration(actual['time_s'])}, "
+            f"${actual['cost_usd']:.3f}"
+        )
+    return "\n".join(lines)
+
+
+def cmd_status(args) -> int:
+    store = Store()
+    if not args.project:
+        active = jobs_api.list_jobs(store.api, active=True)
+        runs = defaultdict(list)
+        for job in active:
+            runs[(job.labels.get("project", "?"), job.labels.get("run", "?"))].append(job)
+        data = [{"project": p, "run": r, "jobs": [_job_dict(j) for j in js]} for (p, r), js in runs.items()]
+        lines = [f"{d['project']} {d['run']}: {len(d['jobs'])} active job(s)" for d in data]
+        emit(args, data, "\n".join(lines) or "Nothing is running. See: hf blender projects")
+        return 0
+    run = Run.open(store, slugify(args.project), args.run_id)
+    if args.wait:
+        run.wait(say)
+    state = run.state()
+    actual = run.finalize(state)
+    if not actual and state and state["status"] in ("done", "failed", "stopped"):
+        # ended a moment ago, or detached: remove what is still queued
+        run._clean_up()
+        actual = run.finalize(state)
+    data = {**run.meta, "status": actual["status"] if actual else "running", "state": state}
+    emit(args, data, summary(run) if actual else f"{run.id}: {progress_line(state, run.meta)}")
+    return 1 if actual and actual["status"] == "failed" else 0
+
+
+def _job_dict(job) -> dict:
+    return {
+        "id": job.id,
+        "flavor": str(job.flavor),
+        "role": (job.labels or {}).get("role"),
+        "stage": str(job.status.stage),
+        "seconds": round(jobs_api.seconds(job)),
+        "url": job.url,
+    }
+
+
+def cmd_stop(args) -> None:
+    store = Store()
+    if not args.run_id and not args.all:
+        raise UserError("Which run? Give its id, or --all. See: hf blender status")
+    active = jobs_api.list_jobs(store.api, active=True, **jobs_api.extra_labels())
+    ours = [job for job in active if args.all or args.run_id in (job.labels or {}).get("run", "")]
+    stopped = jobs_api.cancel(store.api, ours)
+    text = f"Stopped {len(stopped)} job(s). Finished frames are kept." if stopped else "Nothing to stop."
+    emit(args, [_job_dict(job) for job in stopped], text)
+
+
+def cmd_costs(args) -> None:
+    """From the Jobs API and, when the token may read them, the billing records."""
+    store = Store()
+    prices, billed = jobs_api.prices(store.api), jobs_api.billed(store.api)
+    filters = {"project": slugify(args.project)} if args.project else {}
+    groups: dict[tuple, dict] = {}
+    for job in jobs_api.list_jobs(store.api, **filters):
+        labels = job.labels or {}
+        key = (labels.get("project", "(none)"), labels.get("run", "(none)") if args.project else "")
+        group = groups.setdefault(key, {"jobs": 0, "minutes": 0.0, "usd": 0.0, "from_billing": 0})
+        group["jobs"] += 1
+        group["minutes"] += jobs_api.seconds(job) / 60
+        group["usd"] += billed.get(job.id, jobs_api.cost(job, prices))
+        group["from_billing"] += job.id in billed
+    rows = [
+        {"project": p, **({"run": r} if r else {}), **{k: round(v, 4) for k, v in g.items()}}
+        for (p, r), g in groups.items()
+    ]
+    lines = [
+        f"{r.get('run', r['project']):48}{r['jobs']:>5} jobs{r['minutes']:>9.1f} min{r['usd']:>9.3f}$" for r in rows
+    ]
+    total = sum(row["usd"] for row in rows)
+    lines.append(f"{'total':48}{sum(r['jobs'] for r in rows):>5} jobs{'':13}{total:>9.3f}$")
+    emit(args, {"rows": rows, "total_usd": round(total, 4)}, "\n".join(lines))
+
+
+def cmd_hardware(args) -> None:
+    found = hardware.flavors(Store().api)
+    rows = [{**vars(f), "price_per_hour": round(f.price * 60, 2)} for f in found.values()]
+    lines = [f"{'flavor':15}{'GPU':20}{'VRAM':>6}{'$/hour':>8}{'cycles':>8}{'eevee':>7}  speed is     availability"]
+    for f in found.values():
+        lines.append(
+            f"{f.name:15}{f.gpu:20}{f.vram_gb:>4.0f}GB{f.price * 60:>8.2f}{f.speed['cycles']:>8.2f}{f.speed['eevee']:>7.2f}"
+            f"  {f.source:13}{f.availability}"
+        )
+    lines.append(f"Speeds are relative to {hardware.data()['reference']}, data of {hardware.data()['updated']}.")
+    emit(args, rows, "\n".join(lines))
+
+
+def cmd_projects(args) -> None:
+    store = Store()
+    if args.project:
+        runs = list_runs(store, slugify(args.project))
+        lines = []
+        for meta in runs:
+            actual = meta.get("actual") or {}
+            cost = f"${actual['cost_usd']:.3f}" if actual else ""
+            lines.append(f"{meta['run']:46}{meta['kind']:10}{actual.get('status', 'running?'):9}{cost}")
+        emit(args, runs, "\n".join(lines) or "No runs.")
+        return
+    names = store.projects()
+    emit(args, names, "\n".join(names) or "No projects yet. Create one: hf blender init my-video")
+
+
+# ---- parser
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="hf blender",
+        description="Render Blender videos on Hugging Face Jobs. Typical use: init, still, estimate, render.",
+    )
+    parser.add_argument("--version", action="version", version=__version__)
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+
+    def command(name: str, function, help: str):
+        sub = commands.add_parser(name, help=help, description=help)
+        sub.set_defaults(run=function)
+        return sub
+
+    sub = command("init", cmd_init, "Create your bucket, and a project with a starter scene")
+    sub.add_argument("project", nargs="?")
+    sub.add_argument("--dir", help="local folder of the starter scene (default: the project name)")
+    sub.add_argument("--description", help="one sentence for PROJECT.md")
+    sub.add_argument("--json", action="store_true")
+
+    sub = command("doctor", cmd_doctor, "Check login, bucket, image and access to Jobs")
+    sub.add_argument("--run-job", action="store_true", help="also run a tiny job in the image")
+    sub.add_argument("--json", action="store_true")
+
+    sub = command("still", cmd_still, "Render one or a few frames and download them as JPG, to look at them")
+    add_scene_arguments(sub)
+    sub.add_argument("--at", help="frames, like 1,60,120 (default: the first)")
+    sub.add_argument("--scale", type=int, help="percent of the resolution, like 50")
+    sub.add_argument("--max-size", type=int, default=1600, help="longest side of the JPG")
+    sub.add_argument("--flavor", help=f"GPU (default: first available of {', '.join(DEFAULT_FLAVORS)})")
+    sub.add_argument("--out", help="local folder (default: hf-blender-out)")
+
+    sub = command("estimate", cmd_estimate, "Measure a few frames, then print time and cost of every fleet")
+    add_scene_arguments(sub)
+    add_goal_arguments(sub)
+    sub.add_argument("--probe", help="GPU(s) to measure on, like l4x1,a10g-small (default: one inexpensive GPU)")
+    sub.add_argument("--samples-per-shot", type=int, default=5, help="frames to measure in each scene")
+    sub.add_argument("--quick", action="store_true", help="rough rule of thumb, no job")
+
+    sub = command("render", cmd_render, "Render all frames and make the video")
+    add_scene_arguments(sub)
+    add_goal_arguments(sub)
+    sub.add_argument("--flavor", help="GPU, or a mixed fleet like l4x1:6,t4-small:4 (default: from the estimate)")
+    sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the estimate)")
+    sub.add_argument("--max-usd", type=float, help="refuse to start above this price, stop the run when it is reached")
+    sub.add_argument(
+        "--force", action="store_true", help="with --max-usd: accept a scene that changed since its estimate"
+    )
+    sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
+    sub.add_argument("--out", help="download the results into this folder")
+    sub.add_argument("--name", help="readable part of the run id")
+    sub.add_argument("--finish", default="video", help="video, none, or your own module:function")
+    sub.add_argument("--timeout", default="1h", help="hard limit of each job (default 1h)")
+    sub.add_argument("--queue-timeout", default="10m", help="give up on a GPU after that time in the queue")
+    sub.add_argument("--max-attempts", type=int, default=3, help="per frame")
+    sub.add_argument("--allow-cpu", action="store_true", help="accept to render on CPU, much slower")
+
+    sub = command(
+        "status", cmd_status, "Progress of a run (default: the latest of the project; no project: active jobs)"
+    )
+    sub.add_argument("project", nargs="?")
+    sub.add_argument("run_id", nargs="?")
+    sub.add_argument("--wait", action="store_true", help="follow it until it ends")
+    sub.add_argument("--json", action="store_true")
+
+    sub = command("stop", cmd_stop, "Cancel the jobs of a run (never touches other jobs of your account)")
+    sub.add_argument("run_id", nargs="?")
+    sub.add_argument("--all", action="store_true", help="every hf-blender job")
+    sub.add_argument("--json", action="store_true")
+
+    sub = command("costs", cmd_costs, "Real spend per project, or per run of a project")
+    sub.add_argument("project", nargs="?")
+    sub.add_argument("--json", action="store_true")
+
+    sub = command("hardware", cmd_hardware, "GPU types: price, speed, availability")
+    sub.add_argument("--json", action="store_true")
+
+    sub = command("projects", cmd_projects, "Your projects, or the runs of one")
+    sub.add_argument("project", nargs="?")
+    sub.add_argument("--json", action="store_true")
+    return parser
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -55,7 +55,7 @@ class FinishContext:
             yield self.frame(shot, number)
 
     def request(self, shot: str, numbers: list[int]) -> None:
-        """Ask for more frames. Needs `RenderJob.hold_workers`, otherwise the workers may be gone."""
+        """Ask for more frames. Needs `RenderJob.on_request`, otherwise the workers may be gone."""
         self._coordinator.request(shot, numbers)
 
     def timings(self, shot: str) -> dict[int, dict]:
@@ -113,7 +113,13 @@ def video(context: FinishContext) -> dict:
     delivery = check_delivery(target, len(paths), fps)
     for job in jobs:
         job.join()
-    return {"video": name, "poster": "poster.jpg", "contact": "contact.jpg", "preview": "preview.gif", "check": delivery}
+    return {
+        "video": name,
+        "poster": "poster.jpg",
+        "contact": "contact.jpg",
+        "preview": "preview.gif",
+        "check": delivery,
+    }
 
 
 # ---- building blocks

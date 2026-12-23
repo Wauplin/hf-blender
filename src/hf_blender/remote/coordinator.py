@@ -22,8 +22,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
+from ..billing import TAIL_SECONDS, billed_minutes
 from .dispatch import Dispatcher
 from .finish import FinishContext, RunFailed
+from .worker import Blender, BlenderDied
 
 PORT = 8765
 STATE_SECONDS = 3
@@ -46,24 +48,23 @@ class Coordinator:
         self.reused = 0
         self.workers: dict[str, dict] = {}  # what the dispatcher does not need: job id, device, times
         self.result: dict | None = None
+        self.checked = not self.options["check_scenes"]
         self.changed = threading.Condition()  # guards everything above and the dispatcher
         self.dispatcher = Dispatcher(
             {name: None for name in self.shots},
             expected_workers=self.options["workers"],
             max_attempts=self.options["max_attempts"],
-            hold=self.options["hold_workers"],
+            hold=self.options["on_request"],
             start_timeout=self.options["start_timeout"],
         )
         self.stored = {name: self._stored_frames(shot) for name, shot in self.shots.items()}
         for name, shot in self.shots.items():
             (self.local / name).mkdir(parents=True, exist_ok=True)
-            description = self._read_json(self.project / "shots" / shot["key"] / "shot.json")
-            known = shot["frames"] or description.get("info", {}).get("frames")
-            if description.get("info"):
-                self.info[name] = description["info"]
-            # a check run loads every shot, even when its range is known
-            if known and not (self.options["check_only"]):
-                self.set_range(name, known)
+            known = self._read_json(self.project / "shots" / shot["key"] / "shot.json").get("info")
+            if known:
+                self.info[name] = known
+            if shot["frames"] or known:
+                self.set_range(name, shot["frames"] or known["frames"])
 
     # ---- frames
 
@@ -83,12 +84,13 @@ class Coordinator:
 
     def set_range(self, shot: str, frame_range: list[int]) -> None:
         first, last = frame_range
-        frames = [] if self.options["check_only"] else self.shots[shot]["only"] or range(first, last + 1)
+        frames = [] if self.options["on_request"] else self.shots[shot]["only"] or range(first, last + 1)
         self._want(shot, list(frames))
 
     def _want(self, shot: str, frames: list[int]) -> None:
         """Take the frames that the bucket already has, ask the dispatcher for the others."""
-        reusable = [frame for frame in frames if frame in self.stored[shot]]
+        measuring = self.options["on_request"]  # a probe wants the time, not the image
+        reusable = [] if measuring else [frame for frame in frames if frame in self.stored[shot]]
         with ThreadPoolExecutor(32) as pool:
             good = [f for f, ok in zip(reusable, pool.map(lambda f: self._fetch(shot, f), reusable)) if ok]
         self.reused += len(good)
@@ -164,15 +166,19 @@ class Coordinator:
 
     def _loaded(self, worker: str, shot: str, report: dict) -> None:
         info = report["info"]
-        self.workers[worker].update(device=info["device"], load_seconds=round(report["seconds"], 2))
+        load_seconds = round(report["seconds"], 2)
+        self.workers[worker].update(device=info.pop("device"), load_seconds=load_seconds)
         self.dispatcher.loaded(worker, shot, report["seconds"])
-        first_time = shot in self.dispatcher.unknown
-        if first_time or shot not in self.info:
+        self._learn(shot, info)
+
+    def _learn(self, shot: str, info: dict) -> None:
+        """The scene was opened for the first time: keep what it says, for this run and the next ones."""
+        if shot not in self.info:
+            self.log(f"{shot}: {info}")
             self.info[shot] = info
             description = {**self.shots[shot], "info": info}
             self._write_json(self.project / "shots" / self.shots[shot]["key"] / "shot.json", description)
-        if first_time:
-            self.log(f"{shot}: {info}")
+        if shot in self.dispatcher.unknown:
             self.set_range(shot, info["frames"])
 
     def _rendered(self, worker: str, shot: str, frame: int, timing: dict) -> None:
@@ -227,6 +233,8 @@ class Coordinator:
         if solo and not (self.dispatcher.finished and not self.dispatcher.hold):
             command = [sys.executable, "-m", "hf_blender.remote.worker", f"http://localhost:{PORT}"]
             subprocess.Popen([*command, str(self.project), self.job["run"]])
+        if self.options["check_scenes"]:
+            self._check_scenes()
         finishing = threading.Thread(target=self._finish, daemon=True)
         finishing.start()
         self.write_state()
@@ -250,6 +258,30 @@ class Coordinator:
         self.write_state()
         self.log(f"{self.status}. {self.error or json.dumps(self.result)}")
         return 1 if self.error else 0
+
+    def _check_scenes(self) -> None:
+        """Open every new scene here, on a cheap CPU: the launcher starts the GPUs only once `checked` is true."""
+        self.stage = "checking scenes"
+        self.write_state()
+        blender = Blender(gpu=None)
+        for name, shot in self.shots.items():
+            if name in self.info:
+                continue
+            folder = self.project / "shots" / shot["key"] / "src"
+            try:
+                answer = blender.ask(cmd="load", shot=shot, folder=str(folder), allow_cpu=True)
+            except BlenderDied as error:
+                answer = {"ok": False, "error": f"{error}\n{blender.tail(15)}"}
+            with self.changed:
+                if not answer["ok"]:
+                    self.log(answer["error"])
+                    self.dispatcher.fail(f"{name} cannot be rendered:\n{answer['error']}")
+                    break
+                answer["info"].pop("device")
+                self._learn(name, answer["info"])
+        blender.kill()
+        self.checked, self.stage = True, "waiting for workers"
+        self.dispatcher.started = self.dispatcher.clock()
 
     def _finish(self) -> None:
         """Run the finish function, then copy what it made. Any error ends the run with a readable reason."""
@@ -292,15 +324,14 @@ class Coordinator:
 
     def spend(self) -> float:
         """Dollars so far, from the prices given by the launcher. The Jobs API has the final word."""
-        now, prices, granularity = time.time(), self.options["prices"], self.options["billing_seconds"]
+        now, prices = time.time(), self.options["prices"]
         jobs = {os.environ.get("JOB_ID", ""): (self.options["coordinator_flavor"], self.started, now)}
         for worker in self.workers.values():
             jobs.setdefault(worker["job"], (worker["flavor"], worker["joined"], worker.get("ended", now)))
-        total = 0.0
-        for flavor, start, end in jobs.values():
-            seconds = end - start + JOB_START_SECONDS
-            total += prices.get(flavor, 0) * -(-seconds // granularity) * granularity / 60
-        return total
+        return sum(
+            prices.get(flavor, 0) * billed_minutes(start - JOB_START_SECONDS, end + TAIL_SECONDS)
+            for flavor, start, end in jobs.values()
+        )
 
     def _check_spend(self) -> None:
         cap = self.options["max_usd"]
@@ -328,6 +359,7 @@ class Coordinator:
                 "status": self.status,
                 "stage": self.stage,
                 "error": self.error or self.dispatcher.error,
+                "checked": self.checked,
                 "frames": {
                     "done": sum(map(len, done.values())),
                     "total": sum(map(len, self.wanted.values())),

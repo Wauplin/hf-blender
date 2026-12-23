@@ -1,0 +1,123 @@
+"""The bucket: list, upload, download. A thin layer over huggingface_hub so that nothing else knows about its API."""
+
+import json
+import os
+import tempfile
+import warnings
+from functools import cached_property
+from pathlib import Path
+
+from huggingface_hub import HfApi
+from huggingface_hub.errors import HfHubHTTPError
+from huggingface_hub.utils import disable_progress_bars
+
+from .layout import DEFAULT_BUCKET_NAME, parse_frame_name, run_dir, shot_dir
+from .spec import UserError
+
+disable_progress_bars()
+
+
+class Store:
+    """One bucket. `HF_BLENDER_BUCKET=owner/name` overrides the default `<you>/blender-projects`."""
+
+    def __init__(self, api: HfApi | None = None, bucket: str | None = None):
+        self.api = api or HfApi(library_name="hf-blender")
+        self._bucket = bucket or os.environ.get("HF_BLENDER_BUCKET")
+
+    @cached_property
+    def user(self) -> str:
+        try:
+            return self.api.whoami()["name"]
+        except Exception as error:
+            raise UserError(f"Not logged in to Hugging Face ({error}). Run: hf auth login") from None
+
+    @cached_property
+    def bucket(self) -> str:
+        return self._bucket or f"{self.user}/{DEFAULT_BUCKET_NAME}"
+
+    def url(self, path: str = "") -> str:
+        return f"hf://buckets/{self.bucket}/{path}"
+
+    def create(self) -> None:
+        self.api.create_bucket(self.bucket, private=True, exist_ok=True, description="hf-blender projects")
+
+    def files(self, prefix: str = "") -> dict[str, int]:
+        """`{path: size}` of every file under a folder. Empty when the folder does not exist."""
+        try:
+            tree = self.api.list_bucket_tree(self.bucket, prefix or None, recursive=True)
+            return {item.path: item.size for item in tree if hasattr(item, "size")}
+        except HfHubHTTPError as error:
+            if error.response is not None and error.response.status_code == 404:
+                if prefix and "bucket" not in str(error).lower():
+                    return {}
+                self._check_bucket()
+                return {}
+            raise
+
+    def folders(self, prefix: str = "") -> list[str]:
+        """Names of the direct subfolders."""
+        base = f"{prefix.rstrip('/')}/" if prefix else ""
+        try:
+            tree = list(self.api.list_bucket_tree(self.bucket, base or None, recursive=False))
+        except HfHubHTTPError as error:
+            if error.response is not None and error.response.status_code == 404:
+                self._check_bucket()
+                return []
+            raise
+        return sorted(item.path.rstrip("/").rsplit("/", 1)[-1] for item in tree if not hasattr(item, "size"))
+
+    def _check_bucket(self) -> None:
+        try:
+            self.api.bucket_info(self.bucket)
+        except HfHubHTTPError:
+            raise UserError(f"Bucket {self.bucket} does not exist or is not yours. Run: hf blender init") from None
+
+    def upload(self, files: dict[str, str | Path | bytes]) -> None:
+        """`{path in the bucket: local file or bytes}`."""
+        if files:
+            self.api.batch_bucket_files(self.bucket, add=[(source, target) for target, source in files.items()])
+
+    def write_json(self, path: str, data: dict) -> None:
+        self.upload({path: json.dumps(data, indent=1).encode()})
+
+    def read(self, path: str) -> bytes | None:
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder, "file")
+            with warnings.catch_warnings(action="ignore"):  # a missing file is a normal answer here
+                self.api.download_bucket_files(self.bucket, [(path, target)])
+            return target.read_bytes() if target.exists() else None
+
+    def read_json(self, path: str) -> dict | None:
+        """None when the file does not exist (or is being rewritten)."""
+        content = self.read(path)
+        try:
+            return json.loads(content) if content else None
+        except ValueError:
+            return None
+
+    def download(self, folder: str, target: Path) -> list[Path]:
+        """Everything under a bucket folder, into a local folder."""
+        files = {path: target / path[len(folder) :].lstrip("/") for path in self.files(folder)}
+        for local in files.values():
+            local.parent.mkdir(parents=True, exist_ok=True)
+        if files:
+            self.api.download_bucket_files(self.bucket, list(files.items()))
+        return sorted(files.values())
+
+    # ---- project-aware shortcuts
+
+    def frames(self, project: str, key: str, files: dict[str, int] | None = None) -> set[int]:
+        """Frames already rendered for a shot key."""
+        prefix = f"{shot_dir(project, key)}/frames/"
+        paths = files if files is not None else self.files(prefix)
+        numbers = (parse_frame_name(path) for path, size in paths.items() if path.startswith(prefix) and size)
+        return {number for number in numbers if number is not None}
+
+    def runs(self, project: str) -> list[str]:
+        return self.folders(f"{project}/runs")
+
+    def projects(self) -> list[str]:
+        return [name for name in self.folders() if not name.startswith(("_", "."))]
+
+    def run_file(self, project: str, run: str, name: str) -> dict | None:
+        return self.read_json(f"{run_dir(project, run)}/{name}")

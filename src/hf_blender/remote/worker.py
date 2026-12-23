@@ -84,6 +84,7 @@ class Blender:
         host = Path(__file__).with_name("blender_host.py")
         self.process = subprocess.Popen(
             ["blender", "-b", "--factory-startup", "--enable-autoexec", "-noaudio", "--python-use-system-env"]
+            + ["--gpu-backend", "vulkan"]  # EEVEE without a display
             + ["--python", str(host), "--", str(commands_read), str(answers_write)],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
@@ -200,9 +201,7 @@ class Worker:
         copied = time.monotonic() - started
         self.loaded = None
         try:
-            answer = self.blender.ask(
-                cmd="load", shot=shot, folder=str(folder), allow_cpu=self.options["allow_cpu"]
-            )
+            answer = self.blender.ask(cmd="load", shot=shot, folder=str(folder), allow_cpu=self.options["allow_cpu"])
         except BlenderDied as error:
             answer = {"ok": False, "kind": "scene", "error": str(error)}
         if not answer["ok"]:
@@ -223,10 +222,8 @@ class Worker:
         path = self.work / f"{name}-{frame}.{shot['settings'].get('format', 'png')}"
         first = name not in self.warm
         try:
-            answer = self.blender.ask(cmd="render", frame=frame, path=str(path))
-            if first and answer["ok"] and self.options["repeat_first"]:
-                warm_up, answer = answer, self.blender.ask(cmd="render", frame=frame, path=str(path))
-                answer["first_seconds"] = warm_up["seconds"]
+            extra = self.explore(frame, path) if first and self.options["on_request"] else {}
+            answer = {**self.blender.ask(cmd="render", frame=frame, path=str(path)), **extra}
         except BlenderDied as error:
             answer = {"ok": False, "kind": "render", "error": str(error)}
             self.loaded = None
@@ -240,10 +237,18 @@ class Worker:
         self.warm.add(name)
         log(f"{name} frame {frame}: {answer['seconds']:.2f}s")
         timing = {"seconds": answer["seconds"], "first": int(first), "vram_mb": self.vram_mb}
-        if "first_seconds" in answer:
-            timing["first_seconds"] = answer["first_seconds"]
+        timing |= {key: value for key, value in answer.items() if key.endswith("_seconds")}
         self.coordinator.post("rendered", timing, shot=name, frame=frame)
         self.uploader.send(path, shot=name, frame=frame)
+
+    def explore(self, frame: int, path: Path) -> dict:
+        """Probes only: render the first frame three more times, to tell warm-up from steady speed and to see what half
+        of the resolution or half of the samples would save. Failures show up in the real render that follows."""
+        times = {}
+        for key, change in (("first", {}), ("half_size", {"scale": 0.5}), ("half_samples", {"samples": 0.5})):
+            answer = self.blender.ask(cmd="render", frame=frame, path=str(path), **change)
+            times[f"{key}_seconds"] = answer.get("seconds")
+        return times
 
     def report(self, what: str, shot: str, frame: int | None, answer: dict) -> None:
         data = {"kind": answer["kind"], "error": answer["error"], "log": self.blender.tail()}

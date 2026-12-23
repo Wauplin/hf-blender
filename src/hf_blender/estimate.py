@@ -1,0 +1,272 @@
+"""Know the price and the duration before paying: probe a few frames, then plan every fleet.
+
+A probe is a one-GPU run at the final settings, so its frames are kept and reused by the render. Its measurements are
+stored with the shot (`probe.json`): they are found again as long as the scene and settings do not change.
+"""
+
+import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field, replace
+
+from . import hardware
+from .layout import shot_dir
+from .planner import Option, Plan, ShotWork, duration, evaluate, make_plan
+from .render import Run, ShotFiles, inspect_shots, render
+from .spec import Finish, RenderJob, UserError
+from .store import Store
+
+DEFAULT_FLAVORS = ("l4x1", "a10g-small", "t4-small")  # the first one available
+
+
+@dataclass
+class Goal:
+    deadline: float | None = None  # seconds, met at p90
+    budget: float | None = None  # dollars, met at p90
+    time_value: float | None = None  # dollars per minute of waiting
+    max_workers: int = 50
+
+
+@dataclass
+class Estimate:
+    plan: Plan
+    work: list[ShotWork]
+    source: str  # where the numbers come from, in words
+    probes: list[Run] = field(default_factory=list)
+    details: dict = field(default_factory=dict)  # probe.json of each shot
+
+    @property
+    def quote(self) -> str:
+        """One sentence that can be repeated as is."""
+        choice, frames = self.plan.choice, sum(shot.frames for shot in self.work)
+        tag = "measured on this GPU type, extrapolated to all frames" if choice.measured else "extrapolated"
+        return (
+            f"Rendering {frames} frames should take about {duration(choice.time_p50)} and cost about "
+            f"${choice.cost_p50:.2f} (90% chance under {duration(choice.time_p90)} and ${choice.cost_p90:.2f}) "
+            f"on {choice.text} ({tag}; {self.source})."
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "quote": self.quote,
+            "measured": self.plan.choice.measured,
+            "source": self.source,
+            "probe_cost_usd": round(sum((run.meta["actual"] or {}).get("cost_usd", 0) for run in self.probes), 4),
+            "probe_runs": [run.id for run in self.probes],
+            **self.plan.to_dict(),
+            "work": [asdict(shot) for shot in self.work],
+            "probes": self.details,
+        }
+
+
+def estimate(
+    job: RenderJob,
+    goal: Goal | None = None,
+    *,
+    flavors: list[str] | None = None,
+    samples: int = 5,
+    quick: bool = False,
+    store: Store | None = None,
+    on_progress: Callable[[str], None] = lambda message: None,
+) -> Estimate:
+    """Probe what was not measured yet, then plan. `flavors`: where to probe (one job each, in parallel)."""
+    job.validate()
+    store, goal = store or Store(), goal or Goal()
+    shots = inspect_shots(job, store)
+    if quick:
+        return plan_from(shots, job, goal, store, quick=True)
+    flavors = flavors or [_known_flavor(shots) or default_flavor(store)]
+    missing = {f: [s for s in shots if f not in (s.probe or {}).get("flavors", {})] for f in flavors}
+    todo = {flavor: left for flavor, left in missing.items() if left}
+    with ThreadPoolExecutor(max(1, len(todo))) as pool:
+        probes = list(pool.map(lambda item: probe(job, item[1], item[0], samples, store, on_progress), todo.items()))
+    for flavor, run in zip(todo, probes):
+        _save_probe(run, flavor, todo[flavor], store)
+    result = plan_from(inspect_shots(job, store) if probes else shots, job, goal, store)
+    result.probes = probes
+    for run in probes:
+        run.meta["estimate_result"] = result.to_dict()
+        run.save()
+    return result
+
+
+def probe(job: RenderJob, shots: list[ShotFiles], flavor: str, samples: int, store: Store, on_progress) -> Run:
+    """One run on one GPU that measures the shots."""
+    names = {shot.remote["name"] for shot in shots}
+    if samples < 2:
+        raise UserError("--samples must be at least 2 (5 is a good default).")
+    probe_job = replace(
+        job,
+        shots=[shot for shot in job.shots if shot.name in names],
+        fleet=[(flavor, 1)],
+        finish=Finish("hf_blender.remote.probe:measure", {"samples": samples}),
+        kind="estimate",
+        slug=f"estimate-{flavor}",
+        on_request=True,
+        files={},
+    )
+    return render(probe_job, store=store, on_progress=lambda message: on_progress(f"probe on {flavor}: {message}"))
+
+
+def _save_probe(run: Run, flavor: str, shots: list[ShotFiles], store: Store) -> None:
+    """Add the measurements of one flavor to the probe.json of each shot."""
+    measured = run.meta["actual"]["result"]["shots"]
+    state = run.state()
+    worker = state["workers"][0]
+    for shot in shots:
+        path = f"{shot.folder}/probe.json"
+        known = store.read_json(path) or {"flavors": {}}
+        known["flavors"][flavor] = {
+            **measured[shot.remote["name"]],
+            "load": worker["load_seconds"],
+            "device": worker["device"],
+            "date": time.strftime("%Y-%m-%d"),
+            "run": run.id,
+        }
+        store.write_json(path, known)
+
+
+def _known_flavor(shots: list[ShotFiles]) -> str | None:
+    """A flavor on which every shot was already probed."""
+    common = set.intersection(*(set((shot.probe or {}).get("flavors", {})) for shot in shots))
+    return min(common) if common else None
+
+
+def default_flavor(store: Store) -> str:
+    available = {h.name: h.availability for h in store.api.list_jobs_hardware()}
+    return next((f for f in DEFAULT_FLAVORS if available.get(f) == "available"), DEFAULT_FLAVORS[0])
+
+
+# ---- from measurements to a plan
+
+
+def plan_from(
+    shots: list[ShotFiles], job: RenderJob, goal: Goal, store: Store, quick: bool = False, only: str | None = None
+) -> Estimate:
+    """Plan from the probes in the bucket (or rules of thumb with `quick`). `only`: consider a single flavor."""
+    work = [_quick_work(shot) if quick else _probed_work(shot) for shot in shots]
+    work = [shot for shot in work if shot.frames]
+    if not work:
+        raise UserError("Every frame is already rendered: hf blender render only has to make the video, almost free.")
+    flavors = list(hardware.flavors(store.api).values())
+    if only:
+        flavors = [flavor for flavor in flavors if flavor.name == only]
+        if not flavors:
+            raise UserError(f"No speed data for {only}: give --workers yourself. Known: hf blender hardware")
+    options = {"time_value": goal.time_value} if goal.time_value is not None else {}
+    plan = make_plan(work, flavors, goal.max_workers, goal.deadline, goal.budget, **options)
+    if quick:
+        plan.notes.insert(0, "ROUGH: rules of thumb, nothing was measured; can be wrong by 3 times or more.")
+        return Estimate(plan, work, "a rule of thumb, nothing was measured")
+    probed = sorted({flavor for shot in shots for flavor in shot.probe["flavors"]})
+    count = sum(len(next(iter(shot.probe["flavors"].values()))["frames"]) for shot in shots)
+    details = {shot.remote["name"]: shot.probe["flavors"] for shot in shots}
+    return Estimate(plan, work, f"from {count} frames measured on {', '.join(probed)}", details=details)
+
+
+def _probed_work(shot: ShotFiles) -> ShotWork:
+    if not shot.probe:
+        raise UserError(f"{shot.remote['name']} was never measured with these settings. Run: hf blender estimate ...")
+    flavors, info = shot.probe["flavors"], shot.info
+    main = flavors[next(iter(flavors))]
+    return ShotWork(
+        name=shot.remote["name"],
+        frames=len(shot.missing),
+        engine="cycles" if info["engine"] == "CYCLES" else "eevee",
+        megapixels=info["width"] * info["height"] / 1e6,
+        seconds={flavor: data["mean_seconds"] for flavor, data in flavors.items()},
+        load=main["load"],
+        first=main["first_overhead"],
+        error=main["error"],
+        vram_gb=main["vram_mb"] / 1024,
+    )
+
+
+def _quick_work(shot: ShotFiles) -> ShotWork:
+    """Seconds per frame from pixels and samples alone."""
+    rule = hardware.data()["quick"]
+    settings = {"engine": "cycles", "width": 1920, "height": 1080, "samples": 128}
+    settings |= {**shot.remote["defaults"], **shot.remote["settings"]}
+    if shot.info:
+        cycles = shot.info["engine"] == "CYCLES"
+        settings |= {k: shot.info[k] for k in ("width", "height", "samples")} | {
+            "engine": "cycles" if cycles else "eevee"
+        }
+    if shot.missing is None:
+        raise UserError("--quick cannot know how many frames the scene has: give --frames, for example 1-240.")
+    megapixels = settings["width"] * settings["height"] / 1e6 * (settings.get("scale", 100) / 100) ** 2
+    if settings["engine"] == "cycles":
+        seconds = 0.3 + megapixels * settings["samples"] / rule["cycles_megasamples_per_second"]
+    else:
+        seconds = 0.2 + rule["eevee_seconds_per_frame_1080p"] * megapixels / 2.07
+    return ShotWork(
+        name=shot.remote["name"],
+        frames=len(shot.missing),
+        engine=settings["engine"],
+        megapixels=megapixels,
+        seconds={hardware.data()["reference"]: seconds},
+        load=rule["load"],
+        first=rule["first"],
+        error=rule["spread"],
+        measured=False,
+    )
+
+
+# ---- for `render`
+
+
+def choose_fleet(
+    job: RenderJob, shots: list[ShotFiles], store: Store, goal: Goal, flavor: str | None = None
+) -> tuple[list[tuple[str, int]], Option | None, str]:
+    """The fleet of a render without explicit one, or the expected result of an explicit one.
+
+    Returns (fleet, estimate or None, sentence for humans).
+    """
+    if any(shot.missing == [] for shot in shots) and not any(shot.missing for shot in shots):
+        return job.fleet or [(flavor or default_flavor(store), 1)], None, "Every frame is already rendered."
+    probed = all(shot.probe and shot.info for shot in shots)
+    if job.fleet:
+        if not probed:
+            return job.fleet, None, "No estimate for this scene and settings."
+        known = hardware.flavors(store.api)
+        if any(name not in known for name, _ in job.fleet):
+            return job.fleet, None, "No speed data for this GPU type: no estimate."
+        work = [work for shot in shots if (work := _probed_work(shot)).frames]
+        option = evaluate(work, [(known[name], count) for name, count in job.fleet])
+        return job.fleet, option, _expected(option)
+    if probed:
+        result = plan_from(shots, job, goal, store, only=flavor)
+        choice = result.plan.choice
+        return choice.fleet, choice, f"{_expected(choice)} {result.plan.why}"
+    if goal.deadline is not None or goal.budget is not None:
+        raise UserError("--deadline and --budget need measurements. Run first: hf blender estimate (same arguments)")
+    fleet = [(flavor or default_flavor(store), 4)]
+    return fleet, None, "No estimate for this scene and settings: using 4 workers. hf blender estimate chooses better."
+
+
+def _expected(option: Option) -> str:
+    return (
+        f"Expected with {option.text}: {duration(option.time_p50)}, ${option.cost_p50:.3f} "
+        f"(p90 {duration(option.time_p90)}, ${option.cost_p90:.3f})."
+    )
+
+
+def check_cap(
+    job: RenderJob, shots: list[ShotFiles], store: Store, max_usd: float, option: Option | None, force: bool
+) -> None:
+    """Refuse a run that will probably cost more than its cap, or whose price is unknown since the scene changed."""
+    if option and option.cost_p90 > max_usd:
+        raise UserError(
+            f"Not launched: {option.text} may cost ${option.cost_p90:.3f} (p90), above --max-usd {max_usd:.2f}. "
+            "Use fewer workers, --budget, or lower settings (samples, size)."
+        )
+    if option or force:
+        return
+    folders = store.folders(f"{job.project}/shots")
+    for shot in shots:
+        before = [f for f in folders if f.rsplit("-", 1)[0] == shot.remote["name"] and f != shot.remote["key"]]
+        if not shot.probe and any(store.read_json(f"{shot_dir(job.project, f)}/probe.json") for f in before):
+            raise UserError(
+                f"Not launched: {shot.remote['name']} or its settings changed since its estimate. Run hf blender "
+                "estimate again (same arguments), or --force to rely on the live cap alone."
+            )
