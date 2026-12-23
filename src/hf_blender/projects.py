@@ -8,10 +8,10 @@ from .store import Store
 NOTES = "## Notes"
 
 
-def list_runs(store: Store, project: str) -> list[dict]:
-    """The run.json of every run, oldest first."""
-    with ThreadPoolExecutor(8) as pool:
-        metas = pool.map(lambda run: store.run_file(project, run, "run.json"), store.runs(project))
+def list_runs(store: Store, project: str, last: int = 200) -> list[dict]:
+    """The run.json of the last runs, oldest first."""
+    with ThreadPoolExecutor(16) as pool:
+        metas = pool.map(lambda run: store.run_file(project, run, "run.json"), store.runs(project)[-last:])
         return [meta for meta in metas if meta]
 
 
@@ -21,10 +21,10 @@ def update_project_page(store: Store, project: str, description: str = "") -> No
     title, _, rest = page.partition("\n")
     intro = description or rest.partition("\n## ")[0].strip() or "A Blender video made with hf-blender."
     notes = page[page.index(NOTES) :] if NOTES in page else f"{NOTES}\nKept when this page is rewritten.\n"
-    runs = list_runs(store, project)
+    runs = list_runs(store, project, last=30)
     lines = [title or f"# {project}", "", intro, "", "## Runs", ""]
     lines += ["| run | kind | status | frames | time | cost |", "|---|---|---|---|---|---|"]
-    for meta in reversed(runs[-30:]):
+    for meta in reversed(runs):
         actual = meta.get("actual") or {}
         time_s, cost = actual.get("time_s"), actual.get("cost_usd")
         cells = [meta["run"], meta["kind"], actual.get("status", "running or not checked")]

@@ -173,7 +173,7 @@ class Dispatcher:
                 if now - self.started > self.start_timeout:
                     missing = self.expected_workers - len(self.workers)
                     self.fail(f"{missing} of {self.expected_workers} workers never started and none is left.")
-            elif now - self.last_alive > 15:
+            elif now - self.last_alive > 3:
                 notes = "; ".join(sorted({w.note for w in self.workers.values() if w.note}))
                 self.fail(f"All workers ended before the last frame. {notes}".strip())
 

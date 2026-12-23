@@ -228,11 +228,14 @@ def file_hash(path: Path) -> str:
 
 
 def parse_duration(text: str) -> float:
-    """`90s`, `5m`, `1h` (a bare number is minutes) -> seconds."""
-    match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(s|m|h)?", text.strip())
-    if not match:
-        raise UserError(f"{text!r} is not a duration: use 90s, 5m or 1h.")
-    return float(match[1]) * {"s": 1, "m": 60, "h": 3600, None: 60}[match[2]]
+    """`90s`, `5m`, `1h`, `1m30s` -> seconds. A bare number is minutes."""
+    match = re.fullmatch(r"(?:(\d+)h)?(?:([\d.]+)m?)?(?:(\d+)s)?", text.strip())
+    if re.fullmatch(r"\d+s", text.strip()):
+        return float(text.strip()[:-1])
+    if not match or not any(match.groups()):
+        raise UserError(f"{text!r} is not a duration: use 90s, 5m, 1m30s or 1h.")
+    hours, minutes, seconds = (float(group or 0) for group in match.groups())
+    return hours * 3600 + minutes * 60 + seconds
 
 
 def parse_frames(text: str) -> tuple[int, int]:

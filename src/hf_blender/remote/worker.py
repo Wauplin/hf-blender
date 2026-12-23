@@ -116,7 +116,7 @@ class Blender:
 
     def _keep_output(self, stream) -> None:
         for line in stream:
-            if not re.match(r"\s*$|Fra:\d+|.*\| (Rendering|Sample|Synchronizing|Updating)", line):
+            if not re.match(r"\s*$|Fra:\d+|.*\| (Rendering|Sample|Synchronizing|Updating)|.*\| Saved: ", line):
                 self.log.append(line.rstrip())
                 if line.startswith("Fatal Python error"):
                     # Blender crashed, but the process can take minutes to end (core dump of a GPU program)

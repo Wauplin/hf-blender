@@ -4,7 +4,7 @@ import pytest
 
 from hf_blender.layout import frame_name, new_run_id, parse_frame_name, slugify
 from hf_blender.render import trim_fleet
-from hf_blender.spec import RenderJob, Settings, Shot, UserError, parse_fleet, parse_frames
+from hf_blender.spec import RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames
 
 SCENE = "def build(ctx):\n    pass\n"
 
@@ -74,6 +74,14 @@ def test_parsing():
     for bad in (("l4x1:6", 4), ("l4x1:x", None)):
         with pytest.raises(UserError):
             parse_fleet(*bad)
+
+
+def test_durations():
+    texts = {"90s": 90, "5m": 300, "1m30s": 90, "1h": 3600, "2": 120, "1h05m": 3900, "0.5m": 30}
+    assert {text: parse_duration(text) for text in texts} == texts
+    for bad in ("", "soon", "5x"):
+        with pytest.raises(UserError):
+            parse_duration(bad)
 
 
 def test_trim_fleet():

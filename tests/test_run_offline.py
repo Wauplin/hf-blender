@@ -92,6 +92,16 @@ def test_broken_scene_fails_at_once(run, check):
     assert bool(state["workers"]) != check  # the check comes before any worker
 
 
+def test_no_silent_cpu(run):
+    state, _ = run(frames=[1, 6], no_gpu=True)
+    assert state["status"] == "failed" and "no OPTIX or CUDA device" in state["error"]
+
+
+def test_spending_cap_stops_the_run(run):
+    state, _ = run(frames=[1, 600], delay=0.1, options={"max_usd": 0.5, "prices": {"local": 1.0}})
+    assert state["status"] == "failed" and "cap of $0.50" in state["error"]
+
+
 def test_finish_error_is_reported(run):
     state, _ = run(frames=[1, 3], finish="hf_blender.remote.finish:nope")
     assert "rendered frames are safe" in state["error"] and "nope" in state["error"]
