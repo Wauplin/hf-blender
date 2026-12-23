@@ -58,7 +58,7 @@ Peak jobs really running at once **[M]** (GPU fleets of the same size ran togeth
   `available` for a10g-small and `low` for l4x1 and l40sx1: treat it as a hint, never as a count.
 - Jobs beyond capacity wait, then start as others end. With `--scheduling-timeout` they end as `ERROR`, "no ... machine became available within N s", unbilled.
 - So: pass `--scheduling-timeout` (2-5 min), start with the first worker, never wait for the full fleet, and mix flavors for more than about 5 GPUs.
-  A late worker still costs a minute: the coordinator should cancel the need for it by ending the run, and the launcher should cancel queued jobs.
+  A worker that starts after the end of the run still costs a minute: only the scheduling timeout (or `hf blender stop`) prevents it.
 
 ## Jobs: lifecycle
 
@@ -77,7 +77,7 @@ Peak jobs really running at once **[M]** (GPU fleets of the same size ran togeth
 
 ## Network groups
 
-- Round trip 3-9 ms (p50 per client). HTTP with Python's `http.server` **[M]**: one client 350-610 MB/s with 5 and 30 MB bodies;
+- Round trip mostly 3-9 ms (p50 per client, one at 29 ms). HTTP with Python's `http.server` **[M]**: one client 350-610 MB/s with 5 and 30 MB bodies;
   8 clients at once 160-620 MB/s each. A 30 MB PNG takes 0.05-0.2 s: the network is never the limit.
 - A cpu-upgrade coordinator with one worker of each of t4-small, l4x1, a10g-small, l40sx1, rtx-pro-6000 works in one group. rtx-pro-6000 is farther (26 ms, 150-250 MB/s).
 - **DNS is cached 30 s** **[M]**. All jobs created at once: 99 clients needed 24-30 s to resolve the coordinator.
