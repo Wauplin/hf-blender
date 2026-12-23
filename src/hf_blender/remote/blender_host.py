@@ -185,9 +185,13 @@ def check_scene(scene, shot: dict) -> None:
 def missing_files() -> list[str]:
     """External files that the scene uses and that do not exist. Paths relative to the .blend start with //."""
     unused = {bpy.path.abspath(image.filepath) for image in bpy.data.images if not image.users}
+    for modifier in (m for o in bpy.data.objects for m in o.modifiers if m.type == "OCEAN" and not m.is_cached):
+        unused.add(bpy.path.abspath(modifier.filepath))  # where it would be baked, never read otherwise
     missing = []
     for path in sorted(set(bpy.utils.blend_paths(absolute=True, packed=False, local=False))):
         if not path or path.startswith("<") or path in unused:
+            continue
+        if "/datafiles/fonts/" in path.replace("\\", "/"):  # Blender's own font, saved as a path into its installation
             continue
         pattern = re.sub(r"<UDIM>|<UVTILE>|#+", "*", os.path.basename(path))
         folder = Path(os.path.normpath(os.path.dirname(path)))
