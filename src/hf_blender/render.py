@@ -361,7 +361,10 @@ class Run:
 def progress_line(state: dict | None, meta: dict) -> str:
     """One line, for humans: stage, frames, workers, dollars."""
     if not state:
-        return "starting the coordinator"
+        flavors = " or ".join(flavor for flavor, _ in meta["fleet"])
+        waited = time.time() - meta["launched"]
+        hint = f": {duration(waited)} so far, free; another --flavor may come sooner" if waited > 45 else ""
+        return f"waiting for a machine ({flavors if len(meta['jobs']) == 1 else 'coordinator'}){hint}"
     frames, workers = state["frames"], state["workers"]
     parts = [state["stage"]]
     if frames["known"]:
@@ -388,7 +391,8 @@ def quote_actual(meta: dict, state: dict) -> str | None:
         fleet += f" ({asked} GPUs requested, the others came too late)"
     day = time.strftime("%Y-%m-%d", time.gmtime(meta["launched"]))
     reused = f" ({actual['frames_reused']} more reused)" if actual["frames_reused"] else ""
+    count = actual["frames_rendered"]
     return (
-        f"{actual['frames_rendered']} frames{size} rendered{reused} in {duration(actual['time_s'])} "
+        f"{count} frame{'s' * (count != 1)}{size} rendered{reused} in {duration(actual['time_s'])} "
         f"for ${actual['cost_usd']:.3f} on {fleet} (measured, {day})."
     )

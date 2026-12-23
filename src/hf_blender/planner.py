@@ -14,7 +14,7 @@ import math
 import random
 from dataclasses import asdict, dataclass, field
 from itertools import pairwise
-from statistics import mean
+from statistics import geometric_mean, mean
 
 from .billing import billed_minutes
 from .hardware import Flavor, data
@@ -203,9 +203,12 @@ def _seconds_on(shot: ShotWork, flavor: Flavor) -> tuple[float, float]:
     if flavor.name in shot.seconds:
         return shot.seconds[flavor.name], 0.03
     known = data()["flavors"]
-    source, seconds = next(iter(shot.seconds.items()))
-    ratio = known[source]["speed"][shot.engine] / flavor.speed[shot.engine]
-    return seconds * ratio, math.hypot(flavor.spread, 0 if source == data()["reference"] else known[source]["spread"])
+    guesses = [
+        seconds * known[source]["speed"][shot.engine] / flavor.speed[shot.engine]
+        for source, seconds in shot.seconds.items()
+    ]
+    spread = min(0 if source == data()["reference"] else known[source]["spread"] for source in shot.seconds)
+    return geometric_mean(guesses), math.hypot(flavor.spread, spread)
 
 
 def _lognormal(rng: random.Random, sigma: float) -> float:
@@ -241,9 +244,10 @@ def make_plan(
     notes = []
     if skipped := [f.name for f in flavors if f.vram_gb < need]:
         notes.append(f"Left out, less than the {need:.1f} GB of GPU memory that the scene uses: {', '.join(skipped)}.")
-    if any(f.source == "placeholder" for f in usable):
-        notes.append("Speeds between GPU types are placeholders, not measurements: probe a flavor before trusting it.")
     choice, goal, why = choose(options, deadline, budget, time_value)
+    if not choice.measured and any(f.source != "measured" for f in usable if f.name in dict(choice.fleet)):
+        names = ",".join(name for name, _ in choice.fleet)
+        notes.append(f"The speed of this choice on this scene is a rough guess. To measure it: --probe {names}")
     return Plan(options, choice, goal, why, notes)
 
 

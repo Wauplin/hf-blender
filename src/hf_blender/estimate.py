@@ -16,7 +16,7 @@ from .render import Run, ShotFiles, inspect_shots, render
 from .spec import Finish, RenderJob, UserError
 from .store import Store
 
-DEFAULT_FLAVORS = ("l4x1", "a10g-small", "t4-small")  # the first one available
+DEFAULT_FLAVORS = ("t4-small", "a10g-small", "l4x1")  # the first one available; T4: low price, good supply
 
 
 @dataclass
