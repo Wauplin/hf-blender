@@ -1,0 +1,2882 @@
+{
+ "date": "2026-12-23",
+ "scenes": "tests/scenes",
+ "runs": [
+  {
+   "project": "core-a20",
+   "run": "20261223-2244-orbit-4f7e",
+   "kind": "render",
+   "fleet": [
+    [
+     "a10g-small",
+     20
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "stopped",
+    "error": null,
+    "time_s": null,
+    "cost_usd": 0.1348,
+    "gpu_minutes": 1.14,
+    "frames_rendered": 0,
+    "frames_reused": 0,
+    "first_frame_s": null,
+    "last_frame_s": null,
+    "quote": null
+   },
+   "seconds_from_launch": {
+    "started": 8.0,
+    "updated": 119.7,
+    "first_worker": 111.3
+   },
+   "workers": [
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.96,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 111.3
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.97,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 111.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.96,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 112.8
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.94,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 112.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.98,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 113.1
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 3.05,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 113.2
+    },
+    {
+     "flavor": "a10g-small",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 116.2
+    }
+   ]
+  },
+  {
+   "project": "core-acc",
+   "run": "20261223-2257-estimate-rtx-pro-6000-e2c4",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 33.0,
+    "cost_usd": 0.0458,
+    "gpu_minutes": 0.35,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 27.3,
+    "last_frame_s": 32.4,
+    "quote": "5 frames at 1920x1080 rendered in 33s for $0.046 on 1 x rtx-pro-6000 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 18.6,
+    "updated": 33.4,
+    "first_worker": 19.4,
+    "first_frame": 27.3,
+    "last_frame": 32.4,
+    "finished": 33.0,
+    "ended": 33.0
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.45,
+     "vram_mb": 4723,
+     "frames": 5,
+     "joined": 19.4
+    }
+   ]
+  },
+  {
+   "project": "core-acc",
+   "run": "20261223-2257-estimate-t4-small-cf0d",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 82.0,
+    "cost_usd": 0.0133,
+    "gpu_minutes": 1.14,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 48.7,
+    "last_frame_s": 81.3,
+    "quote": "5 frames at 1920x1080 rendered in 1m22s for $0.013 on 1 x t4-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 20.5,
+    "updated": 82.4,
+    "first_worker": 21.2,
+    "first_frame": 48.7,
+    "last_frame": 81.3,
+    "finished": 82.0,
+    "ended": 82.0
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.4,
+     "vram_mb": 1662,
+     "frames": 5,
+     "joined": 21.2
+    }
+   ]
+  },
+  {
+   "project": "core-acc1",
+   "run": "20261223-2300-orbit-d57d",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     4
+    ]
+   ],
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      4
+     ]
+    ],
+    "time_p50": 106.1,
+    "time_p90": 116.5,
+    "cost_p50": 0.3667,
+    "cost_p90": 0.55,
+    "measured": true,
+    "pareto": true
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 109.4,
+    "cost_usd": 0.3682,
+    "gpu_minutes": 5.84,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 19.0,
+    "last_frame_s": 103.7,
+    "quote": "240 frames at 1920x1080 rendered in 1m49s for $0.368 on 4 x rtx-pro-6000 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 8.2,
+    "updated": 109.4,
+    "first_worker": 13.9,
+    "first_frame": 19.0,
+    "last_frame": 103.7,
+    "finished": 109.4,
+    "ended": 109.4
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.18,
+     "vram_mb": 4771,
+     "frames": 66,
+     "joined": 13.9
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.36,
+     "vram_mb": 4771,
+     "frames": 58,
+     "joined": 22.5
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.35,
+     "vram_mb": 4771,
+     "frames": 59,
+     "joined": 22.6
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.19,
+     "vram_mb": 4771,
+     "frames": 57,
+     "joined": 22.9
+    }
+   ]
+  },
+  {
+   "project": "core-acc2",
+   "run": "20261223-2302-orbit-7e17",
+   "kind": "render",
+   "fleet": [
+    [
+     "l40sx1",
+     4
+    ],
+    [
+     "rtx-pro-6000",
+     12
+    ]
+   ],
+   "estimate": {
+    "fleet": [
+     [
+      "l40sx1",
+      4
+     ],
+     [
+      "rtx-pro-6000",
+      12
+     ]
+    ],
+    "time_p50": 51.1,
+    "time_p90": 60.3,
+    "cost_p50": 0.7917,
+    "cost_p90": 1.2942,
+    "measured": false,
+    "pareto": true
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 57.8,
+    "cost_usd": 0.581,
+    "gpu_minutes": 7.27,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 24.1,
+    "last_frame_s": 53.2,
+    "quote": "240 frames at 1920x1080 rendered in 58s for $0.581 on 1 x l40sx1 + 12 x rtx-pro-6000 (16 GPUs requested, the others came too late) (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 13.6,
+    "updated": 57.8,
+    "first_worker": 18.8,
+    "first_frame": 24.1,
+    "last_frame": 53.2,
+    "finished": 57.8,
+    "ended": 57.8
+   },
+   "workers": [
+    {
+     "flavor": "l40sx1",
+     "device": "OPTIX NVIDIA L40S",
+     "load_seconds": 2.32,
+     "vram_mb": 3833,
+     "frames": 17,
+     "joined": 18.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.3,
+     "vram_mb": 4723,
+     "frames": 20,
+     "joined": 20.1
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.26,
+     "vram_mb": 4771,
+     "frames": 21,
+     "joined": 20.2
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.08,
+     "vram_mb": 4771,
+     "frames": 22,
+     "joined": 20.2
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.17,
+     "vram_mb": 4771,
+     "frames": 21,
+     "joined": 20.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.29,
+     "vram_mb": 4771,
+     "frames": 20,
+     "joined": 20.6
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.33,
+     "vram_mb": 4723,
+     "frames": 20,
+     "joined": 20.6
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.25,
+     "vram_mb": 4723,
+     "frames": 21,
+     "joined": 20.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.36,
+     "vram_mb": 4723,
+     "frames": 20,
+     "joined": 20.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.07,
+     "vram_mb": 4771,
+     "frames": 14,
+     "joined": 28.6
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.21,
+     "vram_mb": 4723,
+     "frames": 14,
+     "joined": 28.6
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.1,
+     "vram_mb": 4723,
+     "frames": 16,
+     "joined": 28.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.1,
+     "vram_mb": 4723,
+     "frames": 14,
+     "joined": 28.9
+    }
+   ]
+  },
+  {
+   "project": "core-acc3",
+   "run": "20261223-2300-orbit-f4a9",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     8
+    ]
+   ],
+   "estimate": {
+    "fleet": [
+     [
+      "t4-small",
+      8
+     ]
+    ],
+    "time_p50": 286.5,
+    "time_p90": 300.6,
+    "cost_p50": 0.2667,
+    "cost_p90": 0.32,
+    "measured": true,
+    "pareto": false
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 298.2,
+    "cost_usd": 0.283,
+    "gpu_minutes": 34.46,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 44.3,
+    "last_frame_s": 294.7,
+    "quote": "240 frames at 1920x1080 rendered in 4m58s for $0.283 on 8 x t4-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 15.6,
+    "updated": 298.2,
+    "first_worker": 31.2,
+    "first_frame": 44.3,
+    "last_frame": 294.7,
+    "finished": 298.2,
+    "ended": 298.2
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.99,
+     "vram_mb": 1662,
+     "frames": 31,
+     "joined": 31.2
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.43,
+     "vram_mb": 1662,
+     "frames": 30,
+     "joined": 31.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.57,
+     "vram_mb": 1662,
+     "frames": 30,
+     "joined": 31.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 3.01,
+     "vram_mb": 1662,
+     "frames": 30,
+     "joined": 32.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 3.63,
+     "vram_mb": 1662,
+     "frames": 31,
+     "joined": 33.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 3.72,
+     "vram_mb": 1662,
+     "frames": 29,
+     "joined": 33.1
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.95,
+     "vram_mb": 1662,
+     "frames": 30,
+     "joined": 33.2
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.57,
+     "vram_mb": 1662,
+     "frames": 29,
+     "joined": 37.9
+    }
+   ]
+  },
+  {
+   "project": "core-acc4",
+   "run": "20261223-2300-orbit-3404",
+   "kind": "render",
+   "fleet": [
+    [
+     "a10g-small",
+     4
+    ],
+    [
+     "t4-small",
+     6
+    ]
+   ],
+   "estimate": {
+    "fleet": [
+     [
+      "a10g-small",
+      4
+     ],
+     [
+      "t4-small",
+      6
+     ]
+    ],
+    "time_p50": 188.3,
+    "time_p90": 233.3,
+    "cost_p50": 0.4267,
+    "cost_p90": 0.5167,
+    "measured": false,
+    "pareto": false
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 172.6,
+    "cost_usd": 0.322,
+    "gpu_minutes": 24.82,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 28.2,
+    "last_frame_s": 168.5,
+    "quote": "240 frames at 1920x1080 rendered in 2m53s for $0.322 on 6 x t4-small + 4 x a10g-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 15.2,
+    "updated": 172.6,
+    "first_worker": 19.4,
+    "first_frame": 28.2,
+    "last_frame": 168.5,
+    "finished": 172.6,
+    "ended": 172.6
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.33,
+     "vram_mb": 1662,
+     "frames": 18,
+     "joined": 19.4
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.32,
+     "vram_mb": 2631,
+     "frames": 35,
+     "joined": 19.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.33,
+     "vram_mb": 1614,
+     "frames": 17,
+     "joined": 19.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.29,
+     "vram_mb": 2583,
+     "frames": 35,
+     "joined": 20.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.37,
+     "vram_mb": 1662,
+     "frames": 17,
+     "joined": 20.1
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.28,
+     "vram_mb": 2631,
+     "frames": 34,
+     "joined": 20.2
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.37,
+     "vram_mb": 1614,
+     "frames": 17,
+     "joined": 20.3
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.44,
+     "vram_mb": 1614,
+     "frames": 17,
+     "joined": 20.3
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.28,
+     "vram_mb": 2631,
+     "frames": 35,
+     "joined": 20.3
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 3.02,
+     "vram_mb": 1662,
+     "frames": 15,
+     "joined": 33.0
+    }
+   ]
+  },
+  {
+   "project": "core-acc5",
+   "run": "20261223-2300-orbit-cbce",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     3
+    ]
+   ],
+   "estimate": {
+    "fleet": [
+     [
+      "l4x1",
+      3
+     ]
+    ],
+    "time_p50": 502.0,
+    "time_p90": 857.3,
+    "cost_p50": 0.36,
+    "cost_p90": 0.56,
+    "measured": false,
+    "pareto": false
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 328.8,
+    "cost_usd": 0.243,
+    "gpu_minutes": 15.23,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 27.5,
+    "last_frame_s": 325.4,
+    "quote": "240 frames at 1920x1080 rendered in 5m29s for $0.243 on 3 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 14.4,
+    "updated": 328.8,
+    "first_worker": 19.5,
+    "first_frame": 27.5,
+    "last_frame": 325.4,
+    "finished": 328.8,
+    "ended": 328.8
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.83,
+     "vram_mb": 2215,
+     "frames": 82,
+     "joined": 19.5
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.86,
+     "vram_mb": 2217,
+     "frames": 79,
+     "joined": 27.7
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.94,
+     "vram_mb": 2217,
+     "frames": 79,
+     "joined": 28.2
+    }
+   ]
+  },
+  {
+   "project": "core-acc6",
+   "run": "20261223-2308-orbit-2c6f",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     20
+    ]
+   ],
+   "estimate": {
+    "fleet": [
+     [
+      "t4-small",
+      20
+     ]
+    ],
+    "time_p50": 148.1,
+    "time_p90": 215.8,
+    "cost_p50": 0.3734,
+    "cost_p90": 0.4,
+    "measured": true,
+    "pareto": false
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 173.1,
+    "cost_usd": 0.3287,
+    "gpu_minutes": 35.73,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 26.0,
+    "last_frame_s": 169.4,
+    "quote": "240 frames at 1920x1080 rendered in 2m53s for $0.329 on 15 x t4-small (20 GPUs requested, the others came too late) (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 9.4,
+    "updated": 173.1,
+    "first_worker": 13.8,
+    "first_frame": 26.0,
+    "last_frame": 169.4,
+    "finished": 173.1,
+    "ended": 173.1
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.45,
+     "vram_mb": 1662,
+     "frames": 18,
+     "joined": 13.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.42,
+     "vram_mb": 1662,
+     "frames": 16,
+     "joined": 13.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.33,
+     "vram_mb": 1662,
+     "frames": 17,
+     "joined": 14.1
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.37,
+     "vram_mb": 1614,
+     "frames": 17,
+     "joined": 14.1
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.44,
+     "vram_mb": 1662,
+     "frames": 18,
+     "joined": 14.2
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.42,
+     "vram_mb": 1614,
+     "frames": 17,
+     "joined": 14.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.58,
+     "vram_mb": 1662,
+     "frames": 17,
+     "joined": 14.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.37,
+     "vram_mb": 1662,
+     "frames": 16,
+     "joined": 14.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.46,
+     "vram_mb": 1662,
+     "frames": 17,
+     "joined": 14.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.48,
+     "vram_mb": 1614,
+     "frames": 16,
+     "joined": 17.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.87,
+     "vram_mb": 1662,
+     "frames": 15,
+     "joined": 24.2
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.9,
+     "vram_mb": 1662,
+     "frames": 15,
+     "joined": 24.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.41,
+     "vram_mb": 1662,
+     "frames": 15,
+     "joined": 24.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.89,
+     "vram_mb": 1662,
+     "frames": 15,
+     "joined": 24.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.43,
+     "vram_mb": 1662,
+     "frames": 11,
+     "joined": 61.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 160.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 162.2
+    },
+    {
+     "flavor": "t4-small",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 162.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 162.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 163.2
+    }
+   ]
+  },
+  {
+   "project": "core-cap",
+   "run": "20261223-2301-orbit-326a",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     3
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "failed",
+    "error": "Stopped: the run reached its cap of $0.05. Finished frames are saved: launch it again with a higher --max-usd to render only the rest.",
+    "time_s": null,
+    "cost_usd": 0.0615,
+    "gpu_minutes": 5.21,
+    "frames_rendered": 33,
+    "frames_reused": 0,
+    "first_frame_s": 36.7,
+    "last_frame_s": 120.4,
+    "quote": null
+   },
+   "seconds_from_launch": {
+    "started": 13.6,
+    "updated": 125.5,
+    "first_worker": 24.4,
+    "first_frame": 36.7,
+    "last_frame": 120.4,
+    "ended": 121.4
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.43,
+     "vram_mb": 1662,
+     "frames": 11,
+     "joined": 24.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.49,
+     "vram_mb": 1662,
+     "frames": 11,
+     "joined": 24.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.49,
+     "vram_mb": 1662,
+     "frames": 11,
+     "joined": 25.1
+    }
+   ]
+  },
+  {
+   "project": "core-chaos",
+   "run": "20261223-2240-chaos-de69",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     3
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "stopped",
+    "error": null,
+    "time_s": null,
+    "cost_usd": 0.0415,
+    "gpu_minutes": 3.6,
+    "frames_rendered": 78,
+    "frames_reused": 0,
+    "first_frame_s": 31.0,
+    "last_frame_s": 74.1,
+    "quote": null
+   },
+   "seconds_from_launch": {
+    "started": 15.7,
+    "updated": 94.1,
+    "first_worker": 26.4,
+    "first_frame": 31.0,
+    "last_frame": 74.1
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 1.97,
+     "vram_mb": 1158,
+     "frames": 11,
+     "joined": 26.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.03,
+     "vram_mb": 1158,
+     "frames": 58,
+     "joined": 26.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 1.95,
+     "vram_mb": 1158,
+     "frames": 9,
+     "joined": 26.9
+    }
+   ]
+  },
+  {
+   "project": "core-chaos2",
+   "run": "20261223-2244-chaos-5900",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     3
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "failed",
+    "error": "Frame 30 of chaos failed 3 times. Last error: Took too long: Blender was restarted. Blender ended with code -9 during render.\n--- Blender log (error-chaos-30-6263ab.log)\n00:09.949  render           | Saved: '/tmp/hfb/6263ab/chaos-8.png'\n00:10.752  render           | Saved: '/tmp/hfb/6263ab/chaos-9.png'\n00:11.556  render           | Saved: '/tmp/hfb/6263ab/chaos-10.png'\n00:12.361  render           | Saved: '/tmp/hfb/6263ab/chaos-11.png'\n00:00.061  translation      | WARNING 'locale' data path for translations not found\nBlender 5.2.6 LTS (hash 7ff2de0bb2c1 built 2026-12-15 01:35:40)\n00:00.191  system.path      | WARNING Could not get a list of mounted file-systems\n00:01.792  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nTimeout (0:01:00)!\nThread 0x00007f796ecde080 (most recent call first):\n  File \"/tmp/hfb/6263ab/chaos-b6d4f7d0/chaos.py\", line 20 in accidents\n  File \"/project/runs/20261223-2244-chaos-5900/code/hf_blender/remote/blender_host.py\", line 261 in render\n  File \"/project/runs/20261223-2244-chaos-5900/code/hf_blender/remote/blender_host.py\", line 282 in answer\n  File \"/project/runs/20261223-2244-chaos-5900/code/hf_blender/remote/blender_host.py\", line 305 in main\n  File \"/project/runs/20261223-2244-chaos-5900/code/hf_blender/remote/blender_host.py\", line 308 in <module>",
+    "time_s": null,
+    "cost_usd": 0.0692,
+    "gpu_minutes": 8.23,
+    "frames_rendered": 78,
+    "frames_reused": 0,
+    "first_frame_s": 34.1,
+    "last_frame_s": 76.9,
+    "quote": null
+   },
+   "seconds_from_launch": {
+    "started": 17.2,
+    "updated": 232.0,
+    "first_worker": 29.5,
+    "first_frame": 34.1,
+    "last_frame": 76.9,
+    "ended": 220.0
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 1.92,
+     "vram_mb": 1158,
+     "frames": 11,
+     "joined": 29.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.01,
+     "vram_mb": 1158,
+     "frames": 58,
+     "joined": 30.2
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.08,
+     "vram_mb": 1136,
+     "frames": 9,
+     "joined": 30.2
+    }
+   ]
+  },
+  {
+   "project": "core-chaos3",
+   "run": "20261223-2257-chaos-4981",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     3
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "failed",
+    "error": "Frame 12 of chaos failed 3 times. Last error: Took too long: Blender was restarted. Blender ended with code -9 during render.\n--- Blender log (error-chaos-12-626891.log)\n00:24.734  render           | Saved: '/tmp/hfb/workers/626891/chaos-78.png'\n00:25.457  render           | Saved: '/tmp/hfb/workers/626891/chaos-79.png'\n00:26.172  render           | Saved: '/tmp/hfb/workers/626891/chaos-80.png'\n00:26.990  render           | Saved: '/tmp/hfb/workers/626891/chaos-15.png'\n00:27.811  render           | Saved: '/tmp/hfb/workers/626891/chaos-16.png'\n00:28.625  render           | Saved: '/tmp/hfb/workers/626891/chaos-14.png'\n00:29.435  render           | Saved: '/tmp/hfb/workers/626891/chaos-13.png'\nFatal Python error: Aborted\nCurrent thread 0x00007f08baff6080 (most recent call first):\n  File \"/tmp/hfb/workers/626891/chaos-dde4533b/chaos.py\", line 20 in accidents\n  File \"/project/runs/20261223-2257-chaos-4981/code/hf_blender/remote/blender_host.py\", line 261 in render\n  File \"/project/runs/20261223-2257-chaos-4981/code/hf_blender/remote/blender_host.py\", line 282 in answer\n  File \"/project/runs/20261223-2257-chaos-4981/code/hf_blender/remote/blender_host.py\", line 306 in main\n  File \"/project/runs/20261223-2257-chaos-4981/code/hf_blender/remote/blender_host.py\", line 309 in <module>\nExtension modules: _freestyle, bpy.props, bpy.app.icons, bpy.app.timers, bpy.utils.units, _bpy_path, bpy.types, mathutils.geometry, mathutils.interpolate, mathutils.noise, mathutils, idprop, bmesh.ops, bmesh.utils, bmesh.geometry, bmesh, zstandard.backend_c, _cycles (total: 18)",
+    "time_s": null,
+    "cost_usd": 0.0753,
+    "gpu_minutes": 8.23,
+    "frames_rendered": 79,
+    "frames_reused": 0,
+    "first_frame_s": 30.8,
+    "last_frame_s": 56.2,
+    "quote": null
+   },
+   "seconds_from_launch": {
+    "started": 15.2,
+    "updated": 217.5,
+    "first_worker": 26.3,
+    "first_frame": 30.8,
+    "last_frame": 56.2,
+    "ended": 217.3
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 1.93,
+     "vram_mb": 1158,
+     "frames": 11,
+     "joined": 26.3
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.1,
+     "vram_mb": 1158,
+     "frames": 35,
+     "joined": 26.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.04,
+     "vram_mb": 1158,
+     "frames": 33,
+     "joined": 26.6
+    }
+   ]
+  },
+  {
+   "project": "core-chaos4",
+   "run": "20261223-2300-chaos-c8b1",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     3
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "failed",
+    "error": "Frame 12 of chaos failed 3 times. Last error: Blender crashed or was stopped (code -9) during render.\n--- Blender log (error-chaos-12-626a08.log)\n00:20.826  render           | Saved: '/tmp/hfb/workers/626a08/chaos-40.png'\n00:21.541  render           | Saved: '/tmp/hfb/workers/626a08/chaos-73.png'\n00:22.261  render           | Saved: '/tmp/hfb/workers/626a08/chaos-74.png'\n00:22.981  render           | Saved: '/tmp/hfb/workers/626a08/chaos-75.png'\n00:23.703  render           | Saved: '/tmp/hfb/workers/626a08/chaos-76.png'\n00:24.424  render           | Saved: '/tmp/hfb/workers/626a08/chaos-77.png'\n00:25.137  render           | Saved: '/tmp/hfb/workers/626a08/chaos-78.png'\nFatal Python error: Aborted\nCurrent thread 0x00007fc26fbc5080 (most recent call first):\n  File \"/tmp/hfb/workers/626a08/chaos-dde4533b/chaos.py\", line 20 in accidents\n  File \"/project/runs/20261223-2300-chaos-c8b1/code/hf_blender/remote/blender_host.py\", line 261 in render\n  File \"/project/runs/20261223-2300-chaos-c8b1/code/hf_blender/remote/blender_host.py\", line 282 in answer\n  File \"/project/runs/20261223-2300-chaos-c8b1/code/hf_blender/remote/blender_host.py\", line 306 in main\n  File \"/project/runs/20261223-2300-chaos-c8b1/code/hf_blender/remote/blender_host.py\", line 309 in <module>\nExtension modules: _freestyle, bpy.props, bpy.app.icons, bpy.app.timers, bpy.utils.units, _bpy_path, bpy.types, mathutils.geometry, mathutils.interpolate, mathutils.noise, mathutils, idprop, bmesh.ops, bmesh.utils, bmesh.geometry, bmesh, zstandard.backend_c, _cycles (total: 18)",
+    "time_s": null,
+    "cost_usd": 0.041,
+    "gpu_minutes": 1.67,
+    "frames_rendered": 79,
+    "frames_reused": 0,
+    "first_frame_s": 42.9,
+    "last_frame_s": 66.2,
+    "quote": null
+   },
+   "seconds_from_launch": {
+    "started": 15.9,
+    "updated": 70.2,
+    "first_worker": 37.3,
+    "first_frame": 42.9,
+    "last_frame": 66.2,
+    "ended": 70.2
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 1.97,
+     "vram_mb": 1158,
+     "frames": 24,
+     "joined": 37.3
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.6,
+     "vram_mb": 1158,
+     "frames": 29,
+     "joined": 39.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.83,
+     "vram_mb": 1158,
+     "frames": 26,
+     "joined": 40.8
+    }
+   ]
+  },
+  {
+   "project": "core-chaos4",
+   "run": "20261223-2301-chaos-c9a1",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 22.7,
+    "cost_usd": 0.0067,
+    "gpu_minutes": 0.32,
+    "frames_rendered": 1,
+    "frames_reused": 79,
+    "first_frame_s": 19.5,
+    "last_frame_s": 19.5,
+    "quote": "1 frames at 1280x720 rendered (79 more reused) in 23s for $0.007 on 1 x t4-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 8.4,
+    "updated": 22.7,
+    "first_worker": 9.6,
+    "first_frame": 19.5,
+    "last_frame": 19.5,
+    "finished": 22.7,
+    "ended": 22.7
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.14,
+     "vram_mb": 1122,
+     "frames": 1,
+     "joined": 9.6
+    }
+   ]
+  },
+  {
+   "project": "core-cube",
+   "run": "20261223-2229-cube-9361",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     2
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 95.6,
+    "cost_usd": 0.0282,
+    "gpu_minutes": 2.03,
+    "frames_rendered": 30,
+    "frames_reused": 0,
+    "first_frame_s": 45.8,
+    "last_frame_s": 94.9,
+    "quote": "30 frames at 960x540 rendered in 1m36s for $0.028 on 2 x t4-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 14.9,
+    "updated": 95.6,
+    "first_worker": 37.6,
+    "first_frame": 45.8,
+    "last_frame": 94.9,
+    "finished": 95.6,
+    "ended": 95.6
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.47,
+     "vram_mb": 774,
+     "frames": 15,
+     "joined": 37.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.47,
+     "vram_mb": 774,
+     "frames": 15,
+     "joined": 39.4
+    }
+   ]
+  },
+  {
+   "project": "core-cube2",
+   "run": "20261223-2232-cube-0132",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     2
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 33.3,
+    "cost_usd": 0.0143,
+    "gpu_minutes": 0.4,
+    "frames_rendered": 30,
+    "frames_reused": 0,
+    "first_frame_s": 28.8,
+    "last_frame_s": 32.7,
+    "quote": "30 frames at 960x540 rendered in 33s for $0.014 on 2 x t4-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 12.9,
+    "updated": 33.3,
+    "first_worker": 24.7,
+    "first_frame": 28.8,
+    "last_frame": 32.7,
+    "finished": 33.3,
+    "ended": 33.3
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 1.92,
+     "vram_mb": 984,
+     "frames": 15,
+     "joined": 24.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 1.88,
+     "vram_mb": 984,
+     "frames": 15,
+     "joined": 24.7
+    }
+   ]
+  },
+  {
+   "project": "core-cube3",
+   "run": "20261223-2301-estimate-t4-small-44d4",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 15.8,
+    "cost_usd": 0.0067,
+    "gpu_minutes": 0.2,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 14.5,
+    "last_frame_s": 15.6,
+    "quote": "5 frames at 960x540 rendered in 16s for $0.007 on 1 x t4-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 9.3,
+    "updated": 16.2,
+    "first_worker": 10.0,
+    "first_frame": 14.5,
+    "last_frame": 15.6,
+    "finished": 15.8,
+    "ended": 15.8
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 1.85,
+     "vram_mb": 972,
+     "frames": 5,
+     "joined": 10.0
+    }
+   ]
+  },
+  {
+   "project": "core-det",
+   "run": "20261223-2233-orbit-e33e",
+   "kind": "render",
+   "fleet": [
+    [
+     "a10g-small",
+     3
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 83.8,
+    "cost_usd": 0.1015,
+    "gpu_minutes": 2.71,
+    "frames_rendered": 72,
+    "frames_reused": 0,
+    "first_frame_s": 35.5,
+    "last_frame_s": 81.8,
+    "quote": "72 frames at 1280x720 rendered in 1m24s for $0.102 on 3 x a10g-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 16.2,
+    "updated": 83.8,
+    "first_worker": 28.9,
+    "first_frame": 35.5,
+    "last_frame": 81.8,
+    "finished": 83.8,
+    "ended": 83.8
+   },
+   "workers": [
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.86,
+     "vram_mb": 2129,
+     "frames": 26,
+     "joined": 28.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.65,
+     "vram_mb": 2129,
+     "frames": 25,
+     "joined": 28.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.92,
+     "vram_mb": 2107,
+     "frames": 21,
+     "joined": 38.0
+    }
+   ]
+  },
+  {
+   "project": "core-fail",
+   "run": "20261223-2229-still-1010",
+   "kind": "still",
+   "fleet": [
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "failed",
+    "error": "raises cannot be rendered:\nTraceback (most recent call last):\n  File \"/project/runs/20261223-2229-still-1010/code/hf_blender/remote/blender_host.py\", line 276, in answer\n    info = load(command[\"shot\"], Path(command[\"folder\"]), command[\"allow_cpu\"])\n  File \"/project/runs/20261223-2229-still-1010/code/hf_blender/remote/blender_host.py\", line 71, in load\n    run_script(shot, folder)\n    ~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/project/runs/20261223-2229-still-1010/code/hf_blender/remote/blender_host.py\", line 104, in run_script\n    build(context)\n    ~~~~~^^^^^^^^^\n  File \"/tmp/hfb/625c63/raises-aff47608/raises.py\", line 5, in build\n    radius = ctx.params[\"radius\"]  # KeyError unless --params '{\"radius\": 1}'\n             ~~~~~~~~~~^^^^^^^^^^\nKeyError: 'radius'",
+    "time_s": null,
+    "cost_usd": 0.0267,
+    "gpu_minutes": 0.34,
+    "frames_rendered": 0,
+    "frames_reused": 0,
+    "first_frame_s": null,
+    "last_frame_s": null,
+    "quote": null
+   },
+   "seconds_from_launch": {
+    "started": 8.6,
+    "updated": 23.4,
+    "first_worker": 9.5,
+    "ended": 11.4
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 9.5
+    }
+   ]
+  },
+  {
+   "project": "core-fail",
+   "run": "20261223-2229-still-2f67",
+   "kind": "still",
+   "fleet": [
+    [
+     "cpu-upgrade",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 18.8,
+    "cost_usd": 0.001,
+    "gpu_minutes": 0.0,
+    "frames_rendered": 1,
+    "frames_reused": 0,
+    "first_frame_s": 18.6,
+    "last_frame_s": 18.6,
+    "quote": "1 frames at 384x216 rendered in 19s for $0.001 on 1 x cpu-upgrade (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 9.4,
+    "updated": 18.8,
+    "first_worker": 10.2,
+    "first_frame": 18.6,
+    "last_frame": 18.6,
+    "finished": 18.8,
+    "ended": 18.8
+   },
+   "workers": [
+    {
+     "flavor": "cpu-upgrade",
+     "device": "CPU",
+     "load_seconds": 3.32,
+     "vram_mb": 0,
+     "frames": 1,
+     "joined": 10.2
+    }
+   ]
+  },
+  {
+   "project": "core-fresh",
+   "run": "20261223-2225-orbit-601a",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     4
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 75.3,
+    "cost_usd": 0.1082,
+    "gpu_minutes": 3.16,
+    "frames_rendered": 96,
+    "frames_reused": 0,
+    "first_frame_s": 29.2,
+    "last_frame_s": 73.5,
+    "quote": "96 frames at 1280x720 rendered in 1m15s for $0.108 on 4 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 8.7,
+    "updated": 75.3,
+    "first_worker": 24.0,
+    "first_frame": 29.2,
+    "last_frame": 73.5,
+    "finished": 75.3,
+    "ended": 75.3
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.31,
+     "vram_mb": 1693,
+     "frames": 28,
+     "joined": 24.0
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.88,
+     "vram_mb": 1713,
+     "frames": 23,
+     "joined": 30.3
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.89,
+     "vram_mb": 1693,
+     "frames": 23,
+     "joined": 30.9
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.11,
+     "vram_mb": 1693,
+     "frames": 22,
+     "joined": 34.9
+    }
+   ]
+  },
+  {
+   "project": "core-gone",
+   "run": "20261223-2236-orbit-9a40",
+   "kind": "render",
+   "fleet": [
+    [
+     "a10g-small",
+     3
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 99.6,
+    "cost_usd": 0.101,
+    "gpu_minutes": 3.46,
+    "frames_rendered": 96,
+    "frames_reused": 0,
+    "first_frame_s": 37.5,
+    "last_frame_s": 97.6,
+    "quote": "96 frames at 1280x720 rendered in 1m40s for $0.101 on 3 x a10g-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 17.2,
+    "updated": 99.6,
+    "first_worker": 30.9,
+    "first_frame": 37.5,
+    "last_frame": 97.6,
+    "finished": 99.6,
+    "ended": 99.6
+   },
+   "workers": [
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.87,
+     "vram_mb": 2129,
+     "frames": 33,
+     "joined": 30.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.91,
+     "vram_mb": 2127,
+     "frames": 33,
+     "joined": 31.4
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.85,
+     "vram_mb": 2121,
+     "frames": 30,
+     "joined": 37.3
+    }
+   ]
+  },
+  {
+   "project": "core-init",
+   "run": "20261223-2305-still-996a",
+   "kind": "still",
+   "fleet": [
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "failed",
+    "error": null,
+    "time_s": null,
+    "cost_usd": 0.0,
+    "gpu_minutes": 0.0,
+    "frames_rendered": 0,
+    "frames_reused": 0,
+    "first_frame_s": null,
+    "last_frame_s": null,
+    "quote": null
+   },
+   "seconds_from_launch": {
+    "started": 168.0,
+    "updated": 173.2,
+    "first_worker": 168.8,
+    "first_frame": 172.6,
+    "last_frame": 173.0,
+    "finished": 173.0,
+    "ended": 173.0
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.07,
+     "vram_mb": 1527,
+     "frames": 2,
+     "joined": 168.8
+    }
+   ]
+  },
+  {
+   "project": "core-init",
+   "run": "20261223-2308-still-9a10",
+   "kind": "still",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 119.9,
+    "cost_usd": 0.0067,
+    "gpu_minutes": 0.17,
+    "frames_rendered": 1,
+    "frames_reused": 0,
+    "first_frame_s": 119.7,
+    "last_frame_s": 119.7,
+    "quote": "1 frame at 960x540 rendered in 2m00s for $0.007 on 1 x t4-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 113.9,
+    "updated": 119.9,
+    "first_worker": 114.6,
+    "first_frame": 119.7,
+    "last_frame": 119.7,
+    "finished": 119.9,
+    "ended": 119.9
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.24,
+     "vram_mb": 774,
+     "frames": 1,
+     "joined": 114.6
+    }
+   ]
+  },
+  {
+   "project": "core-init",
+   "run": "20261223-2308-still-c042",
+   "kind": "still",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 10.4,
+    "cost_usd": 0.0067,
+    "gpu_minutes": 0.08,
+    "frames_rendered": 0,
+    "frames_reused": 2,
+    "first_frame_s": null,
+    "last_frame_s": null,
+    "quote": "0 frames at 960x540 rendered (2 more reused) in 10s for $0.007 on no GPU (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 9.8,
+    "updated": 10.4,
+    "finished": 10.4,
+    "ended": 10.4
+   },
+   "workers": []
+  },
+  {
+   "project": "core-kill",
+   "run": "20261223-2233-orbit-a9b1",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     4
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 173.2,
+    "cost_usd": 0.1087,
+    "gpu_minutes": 4.99,
+    "frames_rendered": 160,
+    "frames_reused": 0,
+    "first_frame_s": 104.1,
+    "last_frame_s": 170.7,
+    "quote": "160 frames at 1280x720 rendered in 2m53s for $0.109 on 4 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 14.7,
+    "updated": 173.2,
+    "first_worker": 99.1,
+    "first_frame": 104.1,
+    "last_frame": 170.7,
+    "finished": 173.2,
+    "ended": 173.2
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.12,
+     "vram_mb": 1713,
+     "frames": 43,
+     "joined": 99.1
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.17,
+     "vram_mb": 1715,
+     "frames": 40,
+     "joined": 99.3
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.15,
+     "vram_mb": 1715,
+     "frames": 40,
+     "joined": 101.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.14,
+     "vram_mb": 1713,
+     "frames": 37,
+     "joined": 104.5
+    }
+   ]
+  },
+  {
+   "project": "core-kill2",
+   "run": "20261223-2236-orbit-873d",
+   "kind": "render",
+   "fleet": [
+    [
+     "a10g-small",
+     3
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 133.8,
+    "cost_usd": 0.1515,
+    "gpu_minutes": 5.96,
+    "frames_rendered": 160,
+    "frames_reused": 0,
+    "first_frame_s": 25.6,
+    "last_frame_s": 132.2,
+    "quote": "160 frames at 1280x720 rendered in 2m14s for $0.151 on 3 x a10g-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 8.5,
+    "updated": 145.8,
+    "first_worker": 19.9,
+    "first_frame": 25.6,
+    "last_frame": 132.2,
+    "finished": 133.8,
+    "ended": 133.8
+   },
+   "workers": [
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.27,
+     "vram_mb": 2129,
+     "frames": 56,
+     "joined": 19.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.28,
+     "vram_mb": 2129,
+     "frames": 54,
+     "joined": 20.2
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.89,
+     "vram_mb": 2129,
+     "frames": 50,
+     "joined": 20.9
+    }
+   ]
+  },
+  {
+   "project": "core-kill3",
+   "run": "20261223-2240-orbit-3e1f",
+   "kind": "render",
+   "fleet": [
+    [
+     "a10g-small",
+     3
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 127.4,
+    "cost_usd": 0.1187,
+    "gpu_minutes": 5.46,
+    "frames_rendered": 120,
+    "frames_reused": 0,
+    "first_frame_s": 33.6,
+    "last_frame_s": 126.0,
+    "quote": "120 frames at 1280x720 rendered in 2m07s for $0.119 on 3 x a10g-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 15.9,
+    "updated": 128.0,
+    "first_worker": 27.8,
+    "first_frame": 33.6,
+    "last_frame": 126.0,
+    "finished": 127.4,
+    "ended": 127.4
+   },
+   "workers": [
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.39,
+     "vram_mb": 2127,
+     "frames": 51,
+     "joined": 27.8
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.28,
+     "vram_mb": 2129,
+     "frames": 19,
+     "joined": 27.8
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.6,
+     "vram_mb": 2129,
+     "frames": 50,
+     "joined": 28.5
+    }
+   ]
+  },
+  {
+   "project": "core-mixed",
+   "run": "20261223-2233-orbit-e3bb",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     3
+    ],
+    [
+     "t4-small",
+     3
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 94.0,
+    "cost_usd": 0.0948,
+    "gpu_minutes": 5.7,
+    "frames_rendered": 120,
+    "frames_reused": 0,
+    "first_frame_s": 32.8,
+    "last_frame_s": 91.8,
+    "quote": "120 frames at 1280x720 rendered in 1m34s for $0.095 on 3 x l4x1 + 3 x t4-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 13.9,
+    "updated": 95.6,
+    "first_worker": 25.0,
+    "first_frame": 32.8,
+    "last_frame": 91.8,
+    "finished": 94.0,
+    "ended": 94.0
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.41,
+     "vram_mb": 1160,
+     "frames": 17,
+     "joined": 25.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.41,
+     "vram_mb": 1160,
+     "frames": 17,
+     "joined": 25.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.82,
+     "vram_mb": 1138,
+     "frames": 17,
+     "joined": 25.4
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.1,
+     "vram_mb": 1693,
+     "frames": 36,
+     "joined": 29.8
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.74,
+     "vram_mb": 1713,
+     "frames": 33,
+     "joined": 32.5
+    }
+   ]
+  },
+  {
+   "project": "core-neon",
+   "run": "20261223-2229-estimate-l4x1-dbb3",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "stopped",
+    "error": null,
+    "time_s": null,
+    "cost_usd": 0.04,
+    "gpu_minutes": 1.84,
+    "frames_rendered": 0,
+    "frames_reused": 0,
+    "first_frame_s": null,
+    "last_frame_s": null,
+    "quote": null
+   },
+   "seconds_from_launch": {
+    "started": 7.9,
+    "updated": 115.0,
+    "first_worker": 8.8
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "joined": 8.8
+    }
+   ]
+  },
+  {
+   "project": "core-neon",
+   "run": "20261223-2232-estimate-l4x1-9f65",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 20.2,
+    "cost_usd": 0.0267,
+    "gpu_minutes": 0.27,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 18.0,
+    "last_frame_s": 19.8,
+    "quote": "5 frames at 1920x1080 rendered in 20s for $0.027 on 1 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 8.8,
+    "updated": 20.4,
+    "first_worker": 9.5,
+    "first_frame": 18.0,
+    "last_frame": 19.8,
+    "finished": 20.2,
+    "ended": 20.2
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 2.16,
+     "vram_mb": 1568,
+     "frames": 5,
+     "joined": 9.5
+    }
+   ]
+  },
+  {
+   "project": "core-neon",
+   "run": "20261223-2232-still-082b",
+   "kind": "still",
+   "fleet": [
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 16.3,
+    "cost_usd": 0.0133,
+    "gpu_minutes": 0.22,
+    "frames_rendered": 1,
+    "frames_reused": 0,
+    "first_frame_s": 16.1,
+    "last_frame_s": 16.1,
+    "quote": "1 frames at 1920x1080 rendered in 16s for $0.013 on 1 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 8.2,
+    "updated": 16.3,
+    "first_worker": 9.0,
+    "first_frame": 16.1,
+    "last_frame": 16.1,
+    "finished": 16.3,
+    "ended": 16.3
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 2.02,
+     "vram_mb": 1568,
+     "frames": 1,
+     "joined": 9.0
+    }
+   ]
+  },
+  {
+   "project": "core-neon",
+   "run": "20261223-2308-neon-4cab",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      1
+     ]
+    ],
+    "time_p50": 35.6,
+    "time_p90": 49.1,
+    "cost_p50": 0.0458,
+    "cost_p90": 0.0917,
+    "measured": false,
+    "pareto": true
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 49.9,
+    "cost_usd": 0.0458,
+    "gpu_minutes": 0.75,
+    "frames_rendered": 115,
+    "frames_reused": 5,
+    "first_frame_s": 13.8,
+    "last_frame_s": 48.8,
+    "quote": "115 frames at 1920x1080 rendered (5 more reused) in 50s for $0.046 on 1 x rtx-pro-6000 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 9.6,
+    "updated": 49.9,
+    "first_worker": 10.9,
+    "first_frame": 13.8,
+    "last_frame": 48.8,
+    "finished": 49.9,
+    "ended": 49.9
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.1,
+     "vram_mb": 1712,
+     "frames": 115,
+     "joined": 10.9
+    }
+   ]
+  },
+  {
+   "project": "core-stop",
+   "run": "20261223-2233-orbit-8c6a",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     4
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 98.3,
+    "cost_usd": 0.1082,
+    "gpu_minutes": 4.9,
+    "frames_rendered": 160,
+    "frames_reused": 0,
+    "first_frame_s": 28.9,
+    "last_frame_s": 96.8,
+    "quote": "160 frames at 1280x720 rendered in 1m38s for $0.108 on 4 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 12.9,
+    "updated": 98.3,
+    "first_worker": 23.9,
+    "first_frame": 28.9,
+    "last_frame": 96.8,
+    "finished": 98.3,
+    "ended": 98.3
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.1,
+     "vram_mb": 1715,
+     "frames": 43,
+     "joined": 23.9
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.1,
+     "vram_mb": 1715,
+     "frames": 42,
+     "joined": 24.4
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.75,
+     "vram_mb": 1715,
+     "frames": 38,
+     "joined": 30.4
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.78,
+     "vram_mb": 1715,
+     "frames": 37,
+     "joined": 30.5
+    }
+   ]
+  },
+  {
+   "project": "core-stop2",
+   "run": "20261223-2236-orbit-58b9",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     4
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "stopped",
+    "error": null,
+    "time_s": null,
+    "cost_usd": 0.0415,
+    "gpu_minutes": 1.54,
+    "frames_rendered": 39,
+    "frames_reused": 0,
+    "first_frame_s": 35.0,
+    "last_frame_s": 98.8,
+    "quote": null
+   },
+   "seconds_from_launch": {
+    "started": 8.8,
+    "updated": 99.6,
+    "first_worker": 29.3,
+    "first_frame": 35.0,
+    "last_frame": 98.8
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.43,
+     "vram_mb": 1713,
+     "frames": 39,
+     "joined": 29.3
+    }
+   ]
+  },
+  {
+   "project": "core-stop2",
+   "run": "20261223-2238-orbit-b4cf",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     4
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 185.4,
+    "cost_usd": 0.122,
+    "gpu_minutes": 3.96,
+    "frames_rendered": 121,
+    "frames_reused": 39,
+    "first_frame_s": 43.3,
+    "last_frame_s": 183.3,
+    "quote": "121 frames at 1280x720 rendered (39 more reused) in 3m05s for $0.122 on 4 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 8.1,
+    "updated": 185.4,
+    "first_worker": 38.2,
+    "first_frame": 43.3,
+    "last_frame": 183.3,
+    "finished": 185.4,
+    "ended": 185.4
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.09,
+     "vram_mb": 1693,
+     "frames": 82,
+     "joined": 38.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.17,
+     "vram_mb": 1715,
+     "frames": 21,
+     "joined": 144.0
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.12,
+     "vram_mb": 1713,
+     "frames": 18,
+     "joined": 149.2
+    }
+   ]
+  },
+  {
+   "project": "core-t20",
+   "run": "20261223-2246-orbit-fa93",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     20
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 209.9,
+    "cost_usd": 0.1625,
+    "gpu_minutes": 16.13,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 44.0,
+    "last_frame_s": 206.9,
+    "quote": "240 frames at 1280x720 rendered in 3m30s for $0.163 on 6 x t4-small (20 GPUs requested, the others came too late) (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 14.8,
+    "updated": 209.9,
+    "first_worker": 36.4,
+    "first_frame": 44.0,
+    "last_frame": 206.9,
+    "finished": 209.9,
+    "ended": 209.9
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.32,
+     "vram_mb": 1160,
+     "frames": 44,
+     "joined": 36.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.52,
+     "vram_mb": 1160,
+     "frames": 44,
+     "joined": 36.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.52,
+     "vram_mb": 1160,
+     "frames": 44,
+     "joined": 36.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.54,
+     "vram_mb": 1160,
+     "frames": 44,
+     "joined": 37.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.72,
+     "vram_mb": 1160,
+     "frames": 43,
+     "joined": 39.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.45,
+     "vram_mb": 1160,
+     "frames": 21,
+     "joined": 119.1
+    }
+   ]
+  },
+  {
+   "project": "core-test",
+   "run": "20261223-2225-estimate-l4x1-c5be",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 24.9,
+    "cost_usd": 0.0267,
+    "gpu_minutes": 0.33,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 18.2,
+    "last_frame_s": 24.6,
+    "quote": "5 frames at 1280x720 rendered in 25s for $0.027 on 1 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 9.6,
+    "updated": 25.1,
+    "first_worker": 10.3,
+    "first_frame": 18.2,
+    "last_frame": 24.6,
+    "finished": 24.9,
+    "ended": 24.9
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.06,
+     "vram_mb": 1693,
+     "frames": 5,
+     "joined": 10.3
+    }
+   ]
+  },
+  {
+   "project": "core-test",
+   "run": "20261223-2225-still-1892",
+   "kind": "still",
+   "fleet": [
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 16.6,
+    "cost_usd": 0.0133,
+    "gpu_minutes": 0.2,
+    "frames_rendered": 2,
+    "frames_reused": 0,
+    "first_frame_s": 15.0,
+    "last_frame_s": 16.5,
+    "quote": "2 frames at 1280x720 rendered in 17s for $0.013 on 1 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 9.1,
+    "updated": 16.8,
+    "first_worker": 9.8,
+    "first_frame": 15.0,
+    "last_frame": 16.5,
+    "finished": 16.6,
+    "ended": 16.6
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.19,
+     "vram_mb": 1691,
+     "frames": 2,
+     "joined": 9.8
+    }
+   ]
+  },
+  {
+   "project": "core-w1",
+   "run": "20261223-2233-orbit-de00",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 92.3,
+    "cost_usd": 0.04,
+    "gpu_minutes": 1.47,
+    "frames_rendered": 48,
+    "frames_reused": 0,
+    "first_frame_s": 14.9,
+    "last_frame_s": 90.8,
+    "quote": "48 frames at 1280x720 rendered in 1m32s for $0.040 on 1 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 9.1,
+    "updated": 92.3,
+    "first_worker": 9.8,
+    "first_frame": 14.9,
+    "last_frame": 90.8,
+    "finished": 92.3,
+    "ended": 92.3
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.18,
+     "vram_mb": 1715,
+     "frames": 48,
+     "joined": 9.8
+    }
+   ]
+  },
+  {
+   "project": "core-w20",
+   "run": "20261223-2236-orbit-33ac",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     20
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 265.6,
+    "cost_usd": 0.3225,
+    "gpu_minutes": 16.41,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 36.9,
+    "last_frame_s": 262.9,
+    "quote": "240 frames at 1920x1080 rendered in 4m26s for $0.323 on 20 x l4x1 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 13.9,
+    "updated": 265.6,
+    "first_worker": 29.7,
+    "first_frame": 36.9,
+    "last_frame": 262.9,
+    "finished": 265.6,
+    "ended": 265.6
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.12,
+     "vram_mb": 2217,
+     "frames": 61,
+     "joined": 29.7
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.12,
+     "vram_mb": 2217,
+     "frames": 58,
+     "joined": 31.1
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.14,
+     "vram_mb": 2217,
+     "frames": 61,
+     "joined": 32.8
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.17,
+     "vram_mb": 2217,
+     "frames": 60,
+     "joined": 32.9
+    }
+   ]
+  },
+  {
+   "project": "starter",
+   "run": "20261223-2311-still-e1d1",
+   "kind": "still",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 29.4,
+    "cost_usd": 0.0458,
+    "gpu_minutes": 0.16,
+    "frames_rendered": 3,
+    "frames_reused": 0,
+    "first_frame_s": 28.9,
+    "last_frame_s": 29.3,
+    "quote": "3 frames at 960x540 rendered in 29s for $0.046 on 1 x rtx-pro-6000 (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 24.4,
+    "updated": 29.6,
+    "first_worker": 25.4,
+    "first_frame": 28.9,
+    "last_frame": 29.3,
+    "finished": 29.4,
+    "ended": 29.4
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 1.94,
+     "vram_mb": 2183,
+     "frames": 3,
+     "joined": 25.4
+    }
+   ]
+  },
+  {
+   "project": "starter",
+   "run": "20261223-2312-estimate-t4-small-6ce4",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 41.0,
+    "cost_usd": 0.0067,
+    "gpu_minutes": 0.62,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 25.1,
+    "last_frame_s": 40.4,
+    "quote": "5 frames at 1920x1080 rendered in 41s for $0.007 on 1 x t4-small (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 8.4,
+    "updated": 41.4,
+    "first_worker": 9.1,
+    "first_frame": 25.1,
+    "last_frame": 40.4,
+    "finished": 41.0,
+    "ended": 41.0
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.23,
+     "vram_mb": 1662,
+     "frames": 5,
+     "joined": 9.1
+    }
+   ]
+  },
+  {
+   "project": "starter",
+   "run": "20261223-2313-scene-c86a",
+   "kind": "render",
+   "fleet": [
+    [
+     "l40sx1",
+     4
+    ],
+    [
+     "l4x1",
+     3
+    ]
+   ],
+   "estimate": {
+    "fleet": [
+     [
+      "l40sx1",
+      4
+     ],
+     [
+      "l4x1",
+      3
+     ]
+    ],
+    "time_p50": 43.5,
+    "time_p90": 54.3,
+    "cost_p50": 0.16,
+    "cost_p90": 0.32,
+    "measured": false,
+    "pareto": true
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 50.8,
+    "cost_usd": 0.2343,
+    "gpu_minutes": 2.78,
+    "frames_rendered": 115,
+    "frames_reused": 5,
+    "first_frame_s": 21.8,
+    "last_frame_s": 47.5,
+    "quote": "115 frames at 1920x1080 rendered (5 more reused) in 51s for $0.234 on 3 x l40sx1 + 2 x l4x1 (7 GPUs requested, the others came too late) (measured, 2026-12-23)."
+   },
+   "seconds_from_launch": {
+    "started": 13.1,
+    "updated": 50.8,
+    "first_worker": 17.5,
+    "first_frame": 21.8,
+    "last_frame": 47.5,
+    "finished": 50.8,
+    "ended": 50.8
+   },
+   "workers": [
+    {
+     "flavor": "l40sx1",
+     "device": "OPTIX NVIDIA L40S",
+     "load_seconds": 1.91,
+     "vram_mb": 3879,
+     "frames": 30,
+     "joined": 17.5
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 1.99,
+     "vram_mb": 2215,
+     "frames": 14,
+     "joined": 17.7
+    },
+    {
+     "flavor": "l40sx1",
+     "device": "OPTIX NVIDIA L40S",
+     "load_seconds": 1.91,
+     "vram_mb": 3879,
+     "frames": 30,
+     "joined": 18.4
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.04,
+     "vram_mb": 2215,
+     "frames": 13,
+     "joined": 19.0
+    },
+    {
+     "flavor": "l40sx1",
+     "device": "OPTIX NVIDIA L40S",
+     "load_seconds": 1.88,
+     "vram_mb": 3879,
+     "frames": 28,
+     "joined": 19.5
+    }
+   ]
+  }
+ ]
+}
