@@ -452,7 +452,7 @@
    "content_enjoyment": 7.87,
    "production_complexity": 5.78,
    "content_usefulness": 8.33,
-   "qwen2_audio": null
+   "qwen2_audio": "The music belongs to the pop genre, conveys an inspiring mood, and features instruments like piano, guitar, strings, bass, and drums with a tempo of 120 bpm. It sounds professional but has noticeable distortion in the left channel of the stereo image, which makes it unbalanced."
   },
   {
    "file": "demos/narration-over-ambient.mp3",
@@ -463,7 +463,7 @@
    "content_enjoyment": 7.22,
    "production_complexity": 4.9,
    "content_usefulness": 8.24,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is classical and soundtrack with a calm mood. The instruments include drum, piano, synthesizer, viola, violin, and violins. The tempo is 176.47 bpm. It does not sound unpleasant; however, there is a noticeable amount of reverb."
   },
   {
    "file": "demos/procedural-cinematic.mp3",
@@ -474,7 +474,7 @@
    "content_enjoyment": 7.08,
    "production_complexity": 4.94,
    "content_usefulness": 7.79,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is easy listening, electronic, and soundtrack with an emotional mood. The instruments include acoustic guitar, cello, piano, synthesizer, viola, violin, and violins. The tempo is 80.0 bpm. It sounds professional without any unpleasant elements like noise, distortion, wrong notes, or bad balance."
   },
   {
    "file": "demos/procedural-corporate.mp3",
@@ -485,7 +485,7 @@
    "content_enjoyment": 7.68,
    "production_complexity": 5.42,
    "content_usefulness": 8.04,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is pop and soundtrack with a mood suitable for advertising, communication, corporate, happy, and motivational scenes. The instruments include acoustic guitar, bass, drum, piano, synthesizer, and violin. The tempo is 55.0 bpm with a time signature of 4/4. It does not sound professional as there is a noticeable distortion in the recording."
   },
   {
    "file": "demos/procedural-lofi.mp3",
@@ -496,7 +496,7 @@
    "content_enjoyment": 7.1,
    "production_complexity": 5.15,
    "content_usefulness": 7.89,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is jazz, with a relaxing mood, featuring instruments like brass and piano, at a tempo of 80.0 bpm. It sounds like background music for a classy restaurant."
   },
   {
    "file": "demos/procedural-upbeat.mp3",
@@ -507,7 +507,7 @@
    "content_enjoyment": 7.27,
    "production_complexity": 5.73,
    "content_usefulness": 7.8,
-   "qwen2_audio": null
+   "qwen2_audio": "Genre: dance, electronic; Mood: happy, summer; Instruments: computer, synthesizer; Tempo: 120.0 bpm. The music has a repetitive structure and an upbeat melody that creates a joyful atmosphere suitable for summer. It lacks any noticeable imperfections, sounding professional."
   },
   {
    "file": "own/ambient_s1.flac",
@@ -518,7 +518,7 @@
    "content_enjoyment": 6.88,
    "production_complexity": 4.3,
    "content_usefulness": 7.82,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is ambient, atmospheric, easy listening with a calm, light, melodic, nature, relaxed mood. The instruments used are piano, synthesizer. The tempo is 72.3 bpm. It does not sound professional as there is a lot of noise and distortion."
   },
   {
    "file": "own/ambient_s2.flac",
@@ -529,7 +529,7 @@
    "content_enjoyment": 6.99,
    "production_complexity": 4.09,
    "content_usefulness": 7.82,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is ambient and electronic with a relaxing mood. The instruments used are synthesizer and piano with a tempo of 72.3 bpm. It does not sound professional as there is noticeable noise, distortion, and a wrong note."
   },
   {
    "file": "own/cinematic_s1.flac",
@@ -540,7 +540,7 @@
    "content_enjoyment": 7.15,
    "production_complexity": 5.07,
    "content_usefulness": 7.77,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is ambient, electronic, soundtrack with a calm mood. The instruments used are piano, synthesizer, viola, and violin. The tempo is 85.7 bpm. It does not sound professional as there is a high amount of noise, distortion, and the notes are not in tune, resulting in a bad balance."
   },
   {
    "file": "own/cinematic_s2.flac",
@@ -551,7 +551,7 @@
    "content_enjoyment": 7.28,
    "production_complexity": 5.34,
    "content_usefulness": 7.79,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is ambient, electronic; the mood evoked includes emotion; the primary instrument used is a synthesizer; the tempo is 80.0 bpm. The music does not sound professional as it has a background noise and a poor balance between instruments."
   },
   {
    "file": "own/corporate_s1.flac",
@@ -562,7 +562,7 @@
    "content_enjoyment": 7.54,
    "production_complexity": 5.33,
    "content_usefulness": 8.03,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is pop and soundtrack with a mood suitable for advertising, communication, corporate contexts, happy, and motivational scenes. Instruments include bass, drum, piano, synthesizer, and violin. The tempo is 105.3 bpm with a time signature of 4/4. It does not contain any noise, distortion, wrong notes, or bad balance according to the description."
   },
   {
    "file": "own/corporate_s2.flac",
@@ -573,7 +573,7 @@
    "content_enjoyment": 7.6,
    "production_complexity": 5.16,
    "content_usefulness": 8.05,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is pop and soundtrack with a mood suitable for advertising, communication, corporate, happy, and motivational scenes. Instruments include acoustic guitar, bass, drum, piano, synthesizer, and violin. The tempo is 105.3 bpm with a time signature of 4/4. It does not contain any disturbing elements and sounds professional."
   },
   {
    "file": "own/lofi_s1.flac",
@@ -584,7 +584,7 @@
    "content_enjoyment": 7.16,
    "production_complexity": 4.97,
    "content_usefulness": 7.93,
-   "qwen2_audio": null
+   "qwen2_audio": "Genre: chillout, easylistening, jazz; Mood: zen; Instruments: piano; Tempo: 75.0 bpm. The music has a relaxing and soothing quality with a soft jazz feel, but the recording contains noticeable noise and is in mono, which makes it sound unprofessional."
   },
   {
    "file": "own/lofi_s2.flac",
@@ -595,7 +595,7 @@
    "content_enjoyment": 6.96,
    "production_complexity": 4.96,
    "content_usefulness": 7.86,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is jazz with ambient and electronic influences, set in G minor key, with a relaxed tempo of around 74 BPM. It features a synth, piano, and drums, creating a soothing atmosphere. The music does not contain any discernible noise, distortion, wrong notes, or bad balance."
   },
   {
    "file": "own/playful_s1.flac",
@@ -606,7 +606,7 @@
    "content_enjoyment": 7.56,
    "production_complexity": 5.01,
    "content_usefulness": 8.27,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is jazz with instrumental and soundtrack elements, set in a film mood, featuring instruments like the piano, synthesizer, and violin, with a tempo of 120.19 bpm. It does not contain any noise, distortion, wrong notes, or bad balance."
   },
   {
    "file": "own/playful_s2.flac",
@@ -617,7 +617,7 @@
    "content_enjoyment": 7.48,
    "production_complexity": 4.87,
    "content_usefulness": 8.22,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is easy listening, electronic, lounge with a happy, inspiring, motivational mood. The primary instrument used is the piano. It has a time signature of 4/4 and a tempo of 105.3 bpm. The music does not contain any disturbing elements and sounds professional."
   },
   {
    "file": "own/upbeat_s1.flac",
@@ -628,7 +628,7 @@
    "content_enjoyment": 7.34,
    "production_complexity": 5.77,
    "content_usefulness": 7.79,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is dance, deephouse, electronic with a beautiful and emotional mood. The instruments include bass, drums, keyboard, synthesizer. It has a tempo of 120.0 bpm in F minor key and a time signature of 4/4. The music does not sound professional as there is a lot of noise, distortion, and wrong notes which make it unpleasant to listen to."
   },
   {
    "file": "own/upbeat_s2.flac",
@@ -639,7 +639,7 @@
    "content_enjoyment": 7.32,
    "production_complexity": 5.68,
    "content_usefulness": 7.81,
-   "qwen2_audio": null
+   "qwen2_audio": "The genre of the music is dance, deephouse, electronic with a beautiful and emotional mood. The instruments include bass, drums, keyboard, synthesizer. It has a tempo of 120.0 bpm and a time signature of 4/4. The music does not sound professional as there is a lot of noise, distortion, and the notes are not well balanced."
   },
   {
    "file": "var/ambient_hi.flac",
