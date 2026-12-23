@@ -12,7 +12,6 @@ from pathlib import Path
 
 from ..spec import Finish, RenderJob, Settings
 from ..spec import Shot as RenderShot
-from . import catalog
 from . import timeline as timeline_module
 from .spec import Film, FilmError, Shot
 from .timeline import FIRST_FRAME, Timeline
@@ -84,7 +83,6 @@ def script_context(film: Film, timeline: Timeline, index: int) -> dict:
     script = film.root / shot.script
     source = "\n".join(p.read_text() for p in [script, *helpers(script)])
     context = {
-        "kit": catalog.KIT_VERSION,
         "shot": shot.id,
         "frames": clip.length,
         "seed": film.seed,

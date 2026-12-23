@@ -1,10 +1,12 @@
 """film.toml, the timeline and what gets rendered. No network, no Blender, no numpy."""
 
+import shutil
 import textwrap
 from pathlib import Path
 
 import pytest
 
+from hf_blender import spec as render_spec
 from hf_blender.film import catalog, formats, spec, timeline
 from hf_blender.film.shots import helpers, render_shots
 from hf_blender.film.units import BeatGrid, Time
@@ -125,6 +127,27 @@ def test_render_shots_send_only_what_a_script_uses(film):
     assert "palette" in first.params["film"] and "palette" not in second.params["film"]
     assert [p.name for p in helpers(loaded.root / "shots/a.py")] == ["tools.py"]
     assert "tools.py" in first.files()
+
+
+def test_a_new_version_of_a_kit_module_renders_the_shots_that_use_it(film, tmp_path, monkeypatch):
+    package = tmp_path / "package"
+    shutil.copytree(render_spec.PACKAGE, package, ignore=shutil.ignore_patterns("__pycache__", "fonts", "templates"))
+    monkeypatch.setattr(render_spec, "PACKAGE", package)
+    loaded = film(HEAD + shot("a", 2))
+    script = loaded.root / "shots" / "a.py"
+
+    def key():
+        [one] = render_shots(loaded)
+        return one.key(one.settings)
+
+    script.write_text("def build(ctx):\n    ctx.kit.light.studio()\n")
+    before = key()
+    with open(package / "kit" / "scatter.py", "a") as file:
+        file.write("# a module that this shot does not use\n")
+    assert key() == before
+    with open(package / "kit" / "light.py", "a") as file:
+        file.write("# changed\n")
+    assert key() != before
 
 
 def test_a_longer_transition_adds_frames_but_keeps_the_hash(film):

@@ -1,7 +1,7 @@
 """What to render: `Settings`, `Shot`, `Finish`, `RenderJob`. Pure data, validation and hashing, no network.
 
 A shot is content-addressed: its key is `<name>-<hash8>`, where the hash covers everything that can change a pixel
-(source file, assets, settings, context, params). Same key = same frames, so finished frames are never paid twice.
+(source file, assets, the kit modules it uses, settings, context, params). Same key = same frames, so finished frames are never paid twice.
 """
 
 import ast
@@ -12,6 +12,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from .layout import slugify
+
+PACKAGE = Path(__file__).parent
 
 
 class UserError(Exception):
@@ -125,6 +127,26 @@ class Shot:
                 found[target.as_posix()] = file
         return found
 
+    def package_code(self) -> list[str]:
+        """The files of this package that take part in building the scene: a new version of them means new frames.
+
+        These are the module of `context` and the kit modules that the script, its helpers or that module mention.
+        Mentioning a word is enough: rendering again for nothing costs less than keeping a wrong frame.
+        """
+        if not self.is_python:
+            return []
+        code = "\n".join(p.read_text(errors="replace") for p in self.files().values() if p.suffix == ".py")
+        found = []
+        if self.context and self.context.startswith("hf_blender."):
+            found.append(self.context.partition(":")[0].partition(".")[2].replace(".", "/") + ".py")
+            code += "\n" + "\n".join(re.findall(r"\bkit\.\w+", (PACKAGE / found[0]).read_text()))
+        words = set(re.findall(r"[a-zA-Z_]\w*", code))
+        if "kit" in words:
+            modules = {path.stem: f"kit/{path.name}" for path in (PACKAGE / "kit").glob("[a-z]*.py")}
+            named = [path for name, path in modules.items() if name in words or name == "material" and "rgb" in words]
+            found += named or modules.values()
+        return sorted(found)
+
     def key(self, settings: Settings) -> str:
         """`<name>-<hash8>`, see the module docstring."""
         identity = {
@@ -138,6 +160,8 @@ class Shot:
             # build(ctx) may depend on the number of frames; a .blend does not
             "frames": self.frames if self.is_python else None,
         }
+        if code := self.package_code():
+            identity["package"] = {path: file_hash(PACKAGE / path) for path in code}
         digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
         return f"{self.name}-{digest[:8]}"
 
