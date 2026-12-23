@@ -116,7 +116,8 @@ def video(context: FinishContext) -> dict:
                 yield path.read_bytes()
 
     encode(images(), target, fps, crf=context.params.get("crf", 16))
-    picks = [paths[i * (len(paths) - 1) // max(1, min(CONTACT_IMAGES, len(paths)) - 1)] for i in range(CONTACT_IMAGES)]
+    count = min(CONTACT_IMAGES, len(paths))
+    picks = [paths[i * (len(paths) - 1) // max(1, count - 1)] for i in range(count)]
     jobs = [
         threading.Thread(target=save_jpg, args=(paths[len(paths) * 2 // 5], context.out / "poster.jpg", 1920)),
         threading.Thread(target=contact_sheet, args=(list(dict.fromkeys(picks)), context.out / "contact.jpg")),

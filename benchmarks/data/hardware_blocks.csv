@@ -77,6 +77,7 @@ matrix,t4-medium,6b2c53c21ba84414f28d3bbd,forest_or_city,eevee,forest_or_city-ee
 matrix,t4-medium,6b2c53c21ba84414f28d3bbd,motion_graphics,eevee,motion_graphics-eevee,1,0,0,0.76,0.77,16.0,39,53,2.09,1109,1268
 matrix,l4x1,6b2c53c1b24e6835cb626c0b,volumetrics,cycles,volumetrics-cycles,1,0,0,1.92,0.69,663.7,99,72,1.02,1998,2711
 matrix,t4-small,6b2c53c2b24e6835cb626c0e,interior,cycles,interior-cycles,1,0,0,1.83,0.46,872.3,100,69,1.0,1260,1736
+matrix,t4-small,6b2c53c2b24e6835cb626c18,volumetrics,cycles,volumetrics-cycles,1,0,0,1.86,0.56,1332.1,100,69,1.0,1868,2076
 cpu,cpu-upgrade,6b2c53c2b24e6835cb626c0d,motion_graphics,cycles,motion_graphics-cycles,1,0,0,1.94,0.51,10.5,,,7.05,879,
 cpu,cpu-xl,6b2c53c2b24e6835cb626c19,isometric_room,cycles,isometric_room-cycles,1,0,0,1.83,0.74,33.2,,,15.5,782,
 cpu,cpu-xl,6b2c53c2b24e6835cb626c35,motion_graphics,cycles,motion_graphics-cycles,1,0,0,1.9,0.56,31.6,,,14.85,2476,
@@ -229,6 +230,8 @@ processes,l40sx1,6b2c5469b24e6835cb626de7,forest_or_city,cycles,forest_or_city-c
 processes,a10g-small,6b2c54691ba84414f28d3d56,forest_or_city,cycles,forest_or_city-cycles-x1,1,0,0,1.76,1.2,138.8,43,154,1.89,5741,4075
 processes,a10g-small,6b2c54691ba84414f28d3d56,forest_or_city,cycles,forest_or_city-cycles-x2,2,0|0,0,0.72,0.61,288.9,46,157,2.52,11361,8096
 processes,a10g-small,6b2c54691ba84414f28d3d56,forest_or_city,cycles,forest_or_city-cycles-x3,3,0|0|0,0,0.74,0.65,419.5,49,168,2.88,16203,12119
+processes,t4-small,6b2c54691ba84414f28d3d52,forest_or_city,cycles,forest_or_city-cycles-x1,1,0,0,1.8,1.63,258.1,67,56,1.52,5756,3112
+processes,t4-small,6b2c54691ba84414f28d3d52,forest_or_city,cycles,forest_or_city-cycles-x2,2,0|0,0,0.78,0.65,565.6,69,57,2.3,11521,6172
 multigpu,rtx-pro-6000x2,6b2c53c21ba84414f28d3ba8,motion_graphics,eevee,motion_graphics-eevee-pinned,2,0|0,0,3.0,1.01,8.1,9|16,94|91,5.15,2716,1350|1322
 multigpu,rtx-pro-6000x2,6b2c53c21ba84414f28d3ba8,motion_graphics,cycles,motion_graphics-cycles-pinned,2,0|0,0,0.81,0.39,8.1,1|22,129|124,14.85,3185,4775|4729
 multigpu,rtx-pro-6000x2,6b2c53c21ba84414f28d3ba8,motion_graphics,cycles,motion_graphics-cycles-together,1,0,0,0.67,0.52,8.1,3|22,94|120,7.27,1903,3925|4803
@@ -264,3 +267,13 @@ tiles,t4-small,6b2c565e1ba84414f28d41fa,motion_graphics,cycles,motion_graphics-c
 tiles,t4-small,6b2c565e1ba84414f28d41fa,isometric_room,cycles,isometric_room-cycles-tile0,1,0,0,0.7,0.28,151.2,83,64,1.19,2276,2964
 tiles,t4-small,6b2c565e1ba84414f28d41fa,motion_graphics,cycles,motion_graphics-cycles-tile2048,1,0,0,0.71,0.4,34.1,32,46,1.68,2296,2950
 tiles,t4-small,6b2c565e1ba84414f28d41fa,isometric_room,cycles,isometric_room-cycles-tile2048,1,0,0,0.72,0.15,151.2,83,64,1.19,2309,2964
+denoise,rtx-pro-6000,6b2c57ef1ba84414f28d46ae,motion_graphics,cycles,motion_graphics-cycles,1,0,0,1.66,0.72,52.8,8,103,4.18,2760,6141
+denoise,rtx-pro-6000,6b2c57ef1ba84414f28d46ae,isometric_room,cycles,isometric_room-cycles,1,0,0,0.73,0.62,130.8,64,227,2.17,2666,6153
+tiles2,rtx-pro-6000,6b2c58e0b24e6835cb627a1a,motion_graphics,cycles,motion_graphics-cycles-tile2048,1,0,0,1.5,0.81,16.7,11,111,3.77,2613,6059
+tiles2,rtx-pro-6000,6b2c58e0b24e6835cb627a1a,motion_graphics,cycles,motion_graphics-cycles-tile4096,1,0,0,0.67,0.42,7.9,11,135,2.01,2265,6233
+tiles2,rtx-pro-6000,6b2c58e0b24e6835cb627a1a,isometric_room,cycles,isometric_room-cycles-tile2048,1,0,0,0.67,0.49,29.3,54,220,2.49,2508,6073
+tiles2,rtx-pro-6000,6b2c58e0b24e6835cb627a1a,isometric_room,cycles,isometric_room-cycles-tile4096,1,0,0,0.64,0.19,21.2,79,277,1.32,2269,6163
+tiles2,t4-small,6b2c58e01ba84414f28d4906,motion_graphics,cycles,motion_graphics-cycles-tile2048,1,0,0,1.81,0.57,36.8,30,45,1.69,2351,2952
+tiles2,t4-small,6b2c58e01ba84414f28d4906,motion_graphics,cycles,motion_graphics-cycles-tile4096,1,0,0,0.72,0.42,18.1,55,56,1.17,2205,3126
+tiles2,t4-small,6b2c58e01ba84414f28d4906,isometric_room,cycles,isometric_room-cycles-tile2048,1,0,0,0.72,0.3,152.5,83,64,1.19,2275,2964
+tiles2,t4-small,6b2c58e01ba84414f28d4906,isometric_room,cycles,isometric_room-cycles-tile4096,1,0,0,0.72,0.16,132.5,94,67,1.03,2087,3138

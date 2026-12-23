@@ -153,6 +153,9 @@ def prepare_output(scene) -> None:
         image.quality = 95
     render.use_file_extension = False
     render.use_persistent_data = True
+    # Above tile_size squared pixels (2048 by default, so at 4K), Cycles renders in tiles that go through the disk: 2 s
+    # more per frame, for 0.1 GB of GPU memory saved. use_auto_tile = False does not prevent it. See docs/hardware.md.
+    scene.cycles.tile_size = max(scene.cycles.tile_size, 4096)
     render.use_overwrite, render.use_placeholder = True, False
 
 

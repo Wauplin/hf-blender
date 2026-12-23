@@ -1504,6 +1504,25 @@
    "source": "measured"
   },
   {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "size": "1080p",
+   "n": 4,
+   "median_s": 265.34,
+   "p90_s": 267.906,
+   "first_s": 268.734,
+   "load_s": 0.56,
+   "usd_1000": 29.454,
+   "sync_s": 0.73,
+   "vram_mb": "2076",
+   "ram_mb": "1868",
+   "gpu_util": "100",
+   "cpu_cores": "1.0",
+   "power_w": "69",
+   "source": "measured"
+  },
+  {
    "scene": "motion_graphics",
    "engine": "cycles",
    "flavor": "cpu-upgrade",
@@ -1858,32 +1877,32 @@
   "cycles": {
    "split": {
     "t4-small": [
-     0.3205283349245463,
-     0.4184047017093828
+     0.3020006829218941,
+     0.3965976765502199
     ],
     "l4x1": [
-     0.22829146659713526,
+     0.2403171939008171,
      1.0
     ],
     "a10g-small": [
-     0.35975251263834584,
-     1.1281243831106655
+     0.37178900019995986,
+     1.1327084546631003
     ],
     "a10g-large": [
-     0.3498401907039971,
-     1.13566777448115
+     0.3617355206590479,
+     1.139979828827398
     ],
     "l40sx1": [
-     0.29469730235129404,
-     2.8666848738835613
+     0.2999797855877436,
+     2.8853393181249216
     ],
     "rtx-pro-6000": [
-     0.26715975621457894,
-     3.935488267296631
+     0.2707604018139454,
+     3.9603997686530397
     ]
    },
    "speed": {
-    "t4-small": 0.43334320128849835,
+    "t4-small": 0.42102574895408557,
     "l4x1": 1.0,
     "a10g-small": 1.0184479443070407,
     "a10g-large": 1.0817179258581053,
@@ -1891,17 +1910,17 @@
     "rtx-pro-6000": 3.0724942855771165
    },
    "cv_error": {
-    "l4x1": 0.273,
-    "a10g-small": 0.148,
-    "a10g-large": 0.14,
-    "l40sx1": 0.13,
-    "rtx-pro-6000": 0.15,
-    "t4-small": 0.187
+    "l4x1": 0.167,
+    "a10g-small": 0.202,
+    "a10g-large": 0.193,
+    "l40sx1": 0.15,
+    "rtx-pro-6000": 0.185,
+    "t4-small": 0.293
    },
-   "cv_error_all": 0.178,
-   "cv_error_one_speed": 0.282,
-   "cv_worst": 0.83,
-   "cv_worst_one_speed": 1.04
+   "cv_error_all": 0.204,
+   "cv_error_one_speed": 0.297,
+   "cv_worst": 0.85,
+   "cv_worst_one_speed": 1.06
   },
   "eevee": {
    "split": {
@@ -1965,8 +1984,8 @@
     "4k": 3.12
    },
    "vertical": 1.08,
-   "size_exponent": 0.84,
-   "size_exponent_se": 0.19,
+   "size_exponent": 0.56,
+   "size_exponent_se": 0.08,
    "fixed_share": 0.26,
    "samples": {
     "4": 1.04,
@@ -1996,8 +2015,8 @@
     "4k": 7.02
    },
    "vertical": 1.0,
-   "size_exponent": 0.9,
-   "size_exponent_se": 0.09,
+   "size_exponent": 0.77,
+   "size_exponent_se": 0.05,
    "fixed_share": 0.1,
    "samples": {
     "12": 0.34,
@@ -2028,8 +2047,8 @@
     "4k": 7.9
    },
    "vertical": 0.99,
-   "size_exponent": 0.94,
-   "size_exponent_se": 0.08,
+   "size_exponent": 0.82,
+   "size_exponent_se": 0.04,
    "fixed_share": 0.08,
    "samples": {
     "8": 0.3,
@@ -2060,8 +2079,8 @@
     "4k": 19.77
    },
    "vertical": 0.96,
-   "size_exponent": 0.38,
-   "size_exponent_se": 0.08,
+   "size_exponent": 0.27,
+   "size_exponent_se": 0.05,
    "fixed_share": 0.57,
    "samples": {
     "8": 0.65,
@@ -2092,8 +2111,8 @@
     "4k": 33.62
    },
    "vertical": 0.74,
-   "size_exponent": 0.89,
-   "size_exponent_se": 0.04,
+   "size_exponent": 0.84,
+   "size_exponent_se": 0.03,
    "fixed_share": 0.06,
    "samples": {
     "64": 0.13,
@@ -2124,8 +2143,8 @@
     "4k": 70.7
    },
    "vertical": 1.1,
-   "size_exponent": 0.96,
-   "size_exponent_se": 0.02,
+   "size_exponent": 0.94,
+   "size_exponent_se": 0.01,
    "fixed_share": 0.02,
    "samples": {
     "24": 0.08,
@@ -2156,7 +2175,7 @@
     "4k": 83.42
    },
    "vertical": 0.9,
-   "size_exponent": 0.91,
+   "size_exponent": 0.88,
    "size_exponent_se": 0.03,
    "fixed_share": 0.04,
    "samples": {
@@ -2188,8 +2207,8 @@
     "4k": 0.99
    },
    "vertical": 0.96,
-   "size_exponent": 0.47,
-   "size_exponent_se": 0.07,
+   "size_exponent": 0.37,
+   "size_exponent_se": 0.04,
    "fixed_share": 0.4,
    "samples": {
     "4": 0.75,
@@ -2213,8 +2232,8 @@
     "4k": 1.28
    },
    "vertical": 1.03,
-   "size_exponent": 0.47,
-   "size_exponent_se": 0.07,
+   "size_exponent": 0.37,
+   "size_exponent_se": 0.05,
    "fixed_share": 0.42,
    "samples": {
     "4": 0.59,
@@ -2238,8 +2257,8 @@
     "4k": 1.7
    },
    "vertical": 1.07,
-   "size_exponent": 0.47,
-   "size_exponent_se": 0.08,
+   "size_exponent": 0.37,
+   "size_exponent_se": 0.07,
    "fixed_share": 0.46,
    "samples": {
     "4": 0.4,
@@ -2263,7 +2282,7 @@
     "4k": 2.91
    },
    "vertical": 0.93,
-   "size_exponent": 0.47,
+   "size_exponent": 0.4,
    "size_exponent_se": 0.06,
    "fixed_share": 0.41,
    "samples": {
@@ -2288,8 +2307,8 @@
     "4k": 4.35
    },
    "vertical": 1.14,
-   "size_exponent": 0.88,
-   "size_exponent_se": 0.18,
+   "size_exponent": 0.63,
+   "size_exponent_se": 0.08,
    "fixed_share": 0.22,
    "samples": {
     "4": 1.02,
@@ -2312,8 +2331,8 @@
     "4k": 16.6
    },
    "vertical": 0.99,
-   "size_exponent": 0.98,
-   "size_exponent_se": 0.04,
+   "size_exponent": 0.93,
+   "size_exponent_se": 0.02,
    "fixed_share": 0.03,
    "samples": {
     "12": 0.2,
@@ -2337,8 +2356,8 @@
     "4k": 20.62
    },
    "vertical": 0.97,
-   "size_exponent": 1.0,
-   "size_exponent_se": 0.03,
+   "size_exponent": 0.96,
+   "size_exponent_se": 0.01,
    "fixed_share": 0.02,
    "samples": {
     "8": 0.18,
@@ -2362,8 +2381,8 @@
     "4k": 64.06
    },
    "vertical": 0.94,
-   "size_exponent": 0.51,
-   "size_exponent_se": 0.08,
+   "size_exponent": 0.41,
+   "size_exponent_se": 0.06,
    "fixed_share": 0.39,
    "samples": {
     "8": 0.46,
@@ -2387,7 +2406,7 @@
     "4k": 114.13
    },
    "vertical": 0.74,
-   "size_exponent": 0.98,
+   "size_exponent": 0.97,
    "size_exponent_se": 0.01,
    "fixed_share": 0.01,
    "samples": {
@@ -2412,8 +2431,8 @@
     "4k": 1.5
    },
    "vertical": 1.01,
-   "size_exponent": 0.48,
-   "size_exponent_se": 0.09,
+   "size_exponent": 0.36,
+   "size_exponent_se": 0.06,
    "fixed_share": 0.46,
    "samples": {
     "4": 0.79,
@@ -2437,8 +2456,8 @@
     "4k": 2.44
    },
    "vertical": 0.97,
-   "size_exponent": 0.56,
-   "size_exponent_se": 0.08,
+   "size_exponent": 0.45,
+   "size_exponent_se": 0.06,
    "fixed_share": 0.35,
    "samples": {
     "4": 0.42,
@@ -2462,7 +2481,7 @@
     "4k": 4.2
    },
    "vertical": 1.01,
-   "size_exponent": 0.67,
+   "size_exponent": 0.58,
    "size_exponent_se": 0.07,
    "fixed_share": 0.24,
    "samples": {
@@ -2487,8 +2506,8 @@
     "4k": 8.54
    },
    "vertical": 0.88,
-   "size_exponent": 0.65,
-   "size_exponent_se": 0.05,
+   "size_exponent": 0.6,
+   "size_exponent_se": 0.06,
    "fixed_share": 0.21,
    "samples": {
     "4": 0.26,
@@ -3796,6 +3815,34 @@
    "gain": 1.0
   },
   {
+   "kind": "processes",
+   "flavor": "t4-small",
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "setup": "x1",
+   "frames_per_s": 0.02,
+   "usd_1000": 5.578,
+   "gpu_util": "67",
+   "cpu_cores": "1.52",
+   "ram_mb": "5756",
+   "vram_mb": "3112",
+   "gain": 1.0
+  },
+  {
+   "kind": "processes",
+   "flavor": "t4-small",
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "setup": "x2",
+   "frames_per_s": 0.018,
+   "usd_1000": 6.212,
+   "gpu_util": "69",
+   "cpu_cores": "2.3",
+   "ram_mb": "11521",
+   "vram_mb": "6172",
+   "gain": 0.9
+  },
+  {
    "kind": "multigpu",
    "flavor": "rtx-pro-6000x2",
    "scene": "motion_graphics",
@@ -4089,10 +4136,10 @@
    "most_at_once": 5
   },
   "t4-small": {
-   "jobs": 11,
+   "jobs": 14,
    "queue_p50": 5,
    "queue_max": 140,
-   "most_at_once": 8
+   "most_at_once": 10
   },
   "t4-medium": {
    "jobs": 1,
@@ -4137,7 +4184,7 @@
    "most_at_once": 5
   },
   "rtx-pro-6000": {
-   "jobs": 56,
+   "jobs": 58,
    "queue_p50": 15,
    "queue_max": 203,
    "most_at_once": 37
@@ -4161,5 +4208,487 @@
    "most_at_once": 1
   }
  },
- "dollars": 20.43
+ "dollars": 21.05,
+ "decisions": [
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x t4-small",
+    "seconds": 111,
+    "usd": 0.02
+   },
+   "balanced": {
+    "fleet": "5 x t4-small",
+    "seconds": 47,
+    "usd": 0.0333
+   },
+   "fastest": {
+    "fleet": "14 x rtx-pro-6000",
+    "seconds": 27,
+    "usd": 0.5958
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "1 x t4-small",
+    "seconds": 810,
+    "usd": 0.0933
+   },
+   "balanced": {
+    "fleet": "14 x t4-small",
+    "seconds": 95,
+    "usd": 0.1867
+   },
+   "fastest": {
+    "fleet": "20 x rtx-pro-6000",
+    "seconds": 56,
+    "usd": 0.9167
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x t4-small",
+    "seconds": 185,
+    "usd": 0.0267
+   },
+   "balanced": {
+    "fleet": "5 x l4x1",
+    "seconds": 44,
+    "usd": 0.0667
+   },
+   "fastest": {
+    "fleet": "14 x rtx-pro-6000",
+    "seconds": 28,
+    "usd": 0.5958
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "1 x t4-small",
+    "seconds": 1424,
+    "usd": 0.1667
+   },
+   "balanced": {
+    "fleet": "20 x t4-small",
+    "seconds": 116,
+    "usd": 0.2667
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 54,
+    "usd": 1.5583
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x l4x1",
+    "seconds": 160,
+    "usd": 0.04
+   },
+   "balanced": {
+    "fleet": "8 x l4x1",
+    "seconds": 47,
+    "usd": 0.12
+   },
+   "fastest": {
+    "fleet": "14 x rtx-pro-6000",
+    "seconds": 29,
+    "usd": 0.5958
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "1 x l4x1",
+    "seconds": 1218,
+    "usd": 0.28
+   },
+   "balanced": {
+    "fleet": "20 x t4-small",
+    "seconds": 177,
+    "usd": 0.4
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 58,
+    "usd": 1.7875
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "eevee",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x a10g-small",
+    "seconds": 2726,
+    "usd": 0.7667
+   },
+   "balanced": {
+    "fleet": "8 x rtx-pro-6000",
+    "seconds": 162,
+    "usd": 1.1
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 68,
+    "usd": 2.475
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "eevee",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "1 x a10g-small",
+    "seconds": 22595,
+    "usd": 6.2833
+   },
+   "balanced": {
+    "fleet": "14 x rtx-pro-6000",
+    "seconds": 665,
+    "usd": 7.5625
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 341,
+    "usd": 8.25
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x t4-small",
+    "seconds": 709,
+    "usd": 0.0867
+   },
+   "balanced": {
+    "fleet": "5 x l4x1",
+    "seconds": 94,
+    "usd": 0.1333
+   },
+   "fastest": {
+    "fleet": "20 x rtx-pro-6000",
+    "seconds": 33,
+    "usd": 0.8708
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "2 x l4x1",
+    "seconds": 1437,
+    "usd": 0.64
+   },
+   "balanced": {
+    "fleet": "10 x a10g-small",
+    "seconds": 282,
+    "usd": 0.8333
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 80,
+    "usd": 2.5208
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x t4-small",
+    "seconds": 136,
+    "usd": 0.02
+   },
+   "balanced": {
+    "fleet": "3 x l4x1",
+    "seconds": 46,
+    "usd": 0.04
+   },
+   "fastest": {
+    "fleet": "14 x rtx-pro-6000",
+    "seconds": 26,
+    "usd": 0.55
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "2 x t4-small",
+    "seconds": 529,
+    "usd": 0.12
+   },
+   "balanced": {
+    "fleet": "14 x t4-small",
+    "seconds": 110,
+    "usd": 0.1867
+   },
+   "fastest": {
+    "fleet": "20 x rtx-pro-6000",
+    "seconds": 54,
+    "usd": 0.9167
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x l4x1",
+    "seconds": 429,
+    "usd": 0.1067
+   },
+   "balanced": {
+    "fleet": "6 x l4x1",
+    "seconds": 98,
+    "usd": 0.16
+   },
+   "fastest": {
+    "fleet": "20 x rtx-pro-6000",
+    "seconds": 33,
+    "usd": 0.8708
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "1 x l4x1",
+    "seconds": 3466,
+    "usd": 0.7733
+   },
+   "balanced": {
+    "fleet": "4 x l40sx1",
+    "seconds": 426,
+    "usd": 0.84
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 81,
+    "usd": 2.5208
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "2 x l4x1",
+    "seconds": 288,
+    "usd": 0.1333
+   },
+   "balanced": {
+    "fleet": "3 x l40sx1",
+    "seconds": 96,
+    "usd": 0.18
+   },
+   "fastest": {
+    "fleet": "20 x rtx-pro-6000",
+    "seconds": 34,
+    "usd": 0.9167
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "2 x l40sx1",
+    "seconds": 895,
+    "usd": 0.9
+   },
+   "balanced": {
+    "fleet": "10 x rtx-pro-6000",
+    "seconds": 174,
+    "usd": 1.375
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 86,
+    "usd": 2.6125
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x l4x1",
+    "seconds": 2633,
+    "usd": 0.6
+   },
+   "balanced": {
+    "fleet": "5 x rtx-pro-6000",
+    "seconds": 217,
+    "usd": 0.9167
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 64,
+    "usd": 2.3833
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "3 x l4x1",
+    "seconds": 7227,
+    "usd": 4.84
+   },
+   "balanced": {
+    "fleet": "14 x rtx-pro-6000",
+    "seconds": 593,
+    "usd": 6.4167
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 306,
+    "usd": 7.3333
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x l4x1",
+    "seconds": 3464,
+    "usd": 0.7733
+   },
+   "balanced": {
+    "fleet": "5 x rtx-pro-6000",
+    "seconds": 223,
+    "usd": 0.9167
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 65,
+    "usd": 2.4292
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "2 x rtx-pro-6000",
+    "seconds": 4071,
+    "usd": 6.2333
+   },
+   "balanced": {
+    "fleet": "14 x rtx-pro-6000",
+    "seconds": 612,
+    "usd": 7.0125
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 315,
+    "usd": 7.7458
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x l40sx1",
+    "seconds": 2599,
+    "usd": 1.32
+   },
+   "balanced": {
+    "fleet": "8 x rtx-pro-6000",
+    "seconds": 290,
+    "usd": 2.0625
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 106,
+    "usd": 2.8875
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "1 x l40sx1",
+    "seconds": 21560,
+    "usd": 10.8
+   },
+   "balanced": {
+    "fleet": "20 x rtx-pro-6000",
+    "seconds": 896,
+    "usd": 13.75
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 627,
+    "usd": 14.7583
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "frames": 120,
+   "cheapest": {
+    "fleet": "1 x l40sx1",
+    "seconds": 3408,
+    "usd": 1.74
+   },
+   "balanced": {
+    "fleet": "10 x rtx-pro-6000",
+    "seconds": 284,
+    "usd": 2.2917
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 123,
+    "usd": 3.8042
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "frames": 1000,
+   "cheapest": {
+    "fleet": "1 x l40sx1",
+    "seconds": 28311,
+    "usd": 14.19
+   },
+   "balanced": {
+    "fleet": "20 x rtx-pro-6000",
+    "seconds": 1078,
+    "usd": 16.6833
+   },
+   "fastest": {
+    "fleet": "30 x rtx-pro-6000",
+    "seconds": 750,
+    "usd": 17.3708
+   }
+  }
+ ]
 }

@@ -175,7 +175,8 @@ def laws():
                 if not at("res-1080p"):
                     continue
                 t = {k: mean(at(f"res-{k}").values()) for k in MP if at(f"res-{k}")}
-                x, y = np.array([MP[k] for k in t]), np.array(list(t.values()))
+                small = [k for k in t if k != "4k"]  # the default tiles make 4K slower, see `tiles2`
+                x, y = np.array([MP[k] for k in small]), np.array([t[k] for k in small])
                 _, power, se = line(np.log(x), np.log(y))
                 base = t["1080p"]
                 row = dict(scene=scene, engine=engine, flavor=flavor, seconds={k: round(v, 2) for k, v in t.items()}, vertical=round(mean(at("res-vertical").values()) / base, 2), size_exponent=round(power, 2), size_exponent_se=round(se, 2),
@@ -245,6 +246,8 @@ def processes():
         blocks = {(b["flavor"], b["block"]): b for b in BLOCKS if b["plan"] == plan}
         base = {}
         for (flavor, name), rows in groups.items():
+            if (flavor, name) not in blocks:  # its job reached its timeout
+                continue
             b, fps = blocks[flavor, name], throughput(rows)
             scene, engine, kind = rows[0]["scene"], rows[0]["engine"], name.rsplit("-", 1)[1]
             base.setdefault((flavor, scene, engine), fps)
@@ -252,6 +255,29 @@ def processes():
             if plan == "processes":
                 row["gain"] = round(fps / base[flavor, scene, engine], 2)
             out.append(row)
+    return out
+
+
+def decisions():
+    """What the planner chooses for a 120-frame shot (5 s) of each scene, with the seconds per frame measured on every GPU."""
+    from hf_blender.hardware import Flavor
+    from hf_blender.planner import DEFAULT_TIME_VALUE, ShotWork, evaluate
+
+    known = json.loads(PLANNER.read_text())["flavors"]
+    flavors = [Flavor(f, PRICES[f] / 60, f, 96, "", known[f]["speed"], "measured", known[f]["spread"], known[f]["supply"], {k: known[f][k] for k in ("overhead", "gpu", "cpu")}) for f in FLAVORS]
+    out = []
+    for engine in ("eevee", "cycles"):
+        for scene in SCENES:
+            seconds = {f: mean(hd(scene, engine, f).values()) for f in FLAVORS if hd(scene, engine, f)}
+            if not seconds:
+                continue
+            for frames in (120, 1000):
+                work = [ShotWork(scene, frames, engine, 2.0736, seconds, 2.5, 2.0, 0.02)]
+                options = [evaluate(work, [(f, n)]) for f in flavors if f.name in seconds for n in (1, 2, 3, 4, 5, 6, 8, 10, 14, 20, 30, 40) if n <= f.supply]
+                show = lambda o: dict(fleet=o.text, seconds=round(o.time_p50), usd=o.cost_p50)
+                best = min(o.time_p50 for o in options)
+                out.append(dict(scene=scene, engine=engine, frames=frames, cheapest=show(min(options, key=lambda o: (o.cost_p50, o.time_p50))), balanced=show(min(options, key=lambda o: o.cost_p50 + DEFAULT_TIME_VALUE * o.time_p50 / 60)),
+                                fastest=show(min((o for o in options if o.time_p50 <= 1.1 * best), key=lambda o: o.cost_p50))))  # fmt: skip
     return out
 
 
@@ -270,8 +296,9 @@ def main():
     model = transfer()
     summary = dict(date="2026-12-23", blender="5.2.6 LTS", settings="1920x1080, Cycles OptiX, scene's own samples, noise threshold 0.02, OIDN on the GPU, persistent data; EEVEE 64 samples with raytracing", prices_usd_per_hour=PRICES,
                    matrix=matrix(), transfer=model, laws=laws(), sampling=sampling(), processes=processes(), queue=queue(), dollars=round(sum(float(j["usd"]) for j in JOBS), 2))  # fmt: skip
-    (DATA / "hardware_summary.json").write_text(json.dumps(summary, indent=1))
     write_planner_data(model)
+    summary["decisions"] = decisions()
+    (DATA / "hardware_summary.json").write_text(json.dumps(summary, indent=1))
     return summary
 
 

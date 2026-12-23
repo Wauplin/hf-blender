@@ -43,6 +43,7 @@ matrix,a10g-large,6b2c53c2b24e6835cb626c3c,a10g-large-cycles-volumetrics,COMPLET
 matrix,t4-medium,6b2c53c21ba84414f28d3bbd,t4-medium-forest,COMPLETED,,1798067139,17.5,661.5,12,0.12,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,7
 matrix,l4x1,6b2c53c1b24e6835cb626c0b,l4x1-cycles-volumetrics,COMPLETED,,1798067138,147.7,666.9,12,0.16,AMD EPYC 7R13 Processor,8
 matrix,t4-small,6b2c53c2b24e6835cb626c0e,t4-small-cycles-interior,COMPLETED,,1798067138,4.4,876.0,16,0.1067,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+matrix,t4-small,6b2c53c2b24e6835cb626c18,t4-small-cycles-volumetrics,COMPLETED,,1798067138,4.7,1335.6,23,0.1533,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
 cpu,cpu-upgrade,6b2c53c2b24e6835cb626c0d,cpu-upgrade-motion_graphics,COMPLETED,,1798067138,10.3,17.1,2,0.001,AMD EPYC 7R13 Processor,8
 cpu,cpu-xl,6b2c53c2b24e6835cb626c19,cpu-xl-isometric_room,COMPLETED,,1798067138,4.8,36.5,2,0.0333,AMD EPYC 7R13 Processor,16
 cpu,cpu-xl,6b2c53c2b24e6835cb626c35,cpu-xl-motion-hd,COMPLETED,,1798067139,9.8,35.3,2,0.0333,AMD EPYC 7R13 Processor,16
@@ -131,6 +132,7 @@ processes,t4-small,6b2c5469b24e6835cb626de1,t4-small-isometric_room-cycles,COMPL
 processes,t4-small,6b2c54691ba84414f28d3d51,t4-small-isometric_room-eevee,COMPLETED,,1798067306,139.7,422.7,8,0.0533,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
 processes,l40sx1,6b2c5469b24e6835cb626de7,l40sx1-forest_or_city-cycles,COMPLETED,,1798067306,146.2,584.4,11,0.33,AMD EPYC 7R13 Processor,8
 processes,a10g-small,6b2c54691ba84414f28d3d56,a10g-small-forest_or_city-cycles,COMPLETED,,1798067306,4.8,851.0,15,0.25,AMD EPYC 7R32,3
+processes,t4-small,6b2c54691ba84414f28d3d52,t4-small-forest_or_city-cycles,ERROR,Job timeout,1798067306,139.3,1196.2,21,0.14,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
 multigpu,rtx-pro-6000x2,6b2c53c21ba84414f28d3ba8,rtx-pro-6000x2,COMPLETED,,1798067139,5.3,130.4,3,0.275,Intel(R) Xeon(R) Platinum 8559C,46
 multigpu,a10g-largex2,6b2c53c21ba84414f28d3ba7,a10g-largex2,COMPLETED,,1798067139,9.7,335.1,7,0.35,AMD EPYC 7R32,24
 multigpu,a10g-largex4,6b2c53c2b24e6835cb626c32,a10g-largex4,COMPLETED,,1798067139,384.0,326.1,6,0.5,AMD EPYC 7R32,48
@@ -138,3 +140,6 @@ multigpu,l40sx4,6b2c53c21ba84414f28d3b88,l40sx4,ERROR,Job could not be scheduled
 tiles,l4x1,6b2c565e1ba84414f28d41fc,l4x1,COMPLETED,,1798067807,4.5,180.6,4,0.0533,AMD EPYC 7R13 Processor,8
 tiles,rtx-pro-6000,6b2c565e1ba84414f28d41fb,rtx-pro-6000,COMPLETED,,1798067807,4.8,360.8,7,0.3208,Intel(R) Xeon(R) Platinum 8559C,23
 tiles,t4-small,6b2c565e1ba84414f28d41fa,t4-small,COMPLETED,,1798067807,4.2,376.4,8,0.0533,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
+denoise,rtx-pro-6000,6b2c57ef1ba84414f28d46ae,rtx-pro-6000,COMPLETED,,1798068208,5.8,186.6,4,0.1833,Intel(R) Xeon(R) Platinum 8559C,23
+tiles2,rtx-pro-6000,6b2c58e0b24e6835cb627a1a,rtx-pro-6000,COMPLETED,,1798068449,13.5,78.3,2,0.0917,Intel(R) Xeon(R) Platinum 8559C,23
+tiles2,t4-small,6b2c58e01ba84414f28d4906,t4-small,COMPLETED,,1798068449,4.9,343.2,7,0.0467,Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz,3
