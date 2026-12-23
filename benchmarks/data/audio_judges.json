@@ -1,0 +1,829 @@
+{
+ "date": "2026-12-23",
+ "what": "Independent model judges on 60 s tracks: facebook/audiobox-aesthetics (1-10, mean of 10 s windows), Qwen2-Audio-7B-Instruct (free text, middle 30 s), CPJKU beat_this. own = procedural (round 2 is the committed version), control = deliberately damaged tracks.",
+ "caveat": "No human has listened. Qwen's remarks on noise and wrong notes also hit clean files and miss real defects: ignore them.",
+ "rows": [
+  {
+   "file": "acestep/ambient_s1.flac",
+   "round": 1,
+   "asked_bpm": 72,
+   "beat_this_bpm": 71.8,
+   "production_quality": 7.69,
+   "content_enjoyment": 7.41,
+   "production_complexity": 4.43,
+   "content_usefulness": 7.78,
+   "qwen2_audio": "The genre of the music is ambient, classical, contemporary with a calm mood played by piano in F major key and 4/4 time signature at a tempo of 86.5 bpm. It does not sound unpleasant; rather, it is soothing and beautiful."
+  },
+  {
+   "file": "acestep/ambient_s2.flac",
+   "round": 1,
+   "asked_bpm": 72,
+   "beat_this_bpm": 69.0,
+   "production_quality": 7.51,
+   "content_enjoyment": 7.2,
+   "production_complexity": 3.87,
+   "content_usefulness": 7.62,
+   "qwen2_audio": "The genre of the music is ambient and soundtrack with a calm mood. The instruments include a piano, synthesizer, bass, guitar, and drums. It has a time signature of 4/4 and a tempo of 60.0 bpm. The music does not sound professional as there is noticeable noise, distortion, and a wrong note in the mix, making it unpleasant to listen to."
+  },
+  {
+   "file": "acestep/cinematic_s1.flac",
+   "round": 1,
+   "asked_bpm": 90,
+   "beat_this_bpm": 90.0,
+   "production_quality": 7.93,
+   "content_enjoyment": 7.4,
+   "production_complexity": 5.86,
+   "content_usefulness": 8.08,
+   "qwen2_audio": "The music has a Christmas mood with instruments like bells, strings, and synthesizers. It's in the genre of orchestral and soundtrack with a tempo of 80 bpm. The recording sounds professional without any noticeable noise, distortion, wrong notes, or bad balance."
+  },
+  {
+   "file": "acestep/cinematic_s2.flac",
+   "round": 1,
+   "asked_bpm": 90,
+   "beat_this_bpm": 97.9,
+   "production_quality": 8.19,
+   "content_enjoyment": 7.53,
+   "production_complexity": 5.32,
+   "content_usefulness": 8.18,
+   "qwen2_audio": "The genre of the music is orchestral and soundtrack with a mood described as epic, inspiring, motivational, powerful, and trailer. The instruments include cello, computer, string, and violin. The tempo is 80.0 bpm. It does not sound professional as there is noticeable noise, distortion, and a wrong note in the audio."
+  },
+  {
+   "file": "acestep/corporate_s1.flac",
+   "round": 1,
+   "asked_bpm": 110,
+   "beat_this_bpm": 110.0,
+   "production_quality": 8.41,
+   "content_enjoyment": 7.94,
+   "production_complexity": 5.49,
+   "content_usefulness": 8.35,
+   "qwen2_audio": "{'genre': 'instrumental pop', 'mood': 'uplifting', 'instruments': ['acoustic guitar', 'electric piano', 'glockenspiel'], 'tempo': '107.1 bpm', 'professionalism': 'The track sounds uplifting and professional with a pleasant mix of acoustic guitar, electric piano, and glockenspiel.'}"
+  },
+  {
+   "file": "acestep/corporate_s2.flac",
+   "round": 1,
+   "asked_bpm": 110,
+   "beat_this_bpm": 127.1,
+   "production_quality": 8.43,
+   "content_enjoyment": 7.9,
+   "production_complexity": 5.32,
+   "content_usefulness": 8.32,
+   "qwen2_audio": "The genre of the music is pop folk, with a carefree mood, featuring piano and guitar instrument, a tempo of 105.3 bpm, and it does not sound professional as there is noticeable noise throughout the track."
+  },
+  {
+   "file": "acestep/lofi_s1.flac",
+   "round": 1,
+   "asked_bpm": 80,
+   "beat_this_bpm": 80.0,
+   "production_quality": 7.6,
+   "content_enjoyment": 7.26,
+   "production_complexity": 5.21,
+   "content_usefulness": 7.85,
+   "qwen2_audio": "Genre: chillout, downtempo, jazz. Mood: zen. Instruments: piano, saxophone, synth. Tempo: 89.6 bpm. It sounds relaxing and smooth but the recording quality is low with a lot of noise."
+  },
+  {
+   "file": "acestep/lofi_s2.flac",
+   "round": 1,
+   "asked_bpm": 80,
+   "beat_this_bpm": 80.0,
+   "production_quality": 7.99,
+   "content_enjoyment": 7.59,
+   "production_complexity": 5.28,
+   "content_usefulness": 8.05,
+   "qwen2_audio": "Genre: jazz, lo-fi; Mood: relaxing, nostalgic; Instruments: piano, saxophone, electric guitar, upright bass, drums; Tempo: 89.6 bpm; Sound quality: clear and warm with some tape hiss. It's a pleasant jazz track that evokes feelings of relaxation and nostalgia."
+  },
+  {
+   "file": "acestep/playful_s1.flac",
+   "round": 1,
+   "asked_bpm": 112,
+   "beat_this_bpm": 112.2,
+   "production_quality": 8.31,
+   "content_enjoyment": 7.55,
+   "production_complexity": 5.12,
+   "content_usefulness": 8.3,
+   "qwen2_audio": "genre: folk, popfolk; mood: advertising, children, comedy, fun, joyful, kids, playful; instruments: acousticguitar, banjo, electricpiano, flute, guitar, strings; tempo: 120.0 bpm; sound: professional."
+  },
+  {
+   "file": "acestep/playful_s2.flac",
+   "round": 1,
+   "asked_bpm": 112,
+   "beat_this_bpm": 111.9,
+   "production_quality": 8.34,
+   "content_enjoyment": 7.66,
+   "production_complexity": 5.01,
+   "content_usefulness": 8.43,
+   "qwen2_audio": "The music belongs to the soundtrack genre, carries an uplifting mood, features a variety of instruments including piano, strings, and percussion, has a tempo of 105.3 bpm, but sounds unbalanced and noisy."
+  },
+  {
+   "file": "acestep/upbeat_s1.flac",
+   "round": 1,
+   "asked_bpm": 122,
+   "beat_this_bpm": 124.0,
+   "production_quality": 8.25,
+   "content_enjoyment": 7.61,
+   "production_complexity": 5.79,
+   "content_usefulness": 8.14,
+   "qwen2_audio": "The music has an upbeat pop style with a carefree mood, featuring piano, synthesizers, electric guitar, and drums. It's in A minor key, with a 4/4 time signature and a tempo of 125.0 bpm. It sounds professional but has some noticeable distortion."
+  },
+  {
+   "file": "acestep/upbeat_s2.flac",
+   "round": 1,
+   "asked_bpm": 122,
+   "beat_this_bpm": 122.0,
+   "production_quality": 8.41,
+   "content_enjoyment": 7.88,
+   "production_complexity": 5.55,
+   "content_usefulness": 8.34,
+   "qwen2_audio": "The genre of the music is dance, deephouse, electronic with a happy, summer mood. The instruments include bass, drums, synthesizer. It has a time signature of 4/4 and a tempo of 120.0 bpm. The music does not sound unpleasant, but there is noticeable distortion."
+  },
+  {
+   "file": "control/corporate_distorted.flac",
+   "round": 1,
+   "asked_bpm": null,
+   "beat_this_bpm": 114.1,
+   "production_quality": 5.03,
+   "content_enjoyment": 3.95,
+   "production_complexity": 5.32,
+   "content_usefulness": 5.4,
+   "qwen2_audio": "The genre of the music is electronic and ambient with a sad mood. The instruments include a synthesizer, bass, guitar, and drums. It has a tempo of 109.1 bpm. The music does not sound professional as there are background noises and the mix seems unbalanced with too much emphasis on the left channel."
+  },
+  {
+   "file": "control/corporate_wrongnotes.flac",
+   "round": 1,
+   "asked_bpm": null,
+   "beat_this_bpm": 141.2,
+   "production_quality": 7.68,
+   "content_enjoyment": 6.84,
+   "production_complexity": 5.47,
+   "content_usefulness": 7.64,
+   "qwen2_audio": "The genre of the music is electronic and soundtrack with a melodic, relaxing, and video-game mood. It features instruments like brass, piano, synthesizer, and violin, played at a tempo of 120.19 bpm in a 4/4 time signature. The music does not sound professional as there is noticeable noise, distortion, and a wrong note."
+  },
+  {
+   "file": "flash/ambient.flac",
+   "round": 1,
+   "asked_bpm": 72,
+   "beat_this_bpm": 72.0,
+   "production_quality": 7.76,
+   "content_enjoyment": 7.42,
+   "production_complexity": 4.33,
+   "content_usefulness": 7.93,
+   "qwen2_audio": "This music is ambient, emotional, and inspiring with cinematic elements featuring piano, strings, synthesizer, bass, and drums. It has a slow tempo of 80 BPM in F major key with a 4/4 time signature. The music sounds beautiful, passionate, and emotional but lacks a professional mix."
+  },
+  {
+   "file": "flash/cinematic.flac",
+   "round": 1,
+   "asked_bpm": 90,
+   "beat_this_bpm": 242.8,
+   "production_quality": 8.18,
+   "content_enjoyment": 7.64,
+   "production_complexity": 5.77,
+   "content_usefulness": 8.21,
+   "qwen2_audio": "This is an action trailer with a driving beat and bold strings that create an epic mood. The genre is soundtrack, mood is action, adventure, epic, powerful, trailer, the instruments include bass, drum, piano, synthesizer, violin, viola, cello, and the tempo is 120.19 bpm. Overall, it sounds professional but has some noticeable distortion in the strings section."
+  },
+  {
+   "file": "flash/corporate.flac",
+   "round": 1,
+   "asked_bpm": 110,
+   "beat_this_bpm": 108.3,
+   "production_quality": 8.54,
+   "content_enjoyment": 8.02,
+   "production_complexity": 5.96,
+   "content_usefulness": 8.39,
+   "qwen2_audio": "The music is a fast-paced electronic pop track with a danceable beat and a futuristic sci-fi mood. It includes a variety of instruments like drums, bass, synthesizers, piano, and strings. The tempo is 120 BPM. It sounds professional but has some noticeable distortion in the mix."
+  },
+  {
+   "file": "flash/lofi.flac",
+   "round": 1,
+   "asked_bpm": 80,
+   "beat_this_bpm": 80.3,
+   "production_quality": 7.91,
+   "content_enjoyment": 7.54,
+   "production_complexity": 5.4,
+   "content_usefulness": 8.01,
+   "qwen2_audio": "Genre: chillout, downtempo, jazz. Mood: relaxing, soothing, calming. Instruments: piano, bass, drums. Tempo: 75.9 bpm. The music has a relaxing and soothing mood with a calm instrumental arrangement. It does not contain any disturbing elements and sounds professional."
+  },
+  {
+   "file": "flash/playful.flac",
+   "round": 1,
+   "asked_bpm": 112,
+   "beat_this_bpm": 110.0,
+   "production_quality": 8.51,
+   "content_enjoyment": 7.34,
+   "production_complexity": 5.11,
+   "content_usefulness": 8.46,
+   "qwen2_audio": "The music has a 'soundtrack' genre, an 'advertising, children, comedy, fun, joyful, kids, playful' mood, features 'drum, piano, synthesizer' instruments, a '4/4' time signature, and a '105.3 bpm' tempo. It sounds professional with a joyful and fun vibe."
+  },
+  {
+   "file": "flash/upbeat.flac",
+   "round": 1,
+   "asked_bpm": 122,
+   "beat_this_bpm": 123.8,
+   "production_quality": 8.13,
+   "content_enjoyment": 7.23,
+   "production_complexity": 5.96,
+   "content_usefulness": 7.93,
+   "qwen2_audio": "The music has an electronic dance genre with a happy and summer mood. Instruments include bass, drums, and synthesizer. It's in A major key with a 4/4 time signature and a tempo of 125.0 bpm. The music does not contain any noticeable noise, distortion, wrong notes, or bad balance. Overall, the sound is professional and enjoyable."
+  },
+  {
+   "file": "minimax/ambient.flac",
+   "round": 1,
+   "asked_bpm": 72,
+   "beat_this_bpm": 20.5,
+   "production_quality": 6.7,
+   "content_enjoyment": 5.56,
+   "production_complexity": 3.21,
+   "content_usefulness": 6.78,
+   "qwen2_audio": "The genre of the music is jazz, featuring brass and piano with a romantic mood. It's played at a moderate tempo of 75.9 bpm in a 4/4 time signature. The recording quality is amateur and contains some noise and distortion."
+  },
+  {
+   "file": "minimax/cinematic.flac",
+   "round": 1,
+   "asked_bpm": 90,
+   "beat_this_bpm": 67.4,
+   "production_quality": 8.2,
+   "content_enjoyment": 6.71,
+   "production_complexity": 4.78,
+   "content_usefulness": 8.06,
+   "qwen2_audio": "The genre of the music is soundtrack, with an emotional mood, featuring instruments like cello and violin, played at a tempo of 80.0 bpm. It does not sound professional as there is noticeable noise, distortion, and a poor balance between instruments."
+  },
+  {
+   "file": "minimax/corporate.flac",
+   "round": 1,
+   "asked_bpm": 110,
+   "beat_this_bpm": 91.9,
+   "production_quality": 8.24,
+   "content_enjoyment": 7.9,
+   "production_complexity": 5.09,
+   "content_usefulness": 8.16,
+   "qwen2_audio": "The genre of the music is ambient and jazz, with a relaxing mood. The instruments include an acoustic guitar, bass, drums, guitar, and piano. It has a time signature of 4/4 and a tempo of 60.0 bpm. The recording quality is amateur."
+  },
+  {
+   "file": "minimax/lofi.flac",
+   "round": 1,
+   "asked_bpm": 80,
+   "beat_this_bpm": 85.6,
+   "production_quality": 7.77,
+   "content_enjoyment": 6.61,
+   "production_complexity": 5.63,
+   "content_usefulness": 7.8,
+   "qwen2_audio": "The genre of the music is jazz with instrumental elements, set in F minor key, and has a tempo of around 86 BPM. It includes a complex chord progression but lacks any discernible melody or rhythm. The overall sound is amateurish and unbalanced."
+  },
+  {
+   "file": "minimax/playful.flac",
+   "round": 1,
+   "asked_bpm": 112,
+   "beat_this_bpm": 45.3,
+   "production_quality": 6.76,
+   "content_enjoyment": 4.15,
+   "production_complexity": 2.75,
+   "content_usefulness": 5.82,
+   "qwen2_audio": "The genre of the music is blues, with a cool mood played on a guitar instrument at a moderate tempo of 84.5 bpm. It does not sound professional as there is noticeable noise and distortion along with some out-of-tune notes and poor balance."
+  },
+  {
+   "file": "minimax/upbeat.flac",
+   "round": 1,
+   "asked_bpm": 122,
+   "beat_this_bpm": 107.8,
+   "production_quality": 8.41,
+   "content_enjoyment": 7.37,
+   "production_complexity": 5.02,
+   "content_usefulness": 8.35,
+   "qwen2_audio": "The genre of the music is pop with bubblegum and easy listening elements. It has a happy, motivational mood, featuring instruments like acoustic guitar, bass, drum, piano, synthesizer, in the key of A minor, time signature of 4/4, and a tempo of 105.3 bpm. The music does not sound professional; it contains background noise and a distorted bass that makes it unpleasant to listen to."
+  },
+  {
+   "file": "own/ambient_s1.flac",
+   "round": 1,
+   "asked_bpm": 72,
+   "beat_this_bpm": 67.9,
+   "production_quality": 7.88,
+   "content_enjoyment": 6.88,
+   "production_complexity": 4.3,
+   "content_usefulness": 7.82,
+   "qwen2_audio": "The genre of the music is ambient, atmospheric, easy listening with a calm, light, melodic, nature, relaxed mood. The instruments used are piano, synthesizer. The tempo is 72.3 bpm. It does not sound professional as there is a lot of noise and distortion."
+  },
+  {
+   "file": "own/ambient_s2.flac",
+   "round": 1,
+   "asked_bpm": 72,
+   "beat_this_bpm": 66.7,
+   "production_quality": 7.87,
+   "content_enjoyment": 6.99,
+   "production_complexity": 4.09,
+   "content_usefulness": 7.82,
+   "qwen2_audio": "The genre of the music is ambient and electronic with a relaxing mood. The instruments used are synthesizer and piano with a tempo of 72.3 bpm. It does not sound professional as there is noticeable noise, distortion, and a wrong note."
+  },
+  {
+   "file": "own/cinematic_s1.flac",
+   "round": 1,
+   "asked_bpm": 90,
+   "beat_this_bpm": 90.0,
+   "production_quality": 7.84,
+   "content_enjoyment": 6.89,
+   "production_complexity": 4.61,
+   "content_usefulness": 7.72,
+   "qwen2_audio": "The genre of the music is ambient, electronic, soundtrack with a calm mood. The instruments used are piano, synthesizer, viola, violin, and cello. The tempo is 86.5 bpm. It does not sound unpleasant; rather, it has a beautiful and dreamy feel to it."
+  },
+  {
+   "file": "own/cinematic_s2.flac",
+   "round": 1,
+   "asked_bpm": 90,
+   "beat_this_bpm": 89.9,
+   "production_quality": 7.93,
+   "content_enjoyment": 7.2,
+   "production_complexity": 5.28,
+   "content_usefulness": 7.77,
+   "qwen2_audio": "The genre of the music is ambient, classical, orchestral. The mood evoked is characterized by themes of film music, nature, and sad emotional expressions. The instruments include cello, computer, string in C minor key with a time signature of 4/4 and a tempo of 86.5 bpm. It does not sound professional due to the presence of 'distortion' in the description."
+  },
+  {
+   "file": "own/corporate_s1.flac",
+   "round": 1,
+   "asked_bpm": 110,
+   "beat_this_bpm": 110.0,
+   "production_quality": 8.17,
+   "content_enjoyment": 7.5,
+   "production_complexity": 5.33,
+   "content_usefulness": 8.0,
+   "qwen2_audio": "The genre of the music is pop and soundtrack with a mood suitable for advertising, communication, corporate contexts, happy, and motivational scenes. Instruments include an acoustic guitar, bass, drum, piano, synthesizer, and violin. The tempo is 105.3 bpm with a time signature of 4/4. It does not contain any noise, distortion, wrong notes, or bad balance according to the description."
+  },
+  {
+   "file": "own/corporate_s2.flac",
+   "round": 1,
+   "asked_bpm": 110,
+   "beat_this_bpm": 110.0,
+   "production_quality": 8.23,
+   "content_enjoyment": 7.55,
+   "production_complexity": 5.13,
+   "content_usefulness": 8.01,
+   "qwen2_audio": "The genre of the music is pop and soundtrack with a mood suitable for advertising, communication, corporate, happy, and motivational scenes. Instruments include acoustic guitar, bass, drum, piano, synthesizer, and violin. The tempo is 105.3 bpm in a 4/4 time signature. It does not contain any noise, distortion, wrong notes, or bad balance."
+  },
+  {
+   "file": "own/lofi_s1.flac",
+   "round": 1,
+   "asked_bpm": 80,
+   "beat_this_bpm": 80.0,
+   "production_quality": 7.25,
+   "content_enjoyment": 7.07,
+   "production_complexity": 4.97,
+   "content_usefulness": 7.73,
+   "qwen2_audio": "Genre: chillout, electronic; Mood: relaxing, soft; Instruments: synth, piano; Tempo: 75.9 bpm. The music sounds soothing and peaceful with a slow tempo, but the recording quality is low, making it sound unprofessional."
+  },
+  {
+   "file": "own/lofi_s2.flac",
+   "round": 1,
+   "asked_bpm": 80,
+   "beat_this_bpm": 80.0,
+   "production_quality": 7.28,
+   "content_enjoyment": 6.85,
+   "production_complexity": 4.94,
+   "content_usefulness": 7.72,
+   "qwen2_audio": "Genre: chillout, electronic; Mood: relaxing, soft; Instruments: piano, synth; Tempo: 75.0 bpm. The music has a soothing and calming effect with a beautiful blend of piano and synth sounds. It does not contain any disturbing elements and is well-balanced."
+  },
+  {
+   "file": "own/playful_s1.flac",
+   "round": 1,
+   "asked_bpm": 112,
+   "beat_this_bpm": 112.0,
+   "production_quality": 8.22,
+   "content_enjoyment": 7.45,
+   "production_complexity": 5.01,
+   "content_usefulness": 8.19,
+   "qwen2_audio": "The genre of the music is jazz with instrumental and soundtrack elements, set in G major with a 4/4 time signature at a tempo of approximately 105.3 bpm. It includes a chord progression with G major, D major, and C major chords and features a melody played on a kalimba. The overall sound is pleasant and suitable for a film context."
+  },
+  {
+   "file": "own/playful_s2.flac",
+   "round": 1,
+   "asked_bpm": 112,
+   "beat_this_bpm": 112.0,
+   "production_quality": 8.31,
+   "content_enjoyment": 7.4,
+   "production_complexity": 4.89,
+   "content_usefulness": 8.17,
+   "qwen2_audio": "The genre of the music is easy listening, electronic, and lounge with a carefree mood. The instruments include acoustic guitar, bass, drum, piano, synthesizer, and violin. It has a time signature of 4/4 and a tempo of 105.3 bpm. The music does not sound professional as there is a weird background humming throughout the track."
+  },
+  {
+   "file": "own/upbeat_s1.flac",
+   "round": 1,
+   "asked_bpm": 122,
+   "beat_this_bpm": 122.1,
+   "production_quality": 7.76,
+   "content_enjoyment": 7.3,
+   "production_complexity": 5.83,
+   "content_usefulness": 7.76,
+   "qwen2_audio": "The genre of the music is dance, deephouse, electronic with a beautiful and emotional mood. The instruments include bass, drums, keyboard, synthesizer. It has a tempo of 120.0 bpm in F minor key and a time signature of 4/4. The music does not sound professional as there is a lot of noise, distortion, and wrong notes which make it unpleasant to listen to."
+  },
+  {
+   "file": "own/upbeat_s2.flac",
+   "round": 1,
+   "asked_bpm": 122,
+   "beat_this_bpm": 124.1,
+   "production_quality": 7.78,
+   "content_enjoyment": 7.28,
+   "production_complexity": 5.73,
+   "content_usefulness": 7.8,
+   "qwen2_audio": "The genre of the music is dance, deephouse, electronic with a beautiful and emotional mood. The primary instrument includes a synthesizer. It has a tempo of 120.0 bpm and a time signature of 4/4. Overall, the music sounds professional without any noticeable distortions, wrong notes, or bad balance."
+  },
+  {
+   "file": "takes/take-1.wav",
+   "round": 1,
+   "asked_bpm": null,
+   "beat_this_bpm": 120.1,
+   "production_quality": 8.22,
+   "content_enjoyment": 7.57,
+   "production_complexity": 5.94,
+   "content_usefulness": 8.16,
+   "qwen2_audio": "It's a bright pop instrumental track with piano, guitar, and strings that conveys a positive mood suitable for corporate contexts like presentations, commercials, and advertisements at a tempo of 120 BPM. It doesn't sound professional; instead, it has an unpleasant, muffled quality due to poor audio mixing."
+  },
+  {
+   "file": "takes/take-4.wav",
+   "round": 1,
+   "asked_bpm": null,
+   "beat_this_bpm": 120.1,
+   "production_quality": 8.48,
+   "content_enjoyment": 7.86,
+   "production_complexity": 5.77,
+   "content_usefulness": 8.33,
+   "qwen2_audio": "The music belongs to the pop genre, conveys an inspiring mood, and includes instruments like piano, guitar, strings, bass, and drums with a tempo of 120 bpm. It sounds professional but has noticeable distortion in the left channel of the stereo image."
+  },
+  {
+   "file": "demos/generated-upbeat-120bpm.mp3",
+   "round": 2,
+   "asked_bpm": null,
+   "beat_this_bpm": 120.1,
+   "production_quality": 8.49,
+   "content_enjoyment": 7.87,
+   "production_complexity": 5.78,
+   "content_usefulness": 8.33,
+   "qwen2_audio": null
+  },
+  {
+   "file": "demos/narration-over-ambient.mp3",
+   "round": 2,
+   "asked_bpm": null,
+   "beat_this_bpm": 91.6,
+   "production_quality": 8.42,
+   "content_enjoyment": 7.22,
+   "production_complexity": 4.9,
+   "content_usefulness": 8.24,
+   "qwen2_audio": null
+  },
+  {
+   "file": "demos/procedural-cinematic.mp3",
+   "round": 2,
+   "asked_bpm": null,
+   "beat_this_bpm": 90.0,
+   "production_quality": 7.93,
+   "content_enjoyment": 7.08,
+   "production_complexity": 4.94,
+   "content_usefulness": 7.79,
+   "qwen2_audio": null
+  },
+  {
+   "file": "demos/procedural-corporate.mp3",
+   "round": 2,
+   "asked_bpm": null,
+   "beat_this_bpm": 110.1,
+   "production_quality": 8.32,
+   "content_enjoyment": 7.68,
+   "production_complexity": 5.42,
+   "content_usefulness": 8.04,
+   "qwen2_audio": null
+  },
+  {
+   "file": "demos/procedural-lofi.mp3",
+   "round": 2,
+   "asked_bpm": null,
+   "beat_this_bpm": 80.0,
+   "production_quality": 7.64,
+   "content_enjoyment": 7.1,
+   "production_complexity": 5.15,
+   "content_usefulness": 7.89,
+   "qwen2_audio": null
+  },
+  {
+   "file": "demos/procedural-upbeat.mp3",
+   "round": 2,
+   "asked_bpm": null,
+   "beat_this_bpm": 120.1,
+   "production_quality": 7.85,
+   "content_enjoyment": 7.27,
+   "production_complexity": 5.73,
+   "content_usefulness": 7.8,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/ambient_s1.flac",
+   "round": 2,
+   "asked_bpm": 72,
+   "beat_this_bpm": 67.9,
+   "production_quality": 7.88,
+   "content_enjoyment": 6.88,
+   "production_complexity": 4.3,
+   "content_usefulness": 7.82,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/ambient_s2.flac",
+   "round": 2,
+   "asked_bpm": 72,
+   "beat_this_bpm": 66.7,
+   "production_quality": 7.87,
+   "content_enjoyment": 6.99,
+   "production_complexity": 4.09,
+   "content_usefulness": 7.82,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/cinematic_s1.flac",
+   "round": 2,
+   "asked_bpm": 90,
+   "beat_this_bpm": 90.0,
+   "production_quality": 7.86,
+   "content_enjoyment": 7.15,
+   "production_complexity": 5.07,
+   "content_usefulness": 7.77,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/cinematic_s2.flac",
+   "round": 2,
+   "asked_bpm": 90,
+   "beat_this_bpm": 90.0,
+   "production_quality": 7.94,
+   "content_enjoyment": 7.28,
+   "production_complexity": 5.34,
+   "content_usefulness": 7.79,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/corporate_s1.flac",
+   "round": 2,
+   "asked_bpm": 110,
+   "beat_this_bpm": 112.1,
+   "production_quality": 8.19,
+   "content_enjoyment": 7.54,
+   "production_complexity": 5.33,
+   "content_usefulness": 8.03,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/corporate_s2.flac",
+   "round": 2,
+   "asked_bpm": 110,
+   "beat_this_bpm": 110.0,
+   "production_quality": 8.27,
+   "content_enjoyment": 7.6,
+   "production_complexity": 5.16,
+   "content_usefulness": 8.05,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/lofi_s1.flac",
+   "round": 2,
+   "asked_bpm": 80,
+   "beat_this_bpm": 80.0,
+   "production_quality": 7.72,
+   "content_enjoyment": 7.16,
+   "production_complexity": 4.97,
+   "content_usefulness": 7.93,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/lofi_s2.flac",
+   "round": 2,
+   "asked_bpm": 80,
+   "beat_this_bpm": 80.0,
+   "production_quality": 7.61,
+   "content_enjoyment": 6.96,
+   "production_complexity": 4.96,
+   "content_usefulness": 7.86,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/playful_s1.flac",
+   "round": 2,
+   "asked_bpm": 112,
+   "beat_this_bpm": 112.0,
+   "production_quality": 8.3,
+   "content_enjoyment": 7.56,
+   "production_complexity": 5.01,
+   "content_usefulness": 8.27,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/playful_s2.flac",
+   "round": 2,
+   "asked_bpm": 112,
+   "beat_this_bpm": 112.0,
+   "production_quality": 8.36,
+   "content_enjoyment": 7.48,
+   "production_complexity": 4.87,
+   "content_usefulness": 8.22,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/upbeat_s1.flac",
+   "round": 2,
+   "asked_bpm": 122,
+   "beat_this_bpm": 122.1,
+   "production_quality": 7.83,
+   "content_enjoyment": 7.34,
+   "production_complexity": 5.77,
+   "content_usefulness": 7.79,
+   "qwen2_audio": null
+  },
+  {
+   "file": "own/upbeat_s2.flac",
+   "round": 2,
+   "asked_bpm": 122,
+   "beat_this_bpm": 124.6,
+   "production_quality": 7.83,
+   "content_enjoyment": 7.32,
+   "production_complexity": 5.68,
+   "content_usefulness": 7.81,
+   "qwen2_audio": null
+  },
+  {
+   "file": "var/ambient_hi.flac",
+   "round": "variant",
+   "production_quality": 7.91,
+   "content_enjoyment": 6.89,
+   "production_complexity": 4.34,
+   "content_usefulness": 7.82
+  },
+  {
+   "file": "var/ambient_nobell.flac",
+   "round": "variant",
+   "production_quality": 7.73,
+   "content_enjoyment": 6.47,
+   "production_complexity": 3.98,
+   "content_usefulness": 7.64
+  },
+  {
+   "file": "var/cinematic_brass+4.flac",
+   "round": "variant",
+   "production_quality": 7.8,
+   "content_enjoyment": 6.89,
+   "production_complexity": 4.82,
+   "content_usefulness": 7.67
+  },
+  {
+   "file": "var/cinematic_drum+4.flac",
+   "round": "variant",
+   "production_quality": 7.82,
+   "content_enjoyment": 6.93,
+   "production_complexity": 4.86,
+   "content_usefulness": 7.7
+  },
+  {
+   "file": "var/cinematic_drum-3.flac",
+   "round": "variant",
+   "production_quality": 7.85,
+   "content_enjoyment": 6.85,
+   "production_complexity": 4.45,
+   "content_usefulness": 7.72
+  },
+  {
+   "file": "var/cinematic_hi.flac",
+   "round": "variant",
+   "production_quality": 7.83,
+   "content_enjoyment": 6.85,
+   "production_complexity": 4.69,
+   "content_usefulness": 7.69
+  },
+  {
+   "file": "var/cinematic_lo.flac",
+   "round": "variant",
+   "production_quality": 7.85,
+   "content_enjoyment": 6.9,
+   "production_complexity": 4.62,
+   "content_usefulness": 7.72
+  },
+  {
+   "file": "var/lofi_drum+3.flac",
+   "round": "variant",
+   "production_quality": 7.34,
+   "content_enjoyment": 7.09,
+   "production_complexity": 5.01,
+   "content_usefulness": 7.79
+  },
+  {
+   "file": "var/lofi_dust0.flac",
+   "round": "variant",
+   "production_quality": 7.91,
+   "content_enjoyment": 7.19,
+   "production_complexity": 4.91,
+   "content_usefulness": 8.01
+  },
+  {
+   "file": "var/lofi_dust05.flac",
+   "round": "variant",
+   "production_quality": 7.6,
+   "content_enjoyment": 7.14,
+   "production_complexity": 4.96,
+   "content_usefulness": 7.88
+  },
+  {
+   "file": "var/lofi_epmelody.flac",
+   "round": "variant",
+   "production_quality": 6.99,
+   "content_enjoyment": 6.75,
+   "production_complexity": 4.9,
+   "content_usefulness": 7.6
+  },
+  {
+   "file": "var/lofi_hi.flac",
+   "round": "variant",
+   "production_quality": 7.22,
+   "content_enjoyment": 7.04,
+   "production_complexity": 4.98,
+   "content_usefulness": 7.71
+  },
+  {
+   "file": "var/lofi_lo.flac",
+   "round": "variant",
+   "production_quality": 7.21,
+   "content_enjoyment": 7.03,
+   "production_complexity": 4.95,
+   "content_usefulness": 7.71
+  },
+  {
+   "file": "var/lofi_nosparse.flac",
+   "round": "variant",
+   "production_quality": 7.12,
+   "content_enjoyment": 7.08,
+   "production_complexity": 4.89,
+   "content_usefulness": 7.71
+  },
+  {
+   "file": "var/upbeat_drum-3.flac",
+   "round": "variant",
+   "production_quality": 7.7,
+   "content_enjoyment": 7.23,
+   "production_complexity": 5.83,
+   "content_usefulness": 7.72
+  },
+  {
+   "file": "var/upbeat_dry.flac",
+   "round": "variant",
+   "production_quality": 7.78,
+   "content_enjoyment": 7.3,
+   "production_complexity": 5.81,
+   "content_usefulness": 7.77
+  },
+  {
+   "file": "var/upbeat_hi.flac",
+   "round": "variant",
+   "production_quality": 7.77,
+   "content_enjoyment": 7.29,
+   "production_complexity": 5.87,
+   "content_usefulness": 7.76
+  },
+  {
+   "file": "var/upbeat_lo.flac",
+   "round": "variant",
+   "production_quality": 7.73,
+   "content_enjoyment": 7.27,
+   "production_complexity": 5.82,
+   "content_usefulness": 7.75
+  },
+  {
+   "file": "var/upbeat_nolead.flac",
+   "round": "variant",
+   "production_quality": 7.78,
+   "content_enjoyment": 7.32,
+   "production_complexity": 5.84,
+   "content_usefulness": 7.78
+  },
+  {
+   "file": "var/upbeat_nostabs.flac",
+   "round": "variant",
+   "production_quality": 7.91,
+   "content_enjoyment": 7.37,
+   "production_complexity": 5.62,
+   "content_usefulness": 7.83
+  },
+  {
+   "file": "var/upbeat_pad-3.flac",
+   "round": "variant",
+   "production_quality": 7.81,
+   "content_enjoyment": 7.33,
+   "production_complexity": 5.82,
+   "content_usefulness": 7.8
+  },
+  {
+   "file": "var/upbeat_plucklead.flac",
+   "round": "variant",
+   "production_quality": 7.8,
+   "content_enjoyment": 7.33,
+   "production_complexity": 5.82,
+   "content_usefulness": 7.79
+  },
+  {
+   "file": "var/upbeat_pump35.flac",
+   "round": "variant",
+   "production_quality": 7.75,
+   "content_enjoyment": 7.27,
+   "production_complexity": 5.83,
+   "content_usefulness": 7.74
+  }
+ ]
+}

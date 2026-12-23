@@ -1,0 +1,641 @@
+{
+ "date": "2026-12-23",
+ "acestep_1.5_xl_turbo": {
+  "flavor": "a10g-small",
+  "usd_per_hour": 1.0,
+  "gpu": "NVIDIA A10G",
+  "runs": [
+   {
+    "name": "ambient_s1",
+    "seconds": 2.933124542236328,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.703596032
+   },
+   {
+    "name": "ambient_s2",
+    "seconds": 2.146850347518921,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.703596032
+   },
+   {
+    "name": "upbeat_s1",
+    "seconds": 2.1446776390075684,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.703596032
+   },
+   {
+    "name": "upbeat_s2",
+    "seconds": 2.1432716846466064,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.703876608
+   },
+   {
+    "name": "cinematic_s1",
+    "seconds": 2.1536431312561035,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.703876608
+   },
+   {
+    "name": "cinematic_s2",
+    "seconds": 2.1456010341644287,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.703876608
+   },
+   {
+    "name": "lofi_s1",
+    "seconds": 2.1424403190612793,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.703876608
+   },
+   {
+    "name": "lofi_s2",
+    "seconds": 2.1418025493621826,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.703876608
+   },
+   {
+    "name": "playful_s1",
+    "seconds": 2.139906644821167,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.703876608
+   },
+   {
+    "name": "playful_s2",
+    "seconds": 2.140071153640747,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.70406912
+   },
+   {
+    "name": "corporate_s1",
+    "seconds": 2.140192747116089,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.70406912
+   },
+   {
+    "name": "corporate_s2",
+    "seconds": 2.1459038257598877,
+    "audio_s": 60.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.70406912
+   },
+   {
+    "name": "upbeat_180",
+    "seconds": 6.3907129764556885,
+    "audio_s": 180.0,
+    "peak": 0.8912509083747864,
+    "vram_gb": 12.737540608
+   },
+   {
+    "name": "corporate",
+    "error": "ValueError('ACE-Step source-audio cover conditioning requires the registered `audio_tokenizer` and `audio_token_detokenizer` modules. Re-run the converter with a checkpoint that includes tokenizer/detokenizer weights.')"
+   },
+   {
+    "name": "lofi",
+    "error": "ValueError('ACE-Step source-audio cover conditioning requires the registered `audio_tokenizer` and `audio_token_detokenizer` modules. Re-run the converter with a checkpoint that includes tokenizer/detokenizer weights.')"
+   },
+   {
+    "name": "upbeat",
+    "error": "ValueError('ACE-Step source-audio cover conditioning requires the registered `audio_tokenizer` and `audio_token_detokenizer` modules. Re-run the converter with a checkpoint that includes tokenizer/detokenizer weights.')"
+   }
+  ],
+  "load_s": 77.6989517211914,
+  "total_s": 118.96526789665222
+ },
+ "ace_music_v1_flash": {
+  "flavor": "a10g-large",
+  "usd_per_hour": 1.5,
+  "install_s": 115,
+  "service_start_s": 308,
+  "runs": [
+   {
+    "name": "ambient",
+    "wall_s": 36.47396278381348,
+    "audio_s": 59.68,
+    "plan": {
+     "caption": "An atmospheric and cinematic instrumental piece that opens with gentle, reverberant piano arpeggios floating over lush, evolving synth pads. The mood is introspective and calm until a subtle electronic beat enters around 0:54, introducing a steady pulse alongside melodic bass synths and layered textures. The arrangement gradually builds to an emotional peak before receding into a brief ambient passage focused on delicate chimes or glockenspiel-like tones. A final build introduces more pronounced percussion and soaring string-like pads, culminating in a powerful climax where all elements converge before fading out into a quiet outro of lingering piano notes and ambient washes.",
+     "bpm": 71,
+     "keyscale": "F major",
+     "timesignature": "4",
+     "duration": 60,
+     "language": "unknown"
+    },
+    "asked": 60,
+    "bpm": 72,
+    "err": null
+   },
+   {
+    "name": "upbeat",
+    "wall_s": 35.65635132789612,
+    "audio_s": 59.24,
+    "plan": {
+     "caption": "An energetic progressive house track driven by bright, arpeggiated synth plucks that form the main melodic hook. The song opens with an atmospheric pad before introducing its signature driving arpeggio over a solid four-on-the-floor kick drum and crisp hi-hats. A brief breakdown around 1:24 features a classic trance-style riser effect, building tension into a powerful drop at 1:37 where layered synths and a punchy bassline take center stage. The arrangement includes dynamic builds, drops, filter sweeps, and a notable bridge section starting around '1:40' marked by a rising pitch-sweeping sound effect leading back to a final climactic drop.",
+     "bpm": 125,
+     "keyscale": "F# minor",
+     "timesignature": "4",
+     "duration": 60,
+     "language": "unknown"
+    },
+    "asked": 60,
+    "bpm": 122,
+    "err": null
+   },
+   {
+    "name": "cinematic",
+    "wall_s": 34.58705401420593,
+    "audio_s": 59.96,
+    "plan": {
+     "caption": "An epic cinematic orchestral piece that builds from an urgent, arpeggiated string motif into a monumental soundscape. Powerful brass fanfares soar over driving staccato strings and thunderous percussion hits reminiscent of taiko drums. The arrangement continuously escalates with dramatic swells and massive impacts, creating a heroic and adventurous atmosphere typical of trailer music or an action film score before reaching a powerful climax followed by an abrupt end.",
+     "bpm": 91,
+     "keyscale": "D minor",
+     "timesignature": "4",
+     "duration": 60,
+     "language": "zxx"
+    },
+    "asked": 60,
+    "bpm": 90,
+    "err": null
+   },
+   {
+    "name": "lofi",
+    "wall_s": 35.064842224121094,
+    "audio_s": 59.36,
+    "plan": {
+     "caption": "A warm, mellow instrumental track with a distinct lo-fi jazz-hop feel. The foundation is built upon gentle upright piano chords and a smooth, walking acoustic bassline that provides a solid harmonic anchor. A clean-toned electric guitar weaves melodic fills and arpeggios throughout the mix, complementing the relaxed, jazzy drum groove played on an acoustic kit featuring brushed snares and crisp hi-hats. The production has a cozy, analog warmth, enhanced by subtle vinyl crackle textures from the intro to start. The piece maintains a consistent, chill dynamic perfect for studying or relaxation before gracefully fading out on sustained notes.",
+     "bpm": 81,
+     "keyscale": "D minor",
+     "timesignature": "2",
+     "duration": 60,
+     "language": "unknown"
+    },
+    "asked": 60,
+    "bpm": 80,
+    "err": null
+   },
+   {
+    "name": "playful",
+    "wall_s": 35.179450273513794,
+    "audio_s": 59.28,
+    "plan": {
+     "caption": "An upbeat and playful instrumental track with a quirky, cartoonish character reminiscent of spy movie or video game music. The arrangement is built on a bouncy synth bassline and crisp drum machine percussion featuring woodblock hits and shaker sounds. A whimsical xylophone carries the main melody throughout, punctuated by comical sound effects like a slide whistle and a slide whistle flourish. The production has a clean yet slightly lo-fi feel, incorporating various synth textures including bell-like melodies and glissando flourishes to enhance its lighthearted, slightly mischievous mood.",
+     "bpm": 111,
+     "keyscale": "C major",
+     "timesignature": "4",
+     "duration": 60,
+     "language": "unknown"
+    },
+    "asked": 60,
+    "bpm": 112,
+    "err": null
+   },
+   {
+    "name": "corporate",
+    "wall_s": 34.64694857597351,
+    "audio_s": 59.52,
+    "plan": {
+     "caption": "An energetic nu-disco track driven by a tight four-on-the-floor drum machine beat and a funky slap bass synth line. A clean electric guitar plays rhythmic chords with a distinct wah-wah effect, creating a classic disco texture. The arrangement is layered with shimmering synthesizer pads and bright melodic synths that carry short instrumental hooks. The structure includes dynamic builds using filtered sweeps and brief breakdowns where atmospheric elements take center stage before slamming back into the main groove, maintaining an upbeat and danceable energy throughout.",
+     "bpm": 107,
+     "keyscale": "G major",
+     "timesignature": "4",
+     "duration": 60,
+     "language": "unknown"
+    },
+    "asked": 60,
+    "bpm": 110,
+    "err": null
+   },
+   {
+    "name": "upbeat_180",
+    "wall_s": 105.3286919593811,
+    "audio_s": 179.64,
+    "plan": {
+     "caption": "An energetic progressive house track driven by bright, arpeggiated synth plucks that form the main melodic hook. The song opens with an atmospheric pad before introducing its signature driving arpeggio over a solid four-on-the-floor kick drum and crisp hi-hats. A brief breakdown around 1:24 features a classic trance-style riser effect, building tension into a powerful drop at 1:37 where layered synths and a punchy bassline take center stage. The arrangement includes dynamic builds, drops, filter sweeps, and a notable bridge section starting around '1:40' marked by a rising pitch-sweeping sound effect leading back to a final climactic drop.",
+     "bpm": 125,
+     "keyscale": "A minor",
+     "timesignature": "4",
+     "duration": 180,
+     "language": "unknown"
+    },
+    "asked": 180,
+    "bpm": 122,
+    "err": null
+   }
+  ]
+ },
+ "minimax_music3": {
+  "flavor": "a100-large",
+  "usd_per_hour": 2.5,
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "load_s": 70.87184357643127,
+  "runs": [
+   {
+    "name": "ambient",
+    "seconds": 66.63697791099548,
+    "audio_s": 25.26331065759637,
+    "vram_gb": 24.459667456
+   },
+   {
+    "name": "upbeat",
+    "seconds": 128.33376622200012,
+    "audio_s": 53.69614512471655,
+    "vram_gb": 24.519747584
+   },
+   {
+    "name": "cinematic",
+    "seconds": 66.16946053504944,
+    "audio_s": 28.421224489795918,
+    "vram_gb": 24.519747584
+   },
+   {
+    "name": "lofi",
+    "seconds": 55.93028378486633,
+    "audio_s": 24.462222222222223,
+    "vram_gb": 24.519747584
+   },
+   {
+    "name": "playful",
+    "seconds": 83.7124376296997,
+    "audio_s": 36.432108843537414,
+    "vram_gb": 24.519747584
+   },
+   {
+    "name": "corporate",
+    "seconds": 51.46972179412842,
+    "audio_s": 22.337596371882086,
+    "vram_gb": 24.519747584
+   }
+  ]
+ },
+ "generate_music_py_a10g": {
+  "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+  "license": "MIT",
+  "prompt": "Instrumental, upbeat electronic, driving four on the floor kick, bright plucked synth arpeggio, side-chained chords, punchy bass, energetic",
+  "bpm": 120,
+  "key": "A minor",
+  "gpu": "NVIDIA A10G",
+  "load_s": 77.6,
+  "generation_s": 9.5,
+  "takes_best_first": [
+   {
+    "name": "take-4",
+    "seed": 3,
+    "bpm": 120.0,
+    "bpm_error": 0.0,
+    "beat_confidence": 6.79,
+    "joins": [
+     8.0
+    ],
+    "seconds": 30.0,
+    "lufs": -14.0,
+    "true_peak_db": -3.82,
+    "clipped_samples": 0,
+    "longest_silence_s": 0.2,
+    "dc_offset": 0.0,
+    "side_to_mid_db": -8.5,
+    "loudness_range_db": 0.7,
+    "last_50ms_db": -80.4
+   },
+   {
+    "name": "take-1",
+    "seed": 0,
+    "bpm": 120.0,
+    "bpm_error": 0.0,
+    "beat_confidence": 6.57,
+    "joins": [
+     8.0
+    ],
+    "seconds": 30.0,
+    "lufs": -14.0,
+    "true_peak_db": -5.63,
+    "clipped_samples": 0,
+    "longest_silence_s": 0.4,
+    "dc_offset": 0.0,
+    "side_to_mid_db": -4.3,
+    "loudness_range_db": 1.9,
+    "last_50ms_db": -97.9
+   },
+   {
+    "name": "take-5",
+    "seed": 4,
+    "bpm": 120.0,
+    "bpm_error": 0.0,
+    "beat_confidence": 6.39,
+    "joins": [
+     8.0
+    ],
+    "seconds": 30.0,
+    "lufs": -14.0,
+    "true_peak_db": -2.76,
+    "clipped_samples": 0,
+    "longest_silence_s": 0.15,
+    "dc_offset": 0.0,
+    "side_to_mid_db": -7.4,
+    "loudness_range_db": 1.4,
+    "last_50ms_db": -74.3
+   },
+   {
+    "name": "take-3",
+    "seed": 2,
+    "bpm": 120.0,
+    "bpm_error": 0.0,
+    "beat_confidence": 4.18,
+    "joins": [
+     8.0
+    ],
+    "seconds": 30.0,
+    "lufs": -14.0,
+    "true_peak_db": -2.14,
+    "clipped_samples": 0,
+    "longest_silence_s": 0.5,
+    "dc_offset": 0.0,
+    "side_to_mid_db": -10.6,
+    "loudness_range_db": 1.2,
+    "last_50ms_db": -98.0
+   },
+   {
+    "name": "take-6",
+    "seed": 5,
+    "bpm": 120.0,
+    "bpm_error": 0.0,
+    "beat_confidence": 3.2,
+    "joins": [
+     8.0
+    ],
+    "seconds": 30.0,
+    "lufs": -14.0,
+    "true_peak_db": -4.07,
+    "clipped_samples": 0,
+    "longest_silence_s": 0.05,
+    "dc_offset": 0.0,
+    "side_to_mid_db": -7.6,
+    "loudness_range_db": 1.1,
+    "last_50ms_db": -58.2
+   },
+   {
+    "name": "take-2",
+    "seed": 1,
+    "bpm": 119.087,
+    "bpm_error": 0.91,
+    "beat_confidence": 6.38,
+    "joins": [
+     8.0537
+    ],
+    "seconds": 30.0,
+    "lufs": -14.0,
+    "true_peak_db": -2.75,
+    "clipped_samples": 0,
+    "longest_silence_s": 0.4,
+    "dc_offset": 0.0,
+    "side_to_mid_db": -6.4,
+    "loudness_range_db": 5.8,
+    "last_50ms_db": -91.6
+   }
+  ]
+ },
+ "procedural_seconds_for_60s_of_music_local_cpu": {
+  "ambient_s1": 9.6,
+  "ambient_s2": 8.98,
+  "upbeat_s1": 6.91,
+  "upbeat_s2": 8.31,
+  "cinematic_s1": 12.99,
+  "cinematic_s2": 17.15,
+  "lofi_s1": 11.62,
+  "lofi_s2": 9.66,
+  "playful_s1": 7.53,
+  "playful_s2": 7.12,
+  "corporate_s1": 13.44,
+  "corporate_s2": 15.79
+ },
+ "kokoro_82m": {
+  "flavor": "cpu-upgrade",
+  "speech_s": 16.82,
+  "load_s": 19.9,
+  "synthesis_s": 4.4,
+  "word_start_vs_whisper_small_ms": {
+   "words": 36,
+   "median": 18,
+   "mean_abs": 50,
+   "p90_abs": 101
+  }
+ },
+ "generate_music_py_t4_small": {
+  "model": "ACE-Step/acestep-v15-xl-turbo-diffusers",
+  "license": "MIT",
+  "prompt": "Instrumental, clean corporate, palm-muted electric guitar, bright piano chords, soft claps, warm pads, optimistic, polished",
+  "bpm": 110,
+  "key": null,
+  "gpu": "Tesla T4",
+  "load_s": 78.5,
+  "generation_s": 60.1,
+  "takes_best_first": [
+   {
+    "name": "take-4",
+    "seed": 3,
+    "bpm": 110.0,
+    "bpm_error": 0.0,
+    "beat_confidence": 6.18,
+    "joins": [
+     8.7273
+    ],
+    "seconds": 30.0,
+    "lufs": -14.0,
+    "true_peak_db": -5.14,
+    "clipped_samples": 0,
+    "longest_silence_s": 0.05,
+    "dc_offset": 0.0,
+    "side_to_mid_db": -6.3,
+    "loudness_range_db": 1.4,
+    "last_50ms_db": -64.0
+   },
+   {
+    "name": "take-3",
+    "seed": 2,
+    "bpm": 110.0,
+    "bpm_error": 0.0,
+    "beat_confidence": 3.94,
+    "joins": [
+     8.7273
+    ],
+    "seconds": 30.0,
+    "lufs": -14.0,
+    "true_peak_db": -1.74,
+    "clipped_samples": 0,
+    "longest_silence_s": 0.1,
+    "dc_offset": 0.0,
+    "side_to_mid_db": -6.1,
+    "loudness_range_db": 1.3,
+    "last_50ms_db": -63.2
+   },
+   {
+    "name": "take-2",
+    "seed": 1,
+    "bpm": 110.0,
+    "bpm_error": 0.0,
+    "beat_confidence": 3.66,
+    "joins": [
+     8.7273
+    ],
+    "seconds": 30.0,
+    "lufs": -14.0,
+    "true_peak_db": -1.3,
+    "clipped_samples": 0,
+    "longest_silence_s": 0.15,
+    "dc_offset": 0.0,
+    "side_to_mid_db": -6.2,
+    "loudness_range_db": 1.2,
+    "last_50ms_db": -73.4
+   },
+   {
+    "name": "take-1",
+    "seed": 0,
+    "bpm": 111.058,
+    "bpm_error": 1.06,
+    "beat_confidence": 4.06,
+    "joins": [
+     8.6398
+    ],
+    "seconds": 30.0,
+    "lufs": -14.0,
+    "true_peak_db": -4.74,
+    "clipped_samples": 0,
+    "longest_silence_s": 0.15,
+    "dc_offset": 0.0,
+    "side_to_mid_db": -5.2,
+    "loudness_range_db": 1.6,
+    "last_50ms_db": -78.5
+   }
+  ]
+ },
+ "jobs_billed": [
+  {
+   "job": "6b2c53411ba84414f28d3a8a",
+   "role": "narrate",
+   "flavor": "cpu-upgrade",
+   "status": "COMPLETED",
+   "billed_minutes": 2,
+   "usd": 0.001
+  },
+  {
+   "job": "6b2c533fb24e6835cb626ae9",
+   "role": "generate",
+   "flavor": "t4-small",
+   "status": "COMPLETED",
+   "billed_minutes": 4,
+   "usd": 0.0267
+  },
+  {
+   "job": "6b2c525e1ba84414f28d3961",
+   "role": "judge",
+   "flavor": "a10g-small",
+   "status": "COMPLETED",
+   "billed_minutes": 6,
+   "usd": 0.1
+  },
+  {
+   "job": "6b2c51081ba84414f28d37cc",
+   "role": "judge",
+   "flavor": "t4-small",
+   "status": "COMPLETED",
+   "billed_minutes": 3,
+   "usd": 0.02
+  },
+  {
+   "job": "6b2c4e91b24e6835cb6262f7",
+   "role": "judge",
+   "flavor": "a10g-small",
+   "status": "COMPLETED",
+   "billed_minutes": 7,
+   "usd": 0.1167
+  },
+  {
+   "job": "6b2c4cb9b24e6835cb625fd3",
+   "role": "generate",
+   "flavor": "a10g-small",
+   "status": "COMPLETED",
+   "billed_minutes": 4,
+   "usd": 0.0667
+  },
+  {
+   "job": "6b2c4b1fb24e6835cb625c24",
+   "role": "generate",
+   "flavor": "a10g-small",
+   "status": "ERROR",
+   "billed_minutes": 3,
+   "usd": 0.05
+  },
+  {
+   "job": "6b2c4b18b24e6835cb625c1d",
+   "role": "minimax",
+   "flavor": "a100-large",
+   "status": "COMPLETED",
+   "billed_minutes": 11,
+   "usd": 0.4583
+  },
+  {
+   "job": "6b2c4abeb24e6835cb625b7c",
+   "role": "flash",
+   "flavor": "a10g-large",
+   "status": "COMPLETED",
+   "billed_minutes": 13,
+   "usd": 0.325
+  },
+  {
+   "job": "6b2c4a241ba84414f28d2ba1",
+   "role": "narrate",
+   "flavor": "cpu-upgrade",
+   "status": "COMPLETED",
+   "billed_minutes": 2,
+   "usd": 0.001
+  },
+  {
+   "job": "6b2c49cc1ba84414f28d2af0",
+   "role": "minimax",
+   "flavor": "a100-large",
+   "status": "ERROR",
+   "billed_minutes": 3,
+   "usd": 0.125
+  },
+  {
+   "job": "6b2c49b9b24e6835cb625937",
+   "role": "narrate",
+   "flavor": "cpu-upgrade",
+   "status": "ERROR",
+   "billed_minutes": 2,
+   "usd": 0.001
+  },
+  {
+   "job": "6b2c48f51ba84414f28d2900",
+   "role": "minimax",
+   "flavor": "a10g-large",
+   "status": "ERROR",
+   "billed_minutes": 3,
+   "usd": 0.075
+  },
+  {
+   "job": "6b2c48f1b24e6835cb625758",
+   "role": "flash",
+   "flavor": "a10g-large",
+   "status": "CANCELED",
+   "billed_minutes": 10,
+   "usd": 0.25
+  },
+  {
+   "job": "6b2c48f0b24e6835cb625755",
+   "role": "acestep",
+   "flavor": "a10g-small",
+   "status": "COMPLETED",
+   "billed_minutes": 4,
+   "usd": 0.0667
+  }
+ ]
+}
