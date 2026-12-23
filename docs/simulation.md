@@ -43,7 +43,8 @@ hf blender bake  scene.blend                     # bakes every physics cache and
 hf blender still bakes/scene/scene.blend --at 80
 ```
 
-Tested with rigid bodies. Fluids (Mantaflow) write a cache folder instead: bake them in Blender, then send that folder with `--assets`.
+Tested with a rigid body, a cloth and a soft body ([frame 45 without and with a bake](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/unbaked-baked-1.jpg)).
+Fluids (Mantaflow) write a cache folder instead: bake them in Blender, then send that folder with `--assets`.
 
 ## Where it lives
 
@@ -73,7 +74,7 @@ Physics never repeats by itself. Ways to close it, best first:
 ## Traps
 
 - Play from the first frame of the cache, one frame at a time. `record_*` does it.
-- Rigid bodies: more substeps are not better for bounces. A ball that bounces at 10 substeps per frame lost a third of its speed at 40 and stopped dead at 100
-  (Blender 5.2.6, 30 fps).
+- Rigid bodies: more substeps are not better for bounces. The same ball, hitting the same bar at 3.1 m/s, came back at 2.1 m/s with 10 substeps
+  per frame, 1.0 m/s with 40, and not at all with 100 (Blender 5.2.6, 30 fps, bounciness 0.6).
 - A body switched from animated to dynamic starts to fall one frame earlier than its keyframe says.
 - Hide an object for the frames where it travels back to its start, or motion blur draws the trip.

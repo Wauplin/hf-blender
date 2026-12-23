@@ -5,7 +5,7 @@ from pathlib import Path
 from .finish import FinishContext, video
 
 WEBP_BYTES = 3_000_000  # GitHub refuses images above about 5 MB
-SEAM_RATIO = 1.5
+SEAM_RATIO = 1.3
 
 
 def loop(context: FinishContext) -> dict:
@@ -26,7 +26,7 @@ def loop(context: FinishContext) -> dict:
 
 
 def seam(paths: list[Path]) -> dict:
-    """Mean change of a pixel (0-255) from the last frame to the first, against the four steps around it.
+    """Mean change of a pixel (0-255) from the last frame to the first, against the largest of the four steps around it.
 
     The same frame twice is a fault as well: a loop of N frames ends one frame before it repeats."""
     import numpy
@@ -39,7 +39,7 @@ def seam(paths: list[Path]) -> dict:
             images.append(numpy.asarray(image.convert("RGB").resize((480, 480 * image.height // image.width)), float))
     steps = [float(abs(a - b).mean()) for a, b in zip(images, images[1:])]
     here, others = steps[len(paths[-3:]) - 1], steps[: len(paths[-3:]) - 1] + steps[len(paths[-3:]) :]
-    usual = sum(others) / len(others) if others else 0.0
+    usual = max(others, default=0.0)  # not the mean: a light that starts to change is no jump
     ratio = here / usual if usual else (1.0 if here == 0 else 99.0)
     return {
         "step": round(here, 3),
