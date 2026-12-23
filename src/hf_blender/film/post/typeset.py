@@ -256,9 +256,11 @@ def blend(picture: np.ndarray, mask: np.ndarray, color, left: int, top: int, alp
     x1, y1 = min(left + mask.shape[1], width), min(top + mask.shape[0], height)
     if x1 <= x0 or y1 <= y0:
         return
-    region = picture[y0:y1, x0:x1]
-    weight = mask[y0 - top : y1 - top, x0 - left : x1 - left, None] * alpha
-    region[:] = (region + (np.float32(color) - region) * weight + 0.5).astype(np.uint8)
+    mask, color = mask[y0 - top : y1 - top, x0 - left : x1 - left, None], np.float32(color)
+    for start in range(y0, y1, 64):  # in strips which fit in the cache, see grade.py
+        region = picture[start : min(start + 64, y1), x0:x1]
+        weight = mask[start - y0 : start - y0 + 64] * np.float32(alpha)
+        region[:] = (region + (color - region) * weight + 0.5).astype(np.uint8)
 
 
 def frost(picture: np.ndarray, box, radius: float, color, opacity: float, alpha: float) -> None:

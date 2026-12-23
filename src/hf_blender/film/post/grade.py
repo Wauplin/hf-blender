@@ -5,6 +5,8 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
+STRIP = 48  # rows
+
 
 def _curve(exposure: float, contrast: float, gain: float) -> np.ndarray:
     """One channel as a 256-entry table: exposure in linear light, contrast around middle grey with soft ends."""
@@ -28,6 +30,7 @@ class Grade:
     """Applies the settings of [grade]; prepares everything that does not change from frame to frame."""
 
     def __init__(self, settings: dict[str, float], width: int, height: int, seed: int = 0):
+        self.width, self.height = width, height
         get = settings.get
         warm = get("temperature", 0.0)
         gains = (1 - 0.28 * warm, 1.0, 1 + 0.28 * warm)  # B, G, R
@@ -46,9 +49,18 @@ class Grade:
         return not (self.toned or self.saturation != 1 or self.vignette is not None or self.bloom or self.grain)
 
     def apply(self, picture: np.ndarray, frame: int) -> np.ndarray:
+        """Works on strips that fit in the cache of a core: on whole 4K pictures, cores wait for the memory instead."""
         if self.neutral:
             return picture
-        height, width = picture.shape[:2]
+        glow = self._glow(picture) if self.bloom else None
+        grain = self._grain_at(picture, frame) if self.grain else None
+        out = np.empty_like(picture)
+        for top in range(0, len(picture), STRIP):
+            rows = slice(top, min(top + STRIP, len(picture)))
+            out[rows] = self._strip(picture[rows], rows, glow, None if grain is None else grain[rows])
+        return out
+
+    def _strip(self, picture, rows, glow, grain):
         if self.toned:
             image = cv2.LUT(picture, self.table)
         else:
@@ -56,30 +68,37 @@ class Grade:
         if self.saturation != 1:
             luma = np.float32([0.0722, 0.7152, 0.2126])
             image = cv2.transform(image, np.eye(3, dtype=np.float32) * self.saturation + (1 - self.saturation) * luma)
-        if self.bloom:
-            image = cv2.add(image, self._glow(picture, width, height), dst=image)
+        if glow is not None:
+            image = cv2.add(image, self._enlarge(glow, rows), dst=image)
         if self.vignette is not None:
-            image = cv2.multiply(image, self.vignette, dst=image)
-        if self.grain:
-            image = cv2.add(image, self._grain(picture, frame, width, height), dst=image)
+            image = cv2.multiply(image, self.vignette[rows], dst=image)
+        if grain is not None:  # it fades in the deepest blacks and the brightest whites
+            grain = cv2.multiply(grain, cv2.LUT(picture[:, :, 1], _GRAIN_BY_LEVEL), scale=self.grain)
+            image = cv2.add(image, cv2.merge([grain, grain, grain]), dst=image)
         return cv2.convertScaleAbs(cv2.max(image, 0.0, dst=image))
 
-    def _glow(self, picture, width, height):
-        scale = 240 / max(width, height)
+    def _glow(self, picture):
+        """The light that spreads around bright areas, 240 pixels wide."""
+        scale = 240 / max(picture.shape)
         small = cv2.resize(picture, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA).astype(np.float32)
         bright = np.clip(small.max(axis=2, keepdims=True) - 150, 0, None) / 105
         small *= bright
-        glow = cv2.GaussianBlur(small, (0, 0), 3) * 0.5 + cv2.GaussianBlur(small, (0, 0), 11) * 0.7
-        return cv2.resize(glow * self.bloom, (width, height), interpolation=cv2.INTER_LINEAR)
+        return (cv2.GaussianBlur(small, (0, 0), 3) * 0.5 + cv2.GaussianBlur(small, (0, 0), 11) * 0.7) * self.bloom
 
-    def _grain(self, picture, frame, width, height):
-        """Moves one large noise plate at random; the grain fades in the deepest blacks and the brightest whites."""
+    def _enlarge(self, glow, rows):
+        """The given rows of the glow at full size."""
+        sx, sy = glow.shape[1] / self.width, glow.shape[0] / self.height
+        back = np.float32([[sx, 0, sx / 2 - 0.5], [0, sy, (rows.start + 0.5) * sy - 0.5]])
+        size = (self.width, rows.stop - rows.start)
+        return cv2.warpAffine(glow, back, size, flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+
+    def _grain_at(self, picture, frame):
+        """Moves one large noise plate at random."""
         rng = np.random.default_rng((self.seed, frame))
+        height, width = picture.shape[:2]
         top = int(rng.integers(0, self.noise.shape[0] - height + 1))
         left = int(rng.integers(0, self.noise.shape[1] - width + 1))
-        plate = self.noise[top : top + height, left : left + width]
-        plate = cv2.multiply(plate, cv2.LUT(picture[:, :, 1], _GRAIN_BY_LEVEL), scale=self.grain)
-        return cv2.merge([plate, plate, plate])
+        return self.noise[top : top + height, left : left + width]
 
 
 _LEVEL = np.linspace(0, 1, 256)
