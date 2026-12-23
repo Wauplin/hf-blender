@@ -97,8 +97,8 @@ def water(ctx):
         C.key(n.inputs["W"], "default_value", ctx.frames, sp * ctx.frames / ctx.fps * 0.35, "LINEAR")
         h = C.math_(nt, "MULTIPLY_ADD", n.outputs[0], amp, h)
     b = C.node(nt, "Bump", {"Height": h, "Strength": 0.32, "Distance": 0.09})
-    g = C.node(nt, "BsdfGlass", {"Color": "#E4FBF8", "Roughness": 0.0, "IOR": 1.333, "Normal": b.outputs[0]})
-    t = C.node(nt, "BsdfTransparent", {"Color": "#C9F2EE"})
+    g = C.node(nt, "BsdfGlass", {"Color": "#E2F8FC", "Roughness": 0.0, "IOR": 1.333, "Normal": b.outputs[0]})
+    t = C.node(nt, "BsdfTransparent", {"Color": "#C8EEF4"})
     lp = C.node(nt, "LightPath")
     fac = C.math_(nt, "MAXIMUM", lp.outputs["Is Shadow Ray"], lp.outputs["Is Diffuse Ray"])
     mx = C.node(nt, "MixShader", {0: fac, 1: g.outputs[0], 2: t.outputs[0]})
@@ -130,10 +130,10 @@ def palm(rnd, leaf, bark, pot, soil, h=1.6):
 
 def build(ctx):
     rnd = C.rng(ctx, 4)
-    C.setup(ctx, exposure=0.55, max_bounces=14, diffuse_bounces=8, glossy_bounces=5, transmission_bounces=8, transparent_max_bounces=12,
+    C.setup(ctx, exposure=0.5, max_bounces=14, diffuse_bounces=8, glossy_bounces=5, transmission_bounces=8, transparent_max_bounces=12,
             caustics_reflective=False, caustics_refractive=False, blur_glossy=0.5, sample_clamp_indirect=12.0)  # fmt: skip
     # sky + sun: the only light sources
-    sun_el, sun_az = math.radians(34), math.radians(-24)  # direction the light comes from, measured from +X
+    sun_el, sun_az = math.radians(27), math.radians(-22)  # direction the light comes from, measured from +X
     w, nt, bg = C.world("#A9CDF2", 1.0)
     d = C.node(nt, "SeparateXYZ", {0: C.node(nt, "TexCoord").outputs["Generated"]}).outputs[2]
     nt.links.new(C.ramp(nt, d, [(0.0, "#F7E9D6"), (0.12, "#DCE9F2"), (0.6, "#7FB2E8")]), bg.inputs[0])
@@ -145,8 +145,8 @@ def build(ctx):
     trav = stone("Travertine", "#D9C7A8", "#C4AD8A", (1.2, 0.8), 0.32, 0.004, 0.12)
     rib = C.mat("Limestone", "#D8CBB4", 0.7, bump=(12, 0.2))
     border = stone("Green marble", "#2F5B4E", "#5E8F7C", (0.6, 0.6), 0.16, 0.003, 0.05, offset=0.0)
-    mos = [stone("Mosaic " + ax, "#2AA6A4", "#8ED8CB", (0.05, 0.05), 0.2, 0.0035, 0.1, offset=0.0, axis=ax, grout_col="#CFE6DF") for ax in ("XY", "YZ", "XZ")]
-    dado = [stone("Zellige " + ax, "#1F7F7A", "#5FB8A6", (0.12, 0.12), 0.14, 0.004, 0.5, offset=0.0, axis=ax, grout_col="#D8D2C2") for ax in ("YZ", "XZ")]
+    mos = [stone("Mosaic " + ax, "#1E9DB4", "#8FDCE0", (0.05, 0.05), 0.2, 0.0035, 0.1, offset=0.0, axis=ax, grout_col="#CFE6DF") for ax in ("XY", "YZ", "XZ")]
+    dado = [stone("Zellige " + ax, "#1C7480", "#58AEB4", (0.12, 0.12), 0.14, 0.004, 0.5, offset=0.0, axis=ax, grout_col="#D8D2C2") for ax in ("YZ", "XZ")]
     teak = C.mat("Teak", "#A86B3C", 0.42, bump=(9, 0.12), vary=0.1)
     bronze = C.mat("Bronze", "#5B4630", 0.35, 1.0)
     steel = C.mat("Brushed brass", "#D2A85C", 0.2, 1.0)
@@ -295,11 +295,11 @@ def build(ctx):
         palm(rnd, leaf, bark, pot, soil, h).obj("Palm", (x, y, 0), (0, 0, rnd.uniform(0, 6)))
     g = C.Geo()  # handrails
     for sx in (-1, 1):
-        x = 1.75 + sx * 0.28
+        x = 1.55 + sx * 0.28
         g.tube([(x, PY0 - 0.62, 0)] + [(x, PY0 - 0.32 - 0.3 * math.cos(a), 0.62 + 0.3 * math.sin(a)) for a in (math.pi * i / 16 for i in range(17))] + [(x, PY0 - 0.02, 0.4), (x, PY0 + 0.1, 0.0), (x, PY0 + 0.1, -0.95)], 0.021, steel, 16)
         g.cyl(0.05, 0.012, steel, (x, PY0 - 0.62, 0.0), seg=24)
     for z in (-0.3, -0.58, -0.86):
-        g.box((0.56, 0.09, 0.025), steel, (1.75, PY0 + 0.1, z))
+        g.box((0.56, 0.09, 0.025), steel, (1.55, PY0 + 0.1, z))
     g.obj("Pool ladder", sharp=50)
     # brass lanterns hanging from the ribs
     amber = C.emit("Lantern glow", "#FFB45E", 7)
@@ -333,5 +333,5 @@ def build(ctx):
             l.data.cycles.is_portal = True
 
     focus = C.add_obj("Focus", None, (0, 9, 1.0))
-    cam = C.camera(23, 5.6, focus, clip=(0.05, 200))
+    cam = C.camera(21, 5.6, focus, clip=(0.05, 200))
     C.cam_path(cam, lambda t: C.lerp((-0.75, -2.3, 1.62), (0.35, 0.9, 1.5), C.smooth(t)), lambda t: C.lerp((0.25, 12, 2.05), (-0.15, 14, 2.15), C.smooth(t)), ctx)

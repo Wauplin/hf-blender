@@ -128,7 +128,7 @@ def build(ctx):
     k = Kit(rnd)
     U = rnd.uniform
     C.setup(ctx, exposure=0.1, max_bounces=8, diffuse_bounces=5, glossy_bounces=3, transmission_bounces=6, caustics_reflective=False, caustics_refractive=False)
-    C.world("#CFE3F5", 0.75, camera_color="#E9C9B1")
+    C.world("#CFE3F5", 0.6, camera_color="#E9C9B1")
 
     wall = C.mat("Sage plaster", "#A9BFA0", 0.8, bump=(18, 0.08))
     wain = C.mat("Panelling", "#5E8672", 0.45)
@@ -372,7 +372,7 @@ def build(ctx):
     C.bake(tail, "rotation_euler", lambda t: (0, 0, 0.22 * math.sin(C.TAU * 1.5 * t) * abs(math.sin(math.pi * t * 1.5))), ctx, 3)
 
     # ---- light
-    sun = C.light("SUN", (-6, -2, 5), 7.5, "#FFD9A3", math.radians(1.2), rot=(0, 0, 0), name="Sun")
+    sun = C.light("SUN", (-6, -2, 5), 11, "#FFD09A", math.radians(1.2), rot=(0, 0, 0), name="Sun")
 
     def aim(t):
         a, e = math.radians(C.lerp(200, 188, t)), math.radians(C.lerp(33, 38, t))
@@ -380,14 +380,14 @@ def build(ctx):
 
     C.key(sun, "rotation_euler", 1, aim(0), "LINEAR")
     C.key(sun, "rotation_euler", ctx.frames, aim(1), "LINEAR")
-    C.light("AREA", (3.5, -4.5, 6.5), 260, "#FFEAD6", 5, (0, 0, 0.8), name="Sky fill")
+    C.light("AREA", (3.5, -4.5, 6.5), 90, "#FFEAD6", 5, (0, 0, 0.8), name="Sky fill")
 
     cam = C.camera(85, clip=(1, 100))
     el = math.radians(31)
 
     def pos(t):
-        a = math.radians(C.lerp(-56, -36, C.smooth(t)))
-        d = C.lerp(18.6, 16.6, C.smooth(t))
+        a = math.radians(C.lerp(-60, -42, C.smooth(t)))
+        d = C.lerp(20.6, 19.0, C.smooth(t))
         return (d * math.cos(a) * math.cos(el), d * math.sin(a) * math.cos(el), 1.25 + d * math.sin(el))
 
-    C.cam_path(cam, pos, lambda t: (0, 0, 1.3), ctx)
+    C.cam_path(cam, pos, lambda t: (0, 0, 1.18), ctx)
