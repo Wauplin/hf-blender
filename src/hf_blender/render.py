@@ -8,6 +8,7 @@ The launcher uploads the scene, starts the jobs and may then disappear: the jobs
 """
 
 import json
+import math
 import time
 from collections import Counter
 from collections.abc import Callable
@@ -18,7 +19,7 @@ from pathlib import Path
 from . import jobs as jobs_api
 from .hardware import check_flavors
 from .layout import new_run_id, run_dir, shot_dir
-from .planner import Option, duration
+from .planner import MAX_PROCS, Option, duration, procs_note
 from .projects import update_project_page
 from .spec import RenderJob, UserError, parse_duration
 from .store import Store
@@ -111,12 +112,14 @@ def render(
     lead = job.coordinator or jobs_api.COORDINATOR_FLAVOR
     fleet = trim_fleet(job.fleet, left, lead)
     solo = sum(count for _, count in fleet) == 1 and (left == 0 or not job.coordinator)
+    procs = procs_per_gpu(job, fleet, estimate, left)
     check = not solo and any(shot.info is None for shot in shots)
 
     run_id = new_run_id(job.slug)
     folder = run_dir(job.project, run_id)
     options = {
         "workers": sum(count for _, count in fleet),
+        "procs": procs,
         "max_attempts": job.max_attempts,
         "allow_cpu": job.allow_cpu or all(flavor.startswith("cpu") for flavor, _ in job.fleet),
         "on_request": job.on_request,
@@ -139,6 +142,7 @@ def render(
         "kind": job.kind,
         "launched": launched,
         "fleet": fleet,
+        "procs": procs,
         "shots": {shot.remote["name"]: shot.remote["key"] for shot in shots},
         "settings": job.settings.explicit(),
         "max_usd": max_usd,
@@ -178,7 +182,8 @@ def render(
         raise UserError(f"Could not start the jobs, everything was cancelled: {error}") from error
     meta |= {"fleet": fleet, "jobs": [started_job.id for started_job in started], "submitted": time.time()}
     run.save()
-    on_progress(f"run {run_id}: {' + '.join(f'{count} x {flavor}' for flavor, count in fleet)}")
+    described = " + ".join(f"{count} x {flavor}{procs_note(procs.get(flavor, 1))}" for flavor, count in fleet)
+    on_progress(f"run {run_id}: {described}")
     return run if detach else run.wait(on_progress)
 
 
@@ -195,6 +200,15 @@ def trim_fleet(
         if count := min(count, frames - sum(c for _, c in trimmed)):
             trimmed.append((flavor, count))
     return trimmed
+
+
+def procs_per_gpu(job: RenderJob, fleet: list, estimate: Option | None, frames: int | None) -> dict[str, int]:
+    """{flavor: Blender processes on each GPU}: what the user or the estimate says, never more than frames to render."""
+    if job.on_request:  # a probe measures one process, then tries several by itself
+        return {}
+    share = math.ceil(frames / sum(count for _, count in fleet)) if frames else MAX_PROCS
+    wanted = {flavor: job.procs or (estimate.procs.get(flavor, 1) if estimate else 1) for flavor, _ in fleet}
+    return {flavor: max(1, min(count, share)) for flavor, count in wanted.items()}
 
 
 def _package_files() -> dict[str, Path]:
@@ -379,7 +393,9 @@ def progress_line(state: dict | None, meta: dict) -> str:
     if frames["known"]:
         parts.append(f"{frames['done']}/{frames['total']} frames")
     alive = sum(worker["alive"] for worker in workers)
-    parts.append(f"{alive} working, {len(workers)} of {sum(count for _, count in meta['fleet'])} arrived")
+    arrived = len({worker["job"] for worker in workers})  # a job may run several Blender processes
+    processes = f" with {alive} Blenders" if len(workers) > arrived else ""
+    parts.append(f"{arrived} of {sum(count for _, count in meta['fleet'])} GPU jobs arrived{processes}")
     if frames["reissued"]:
         parts.append(f"{frames['reissued']} re-issued")
     parts.append(f"${state['spend_usd']:.3f}")
@@ -393,8 +409,10 @@ def quote_actual(meta: dict, state: dict) -> str | None:
         return None
     info = next((shot["info"] for shot in state["shots"].values() if shot["info"]), {})
     size = f" at {info['width']}x{info['height']}" if info else ""
-    worked = Counter(worker["flavor"] for worker in state["workers"] if worker["frames"])
-    fleet = " + ".join(f"{count} x {flavor}" for flavor, count in worked.items()) or "no GPU"
+    worked = Counter({worker["job"]: worker["flavor"] for worker in state["workers"] if worker["frames"]}.values())
+    procs = meta.get("procs", {})
+    parts = [f"{count} x {flavor}{procs_note(procs.get(flavor, 1))}" for flavor, count in worked.items()]
+    fleet = " + ".join(parts) or "no GPU"
     asked = sum(count for _, count in meta["fleet"])
     if worked and sum(worked.values()) < asked:
         fleet += f" ({asked} GPUs requested, the others came too late)"

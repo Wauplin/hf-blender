@@ -1,0 +1,119 @@
+{
+ "about": "Seconds between the creation and the start of a job. `never`: ended after 30 s or more in the queue.",
+ "from": "2026-12-23 22:10 UTC",
+ "to": "2026-12-23 23:42 UTC",
+ "flavors": {
+  "a100-large": {
+   "jobs": 14,
+   "p50": 14.9,
+   "p90": 48.1,
+   "longest": 126.8,
+   "never": 0
+  },
+  "a10g-large": {
+   "jobs": 10,
+   "p50": 116.4,
+   "p90": 221.1,
+   "longest": 221.1,
+   "never": 0
+  },
+  "a10g-largex2": {
+   "jobs": 1,
+   "p50": 9.7,
+   "p90": 9.7,
+   "longest": 9.7,
+   "never": 0
+  },
+  "a10g-largex4": {
+   "jobs": 1,
+   "p50": 384.0,
+   "p90": 384.0,
+   "longest": 384.0,
+   "never": 0
+  },
+  "a10g-small": {
+   "jobs": 175,
+   "p50": 10.9,
+   "p90": 102.5,
+   "longest": 264.5,
+   "never": 17
+  },
+  "cpu-basic": {
+   "jobs": 403,
+   "p50": 3.1,
+   "p90": 6.6,
+   "longest": 21.1,
+   "never": 0
+  },
+  "cpu-performance": {
+   "jobs": 10,
+   "p50": 70.1,
+   "p90": 75.5,
+   "longest": 75.5,
+   "never": 0
+  },
+  "cpu-upgrade": {
+   "jobs": 378,
+   "p50": 4.9,
+   "p90": 14.2,
+   "longest": 64.0,
+   "never": 0
+  },
+  "cpu-xl": {
+   "jobs": 7,
+   "p50": 5.5,
+   "p90": 13.9,
+   "longest": 13.9,
+   "never": 0
+  },
+  "h200": {
+   "jobs": 12,
+   "p50": 11.5,
+   "p90": 14.4,
+   "longest": 21.5,
+   "never": 0
+  },
+  "l40sx1": {
+   "jobs": 64,
+   "p50": 36.2,
+   "p90": 166.9,
+   "longest": 894.3,
+   "never": 38
+  },
+  "l4x1": {
+   "jobs": 102,
+   "p50": 10.6,
+   "p90": 89.7,
+   "longest": 248.8,
+   "never": 36
+  },
+  "rtx-pro-6000": {
+   "jobs": 357,
+   "p50": 6.2,
+   "p90": 88.0,
+   "longest": 203.2,
+   "never": 0
+  },
+  "rtx-pro-6000x2": {
+   "jobs": 2,
+   "p50": 115.2,
+   "p90": 115.2,
+   "longest": 115.2,
+   "never": 0
+  },
+  "t4-medium": {
+   "jobs": 1,
+   "p50": 17.5,
+   "p90": 17.5,
+   "longest": 17.5,
+   "never": 0
+  },
+  "t4-small": {
+   "jobs": 322,
+   "p50": 5.2,
+   "p90": 125.6,
+   "longest": 257.6,
+   "never": 0
+  }
+ }
+}

@@ -36,6 +36,7 @@ class Goal:
     budget: float | None = None  # dollars, met at p90
     time_value: float | None = None  # dollars per minute of waiting
     max_workers: int = 50
+    procs: int | None = None  # Blender processes on each GPU. None: the planner chooses
 
 
 @dataclass
@@ -165,7 +166,7 @@ def plan_from(
         if not flavors:
             raise UserError(f"No speed data for {only}: give --workers yourself. Known: hf blender hardware")
     options = {"time_value": goal.time_value} if goal.time_value is not None else {}
-    options |= {"finish": job.finish, "coordinators": hardware.coordinators(store.api)}
+    options |= {"finish": job.finish, "coordinators": hardware.coordinators(store.api), "procs": goal.procs}
     plan = make_plan(work, flavors, goal.max_workers, goal.deadline, goal.budget, **options)
     if quick:
         plan.notes.insert(0, "ROUGH: rules of thumb, nothing was measured; can be wrong by 3 times or more.")
@@ -192,6 +193,9 @@ def _probed_work(shot: ShotFiles) -> ShotWork:
         error=main["error"],
         vram_gb=main["vram_mb"] / 1024,
         fixed=fixed_share(main["half_size_ratio"]),
+        cpu_seconds=main.get("cpu_seconds", 0.0),  # absent from probes made before 0.2
+        ram_gb=main.get("ram_mb", 0) / 1024,
+        trials={f: (d["trial"]["procs"], d["trial"]["gain"]) for f, d in flavors.items() if d.get("trial")},
     )
 
 
@@ -233,9 +237,11 @@ def choose_fleet(
 ) -> tuple[list[tuple[str, int]], Option | None, str]:
     """The fleet of a render without explicit one, or the expected result of an explicit one.
 
-    Returns (fleet, estimate or None, sentence for humans). Also chooses `job.coordinator`, unless it is set.
+    Returns (fleet, estimate or None, sentence for humans). Also chooses `job.coordinator`,
+    unless it is set, and sets `job.procs` when the goal has it.
     """
     time_value = DEFAULT_TIME_VALUE if goal.time_value is None else goal.time_value
+    job.procs = job.procs or goal.procs
     if any(shot.missing == [] for shot in shots) and not any(shot.missing for shot in shots):
         if job.finish.cpu_seconds and not job.coordinator:
             job.coordinator = finish_alone(job.finish, hardware.coordinators(store.api), time_value).name
@@ -249,7 +255,7 @@ def choose_fleet(
             return job.fleet, None, "No speed data for this GPU type: no estimate."
         work = [work for shot in shots if (work := _probed_work(shot)).frames]
         fleet = [(known[name], count) for name, count in job.fleet]
-        options = evaluate_all(work, fleet, job.finish, hardware.coordinators(store.api))
+        options = evaluate_all(work, fleet, job.finish, hardware.coordinators(store.api), job.procs)
         option = min(options, key=lambda o: burden(o, time_value))
         job.coordinator = job.coordinator or option.coordinator
         return job.fleet, option, _expected(option)

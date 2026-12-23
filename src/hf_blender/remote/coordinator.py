@@ -25,7 +25,7 @@ from urllib.parse import parse_qsl, urlsplit
 from ..billing import billed_minutes
 from .dispatch import Dispatcher
 from .finish import FinishContext, RunFailed
-from .worker import Blender, BlenderDied
+from .worker import Blender, BlenderDied, Gpu
 
 PORT = int(os.environ.get("HFB_PORT", 8765))
 WORK = Path(os.environ.get("HFB_WORK", "/tmp/hfb"))  # local disk
@@ -48,6 +48,8 @@ class Coordinator:
         self.wanted: dict[str, list[int]] = {name: [] for name in self.shots}
         self.reused = 0
         self.workers: dict[str, dict] = {}  # what the dispatcher does not need: job id, device, times
+        self.trials: dict[str, dict | None] = {}  # shot -> result of Worker.trial, None while it is wanted
+        self.trial_order: dict | None = None
         self.result: dict | None = None
         self.checked = not self.options["check_scenes"]
         self.changed = threading.Condition()  # guards everything above and the dispatcher
@@ -113,6 +115,12 @@ class Coordinator:
             self._want(shot, frames)
             self.changed.notify_all()
 
+    def trial(self, shot: str, frames: list[int]) -> dict:
+        """Ask the worker of a probe to render `frames` in several processes at once, and wait for what it measured."""
+        with self.changed:
+            self.trials[shot], self.trial_order = None, {"shot": shot, "frames": frames}
+        return self.wait(lambda: self.trials[shot])
+
     # ---- waiting, for the finish step
 
     def wait(self, ready: Callable):
@@ -139,8 +147,16 @@ class Coordinator:
             answer = {}
             if path == "next":
                 answer = self.dispatcher.next(worker)
+                if answer["do"] == "wait" and self.trial_order:
+                    answer, self.trial_order = {"do": "trial", **self.trial_order}, None
             elif path == "heartbeat":
                 answer = {"do": self.dispatcher.heartbeat(worker)}
+            elif path == "trial":
+                self.trials[shot] = json.loads(body)
+            elif path == "crowded":
+                report = json.loads(body)
+                self.log(f"worker {worker} stops, too many processes for the memory: {report['error']}")
+                self.dispatcher.worker_left(worker, "not enough memory for one more process", blame=False)
             elif path == "leaving":
                 self.dispatcher.worker_left(worker, "its job was cancelled")
             elif path == "loaded":
@@ -158,7 +174,7 @@ class Coordinator:
     def _register(self, worker: str, query: dict) -> dict:
         now = time.time()
         self.workers[worker] = {"job": query["job"], "flavor": query["flavor"], "joined": now}
-        self.dispatcher.register(worker, query["flavor"])
+        self.dispatcher.register(worker, query["flavor"], query["job"])
         self.times.setdefault("first_worker", now)
         self.log(f"worker {worker} ({query['flavor']}) joined")
         if self.dispatcher.finished and not self.dispatcher.hold:
@@ -266,7 +282,7 @@ class Coordinator:
         """Open every new scene here, on a cheap CPU: the launcher starts the GPUs only once `checked` is true."""
         self.stage = "checking scenes"
         self.write_state()
-        blender = Blender(gpu=None)
+        blender = Blender(Gpu())
         for name, shot in self.shots.items():
             if name in self.info:
                 continue

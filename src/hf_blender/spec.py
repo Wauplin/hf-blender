@@ -208,6 +208,7 @@ class RenderJob:
     coordinator: str | None = None  # its CPU flavor. None: cpu-upgrade, or no separate job when there is one worker
     slug: str = ""  # readable part of the run id
     kind: str = "render"  # "render", "still" or "estimate"
+    procs: int | None = None  # Blender processes on each GPU. None: from the estimate, else 1
     timeout: str | None = None  # hard limit of every job. None: 3 times the estimate, at least 20 minutes, else 1h
     queue_timeout: str = "5m"  # give up on a GPU that is not available after that (waiting is free)
     max_attempts: int = 3  # per frame
@@ -234,6 +235,8 @@ class RenderJob:
             raise UserError(f"Shot names must be unique, got {', '.join(names)}.")
         if self.fleet is not None and (not self.fleet or any(count < 1 for _, count in self.fleet)):
             raise UserError("The fleet needs at least one worker, for example --flavor l4x1 --workers 4.")
+        if self.procs is not None and self.procs < 1:
+            raise UserError("--procs must be at least 1, or auto.")
         if self.workers > 99:
             raise UserError(
                 f"{self.workers} workers: a network group holds 100 jobs, so at most 99 workers. "

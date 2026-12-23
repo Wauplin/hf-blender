@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Stands in for Blender in tests: speaks the protocol of blender_host.py and writes tiny PNG files.
 
-Behaviour comes from the params of the shot: `crash_at` (once), `fail_at` (always), `range`, `broken`, `no_gpu`, `delay`.
+Behaviour comes from the params of the shot: `crash_at` (once), `fail_at` (always), `range`, `broken`, `no_gpu`, `delay`,
+`crowded` (so many processes find the memory full).
 """
 
 import json
@@ -11,6 +12,15 @@ import sys
 import time
 import zlib
 from pathlib import Path
+
+
+def take(path: Path) -> bool:
+    """Whether this process is the one that created the file."""
+    try:
+        path.touch(exist_ok=False)
+        return True
+    except FileExistsError:
+        return False
 
 
 def png(value: int) -> bytes:
@@ -33,6 +43,9 @@ with os.fdopen(commands_fd) as commands, os.fdopen(answers_fd, "w") as answers:
             info = {"frames": command["shot"]["frames"] or params["range"], "device": "FAKE", "engine": "CYCLES"}
             info |= {"width": 32, "height": 18, "fps": 24, "samples": 1}
             answer = {"ok": True, "seconds": 0.0, "info": info}
+            full = [folder / f"full-{n}" for n in range(params.get("crowded", 0))]
+            if place := next((path for path in full if take(path)), None):
+                answer = {"ok": False, "kind": "scene", "error": f"{place.name}: Out of memory in CUDA queue"}
             if params.get("no_gpu"):
                 answer = {"ok": False, "kind": "gpu", "error": "Cycles found no OPTIX or CUDA device"}
             if params.get("broken"):

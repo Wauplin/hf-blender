@@ -22,6 +22,7 @@ class Worker:
     id: str
     flavor: str
     joined: float
+    job: str  # several workers may belong to the same job: one per GPU, or more
     seen: float
     alive: bool = True
     loaded: str | None = None  # shot in memory
@@ -107,9 +108,9 @@ class Dispatcher:
 
     # ---- worker events
 
-    def register(self, worker_id: str, flavor: str) -> None:
+    def register(self, worker_id: str, flavor: str, job: str = "") -> None:
         now = self.clock()
-        self.workers[worker_id] = Worker(worker_id, flavor, joined=now, seen=now)
+        self.workers[worker_id] = Worker(worker_id, flavor, joined=now, job=job or worker_id, seen=now)
 
     def loaded(self, worker_id: str, shot: str, seconds: float) -> None:
         worker = self._see(worker_id)
@@ -135,14 +136,15 @@ class Dispatcher:
         worker.loaded = None if worker.loading else worker.loaded
         self._give_back(worker_id, (shot, frame), error)
 
-    def worker_left(self, worker_id: str, note: str = "") -> None:
-        """The worker ended (well or not), or stopped answering. Its unfinished frames are available again."""
+    def worker_left(self, worker_id: str, note: str = "", blame: bool = True) -> None:
+        """The worker ended (well or not), or stopped answering. Its unfinished frames are available again. `blame`:
+        count the frame that it was rendering as a failed attempt."""
         worker = self.workers.get(worker_id)
         if not worker or not worker.alive:
             return
         worker.alive, worker.spare, worker.note = False, False, note
         for key in [key for key, copies in self.in_flight.items() if worker_id in copies]:
-            lost_while_rendering = not self.in_flight[key][worker_id].rendered
+            lost_while_rendering = blame and not self.in_flight[key][worker_id].rendered
             self._give_back(worker_id, key, note or "worker lost", count=lost_while_rendering)
         worker.current = None
 
@@ -169,9 +171,9 @@ class Dispatcher:
         if self.alive():
             self.last_alive = now
         elif not self.finished and not self.error:
-            if len(self.workers) < self.expected_workers:
+            missing = self.expected_workers - len({w.job for w in self.workers.values()})
+            if missing > 0:
                 if now - self.started > self.start_timeout:
-                    missing = self.expected_workers - len(self.workers)
                     self.fail(f"{missing} of {self.expected_workers} workers never started and none is left.")
             elif now - self.last_alive > 3:
                 notes = "; ".join(sorted({w.note for w in self.workers.values() if w.note}))

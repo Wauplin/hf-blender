@@ -1,10 +1,12 @@
 """The finish step of `hf blender estimate`: chooses which frames to render, and turns their times into measurements."""
 
 from concurrent.futures import ThreadPoolExecutor
+from statistics import mean, median
 
 from ..planner import frame_curve, sample_frames, worst_gap
 from .finish import FinishContext, contact_sheet
 
+LIGHT_SECONDS = 2.0  # below this time per frame, try several Blender processes at once
 GOOD_ERROR = 0.05  # relative standard error of the mean frame time that we are happy with
 
 
@@ -31,6 +33,14 @@ def _measure_shot(context: FinishContext, shot: str) -> dict:
             break
         context.log(f"{shot}: frame times vary (error {error:.0%}), adding frame {extra}")
         _render(context, shot, [extra])
+    trial = None
+    if average < LIGHT_SECONDS:
+        frames = sample_frames(0, len(seconds) - 1, 5)
+        frames = [sorted(seconds)[index] for index in frames]
+        trial = context.trial(shot, frames)
+        alone = mean(seconds[frame] for frame in frames)
+        trial["gain"] = round(trial["procs"] * alone / trial["seconds"], 2) if "seconds" in trial else 1.0
+        context.log(f"{shot}: {trial['procs']} processes on the GPU give {trial['gain']} times the frames per second")
     # the first frame of a worker was rendered four times, see Worker.explore
     [start] = [timing for timing in timings.values() if timing["first"]][:1]
     return {
@@ -42,6 +52,9 @@ def _measure_shot(context: FinishContext, shot: str) -> dict:
         "half_size_ratio": round(start["half_size_seconds"] / start["seconds"], 3),
         "half_samples_ratio": round(start["half_samples_seconds"] / start["seconds"], 3),
         "vram_mb": max(timing["vram_mb"] for timing in timings.values()),
+        "ram_mb": max(timing["ram_mb"] for timing in timings.values()),
+        "cpu_seconds": round(median(timing["cpu_seconds"] for timing in timings.values()), 2),
+        "trial": trial,
     }
 
 

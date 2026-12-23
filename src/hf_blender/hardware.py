@@ -7,6 +7,8 @@ from importlib.resources import files
 
 from .spec import UserError
 
+LOW_SUPPLY = 0.4  # share of the usual supply that we expect when the Hub says that availability is low
+
 
 @cache
 def data() -> dict:
@@ -25,6 +27,9 @@ class Flavor:
     spread: float  # relative uncertainty of the speed
     supply: float = 8  # how many usually run at the same time; the others stay in the queue
     split: dict = field(default_factory=dict)  # overhead, gpu and cpu of hardware.json, see planner.scaled_seconds
+    queue: dict = field(default_factory=lambda: {"p50": 6, "p90": 16})  # seconds before a job starts
+    cpus: float = 0  # vCPU of the machine, 0 when unknown
+    ram_gb: float = 0
 
     cores: float = 3.5  # like Coordinator.cores, for the finish step of a run with a single job
 
@@ -49,6 +54,11 @@ def coordinators(api) -> list[Coordinator]:
     return [Coordinator(name, prices[name], entry["cores"]) for name, entry in known.items() if name in prices]
 
 
+def _number(text: str | None) -> float:
+    """`23 vCPU` -> 23."""
+    return float(text.split()[0]) if text else 0
+
+
 def flavors(api) -> dict[str, Flavor]:
     """The flavors that the planner may choose, cheapest first."""
     known = data()["flavors"]
@@ -66,8 +76,11 @@ def flavors(api) -> dict[str, Flavor]:
             speed=entry["speed"],
             source=entry["source"],
             spread=entry["spread"],
-            supply=entry["supply"],
-            cores=0.87 * float((hardware.cpu or "4").split()[0]),
+            supply=entry["supply"] * (LOW_SUPPLY if hardware.availability == "low" else 1),
+            queue=entry["queue"],
+            cpus=_number(hardware.cpu),
+            ram_gb=_number(hardware.ram),
+            cores=0.87 * (_number(hardware.cpu) or 4),
             split={key: entry[key] for key in ("overhead", "gpu", "cpu") if key in entry},
         )
     return found

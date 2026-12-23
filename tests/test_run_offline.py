@@ -44,7 +44,7 @@ def run(tmp_path):
         job["finish"] = {"function": finish, "params": finish_params or {}}
         (folder / "job.json").write_text(json.dumps(job))
         env = {**os.environ, "PATH": f"{binaries}:{os.environ['PATH']}", "PYTHONPATH": str(ROOT / "src")}
-        env |= {"HFB_PORT": "0", "HFB_WORK": str(tmp_path / f"work-{run_id}")}
+        env |= {"HFB_PORT": "0", "HFB_WORK": str(tmp_path / f"work-{run_id}"), "CPU_CORES": "8"}
         command = [sys.executable, "-m", "hf_blender.remote.coordinator", str(project), run_id, str(folder), "--solo"]
         done = subprocess.run(command, env=env, capture_output=True, text=True, timeout=60)
         assert (folder / "state.json").exists(), done.stdout + done.stderr
@@ -77,6 +77,23 @@ def test_blender_crash_is_survived(run):
     assert state["status"] == "done"
     [log] = (project / "runs" / "r1" / "logs").iterdir()
     assert "Segmentation fault" in log.read_text()
+
+
+def test_several_processes_share_a_gpu(run):
+    state, _ = run(frames=[1, 40], delay=0.05, options={"procs": {"local": 3}}, crash_at=7)
+    assert state["status"] == "done" and state["frames"]["done"] == 40
+    assert len(state["workers"]) == 3 and all(worker["frames"] > 5 for worker in state["workers"])
+
+
+def test_too_many_processes_for_the_memory(run):
+    state, _ = run(frames=[1, 20], delay=0.05, options={"procs": {"local": 4}}, crowded=3)
+    assert state["status"] == "done", state["error"]
+    assert sum(worker["frames"] == 0 and "memory" in worker["note"] for worker in state["workers"]) == 3
+
+
+def test_not_enough_memory_for_a_single_process(run):
+    state, _ = run(frames=[1, 20], crowded=9)
+    assert state["status"] == "failed" and "Out of memory" in state["error"]
 
 
 def test_failing_frame_ends_with_the_reason(run):
@@ -115,6 +132,7 @@ def test_probe_measures(run):
     )
     result = state["finish"]["shots"]["a"]
     assert list(result["frames"]) == ["1", "5", "9"] and result["mean_seconds"] == 0.01
+    assert result["trial"] == {"procs": 4, "seconds": 0.01, "gain": 4.0}
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")

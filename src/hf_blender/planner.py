@@ -6,8 +6,9 @@ A run of N workers ends at the time T where the useful seconds of all workers ad
 
 A worker arrives after its queue and boot, then loads the scene and warms up (setup). A late worker does less, as the
 real dispatcher does. Only part of a large fleet gets a machine (`supply`). Cost is the billed clock minutes of every job,
-so each worker costs about one minute on top of its work. Each uncertain quantity (queue, boot, speed of a GPU that
-was not probed, error of the sampled frames) is drawn at random a few hundred times, which gives p50 and p90.
+so each worker costs about one minute on top of its work. A light scene leaves the GPU idle most of the time, so several
+Blender processes may share it, see `best_procs`. Each uncertain quantity (queue, boot, speed of a GPU that was not probed,
+error of the sampled frames) is drawn at random a few hundred times, which gives p50 and p90.
 """
 
 import math
@@ -27,6 +28,10 @@ UNMEASURED_HANDICAP = 1.2
 SUPPLY_SPREAD = 0.35  # relative uncertainty (1 sigma) of the number of GPUs that we get
 Z90 = 1.2816  # 90th percentile of the normal law
 DEFAULT_CORES = data()["coordinators"]["cpu-upgrade"]["cores"]
+QUICK_START = 60  # a GPU that is not there after this many seconds of queue came late, see Option.availability
+LATE_HANDICAP = 0.5  # how much worse a fleet looks when none of its GPUs starts quickly
+MAX_PROCS = 4  # Blender processes on one GPU: more was not measured
+WORTH_A_PROCESS = 1.25  # expected throughput gain below which one process is enough
 DEFAULT_TIME_VALUE = 0.10  # dollars that one minute of waiting is worth, for the balanced choice
 
 
@@ -45,6 +50,9 @@ class ShotWork:
     vram_gb: float = 0.0
     measured: bool = True
     fixed: float = 0.0  # share of a frame that does not depend on its size (scene update on the CPU), see fixed_share
+    cpu_seconds: float = 0.0  # CPU time of one frame, about the same on every machine. 0: unknown
+    ram_gb: float = 0.0
+    trials: dict[str, tuple[int, float]] = field(default_factory=dict)  # flavor -> (processes, measured gain)
 
 
 @dataclass
@@ -58,6 +66,8 @@ class Option:
     pareto: bool = False
     coordinator: str | None = None  # its flavor, when it is not the default one
     finish_s: float = 0.0  # seconds from the last frame to the video
+    procs: dict[str, int] = field(default_factory=dict)  # {flavor: Blender processes on each GPU}
+    availability: float = 1.0  # expected share of the GPUs that start within QUICK_START seconds
 
     @property
     def workers(self) -> int:
@@ -65,7 +75,7 @@ class Option:
 
     @property
     def text(self) -> str:
-        fleet = " + ".join(f"{count} x {flavor}" for flavor, count in self.fleet)
+        fleet = " + ".join(f"{count} x {flavor}{procs_note(self.procs.get(flavor, 1))}" for flavor, count in self.fleet)
         return fleet + (f", coordinator on {self.coordinator}" if self.coordinator else "")
 
 
@@ -87,6 +97,10 @@ class Plan:
             "notes": self.notes,
             "options": [asdict(option) for option in self.options if option.pareto],  # the others are never better
         }
+
+
+def procs_note(procs: int) -> str:
+    return f" ({procs} Blenders each)" if procs > 1 else ""
 
 
 def frame_curve(samples: dict[int, float], first: int, last: int) -> tuple[float, float]:
@@ -145,30 +159,44 @@ def evaluate(
     draws: int = DRAWS,
     finish: Finish | None = None,
     coordinator: Coordinator | None = None,
+    procs: int | None = None,
 ) -> Option:
-    """Time and cost of rendering `work` on a fleet. Without `coordinator`, a single worker also does the finish step."""
+    """Time and cost of rendering `work` on a fleet. Without `coordinator`, a single worker also does the finish step.
+    `procs`: Blender processes per GPU (default: the best number)."""
     names = [(flavor.name, count) for flavor, count in fleet]
     rng = random.Random(str(names))  # same question, same answer
     fixed = data()["seconds"]
     jobs = [flavor for flavor, count in fleet for _ in range(count)]
-    speeds = {flavor.name: [_seconds_on(shot, flavor) for shot in work] for flavor, _ in fleet}
+    share = math.ceil(sum(shot.frames for shot in work) / len(jobs))  # frames of each job
+    per_gpu = {flavor.name: min(procs or best_procs(work, flavor), share) for flavor, _ in fleet}
+    single = {flavor.name: [_seconds_on(shot, flavor) for shot in work] for flavor, _ in fleet}
+    # seconds between two frames of the same GPU, whatever its number of processes
+    speeds = {
+        flavor.name: [
+            (seconds / throughput_gain(shot, flavor, per_gpu[flavor.name]), spread)
+            for shot, (seconds, spread) in zip(work, single[flavor.name])
+        ]
+        for flavor, _ in fleet
+    }
     pixels = sum(shot.frames * shot.megapixels for shot in work)
-    longest_frame = max(seconds for shots in speeds.values() for seconds, _ in shots)
+    longest_frame = max(seconds * per_gpu[name] for name, shots in speeds.items() for seconds, _ in shots)
     loads_each = max(1.0, len(work) / len(jobs))  # scenes that a worker loads
     solo = len(jobs) == 1 and coordinator is None
     cores = jobs[0].cores if solo else coordinator.cores if coordinator else DEFAULT_CORES
-    times, costs, tails = [], [], []
+    times, costs, tails, quick = [], [], [], 0
     for _ in range(draws):
         errors = [_lognormal(rng, shot.error) for shot in work]
         alone, setup = {}, {}  # per flavor: seconds to render everything alone, seconds before its first frame
         for name, shots in speeds.items():
             total = sum(shot.frames * seconds * error for shot, (seconds, _), error in zip(work, shots, errors))
             alone[name] = total * _lognormal(rng, max(spread for _, spread in shots))
-            warm_ups = [s.load + s.first * seconds / _probe_seconds(s) for s, (seconds, _) in zip(work, shots)]
+            warm_ups = [s.load + s.first * seconds / _probe_seconds(s) for s, (seconds, _) in zip(work, single[name])]
             setup[name] = loads_each * mean(warm_ups) * _lognormal(rng, 0.15)
         launch = _draw(rng, fixed["launch_solo" if solo else "launch_fleet"])
         arrived = _supply(rng, fleet)
-        starts = [launch + _draw(rng, fixed["queue"]) for _ in arrived]
+        waits = _queue(rng, arrived)
+        quick += sum(wait <= QUICK_START for wait in waits)
+        starts = [launch + wait for wait in waits]
         ready = [start + _draw(rng, fixed["boot"]) + setup[job.name] for start, job in zip(starts, arrived)]
         end = _fill(ready, [1 / alone[job.name] for job in arrived]) + (0.5 * longest_frame if len(jobs) > 1 else 0)
         if finish and finish.cpu_seconds:  # it works from the first frame on, at best as fast as frames arrive
@@ -197,6 +225,8 @@ def evaluate(
         measured=all(shot.measured and flavor.name in shot.seconds for shot in work for flavor, _ in fleet),
         coordinator=coordinator.name if coordinator else None,
         finish_s=round(sorted(tails)[draws // 2], 1),
+        procs={name: count for name, count in per_gpu.items() if count > 1},
+        availability=round(quick / draws / len(jobs), 2),
     )
 
 
@@ -205,14 +235,15 @@ def evaluate_all(
     fleet: list[tuple[Flavor, int]],
     finish: Finish | None = None,
     coordinators: Sequence[Coordinator] = (),
+    procs: int | None = None,
 ) -> list[Option]:
     """The fleet with the usual coordinator, then with larger ones when the finish step would keep us waiting."""
-    usual = evaluate(work, fleet, finish=finish)
+    usual = evaluate(work, fleet, finish=finish, procs=procs)
     if not finish or not finish.cpu_seconds or usual.finish_s < 1.5 * finish.last_seconds:
         return [usual]
     single = sum(count for _, count in fleet) == 1  # then even a small separate coordinator frees the GPU earlier
     others = coordinators if single else coordinators[1:]
-    return [usual, *(evaluate(work, fleet, finish=finish, coordinator=c) for c in others)]
+    return [usual, *(evaluate(work, fleet, finish=finish, coordinator=c, procs=procs) for c in others)]
 
 
 def finish_alone(finish: Finish, coordinators: Sequence[Coordinator], time_value: float) -> Coordinator:
@@ -223,6 +254,62 @@ def finish_alone(finish: Finish, coordinators: Sequence[Coordinator], time_value
         return (minutes + 1) * machine.price + minutes * time_value  # billing adds about a minute
 
     return min(coordinators, key=burden)
+
+
+def _queue(rng: random.Random, arrived: list[Flavor]) -> list[float]:
+    """Seconds in the queue of each job. Half of the luck is shared: when a GPU type is busy, all its jobs wait."""
+    shared = {flavor.name: rng.gauss(0, 1) for flavor in arrived}
+    waits = []
+    for flavor in arrived:
+        luck = (shared[flavor.name] + rng.gauss(0, 1)) / math.sqrt(2)
+        waits.append(min(300, flavor.queue["p50"] * math.exp(_sigma(flavor.queue) * luck)))
+    return waits
+
+
+# ---- several Blender processes on one GPU
+
+
+def throughput_gain(shot: ShotWork, flavor: Flavor, procs: int) -> float:
+    """Frames per second of `procs` processes on one GPU, relative to a single one.
+
+    Measured by the probe, else from what a frame asks: N processes give at most N times more, until the GPU work or the
+    CPU work fills the machine. Within 17% (rms) of 40 measurements of docs/hardware.md.
+    """
+    if procs == 1:
+        return 1.0
+    tried, gain = shot.trials.get(flavor.name, (0, 0.0))
+    if tried == procs:
+        return gain
+    seconds, _ = _seconds_on(shot, flavor)
+    overhead = flavor.split.get("overhead", {}).get(shot.engine, 0.0) * _size_factor(shot.megapixels)
+    gpu = min(1.0, 1.1 * (1 - min(overhead / seconds, 0.9)))  # share of a frame that waits for the GPU
+    cpu = shot.cpu_seconds / seconds / (1.2 * flavor.cpus or 1)
+    return 0.95 * (procs**-4 + gpu**4 + cpu**4) ** -0.25
+
+
+def best_procs(work: list[ShotWork], flavor: Flavor) -> int:
+    """How many Blender processes to run on each GPU of this flavor: more only when it clearly pays, and fits."""
+    if not flavor.cpus or not all(shot.cpu_seconds for shot in work):
+        return 1
+    limit = min(MAX_PROCS, int(flavor.cpus // 2))
+    tried = {shot.trials[flavor.name][0] for shot in work if flavor.name in shot.trials}
+    seconds = [shot.frames * _seconds_on(shot, flavor)[0] for shot in work]
+    best, best_gain = 1, 1.0
+    for procs in range(2, limit + 1):
+        fits = fits_memory(
+            procs, max(s.vram_gb for s in work), flavor.vram_gb, max(s.ram_gb for s in work), flavor.ram_gb
+        )
+        if not fits or (tried and procs not in tried):
+            continue
+        gain = sum(seconds) / sum(s / throughput_gain(shot, flavor, procs) for shot, s in zip(work, seconds))
+        if gain >= max(WORTH_A_PROCESS, 1.05 * best_gain):
+            best, best_gain = procs, gain
+    return best
+
+
+def fits_memory(procs: int, vram: float, vram_total: float, ram: float, ram_total: float) -> bool:
+    """Whether several processes fit, each using `vram` and `ram`, with a margin."""
+    return procs * vram <= 0.85 * vram_total and procs * ram <= 0.75 * ram_total
 
 
 def _supply(rng: random.Random, fleet: list[tuple[Flavor, int]]) -> list[Flavor]:
@@ -268,7 +355,7 @@ def scaled_seconds(seconds: float, engine: str, megapixels: float, fixed: float,
     """
     if "gpu" not in source or "gpu" not in target:
         return seconds * source["speed"][engine] / target["speed"][engine]
-    size = 0.2 + 0.8 * megapixels / 2.0736
+    size = _size_factor(megapixels)
     overhead = min(source["overhead"][engine] * size, 0.9 * seconds)
     update = min(fixed * seconds, seconds - overhead) if engine == "cycles" else 0.0
     gpu = seconds - overhead - update
@@ -277,6 +364,11 @@ def scaled_seconds(seconds: float, engine: str, megapixels: float, fixed: float,
         + update * source["cpu"] / target["cpu"]
         + gpu * source["gpu"][engine] / target["gpu"][engine]
     )
+
+
+def _size_factor(megapixels: float) -> float:
+    """How the overhead of a frame grows with its size: 1 at 1080p."""
+    return 0.2 + 0.8 * megapixels / 2.0736
 
 
 def fixed_share(half_size_ratio: float) -> float:
@@ -291,8 +383,11 @@ def _lognormal(rng: random.Random, sigma: float) -> float:
 
 def _draw(rng: random.Random, law: dict) -> float:
     """A lognormal draw with the given p50 and p90."""
-    sigma = math.log(max(law["p90"] / max(law["p50"], 0.01), 1.0)) / Z90
-    return law["p50"] * math.exp(rng.gauss(0, sigma))
+    return law["p50"] * math.exp(rng.gauss(0, _sigma(law)))
+
+
+def _sigma(law: dict) -> float:
+    return math.log(max(law["p90"] / max(law["p50"], 0.01), 1.0)) / Z90
 
 
 # ---- choice
@@ -307,6 +402,7 @@ def make_plan(
     time_value: float = DEFAULT_TIME_VALUE,
     finish: Finish | None = None,
     coordinators: Sequence[Coordinator] = (),
+    procs: int | None = None,
 ) -> Plan:
     """Evaluate every flavor and count, mark the Pareto front, choose for the goal (balanced by default)."""
     frames = sum(shot.frames for shot in work)
@@ -315,7 +411,7 @@ def make_plan(
     limit = min(max_workers, frames, 99)
     counts = sorted({c for c in WORKER_COUNTS if c <= limit} | {limit})
     fleets = [[(flavor, count)] for flavor in usable for count in counts] + mixed_fleets(work, usable, counts)
-    options = [option for fleet in fleets for option in evaluate_all(work, fleet, finish, coordinators)]
+    options = [option for fleet in fleets for option in evaluate_all(work, fleet, finish, coordinators, procs)]
     mark_pareto(options)
     notes = []
     if skipped := [f.name for f in flavors if f.vram_gb < need]:
@@ -402,8 +498,10 @@ def choose(
 
 
 def burden(option: Option, time_value: float) -> float:
-    """Dollars, waiting included. A GPU on which this scene was not measured must look clearly better to win."""
+    """Dollars, waiting included. A GPU on which this scene was not measured, or which often comes late, must look clearly
+    better to win."""
     doubt = 1.0 if option.measured else UNMEASURED_HANDICAP
+    doubt *= 1 + LATE_HANDICAP * (1 - option.availability)
     return doubt * (option.cost_p50 + time_value * option.time_p50 / 60)
 
 

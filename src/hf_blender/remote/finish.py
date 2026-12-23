@@ -72,6 +72,10 @@ class FinishContext:
         """Ask for more frames. Needs `RenderJob.on_request`, otherwise the workers may be gone."""
         self._coordinator.request(shot, numbers)
 
+    def trial(self, shot: str, numbers: list[int]) -> dict:
+        """Probes: render these frames in several Blender processes at once. `{"procs", "seconds"}`, see Worker.trial."""
+        return self._coordinator.trial(shot, numbers)
+
     def timings(self, shot: str) -> dict[int, dict]:
         """`{frame: {"seconds", "first", "first_seconds"?, "vram_mb", "worker"}}` of the frames rendered in this run."""
         return dict(self._coordinator.timings[shot])

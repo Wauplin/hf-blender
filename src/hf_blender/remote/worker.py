@@ -2,7 +2,9 @@
 
     python3 -m hf_blender.remote.worker <coordinator url> <project folder> <run>
 
-A job with several GPUs runs one worker, hence one Blender, per GPU: that scales better than one frame on all GPUs.
+A job with several GPUs runs one worker, hence one Blender, per GPU: that scales better than one frame on all GPUs. On a
+light scene, one Blender keeps a GPU busy for a small part of the time: then several workers share each GPU
+(`options.procs` of the job). Workers of a job are independent: when one crashes, the others go on.
 """
 
 import collections
@@ -20,7 +22,11 @@ import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from statistics import mean
+
+from ..planner import MAX_PROCS, fits_memory
 
 HEARTBEAT_SECONDS = 5
 COORDINATOR_LOST_SECONDS = 90
@@ -33,6 +39,10 @@ class CoordinatorGone(Exception):
 
 class BlenderDied(Exception):
     pass
+
+
+class Dismissed(Exception):
+    """This worker has to stop, while the others of the job may go on."""
 
 
 def log(*parts) -> None:
@@ -69,38 +79,77 @@ class Coordinator:
             return False
 
 
+class Gpu:
+    """One GPU, shared by the Blender processes that render on it. `index` None: no GPU, render on the CPU."""
+
+    def __init__(self, index: str | None = None, several: bool = False):
+        self.index = index
+        self.environment = {"CUDA_VISIBLE_DEVICES": index} if index is not None else {}
+        if several:  # Vulkan, hence EEVEE, ignores CUDA_VISIBLE_DEVICES
+            self.environment["BLENDER_USER_CONFIG"] = vulkan_config(index)
+        self.vram_mb, self.vram_total_mb = 0, 0  # highest use so far, all processes together
+        self.processes = 0
+        self.lock = threading.Lock()
+
+    def watch(self) -> None:
+        query = ["nvidia-smi", f"--id={self.index}", "--query-gpu=memory.used,memory.total"]
+        while True:
+            try:
+                answer = subprocess.check_output([*query, "--format=csv,noheader,nounits"], text=True)
+                used, self.vram_total_mb = map(int, answer.split(","))
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return
+            self.vram_mb = max(self.vram_mb, used)
+            time.sleep(1)
+
+    def give_up_one(self) -> bool:
+        """Memory ran out: may the process that asks stop for good? The last one must not."""
+        with self.lock:
+            if self.processes <= 1:
+                return False
+            self.processes -= 1
+            return True
+
+
+def vulkan_config(gpu: str) -> str:
+    """A configuration folder of Blender whose preferences choose one Vulkan device."""
+    folder = Path(os.environ.get("HFB_WORK", "/tmp/hfb")) / f"config-{gpu}"
+    folder.mkdir(parents=True, exist_ok=True)
+    code = (
+        "import bpy, gpu; gpu.init(); system = bpy.context.preferences.system;"
+        f"device = [d for d in gpu.platform.devices_get() if 'llvmpipe' not in d.name][{gpu}];"
+        "system.gpu_backend = 'VULKAN'; system.gpu_preferred_device = device.identifier; bpy.ops.wm.save_userpref();"
+        f"print('GPU {gpu} is Vulkan device', device.identifier, device.name)"
+    )
+    command = ["blender", "-b", "--gpu-backend", "vulkan", "--python-exit-code", "1", "--python-expr", code]
+    environment = {**os.environ, "BLENDER_USER_CONFIG": str(folder)}
+    done = subprocess.run(command, capture_output=True, text=True, env=environment, timeout=120)
+    log(next((line for line in done.stdout.splitlines() if line.startswith("GPU ")), done.stdout + done.stderr))
+    return str(folder)
+
+
 class Blender:
     """A Blender process running blender_host.py, spoken to through two pipes. Its output is kept for error reports."""
 
-    def __init__(self, gpu: str | None):
+    def __init__(self, gpu: Gpu):
         self.gpu = gpu
         self.process: subprocess.Popen | None = None
+        self.killed = False
         self.log: collections.deque[str] = collections.deque(maxlen=400)
 
     def start(self) -> None:
         commands_read, commands_write = os.pipe()
         answers_read, answers_write = os.pipe()
-        env = dict(os.environ)
-        if self.gpu is not None:
-            env["CUDA_VISIBLE_DEVICES"] = self.gpu
+        env = {**os.environ, **self.gpu.environment}
+        # a chosen configuration has the default preferences, plus the Vulkan device
+        preferences = [] if "BLENDER_USER_CONFIG" in self.gpu.environment else ["--factory-startup"]
         host = Path(__file__).with_name("blender_host.py")
         threads = os.environ.get("CPU_CORES", "0")  # Blender sees the CPUs of the whole machine, not ours
         self.process = subprocess.Popen(
-            [
-                "blender",
-                "-b",
-                "-t",
-                threads,
-                "--factory-startup",
-                "--enable-autoexec",
-                "-noaudio",
-                "--python-use-system-env",
-            ]
+            ["blender", "-b", "-t", threads, *preferences, "--enable-autoexec", "-noaudio", "--python-use-system-env"]
             + ["--gpu-backend", "vulkan"]  # EEVEE without a display
-            + [
-                "--disable-crash-handler"
-            ]  # it can hang: a crash must end the process, faulthandler prints the traceback
-            + ["--python", str(host), "--", str(commands_read), str(answers_write)],
+            # the crash handler can hang: a crash must end the process, faulthandler prints the traceback
+            + ["--disable-crash-handler", "--python", str(host), "--", str(commands_read), str(answers_write)],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -111,6 +160,7 @@ class Blender:
         )
         os.close(commands_read)
         os.close(answers_write)
+        self.killed = False
         self.commands, self.answers = os.fdopen(commands_write, "w"), os.fdopen(answers_read)
         threading.Thread(target=self._keep_output, args=(self.process.stdout,), daemon=True).start()
 
@@ -140,7 +190,18 @@ class Blender:
             raise BlenderDied(f"Blender crashed or was stopped (code {code}) during {command['cmd']}.")
         return json.loads(answer)
 
+    def usage(self) -> tuple[float, float]:
+        """(CPU seconds so far, highest resident memory in MB) of the process. Zeros where /proc does not exist."""
+        try:
+            process = Path(f"/proc/{self.process.pid}")
+            fields = (process / "stat").read_text().rsplit(")", 1)[1].split()
+            peak = re.search(r"VmHWM:\s+(\d+)", (process / "status").read_text())
+            return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK"), int(peak[1]) / 1024 if peak else 0.0
+        except (OSError, IndexError):
+            return 0.0, 0.0
+
     def kill(self) -> None:
+        self.killed = True
         if self.process and self.process.poll() is None:
             self.process.kill()
 
@@ -176,17 +237,19 @@ class Uploader:
 
 
 class Worker:
-    def __init__(self, url: str, project: Path, run: str, name: str, gpu: str | None):
+    copying = threading.Lock()  # one copy of a scene serves all the workers of the job
+
+    def __init__(self, url: str, project: Path, run: str, name: str, gpu: Gpu):
         self.name, self.gpu, self.project = name, gpu, project
         self.coordinator = Coordinator(url, name, project / "runs" / run / "state.json")
         self.blender = Blender(gpu)
         self.uploader = Uploader(self.coordinator)
         self.work = Path(os.environ.get("HFB_WORK", "/tmp/hfb")) / "workers" / name
         self.work.mkdir(parents=True, exist_ok=True)
+        self.scenes = self.work.parent.parent / "scenes"
         self.loaded: str | None = None
         self.warm: set[str] = set()
-        self.vram_mb = 0
-        self.stopping = False
+        self.stopping = self.dismissed = False
         self.restarted = False
 
     def run(self) -> None:
@@ -198,14 +261,14 @@ class Worker:
             return log("nothing left to do")
         self.options, self.shots = job["options"], {shot["name"]: shot for shot in job["shots"]}
         threading.Thread(target=self._heartbeat, daemon=True).start()
-        if self.gpu is not None:
-            threading.Thread(target=self._watch_vram, daemon=True).start()
         try:
             while (order := self.coordinator.call("next"))["do"] != "exit":
                 if order["do"] == "wait":
                     time.sleep(order["seconds"])
                 elif order["do"] == "load":
                     self.load(order["shot"])
+                elif order["do"] == "trial":
+                    self.coordinator.post("trial", self.trial(order["shot"], order["frames"]), shot=order["shot"])
                 else:
                     self.render(order["shot"], order["frame"])
         finally:
@@ -217,9 +280,10 @@ class Worker:
         if self.loaded == name:
             return True
         shot, started = self.shots[name], time.monotonic()
-        folder = self.work / shot["key"]
-        if not folder.exists():  # local copy: Blender reads files at random, the bucket mount is remote
-            shutil.copytree(self.project / "shots" / shot["key"] / "src", folder)
+        folder = self.scenes / shot["key"]
+        with self.copying:
+            if not folder.exists():  # local copy: Blender reads files at random, the bucket mount is remote
+                shutil.copytree(self.project / "shots" / shot["key"] / "src", folder)
         copied = time.monotonic() - started
         self.loaded = None
         try:
@@ -227,6 +291,7 @@ class Worker:
         except BlenderDied as error:
             answer = {"ok": False, "kind": "scene", "error": str(error)}
         if not answer["ok"]:
+            self.leave_if_crowded(name, None, answer)
             log(f"{name}: {answer['error']}")
             self.report("load_failed", name, None, answer)
             return False
@@ -245,11 +310,13 @@ class Worker:
         first = name not in self.warm
         try:
             extra = self.explore(frame, path) if first and self.options["on_request"] else {}
+            cpu_before, _ = self.blender.usage()
             answer = {**self.blender.ask(cmd="render", frame=frame, path=str(path)), **extra}
         except BlenderDied as error:
             answer = {"ok": False, "kind": "render", "error": str(error)}
             self.loaded = None
         if not answer["ok"]:
+            self.leave_if_crowded(name, frame, answer)
             if self.restarted:
                 self.restarted = False
                 answer["error"] = "Took too long: Blender was restarted. " + answer["error"]
@@ -258,7 +325,14 @@ class Worker:
             return
         self.warm.add(name)
         log(f"{name} frame {frame}: {answer['seconds']:.2f}s")
-        timing = {"seconds": answer["seconds"], "first": int(first), "vram_mb": self.vram_mb}
+        cpu, ram_mb = self.blender.usage()
+        timing = {
+            "seconds": answer["seconds"],
+            "first": int(first),
+            "vram_mb": self.gpu.vram_mb,
+            "ram_mb": round(ram_mb),
+        }
+        timing["cpu_seconds"] = round(cpu - cpu_before, 2)
         timing |= {key: value for key, value in answer.items() if key.endswith("_seconds")}
         self.coordinator.post("rendered", timing, shot=name, frame=frame)
         self.uploader.send(path, shot=name, frame=frame)
@@ -271,6 +345,57 @@ class Worker:
             answer = self.blender.ask(cmd="render", frame=frame, path=str(path), **change)
             times[f"{key}_seconds"] = answer.get("seconds")
         return times
+
+    def trial(self, name: str, frames: list[int]) -> dict:
+        """Probes only: render `frames` in as many Blender processes as reasonable, all at the same time. Returns their
+        number and the mean seconds per frame, to be compared with the time of the same frames in a single process."""
+        _, ram_mb = self.blender.usage()
+        cores, ram_total_mb = int(os.environ.get("CPU_CORES", 0)), machine_ram_mb()
+        procs = min(MAX_PROCS, (cores + 1) // 2)  # 3 cores for the 4 vCPU of a t4-small
+        while procs > 1 and not fits_memory(procs, self.gpu.vram_mb, self.gpu.vram_total_mb, ram_mb, ram_total_mb):
+            procs -= 1
+        if procs < 2:
+            return {"procs": 1}
+        shot, together = self.shots[name], threading.Barrier(procs)
+
+        def one(index: int) -> list[float]:
+            blender = Blender(self.gpu) if index else self.blender
+            turn = index * len(frames) // procs  # each process starts elsewhere
+            path = str(self.work / f"trial-{index}.{shot['settings'].get('format', 'png')}")
+            try:
+                if index:
+                    options = {"folder": str(self.scenes / shot["key"]), "allow_cpu": self.options["allow_cpu"]}
+                    blender.ask(cmd="load", shot=shot, **options)
+                    blender.ask(cmd="render", frame=frames[0], path=path)  # warm-up
+                together.wait(120)
+                order = frames[turn:] + frames[:turn]
+                return [blender.ask(cmd="render", frame=frame, path=path)["seconds"] for frame in order]
+            except Exception:
+                together.abort()
+                raise
+            finally:
+                if index:
+                    blender.kill()
+
+        try:
+            with ThreadPoolExecutor(procs) as pool:
+                seconds = [value for times in pool.map(one, range(procs)) for value in times]
+        except Exception as error:  # for example not enough memory: then one process it is
+            log(f"trial with {procs} processes failed: {error!r}")
+            return {"procs": 1, "error": repr(error)[:300]}
+        log(f"{procs} processes at the same time: {mean(seconds):.2f}s per frame each")
+        return {"procs": procs, "seconds": mean(seconds)}
+
+    def leave_if_crowded(self, shot: str, frame: int | None, answer: dict) -> None:
+        """When a failure looks like missing memory and other processes share this GPU, there is one too many."""
+        if self.dismissed:
+            raise Dismissed
+        # code -9: killed by the system, unless we did it ourselves
+        killed = "(code -9)" in answer["error"] and not self.restarted and not self.blender.killed
+        if (killed or re.search("out of (gpu )?memory", answer["error"], re.IGNORECASE)) and self.gpu.give_up_one():
+            log(f"not enough memory for so many processes, this one stops: {answer['error']}")
+            self.report("crowded", shot, frame, answer)
+            raise Dismissed
 
     def report(self, what: str, shot: str, frame: int | None, answer: dict) -> None:
         data = {"kind": answer["kind"], "error": answer["error"], "log": self.blender.tail()}
@@ -291,24 +416,27 @@ class Worker:
                 order = self.coordinator.call("heartbeat")["do"]
             except Exception as error:
                 log(f"coordinator lost ({error}): stopping")
-                order = "exit"
+                self.blender.kill()
+                os._exit(0)
             if order == "restart":
                 log("this frame is hopeless: restarting Blender")
                 self.restarted = True
                 self.blender.kill()
             elif order == "exit" and not self.stopping:
-                log("the run is over")
+                log(f"{self.name}: the run is over")
+                self.dismissed = True
                 self.blender.kill()
-                os._exit(0)
-
-    def _watch_vram(self) -> None:
-        query = ["nvidia-smi", f"--id={self.gpu}", "--query-gpu=memory.used", "--format=csv,noheader,nounits"]
-        while not self.stopping:
-            try:
-                self.vram_mb = max(self.vram_mb, int(subprocess.check_output(query, text=True)))
-            except (OSError, ValueError, subprocess.SubprocessError):
                 return
-            time.sleep(1)
+
+
+def machine_ram_mb() -> float:
+    """Memory that this container may use."""
+    total = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    try:
+        total = min(total, int(Path("/sys/fs/cgroup/memory.max").read_text()))
+    except (OSError, ValueError):  # no limit, or an older system
+        pass
+    return total / 1e6
 
 
 def list_gpus() -> list[str]:
@@ -320,9 +448,12 @@ def list_gpus() -> list[str]:
 
 
 def main(url: str, project: str, run: str) -> int:
-    gpus = list_gpus()
+    indexes = list_gpus()
     job = os.environ.get("JOB_ID", str(os.getpid()))[-6:]
-    log(f"worker {job}: {os.environ.get('HF_JOB_FLAVOR')}, {len(gpus)} GPU")
+    flavor = os.environ.get("HF_JOB_FLAVOR", "local")
+    description = json.loads((Path(project) / "runs" / run / "job.json").read_text())
+    procs = description["options"].get("procs", {}).get(flavor, 1)
+    log(f"worker {job}: {flavor}, {len(indexes)} GPU, {procs} Blender process(es) on each")
     codes, workers = [], []
 
     def cancelled(*_) -> None:
@@ -335,20 +466,31 @@ def main(url: str, project: str, run: str) -> int:
 
     signal.signal(signal.SIGTERM, cancelled)
 
-    def one(name: str, gpu: str | None) -> None:
+    def one(name: str, gpu: Gpu) -> None:
         try:
-            workers.append(Worker(url, Path(project), run, name, gpu))
-            workers[-1].run()
+            worker = Worker(url, Path(project), run, name, gpu)
+            workers.append(worker)
+            worker.run()
+            codes.append(0)
+        except Dismissed:
             codes.append(0)
         except CoordinatorGone as error:
-            over = workers[-1].coordinator.run_ended()
+            over = worker.coordinator.run_ended()
             log("the run is over" if over else f"coordinator gone: {error}")
             codes.append(0 if over else 1)
         except Exception:
             traceback.print_exc()
             codes.append(1)
 
-    names = [(f"{job}-{gpu}" if len(gpus) > 1 else job, gpu) for gpu in gpus] or [(job, None)]
+    gpus = [Gpu(index, several=len(indexes) > 1) for index in indexes] or [Gpu()]
+    names = []
+    for gpu in gpus:
+        gpu.processes = procs
+        if gpu.index is not None:
+            threading.Thread(target=gpu.watch, daemon=True).start()
+        for process in range(procs):
+            parts = [job] + [gpu.index] * (len(gpus) > 1) + ["abcdefghijklmnop"[process]] * (procs > 1)
+            names.append(("-".join(parts), gpu))
     threads = [threading.Thread(target=one, args=item) for item in names]
     for thread in threads:
         thread.start()

@@ -77,6 +77,20 @@ def add_goal_arguments(parser) -> None:
     goal.add_argument("--budget", type=float, help="cost at most, in dollars (at p90)")
     goal.add_argument("--time-value", type=float, help=f"dollars per minute of waiting (default {DEFAULT_TIME_VALUE})")
     goal.add_argument("--max-workers", type=int, default=50)
+    goal.add_argument(
+        "--procs",
+        type=procs_argument,
+        metavar="N|auto",
+        help="Blender processes on each GPU: several are faster on light scenes (default auto: from the estimate)",
+    )
+
+
+def procs_argument(text: str) -> int | None:
+    if text == "auto":
+        return None
+    if not text.isdigit() or not 1 <= int(text) <= 16:
+        raise argparse.ArgumentTypeError(f"{text!r}: use auto, or a number from 1 to 16")
+    return int(text)
 
 
 def duration_argument(text: str) -> float:
@@ -123,7 +137,7 @@ def make_job(args, **options) -> RenderJob:
 
 
 def make_goal(args) -> Goal:
-    return Goal(args.deadline, args.budget, args.time_value, args.max_workers)
+    return Goal(args.deadline, args.budget, args.time_value, args.max_workers, args.procs)
 
 
 # ---- commands

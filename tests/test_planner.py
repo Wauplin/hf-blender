@@ -5,6 +5,7 @@ from hf_blender.hardware import Coordinator, Flavor, data
 from hf_blender.planner import (
     ShotWork,
     _fill,
+    best_procs,
     burden,
     duration,
     evaluate,
@@ -15,6 +16,7 @@ from hf_blender.planner import (
     make_plan,
     sample_frames,
     scaled_seconds,
+    throughput_gain,
     worst_gap,
 )
 from hf_blender.spec import Finish
@@ -151,3 +153,31 @@ def test_finishing_cached_frames_weighs_price_against_waiting():
     assert finish_alone(Finish(cpu_seconds=100, last_seconds=12), machines, 0.1).name == "cpu-upgrade"
     assert finish_alone(Finish(cpu_seconds=3000, last_seconds=12), machines, 0.1).name == "cpu-performance"
     assert finish_alone(Finish(cpu_seconds=3000, last_seconds=12), machines, 0.0).name == "cpu-upgrade"
+
+
+def test_several_processes_on_light_scenes_only():
+    """The measurements of docs/hardware.md, "Several Blenders on one GPU"."""
+    known = data()["flavors"]["rtx-pro-6000"]
+    split = {key: known[key] for key in ("overhead", "gpu", "cpu")}
+    machine = {"supply": 36, "split": split, "cpus": 23, "ram_gb": 256}
+    rtx = Flavor("rtx-pro-6000", 2.75 / 60, "RTX", 96, "available", known["speed"], "measured", 0.18, **machine)
+
+    def shot(seconds, engine="eevee", **changes):
+        light = {"engine": engine, "cpu_seconds": 1.4, "ram_gb": 1.3, "vram_gb": 2, **changes}
+        return [ShotWork(**{**vars(work()[0]), "seconds": {"rtx-pro-6000": seconds}, **light})]
+
+    light, heavy = shot(0.33), shot(8.0, "cycles")
+    assert best_procs(light, rtx) == 4 and throughput_gain(light[0], rtx, 4) == pytest.approx(3.4, rel=0.15)
+    assert best_procs(heavy, rtx) == 1
+    assert best_procs(shot(0.33, vram_gb=30), rtx) == 2 and best_procs(shot(0.33, ram_gb=70), rtx) == 2
+    assert best_procs(shot(0.33, trials={"rtx-pro-6000": (4, 1.1)}), rtx) == 1  # what was measured wins
+    one, four = (evaluate(light, [(rtx, 2)], procs=procs) for procs in (1, 4))
+    assert four.time_p50 < 0.6 * one.time_p50 and four.procs == {"rtx-pro-6000": 4} and "4 Blenders" in four.text
+
+
+def test_prefers_what_starts():
+    late = Flavor(**{**vars(L4), "name": "late", "queue": {"p50": 100, "p90": 200}})
+    both = {"l4x1": 5.0, "late": 5.0}
+    assert evaluate([ShotWork(**{**vars(work()[0]), "seconds": both})], [(late, 4)]).availability < 0.4
+    plan = make_plan([ShotWork(**{**vars(work()[0]), "seconds": both})], [late, L4])
+    assert dict(plan.choice.fleet).keys() == {"l4x1"} and plan.choice.availability > 0.9
