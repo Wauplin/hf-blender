@@ -11,7 +11,7 @@ hf blender film estimate my-film    # price and duration of every fleet
 hf blender film render my-film      # only renders what changed
 ```
 
-Work in that order, and look at `out/preview/contact.jpg` before paying for the render. Times and framing are right in the
+The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/balance-9x16.mp4). Work in that order, and look at `out/preview/contact.jpg` before paying for the render. Times and framing are right in the
 animatic; light and materials are close (EEVEE instead of Cycles).
 
 ## film.toml
@@ -85,13 +85,14 @@ Write `transition = "whip"` or `transition = { type = "whip", duration = 0.4, di
 the cut and does not shorten the film. "Extra frames": both shots are visible at once, so each renders *handle* frames
 outside of its visible part. A longer transition later adds only those frames.
 
-Use one or two kinds in a film, and plain cuts for the rest. `examples/transitions` shows them all.
+Use one or two kinds in a film, and plain cuts for the rest. `examples/transitions` shows them all ([video](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/transitions.mp4)).
 
 ## Text
 
 `title` (`kicker`, `detail`), `subtitle`, `lower_third` (`detail`), `caption` (`words = [["Hello", 0.0], ["there", 0.4]]`,
 `max_words`, `highlight`), `counter` (`from`, `to`, `decimals`, `prefix`, `suffix`, `count` seconds), `callout` (`anchor` or
-`point = [x, y]`, `detail`, `side`, `reach`), `end_card` (`detail`). `examples/text-styles` shows them all.
+`point = [x, y]`, `detail`, `side`, `reach`), `end_card` (`detail`). `examples/text-styles` shows them all
+([16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/text-styles.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/text-styles-9x16.mp4), [1:1](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/text-styles-1x1.mp4)).
 
 Common keys: `position` (`top-left` ... `center` ... `bottom-right`), `offset`, `size` (thousandths of the short side), `width`
 (widest line, 0..1), `font`, `weight`, `color`, `align`, `shade` (soft halo that keeps words readable), `only = ["9:16"]`,
