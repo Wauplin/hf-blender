@@ -261,6 +261,25 @@ def blend(picture: np.ndarray, mask: np.ndarray, color, left: int, top: int, alp
     region[:] = (region + (np.float32(color) - region) * weight + 0.5).astype(np.uint8)
 
 
+def frost(picture: np.ndarray, box, radius: float, color, opacity: float, alpha: float) -> None:
+    """A rounded panel (x0, y0, x1, y1) through which the picture shows, blurred and tinted."""
+    height, width = picture.shape[:2]
+    x0, y0, x1, y1 = max(int(box[0]) - 1, 0), max(int(box[1]) - 1, 0), min(int(box[2]) + 2, width), min(int(box[3]) + 2, height)
+    if x1 - x0 < 2 or y1 - y0 < 2:
+        return
+    radius = min(radius, (box[2] - box[0]) / 2, (box[3] - box[1]) / 2)
+    xs, ys = np.arange(x0, x1, dtype=np.float32) + 0.5, np.arange(y0, y1, dtype=np.float32) + 0.5
+    dx = np.maximum(np.maximum(box[0] + radius - xs, xs - box[2] + radius), 0)
+    dy = np.maximum(np.maximum(box[1] + radius - ys, ys - box[3] + radius), 0)
+    mask = np.clip(radius + 0.5 - np.hypot(dx[None], dy[:, None]), 0, 1)[..., None].astype(np.float32) * alpha
+    region = picture[y0:y1, x0:x1]
+    step = max(int(radius / 4), 1)
+    small = cv2.resize(region, (max((x1 - x0) // step, 1), max((y1 - y0) // step, 1)), interpolation=cv2.INTER_AREA)
+    glass = cv2.resize(cv2.GaussianBlur(small, (0, 0), 3), (x1 - x0, y1 - y0)).astype(np.float32)
+    glass += (np.float32(color) - glass) * opacity
+    region[:] = (region + (glass - region) * mask + 0.5).astype(np.uint8)
+
+
 def fill(picture: np.ndarray, x0: float, y0: float, x1: float, y1: float, color, alpha: float = 1.0) -> None:
     """A rectangle with anti-aliased edges."""
     left, top, right, bottom = int(np.floor(x0)), int(np.floor(y0)), int(np.ceil(x1)), int(np.ceil(y1))

@@ -2,7 +2,7 @@
 
 Each function takes `(a, b, p, options)`: 8-bit BGR pictures of the outgoing and incoming shot, the progress `p` in 0..1
 and a `Context`, and returns a new 8-bit picture. For transitions without overlap (see catalog.py) only one of the two is
-given, the other is None: `a` before the cut (p < 0.5), `b` after.
+given, the other is None: `a` before the cut (p < 0.5), `b` after. The ones that hold (`zoom`) get both after the cut.
 """
 
 from __future__ import annotations
@@ -86,13 +86,24 @@ def _whip_path(p: float) -> float:
 
 
 def zoom(a, b, p, ctx):
-    """Both shots zoom in without a pause; the cut hides in the middle, where the radial blur is strongest."""
-    picture = a if b is None else b
+    """Flies through the outgoing picture. The incoming one grows out of its middle, with soft edges, and never needs
+    more than its own pixels: nothing is mirrored. After the cut `a` is the last frame of its shot."""
     reach = 1.15 * ctx.options["strength"]  # in powers of e
     here, before = reach * in_out_quint(p), reach * in_out_quint(p - ctx.step)
-    scale = math.exp(here if b is None else here - reach)
     blur = min((here - before) * 0.9, 0.4)
-    return _radial_blur(_scale(picture, scale), blur)
+    out = _radial_blur(_scale(a, math.exp(here)), blur)
+    if b is None:
+        return out
+    size = math.exp(here - reach)
+    height, width = b.shape[:2]
+    small = _scale(_radial_blur(b, blur), size)
+    feather = max(0.9 * (1 - size), 1e-4)  # in fractions of the small picture; gone when it fills the frame
+    across, down = (
+        np.clip((0.5 - np.abs((np.arange(n, dtype=np.float32) + 0.5) / n - 0.5) / size) / feather, 0, 1)
+        for n in (width, height)
+    )
+    mask = np.outer(_smooth(down), _smooth(across)) * smooth((p - 0.48) / 0.14)
+    return _mix(out, small, cv2.convertScaleAbs(mask, alpha=255))
 
 
 def push(a, b, p, ctx):
@@ -135,6 +146,8 @@ def slide(a, b, p, ctx):
 def wipe(a, b, p, ctx):
     options = ctx.options
     height, width = a.shape[:2]
+    if options["shape"] == "clock":
+        return _clock(a, b, p, ctx)
     order = _wipe_order(options["shape"], width, height, options["angle"], tuple(options["center"]), ctx.seed)
     soft = max(options["softness"], 1.5 / max(width, height))
     # `order` tells when each pixel changes. The edge travels from -soft to 1 so both ends are clean.
@@ -146,6 +159,35 @@ def wipe(a, b, p, ctx):
         color = np.full_like(out, ctx.colors["color"])
         out = _mix(out, color, cv2.convertScaleAbs(rim, alpha=255))
     return out
+
+
+def _clock(a, b, p, ctx):
+    """A hand turns once around the centre. Both sides of the opening have the same soft edge, in pixels: neither the
+    first sliver, nor the last one, nor the fixed side at twelve o'clock is a hard line."""
+    height, width = a.shape[:2]
+    x, up = _around(width, height, tuple(ctx.options["center"]))
+    soft = max(ctx.options["softness"], 3 / max(width, height))
+    turn = 2 * math.pi * smooth(p)
+    from_hand = math.sin(turn) * up - math.cos(turn) * x  # signed distances; positive where the hand has passed
+    grow = smooth(min(turn, 2 * math.pi - turn) / 0.5) / 2  # the edge of a thin sliver lies inside of it
+    if turn <= math.pi:
+        shown = np.clip(np.minimum(x, from_hand) / soft + grow, 0, 1)
+    else:
+        shown = 1 - np.clip(np.minimum(-x, -from_hand) / soft + grow, 0, 1)
+    out = _mix(a, b, cv2.convertScaleAbs(shown, alpha=255))
+    if ctx.options.get("color"):
+        ahead = math.sin(turn) * x + math.cos(turn) * up > 0
+        rim = np.clip(1.5 - np.abs(from_hand) / soft, 0, 1) * ahead * min(grow * 2, 1)
+        out = _mix(out, np.full_like(out, ctx.colors["color"]), cv2.convertScaleAbs(rim, alpha=255))
+    return out
+
+
+@lru_cache(maxsize=4)
+def _around(width, height, center):
+    """Position of each pixel around the centre, to the right and upwards, in fractions of the long side."""
+    y, x = np.mgrid[0:height, 0:width].astype(np.float32) + 0.5
+    unit = max(width, height)
+    return (x - center[0] * width) / unit, (center[1] * height - y) / unit
 
 
 def leak(a, b, p, ctx):
@@ -255,14 +297,18 @@ def _scale(picture, scale):
 
 
 def _radial_blur(picture, amount):
-    """Averages 32 zooms between exp(-amount/2) and exp(amount/2) in 5 doubling passes."""
+    """Averages 32 zooms between 1 and exp(amount), in 5 doubling passes. It only zooms in: no border comes into view."""
     if amount < 0.004:
         return picture
     height, width = picture.shape[:2]
     small = cv2.resize(picture, (width // 2, height // 2), interpolation=cv2.INTER_AREA) if amount > 0.03 else picture
     for step in (amount / 2 ** (i + 1) for i in range(5)):
-        small = cv2.addWeighted(_scale(small, math.exp(step / 2)), 0.5, _scale(small, math.exp(-step / 2)), 0.5, 0)
-    return small if small is picture or small.shape == picture.shape else cv2.resize(small, (width, height))
+        small = cv2.addWeighted(small, 0.5, _scale(small, math.exp(step)), 0.5, 0)
+    return small if small.shape == picture.shape else cv2.resize(small, (width, height))
+
+
+def _smooth(x):
+    return x * x * (3 - 2 * x)
 
 
 def _directional_blur(picture, length, vertical):
@@ -284,8 +330,6 @@ def _wipe_order(shape, width, height, angle, center, seed):
         order = np.hypot(x, y)
     elif shape == "diamond":
         order = np.abs(x) + np.abs(y)
-    elif shape == "clock":
-        order = np.arctan2(x, -y) % (2 * math.pi)
     elif shape == "blinds":
         order = (along * 9) % 1 + (along - along.min()) * 0.9
     elif shape == "luma":  # organic, like ink in water

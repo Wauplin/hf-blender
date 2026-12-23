@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import time
 from collections import OrderedDict
+from dataclasses import replace
 from pathlib import Path
 from typing import Protocol
 
@@ -15,12 +16,12 @@ import numpy as np
 
 from .. import timeline as timeline_module
 from ..formats import Format
-from ..spec import Film
-from ..timeline import FIRST_FRAME, Clip
-from . import anchors
+from ..spec import Film, Text
+from ..timeline import FIRST_FRAME, Clip, TextSpan
+from . import anchors, legibility
 from .easing import smooth
 from .grade import Grade
-from .text import STYLES
+from .text import STYLES, Overlay
 from .transitions import TRANSITIONS, Context
 from .typeset import bgr
 
@@ -70,11 +71,21 @@ class Compositor:
         for index, scene_frame in self.timeline.sources(frame):
             shot = clips[index].shot
             paths.append(self.source.frame(shot.id, self.rendered, scene_frame))
-        for span in self.timeline.texts:  # a callout chooses its side on its first frame
-            if span.start < frame < span.end and span.text.options.get("anchor"):
-                clip = next(c for c in clips if c.shot.id == span.text.shot)
-                paths.append(self.source.frame(clip.shot.id, self.rendered, clip.scene_frame(span.start)))
-        return paths
+        for span in self.timeline.texts:
+            if span.start <= frame < span.end and self._shows(span):
+                for other in self._deciding_frames(span):
+                    for index, scene_frame in self.timeline.sources(other):
+                        paths.append(self.source.frame(clips[index].shot.id, self.rendered, scene_frame))
+        return list(dict.fromkeys(paths))
+
+    def _shows(self, span: TextSpan) -> bool:
+        return not span.text.only or self.fmt.name in span.text.only
+
+    def _deciding_frames(self, span: TextSpan) -> list[int]:
+        """The film frames from which a text chooses its colour, its plate, or the side of a callout."""
+        if legibility.automatic(span.text):
+            return legibility.sample_frames(span.start, span.end, self.film.fps)
+        return [span.start] if span.text.options.get("anchor") else []
 
     def _window(self, clip: Clip, width: int, height: int) -> tuple[int, int, int, int]:
         """The part (x, y, w, h) of a rendered picture that this format shows, around the focus of the shot."""
@@ -92,6 +103,7 @@ class Compositor:
         path = self.source.frame(clip.shot.id, self.rendered, scene_frame)
         key = (index, str(path))
         if key in self._cache:
+            self._cache.move_to_end(key)
             return self._cache[key].copy()
         clock = time.process_time()
         picture = cv2.imread(str(path), cv2.IMREAD_COLOR)
@@ -106,7 +118,7 @@ class Compositor:
             picture = self.shot_grades[index].apply(picture, 0)
         self.load_seconds += time.process_time() - clock
         self._cache[key] = picture
-        while len(self._cache) > 2:
+        while len(self._cache) > 3:
             self._cache.popitem(last=False)
         return picture.copy()
 
@@ -153,22 +165,45 @@ class Compositor:
 
     def _draw_texts(self, picture: np.ndarray, frame: int) -> None:
         for number, span in enumerate(self.timeline.texts):
-            text = span.text
-            if not span.start <= frame < span.end or (text.only and self.fmt.name not in text.only):
+            if not span.start <= frame < span.end or not self._shows(span):
                 continue
             if number not in self.overlays:
-                seconds = (span.end - span.start) / self.film.fps
-                self.overlays[number] = STYLES[text.style](self.film, text, self.fmt, seconds)
-            index = next((i for i, c in enumerate(self.timeline.clips) if c.shot.id == text.shot), None)
+                self.overlays[number] = self._overlay(span)
+            seconds = (frame - span.start) / self.film.fps
+            self.overlays[number].draw(picture, seconds, self._anchor_lookup(span, frame))
 
-            def lookup(name: str, first: bool = False, index=index, start=span.start):
-                if index is None:
-                    return None
-                clip = self.timeline.clips[index]
-                scene_frame = clip.scene_frame(start if first else frame)
-                return self.anchor(index, name, scene_frame) if scene_frame in clip.scene_frames else None
+    def _overlay(self, span: TextSpan) -> Overlay:
+        def make(text: Text) -> Overlay:
+            return STYLES[text.style](self.film, text, self.fmt, (span.end - span.start) / self.film.fps)
 
-            self.overlays[number].draw(picture, (frame - span.start) / self.film.fps, lookup)
+        if not legibility.automatic(span.text):
+            return make(replace(span.text, color="ink") if span.text.color == "auto" else span.text)
+        views = [
+            (self.grade.apply(self._base(frame), frame), self._anchor_lookup(span, frame))
+            for frame in self._deciding_frames(span)
+        ]
+
+        def look(text: Text) -> list[legibility.Background]:
+            overlay = make(text)
+            shade = 0.0 if text.plate else text.shade
+            boxes = [(picture, overlay.box(lookup)) for picture, lookup in views]
+            found = [legibility.measure(p, box, overlay.opposite, shade) for p, box in boxes if box]
+            return [background for background in found if background]
+
+        return make(legibility.choose(self.film, span.text, look))
+
+    def _anchor_lookup(self, span: TextSpan, frame: int):
+        """`lookup(name, first=False)`: where an anchor of the text's shot is on this frame, or on the text's first one."""
+        index = next((i for i, c in enumerate(self.timeline.clips) if c.shot.id == span.text.shot), None)
+
+        def lookup(name: str, first: bool = False):
+            if index is None:
+                return None
+            clip = self.timeline.clips[index]
+            scene_frame = clip.scene_frame(span.start if first else frame)
+            return self.anchor(index, name, scene_frame) if scene_frame in clip.scene_frames else None
+
+        return lookup
 
     def _fade(self, picture: np.ndarray, frame: int) -> np.ndarray:
         film, last = self.film, self.timeline.length - 1

@@ -7,8 +7,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-KIT_VERSION = 1  # part of the hash of every scripted shot: raise it when a change in kit/ alters rendered pictures
-
 # Every palette has the same five roles: bg (backdrop), ink (main text), muted (secondary text),
 # accent (the one colour that attracts the eye) and accent2 (its counterpart). More names can be added in film.toml.
 PALETTES: dict[str, dict[str, str]] = {
@@ -40,8 +38,9 @@ class TransitionType:
 
     summary: str
     duration: float  # default, in seconds
-    overlap: bool
+    overlap: bool  # both shots move during the whole transition, so each renders extra frames
     options: dict = field(default_factory=dict)
+    holds: bool = False  # after the cut, the last frame of the outgoing shot is still part of the picture
 
 
 DIRECTIONS = ("left", "right", "up", "down")
@@ -52,7 +51,7 @@ TRANSITIONS: dict[str, TransitionType] = {
     "crossfade": TransitionType("One picture dissolves into the next.", 0.6, True),
     "dip": TransitionType("Fades to a colour, then out of it.", 0.7, False, {"color": "bg"}),
     "whip": TransitionType("Fast pan with motion blur.", 0.5, False, {"direction": "left"}),
-    "zoom": TransitionType("Rushes through the picture into the next one.", 0.6, False, {"strength": 1.0}),
+    "zoom": TransitionType("Rushes through the picture into the next one.", 0.6, False, {"strength": 1.0}, holds=True),
     "push": TransitionType("The next picture pushes the last one out.", 0.7, True, {"direction": "left"}),
     "slide": TransitionType(
         "The next picture slides over the last one, which drifts and darkens.", 0.8, True, {"direction": "left"}
@@ -79,7 +78,7 @@ class TextStyle:
     position: str
     size: float  # in thousandths of the short side of the picture, so 100 is 108 px at 1080p
     font: str  # display, text or mono
-    color: str
+    color: str  # "auto": `ink`, or `bg` where the picture behind the words makes ink hard to read
     options: dict = field(default_factory=dict)
 
 
@@ -92,12 +91,12 @@ TEXT_STYLES: dict[str, TextStyle] = {
         "center",
         118,
         "display",
-        "ink",
+        "auto",
         {"kicker": "", "detail": ""},
     ),
-    "subtitle": TextStyle("A quieter line, for under a title.", None, "center", 48, "text", "ink"),
+    "subtitle": TextStyle("A quieter line, for under a title.", None, "center", 48, "text", "auto"),
     "lower_third": TextStyle(
-        "Name and role beside an accent bar.", 4.0, "bottom-left", 58, "display", "ink", {"detail": ""}
+        "Name and role beside an accent bar.", 4.0, "bottom-left", 58, "display", "auto", {"detail": ""}
     ),
     "caption": TextStyle(
         "Spoken words, a few at a time, the current one highlighted.",
@@ -105,7 +104,7 @@ TEXT_STYLES: dict[str, TextStyle] = {
         "bottom",
         66,
         "display",
-        "ink",
+        "auto",
         {"words": [], "max_words": 5, "highlight": "accent"},
     ),
     "counter": TextStyle(
@@ -114,7 +113,7 @@ TEXT_STYLES: dict[str, TextStyle] = {
         "center",
         230,
         "display",
-        "ink",
+        "auto",
         {"from": 0.0, "to": 100.0, "decimals": 0, "prefix": "", "suffix": "", "count": 1.6},
     ),
     "callout": TextStyle(
@@ -123,13 +122,14 @@ TEXT_STYLES: dict[str, TextStyle] = {
         "center",
         46,
         "text",
-        "ink",
+        "auto",
         {"anchor": "", "point": [], "detail": "", "side": "auto", "reach": 1.0},
     ),
     "end_card": TextStyle(
         "Closing title with a rule and one line under it.", None, "center", 104, "display", "ink", {"detail": ""}
     ),
 }
+PLATED = ("subtitle", "lower_third", "callout")  # small texts, which get a plate where the picture is too bright or too busy
 
 GRADE: dict[str, float] = {
     "exposure": 0.0,  # stops

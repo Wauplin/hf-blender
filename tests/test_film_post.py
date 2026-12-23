@@ -1,5 +1,6 @@
 """Compositing on small synthetic pictures. Skipped where numpy, OpenCV or Pillow are missing (they live in the job)."""
 
+import dataclasses
 import shutil
 import struct
 import zlib
@@ -42,7 +43,7 @@ def test_transitions_start_on_a_and_end_on_b(name):
     known = catalog.TRANSITIONS[name]
     context = Context(dict(known.options), {"color": (255, 255, 255)}, anchors=((0.5, 0.5, 0.2), (0.5, 0.5, 0.3)))
     before = TRANSITIONS[name](A.copy(), B.copy() if known.overlap else None, 0.0, context)
-    after = TRANSITIONS[name](A.copy() if known.overlap else None, B.copy(), 1.0, context)
+    after = TRANSITIONS[name](A.copy() if known.overlap or known.holds else None, B.copy(), 1.0, context)
     assert before.shape == after.shape == A.shape and before.dtype == np.uint8
     assert abs(before.astype(int) - A).max() <= 2 and abs(after.astype(int) - B).max() <= 2
 
@@ -54,6 +55,23 @@ def test_a_match_cut_never_shows_the_border_of_a_picture(sizes):
     for p in np.linspace(0, 1, 21):
         row = TRANSITIONS["match"](ramp, ramp, float(p), Context({}, {}, anchors=points))[45, :, 0].astype(int)
         assert (np.diff(row) >= -1).all(), p  # a mirrored border would make the ramp go back down
+
+
+def test_a_zoom_never_mirrors_a_picture():
+    """Pictures with a bright line along their left border. Its mirror image would make it twice as wide."""
+    line = np.full((90, 160, 3), 40, np.uint8)
+    line[:, :12] = 250
+    for p in np.linspace(0.02, 0.98, 25):
+        out = TRANSITIONS["zoom"](line, line if p >= 0.5 else None, float(p), Context({"strength": 1.0}, {}))
+        assert (out[45, :, 0] > 100).sum() <= 13, p
+
+
+@pytest.mark.parametrize("p", [0.03, 0.2, 0.5, 0.8, 0.97])
+def test_a_clock_wipe_has_soft_edges_on_both_sides(p):
+    options = {**catalog.TRANSITIONS["wipe"].options, "shape": "clock", "softness": 0.05}
+    out = TRANSITIONS["wipe"](A, B, p, Context(options, {}))[:, :, 0].astype(int)
+    top = out[10]  # crosses twelve o'clock, eight pixels of softness wide
+    assert abs(np.diff(top)).max() < 45
 
 
 def test_neutral_grade_changes_nothing_and_exposure_keeps_black():
@@ -139,7 +157,7 @@ def test_a_callout_keeps_its_side_when_its_point_crosses_the_middle(small_film):
 
     film = spec.load(small_film[0])
     text = next(t for t in film.texts if t.style == "callout")
-    text.options.update(anchor="p", point=[])
+    text = dataclasses.replace(text, color="ink", options={**text.options, "anchor": "p", "point": []})
     sides = set()
     for x in (0.4, 0.6):  # two processes which first see the point at different places
         overlay = Callout(film, text, film.formats[0], 3.0)
@@ -148,6 +166,22 @@ def test_a_callout_keeps_its_side_when_its_point_crosses_the_middle(small_film):
         )
         sides.add(overlay.side)
     assert len(sides) == 1
+
+
+def test_text_adapts_to_what_is_behind_it(small_film):
+    from hf_blender.film.post import legibility
+    from hf_blender.film.post.legibility import Background
+
+    film = spec.load(small_film[0])
+    text = {t.style: t for t in film.texts}
+
+    def chosen(style, *backgrounds):
+        return legibility.choose(film, text[style], lambda version: list(backgrounds))
+
+    dark, light, mixed = Background(0, 0.02, 3), Background(0.8, 0.95, 3), Background(0.01, 0.9, 70)
+    assert (chosen("title", dark).color, chosen("title", light).color) == ("ink", "bg")  # midnight: ink is light
+    assert chosen("subtitle", dark).plate == 0 and chosen("subtitle", mixed).plate == legibility.PLATE
+    assert chosen("title", mixed).plate == 0  # large words keep the halo alone
 
 
 def test_highlights_fit_the_limit():

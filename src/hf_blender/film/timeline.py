@@ -91,7 +91,10 @@ class Timeline:
         if cut and cut.transition.overlap:
             return [(i, self.clips[i].scene_frame(frame)) for i in (cut.index, cut.index + 1)]
         index = self.clip_at(frame)
-        return [(index, self.clips[index].scene_frame(frame))]
+        sources = [(index, self.clips[index].scene_frame(frame))]
+        if cut and frame >= cut.at and cut.transition.holds:
+            sources.insert(0, (cut.index, self.clips[cut.index].scene_frame(cut.at - 1)))
+        return sources
 
 
 def build(film: Film) -> Timeline:

@@ -189,7 +189,7 @@ def finish(context) -> dict:
     overrides = context.params.get("overrides", {})
     film = spec.load(root, **overrides)
     source = RunFrames(
-        root=context._coordinator.local,  # local disk; a frame appears there whole
+        root=context.frames_folder,
         names={(s.id, f): render_name(film, s.id, f) for s in film.shots for f in set(film.sources.values())},
         shifts={s.id: s.blend_start - FIRST_FRAME for s in film.shots if s.blend},
         step=context.params.get("step", 1),
@@ -199,7 +199,7 @@ def finish(context) -> dict:
     finisher = Finisher(root, source, context.out, workers, **overrides)
     seen = 0
     while finisher.poll():
-        seen = _wait_for_more(context, seen)
+        seen = context.wait_for_more(seen)
     report = finisher.close()
     context.log("post", json.dumps(report["post"]))
     if source.step == 1:  # an animatic repeats frames on purpose
@@ -218,17 +218,6 @@ def _check(film: Film, video: Path, frames: int) -> dict:
     if not check["black_frames"]:
         check["problems"] = [p for p in check["problems"] if "black frames" not in p]
     return {**check, "ok": not check["problems"]}
-
-
-def _wait_for_more(context, seen: int) -> int:
-    """Blocks until more than `seen` frames are there, whichever they are. Raises when the run failed."""
-    coordinator = context._coordinator
-
-    def count() -> int:
-        total = sum(len(done) for done in coordinator.dispatcher.done.values())
-        return total if total > seen else 0
-
-    return coordinator.wait(count)
 
 
 # --- in the worker processes ------------------------------------------------------------------------------------------

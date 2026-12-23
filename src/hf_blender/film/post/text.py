@@ -30,6 +30,7 @@ class Overlay:
     max_lines = 2
 
     def __init__(self, film: Film, text: Text, fmt: Format, seconds: float):
+        """`text` has a real colour and plate: legibility.py has chosen them when they are automatic."""
         self.film, self.text, self.fmt, self.seconds = film, text, fmt, seconds
         self.unit = min(fmt.width, fmt.height) / 1000
         self.options = text.options
@@ -42,7 +43,7 @@ class Overlay:
             self.left, self.right = margin, fmt.width - margin
         self.sprites: list[Sprite] = []
         self.layout()
-        self.shade = self._shade() if self.shaded and text.shade else None
+        self.shade = self._shade() if self.shaded and text.shade and not text.plate else None
 
     # Each style defines these two.
     def layout(self) -> None: ...
@@ -52,6 +53,8 @@ class Overlay:
     def draw(self, picture: np.ndarray, t: float, anchors: AnchorLookup = lambda name, first=False: None) -> None:
         """Draws the overlay at `t` seconds after its start. `leave` goes from 0 to 1 during the exit."""
         leave = ramp(t, self.seconds - min(LEAVE, self.seconds / 3), min(LEAVE, self.seconds / 3))
+        if self.text.plate and self.shaded:
+            self.plate(picture, self.box(anchors), smooth(ramp(t, 0, 0.35)) * (1 - smooth(leave)))
         if self.shade is not None:
             mask, x, y, color = self.shade
             strength = smooth(ramp(t, 0, 0.6)) * (1 - smooth(leave)) * self.text.shade
@@ -59,7 +62,24 @@ class Overlay:
                 typeset.blend(picture, mask, color, x, y, strength)
         self.paint(picture, t, leave, anchors)
 
+    def box(self, anchors: AnchorLookup) -> tuple[float, float, float, float] | None:
+        """The rectangle (x0, y0, x1, y1) of the words, without what surrounds them."""
+        return bounds(self.sprites)
+
+    def plate(self, picture: np.ndarray, box, strength: float) -> None:
+        """A panel of frosted glass behind the words."""
+        if box is None or strength <= 0.004:
+            return
+        pad = self.text.size * self.unit * 0.42
+        box = (box[0] - pad * 1.25, box[1] - pad * 0.7, box[2] + pad * 1.25, box[3] + pad * 0.7)
+        typeset.frost(picture, box, pad, self.opposite, self.text.plate, strength)
+
     # --- shared tools
+
+    @property
+    def opposite(self) -> tuple[int, int, int]:
+        """What to put behind the words: nearly black for light ones, nearly white for dark ones."""
+        return (12, 9, 9) if typeset.luminance(self.color(self.text.color)) > 0.35 else (250, 250, 250)
 
     def color(self, name: str) -> str:
         return self.film.color(name)
@@ -126,8 +146,20 @@ class Overlay:
             np.maximum(region, shrunk[: region.shape[0], : region.shape[1]], out=region)
         small = np.clip(cv2.GaussianBlur(small, (0, 0), spread / step) * 2.2, 0, 1)
         mask = cv2.resize(small, (right - left, bottom - top), interpolation=cv2.INTER_CUBIC)
-        light_text = typeset.luminance(self.color(self.text.color)) > 0.35
-        return np.clip(mask, 0, 1), left, top, (8, 6, 6) if light_text else (250, 250, 250)
+        return np.clip(mask, 0, 1), left, top, self.opposite
+
+
+def bounds(sprites: list[Sprite]) -> tuple[float, float, float, float] | None:
+    """The rectangle around the ink of some sprites, whose masks have wide margins."""
+    boxes = []
+    for sprite in sprites:
+        rows, columns = np.flatnonzero(sprite.mask.max(axis=1) > 0.2), np.flatnonzero(sprite.mask.max(axis=0) > 0.2)
+        if len(rows):
+            boxes.append((columns[0] + sprite.x, rows[0] + sprite.y, columns[-1] + sprite.x, rows[-1] + sprite.y))
+    if not boxes:
+        return None
+    x0, y0, x1, y1 = zip(*boxes)
+    return min(x0), min(y0), max(x1), max(y1)
 
 
 def rise(picture, sprites, t, leave, start=0.0, stagger=0.055, length=0.75, clip=True):
@@ -214,10 +246,10 @@ class LowerThird(Overlay):
             x -= gutter
         self.sprites = block.place(x + gutter, y)
         pad = face.size * 0.14
-        self.box = (x, y - pad, x + self.bar, y + block.height + pad)
+        self.bar_box = (x, y - pad, x + self.bar, y + block.height + pad)
 
     def paint(self, picture, t, leave, anchors):
-        x0, y0, x1, y1 = self.box
+        x0, y0, x1, y1 = self.bar_box
         grown = out_quint(ramp(t, 0, 0.6)) * (1 - in_cubic(leave))
         fill(picture, x0, y1 - (y1 - y0) * grown, x1, y1, bgr(self.color("accent")))
         for sprites, start in ((self.name.sprites, 0.14), (self.role.sprites, 0.26)):
@@ -243,8 +275,14 @@ class Caption(Overlay):
             sprites = block.place(*self.place(block))
             self.groups.append((group[0][1], [at for _, at in group], sprites))
             self.sprites += sprites
+        everything = self.sprites
         self.halo = [self._halo(sprites) for _, _, sprites in self.groups]
+        self.sprites = everything
+        self.words_box = bounds(self.sprites)
         self.sprites = []  # the halo of each group replaces the common one
+
+    def box(self, anchors):
+        return self.words_box
 
     def _halo(self, sprites):
         self.sprites = sprites
@@ -361,20 +399,20 @@ class Callout(Overlay):
         self.block.measure()
         self.words = self.block.place(0, 0)
         self.sprites = self.words
-        self.halo = self._shade() if self.text.shade else None
+        self.halo = self._shade() if self.text.shade and not self.text.plate else None
         self.side = {"left": -1, "right": 1}.get(self.options["side"])
 
-    def paint(self, picture, t, leave, anchors):
+    def _place_label(self, anchors):
+        """(point, elbow, end of the line, top-left corner of the words, up or down), or None when the point is hidden."""
         if self.options["anchor"]:
             found = anchors(self.options["anchor"])
             if found is None or not found[3]:
-                return
+                return None
             first = anchors(self.options["anchor"], first=True) or found
         else:
             found = first = self.options["point"]
         x, y = found[0] * self.fmt.width, found[1] * self.fmt.height
-        unit, visible = self.unit, 1 - smooth(leave)
-        accent, ink = bgr(self.color("accent")), bgr(self.color(self.text.color))
+        unit = self.unit
         reach = 92 * unit * self.options["reach"]
         span = self.block.width + 16 * unit
         if self.side is None:
@@ -384,6 +422,27 @@ class Callout(Overlay):
         up = -1 if first[1] * self.fmt.height - reach - self.block.height > self.top else 1
         elbow = (x + side * reach * 0.8, y + up * reach * 0.8)
         end = (elbow[0] + side * span, elbow[1])
+        text_x = elbow[0] + 10 * unit if side > 0 else end[0] + 6 * unit
+        text_y = elbow[1] - self.block.height - 24 * unit if up < 0 else elbow[1] + 18 * unit
+        return (x, y), elbow, end, (text_x, text_y), up
+
+    def box(self, anchors):
+        placed = self._place_label(anchors)
+        if placed is None:
+            return None
+        (dx, dy), (x0, y0, x1, y1) = placed[3], bounds(self.words)
+        return x0 + dx, y0 + dy, x1 + dx, y1 + dy
+
+    def paint(self, picture, t, leave, anchors):
+        placed = self._place_label(anchors)
+        if placed is None:
+            return
+        (x, y), elbow, end, (text_x, text_y), up = placed
+        unit, visible = self.unit, 1 - smooth(leave)
+        accent, ink = bgr(self.color("accent")), bgr(self.color(self.text.color))
+        shown = ramp(t, 0.4, 0.55)
+        if self.text.plate:
+            self.plate(picture, self.box(anchors), smooth(shown) * visible)
 
         pulse = out_cubic(ramp(t, 0, 0.35))
         ring = ramp(t, 0.05, 0.8)
@@ -392,11 +451,10 @@ class Callout(Overlay):
         if 0 < ring < 1:
             _ring(picture, x, y, (8 + 26 * out_cubic(ring)) * unit, 2 * unit, accent, (1 - ring) * 0.8)
         drawn = out_cubic(ramp(t, 0.12, 0.55)) * (1 - in_cubic(leave))
+        if self.text.plate:  # a dark edge along a light line, or the reverse
+            _path(picture, [(x, y), elbow, end], drawn, 5 * unit, self.opposite, 0.4 * visible, skip=11 * unit)
         _path(picture, [(x, y), elbow, end], drawn, max(1.8 * unit, 1.2), ink, visible, skip=11 * unit)
 
-        text_x = elbow[0] + 10 * unit if side > 0 else end[0] + 6 * unit
-        text_y = elbow[1] - self.block.height - 24 * unit if up < 0 else elbow[1] + 18 * unit
-        shown = ramp(t, 0.4, 0.55)
         if self.halo is not None and shown > 0:
             mask, hx, hy, color = self.halo
             typeset.blend(
