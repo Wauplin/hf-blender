@@ -1,0 +1,401 @@
+[
+ {
+  "tag": "cache-make",
+  "flavor": "t4-small",
+  "job": "6b2c4c3ab24e6835cb625e82",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.3343456,
+  "submit_done": 1798065210.6674266,
+  "seen": {
+   "SCHEDULING": 1798065210.8056657,
+   "RUNNING": 1798065217.1390364,
+   "COMPLETED": 1798065261.0662613
+  },
+  "created": 1798065210.51,
+  "started": 1798065214.945,
+  "finished": 1798065258.117,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065214.4314046,
+    "t_shell": 1798065214.390485,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "b85498de",
+    "node_uptime_s": 5489.33
+   },
+   {
+    "step": "kernels",
+    "wall_s": 0.418,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "warm",
+    "wall_s": 34.972,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 2.42\nWARM BLENDER_WORKBENCH True False 0.02\nWARM BLENDER_WORKBENCH True True 0.02\nWARM BLENDER_EEVEE False False 17.69\nWARM BLENDER_EEVEE True False 8.38\nWARM BLENDER_EEVEE True True 1.7\n00:32.105  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.58\nWARM OPTIX 1.83\n"
+   },
+   {
+    "step": "again",
+    "wall_s": 3.36,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 0.39\nWARM BLENDER_WORKBENCH True False 0.02\nWARM BLENDER_WORKBENCH True True 0.02\nWARM BLENDER_EEVEE False False 0.34\nWARM BLENDER_EEVEE True False 0.2\nWARM BLENDER_EEVEE True True 0.11\n00:01.786  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.54\nWARM OPTIX 0.55\n"
+   },
+   {
+    "step": "tar",
+    "wall_s": 0.85,
+    "rc": 0,
+    "out": "0\t.nv\n9.0M\t.cache/blender\n5.8M\t.cache/nvidia\n0\t.cache/thumbnails\n.cache/nvidia\n.cache/nvidia/GLCache\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/95936659bc2ad151\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/95936659bc2ad151/c477084dadcc71a7.toc\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/95936659bc2ad151/c477084dadcc71a7.bin\n.nv\n.nv/ComputeCache\n.nv/ComputeCache/.metadata\n.nv/ComputeCache/.gclock\ntotal 111589\ndrwxrwxrwx. 2 nobody nogroup        0 Dec 23 22:34 .\ndrwxr-xr-x. 1 root   root          97 Dec 23 22:33 ..\n-rw-rw-rw-. 1 nobody nogroup 15513600 Dec 23 22:34 cache-a10g-small.tar\n-rw-rw-rw-. 1 nobody nogroup 15503360 Dec 23 22:34 cache-l40sx1.tar\n-rw-rw-rw-. 1 nobody nogroup 15503360 Dec 23 22:34 cache-l4x1.tar\n-rw-rw-rw-. 1 nobody nogroup 45086720 Dec 23 22:34 cache-rtx-pro-6000.tar\n-rw-r--r--. 1 root   root    15534080 Dec 23 22:34 cache-t4-small.tar\n-rw-rw-rw-. 1 nobody nogroup  3436047 Dec 23 22:29 kernel_sm_80.cubin.zst\n-rw-rw-rw-. 1 nobody nogroup  3688771 Dec 23 22:30 kernel_sm_90.cubin.zst\n12262757\ntar: Removing leading `/' from member names\ntar: Removing leading `/' from hard link targets\n"
+   },
+   {
+    "step": "end",
+    "t": 1798065254.060577
+   }
+  ]
+ },
+ {
+  "tag": "cache-make",
+  "flavor": "l4x1",
+  "job": "6b2c4c3a1ba84414f28d2fc4",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.3347116,
+  "submit_done": 1798065210.644299,
+  "seen": {
+   "SCHEDULING": 1798065210.8017683,
+   "RUNNING": 1798065217.0889938,
+   "COMPLETED": 1798065245.3445842
+  },
+  "created": 1798065210.525,
+  "started": 1798065215.478,
+  "finished": 1798065243.575,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065214.9934678,
+    "t_shell": 1798065214.9586344,
+    "gpu": "NVIDIA L4, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l4x1",
+    "boot": "bf47034e",
+    "node_uptime_s": 51619.9
+   },
+   {
+    "step": "kernels",
+    "wall_s": 0.201,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "warm",
+    "wall_s": 21.247,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 1.6\nWARM BLENDER_WORKBENCH True False 0.01\nWARM BLENDER_WORKBENCH True True 0.01\nWARM BLENDER_EEVEE False False 9.42\nWARM BLENDER_EEVEE True False 5.16\nWARM BLENDER_EEVEE True True 1.16\n00:19.014  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.55\nWARM OPTIX 1.27\n"
+   },
+   {
+    "step": "again",
+    "wall_s": 2.899,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 0.41\nWARM BLENDER_WORKBENCH True False 0.01\nWARM BLENDER_WORKBENCH True True 0.01\nWARM BLENDER_EEVEE False False 0.22\nWARM BLENDER_EEVEE True False 0.11\nWARM BLENDER_EEVEE True True 0.07\n00:01.517  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.48\nWARM OPTIX 0.53\n"
+   },
+   {
+    "step": "tar",
+    "wall_s": 0.731,
+    "rc": 0,
+    "out": "0\t.nv\n8.9M\t.cache/blender\n5.7M\t.cache/nvidia\n0\t.cache/thumbnails\n.cache/nvidia\n.cache/nvidia/GLCache\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/ca91ae29154c80b7\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/ca91ae29154c80b7/c477084dadcc71a7.toc\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/ca91ae29154c80b7/c477084dadcc71a7.bin\n.nv\n.nv/ComputeCache\n.nv/ComputeCache/.metadata\n.nv/ComputeCache/.gclock\ntotal 22099\ndrwxrwxrwx. 2 nobody nogroup        0 Dec 23 22:33 .\ndrwxr-xr-x. 1 root   root          97 Dec 23 22:33 ..\n-rw-r--r--. 1 root   root    15503360 Dec 23 22:33 cache-l4x1.tar\n-rw-rw-rw-. 1 nobody nogroup  3436047 Dec 23 22:29 kernel_sm_80.cubin.zst\n-rw-rw-rw-. 1 nobody nogroup  3688771 Dec 23 22:30 kernel_sm_90.cubin.zst\n12237473\ntar: Removing leading `/' from member names\ntar: Removing leading `/' from hard link targets\n"
+   },
+   {
+    "step": "end",
+    "t": 1798065240.0991971
+   }
+  ]
+ },
+ {
+  "tag": "cache-make",
+  "flavor": "a10g-small",
+  "job": "6b2c4c3a1ba84414f28d2fc2",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.3350422,
+  "submit_done": 1798065210.6806445,
+  "seen": {
+   "SCHEDULING": 1798065210.8194845,
+   "RUNNING": 1798065217.0916789,
+   "COMPLETED": 1798065254.7628677
+  },
+  "created": 1798065210.518,
+  "started": 1798065216.211,
+  "finished": 1798065254.363,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065215.7422256,
+    "t_shell": 1798065215.6974473,
+    "gpu": "NVIDIA A10G, 620.73.04",
+    "cpus": 3,
+    "cpu": "AMD EPYC 7R32",
+    "flavor": "a10g-small",
+    "boot": "4c492dc0",
+    "node_uptime_s": 2248.41
+   },
+   {
+    "step": "kernels",
+    "wall_s": 0.262,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "warm",
+    "wall_s": 29.583,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 2.43\nWARM BLENDER_WORKBENCH True False 0.02\nWARM BLENDER_WORKBENCH True True 0.02\nWARM BLENDER_EEVEE False False 14.32\nWARM BLENDER_EEVEE True False 6.84\nWARM BLENDER_EEVEE True True 1.48\n00:27.076  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.47\nWARM OPTIX 1.59\n"
+   },
+   {
+    "step": "again",
+    "wall_s": 3.02,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 0.4\nWARM BLENDER_WORKBENCH True False 0.02\nWARM BLENDER_WORKBENCH True True 0.02\nWARM BLENDER_EEVEE False False 0.29\nWARM BLENDER_EEVEE True False 0.13\nWARM BLENDER_EEVEE True True 0.08\n00:01.594  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.43\nWARM OPTIX 0.49\n"
+   },
+   {
+    "step": "tar",
+    "wall_s": 0.843,
+    "rc": 0,
+    "out": "0\t.nv\n8.9M\t.cache/blender\n5.7M\t.cache/nvidia\n0\t.cache/thumbnails\n.cache/nvidia\n.cache/nvidia/GLCache\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/42a01f1661da11db\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/42a01f1661da11db/c477084dadcc71a7.toc\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/42a01f1661da11db/c477084dadcc71a7.bin\n.nv\n.nv/ComputeCache\n.nv/ComputeCache/.metadata\n.nv/ComputeCache/.gclock\ntotal 52389\ndrwxrwxrwx. 2 nobody nogroup        0 Dec 23 22:34 .\ndrwxr-xr-x. 1 root   root          97 Dec 23 22:33 ..\n-rw-r--r--. 1 root   root    15513600 Dec 23 22:34 cache-a10g-small.tar\n-rw-rw-rw-. 1 nobody nogroup 15503360 Dec 23 22:34 cache-l40sx1.tar\n-rw-rw-rw-. 1 nobody nogroup 15503360 Dec 23 22:34 cache-l4x1.tar\n-rw-rw-rw-. 1 nobody nogroup  3436047 Dec 23 22:29 kernel_sm_80.cubin.zst\n-rw-rw-rw-. 1 nobody nogroup  3688771 Dec 23 22:30 kernel_sm_90.cubin.zst\n12255248\ntar: Removing leading `/' from member names\ntar: Removing leading `/' from hard link targets\n"
+   },
+   {
+    "step": "end",
+    "t": 1798065249.4775252
+   }
+  ]
+ },
+ {
+  "tag": "cache-make",
+  "flavor": "l40sx1",
+  "job": "6b2c4c3ab24e6835cb625e83",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.3353631,
+  "submit_done": 1798065210.6296759,
+  "seen": {
+   "SCHEDULING": 1798065210.8093657,
+   "RUNNING": 1798065217.0948727,
+   "COMPLETED": 1798065245.32592
+  },
+  "created": 1798065210.514,
+  "started": 1798065215.053,
+  "finished": 1798065244.159,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065214.5433357,
+    "t_shell": 1798065214.506167,
+    "gpu": "NVIDIA L40S, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l40sx1",
+    "boot": "ed905fae",
+    "node_uptime_s": 3545.49
+   },
+   {
+    "step": "kernels",
+    "wall_s": 0.335,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "warm",
+    "wall_s": 21.448,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 1.75\nWARM BLENDER_WORKBENCH True False 0.01\nWARM BLENDER_WORKBENCH True True 0.01\nWARM BLENDER_EEVEE False False 9.37\nWARM BLENDER_EEVEE True False 5.06\nWARM BLENDER_EEVEE True True 1.13\n00:19.027  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.55\nWARM OPTIX 1.4\n"
+   },
+   {
+    "step": "again",
+    "wall_s": 3.009,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 0.41\nWARM BLENDER_WORKBENCH True False 0.01\nWARM BLENDER_WORKBENCH True True 0.01\nWARM BLENDER_EEVEE False False 0.22\nWARM BLENDER_EEVEE True False 0.11\nWARM BLENDER_EEVEE True True 0.07\n00:01.511  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.5\nWARM OPTIX 0.54\n"
+   },
+   {
+    "step": "tar",
+    "wall_s": 0.72,
+    "rc": 0,
+    "out": "0\t.nv\n8.9M\t.cache/blender\n5.7M\t.cache/nvidia\n0\t.cache/thumbnails\n.cache/nvidia\n.cache/nvidia/GLCache\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/9db221f8473d11aa\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/9db221f8473d11aa/c477084dadcc71a7.toc\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/9db221f8473d11aa/c477084dadcc71a7.bin\n.nv\n.nv/ComputeCache\n.nv/ComputeCache/.metadata\n.nv/ComputeCache/.gclock\ntotal 22099\ndrwxrwxrwx. 2 nobody nogroup        0 Dec 23 22:33 .\ndrwxr-xr-x. 1 root   root          97 Dec 23 22:33 ..\n-rw-r--r--. 1 root   root    15503360 Dec 23 22:33 cache-l40sx1.tar\n-rw-rw-rw-. 1 nobody nogroup  3436047 Dec 23 22:29 kernel_sm_80.cubin.zst\n-rw-rw-rw-. 1 nobody nogroup  3688771 Dec 23 22:30 kernel_sm_90.cubin.zst\n12249425\ntar: Removing leading `/' from member names\ntar: Removing leading `/' from hard link targets\n"
+   },
+   {
+    "step": "end",
+    "t": 1798065240.0822113
+   }
+  ]
+ },
+ {
+  "tag": "cache-make",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2c4c3a1ba84414f28d2fc3",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.3356562,
+  "submit_done": 1798065210.688322,
+  "seen": {
+   "SCHEDULING": 1798065210.8595178,
+   "RUNNING": 1798065223.4134362,
+   "COMPLETED": 1798065257.9244335
+  },
+  "created": 1798065210.525,
+  "started": 1798065222.985,
+  "finished": 1798065256.12,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065222.068528,
+    "t_shell": 1798065222.039892,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "e159d003",
+    "node_uptime_s": 1428949.37
+   },
+   {
+    "step": "kernels",
+    "wall_s": 0.379,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "warm",
+    "wall_s": 23.68,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 1.84\nWARM BLENDER_WORKBENCH True False 0.01\nWARM BLENDER_WORKBENCH True True 0.01\nWARM BLENDER_EEVEE False False 6.77\nWARM BLENDER_EEVEE True False 4.0\nWARM BLENDER_EEVEE True True 1.13\n00:15.441  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 6.47\nWARM OPTIX 1.28\n"
+   },
+   {
+    "step": "again",
+    "wall_s": 3.19,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 0.44\nWARM BLENDER_WORKBENCH True False 0.01\nWARM BLENDER_WORKBENCH True True 0.02\nWARM BLENDER_EEVEE False False 0.17\nWARM BLENDER_EEVEE True False 0.1\nWARM BLENDER_EEVEE True True 0.06\n00:01.490  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.7\nWARM OPTIX 0.64\n"
+   },
+   {
+    "step": "tar",
+    "wall_s": 2.247,
+    "rc": 0,
+    "out": "29M\t.nv\n8.9M\t.cache/blender\n5.7M\t.cache/nvidia\n0\t.cache/thumbnails\n.cache/nvidia\n.cache/nvidia/GLCache\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/3a39862f6017657d\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/3a39862f6017657d/c477084dadcc71a7.toc\n.cache/nvidia/GLCache/571f9ae10b10392115e6dcd9fbf6d50e/3a39862f6017657d/c477084dadcc71a7.bin\n.nv\n.nv/ComputeCache\n.nv/ComputeCache/.metadata\n.nv/ComputeCache/.gclock\n.nv/ComputeCache/21\n.nv/ComputeCache/21/a453040affeef02d2dcf1fb28f03aec4286e7186bb6ce63729a71be82d9e14.bin\n.nv/ComputeCache/41\n.nv/ComputeCache/41/e7ea0a1a92bf5bccf37d2611f58a452f9db52aca9e7db22db6809eafd8cd82.bin\n.nv/ComputeCache/c2\n.nv/ComputeCache/c2/63acc0eccb921147a102fc3c7973a2a700b72af2520759c5d0f10c24de560e.bin\ntotal 81269\ndrwxrwxrwx. 2 nobody nogroup        0 Dec 23 22:34 .\ndrwxr-xr-x. 1 root   root         133 Dec 23 22:33 ..\n-rw-rw-rw-. 1 nobody nogroup 15503360 Dec 23 22:34 cache-l40sx1.tar\n-rw-rw-rw-. 1 nobody nogroup 15503360 Dec 23 22:34 cache-l4x1.tar\n-rw-r--r--. 1 root   root    45086720 Dec 23 22:34 cache-rtx-pro-6000.tar\n-rw-rw-rw-. 1 nobody nogroup  3436047 Dec 23 22:29 kernel_sm_80.cubin.zst\n-rw-rw-rw-. 1 nobody nogroup  3688771 Dec 23 22:30 kernel_sm_90.cubin.zst\n19352339\ntar: Removing leading `/' from member names\ntar: Removing leading `/' from hard link targets\n"
+   },
+   {
+    "step": "end",
+    "t": 1798065251.5923755
+   }
+  ]
+ },
+ {
+  "tag": "cache-make",
+  "flavor": "a100-large",
+  "job": "6b2c4c3ab24e6835cb625e84",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.3368409,
+  "submit_done": 1798065210.6843495,
+  "seen": {
+   "SCHEDULING": 1798065210.8226755,
+   "RUNNING": 1798065232.8088274,
+   "COMPLETED": 1798065276.8054287
+  },
+  "created": 1798065210.521,
+  "started": 1798065232.697,
+  "finished": 1798065273.899,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065231.865092,
+    "t_shell": 1798065231.8305018,
+    "gpu": "NVIDIA A100-SXM4-80GB, 595.112.13",
+    "cpus": 12,
+    "cpu": "Intel(R) Xeon(R) Platinum 8275CL CPU @ 3.00GHz",
+    "flavor": "a100-large",
+    "boot": "7ed79ade",
+    "node_uptime_s": 28594.85
+   },
+   {
+    "step": "kernels",
+    "wall_s": 1.398,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "warm",
+    "wall_s": 29.66,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 2.89\nWARM BLENDER_WORKBENCH True False 0.02\nWARM BLENDER_WORKBENCH True True 0.02\nWARM BLENDER_EEVEE False False 13.24\nWARM BLENDER_EEVEE True False 6.95\nWARM BLENDER_EEVEE True True 1.48\n00:26.839  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.65\nWARM OPTIX 1.6\n"
+   },
+   {
+    "step": "again",
+    "wall_s": 4.14,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 0.63\nWARM BLENDER_WORKBENCH True False 0.02\nWARM BLENDER_WORKBENCH True True 0.02\nWARM BLENDER_EEVEE False False 0.32\nWARM BLENDER_EEVEE True False 0.18\nWARM BLENDER_EEVEE True True 0.1\n00:02.290  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.66\nWARM OPTIX 0.62\n"
+   },
+   {
+    "step": "tar",
+    "wall_s": 0.973,
+    "rc": 0,
+    "out": "0\t.nv\n8.9M\t.cache/blender\n5.7M\t.cache/nvidia\n0\t.cache/thumbnails\n.cache/nvidia\n.cache/nvidia/GLCache\n.cache/nvidia/GLCache/859caba4ce7e52c01fd3201e2258d0c9\n.cache/nvidia/GLCache/859caba4ce7e52c01fd3201e2258d0c9/44e2e78f466c90f4\n.cache/nvidia/GLCache/859caba4ce7e52c01fd3201e2258d0c9/44e2e78f466c90f4/c477084dadcc71a7.toc\n.cache/nvidia/GLCache/859caba4ce7e52c01fd3201e2258d0c9/44e2e78f466c90f4/c477084dadcc71a7.bin\n.nv\n.nv/ComputeCache\ntotal 141579\ndrwxrwxrwx. 2 nobody nogroup        0 Dec 23 22:34 .\ndrwxr-xr-x. 1 root   root         133 Dec 23 22:33 ..\n-rw-r--r--. 1 root   root    15370240 Dec 23 22:34 cache-a100-large.tar\n-rw-rw-rw-. 1 nobody nogroup 15513600 Dec 23 22:34 cache-a10g-small.tar\n-rw-rw-rw-. 1 nobody nogroup 15339520 Dec 23 22:34 cache-h200.tar\n-rw-rw-rw-. 1 nobody nogroup 15503360 Dec 23 22:34 cache-l40sx1.tar\n-rw-rw-rw-. 1 nobody nogroup 15503360 Dec 23 22:34 cache-l4x1.tar\n-rw-rw-rw-. 1 nobody nogroup 45086720 Dec 23 22:34 cache-rtx-pro-6000.tar\n-rw-rw-rw-. 1 nobody nogroup 15534080 Dec 23 22:34 cache-t4-small.tar\n-rw-rw-rw-. 1 nobody nogroup  3436047 Dec 23 22:29 kernel_sm_80.cubin.zst\n-rw-rw-rw-. 1 nobody nogroup  3688771 Dec 23 22:30 kernel_sm_90.cubin.zst\n12100878\ntar: Removing leading `/' from member names\ntar: Removing leading `/' from hard link targets\n"
+   },
+   {
+    "step": "end",
+    "t": 1798065268.0728002
+   }
+  ]
+ },
+ {
+  "tag": "cache-make",
+  "flavor": "h200",
+  "job": "6b2c4c3ab24e6835cb625e85",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.338503,
+  "submit_done": 1798065210.6873925,
+  "seen": {
+   "SCHEDULING": 1798065210.8496509,
+   "RUNNING": 1798065226.535905,
+   "COMPLETED": 1798065264.198598
+  },
+  "created": 1798065210.529,
+  "started": 1798065224.05,
+  "finished": 1798065262.255,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065223.473766,
+    "t_shell": 1798065223.4445944,
+    "gpu": "NVIDIA H200, 595.112.13",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8488C",
+    "flavor": "h200",
+    "boot": "cb4c3798",
+    "node_uptime_s": 156.46
+   },
+   {
+    "step": "kernels",
+    "wall_s": 1.224,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "warm",
+    "wall_s": 26.565,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 2.6\nWARM BLENDER_WORKBENCH True False 0.02\nWARM BLENDER_WORKBENCH True True 0.01\nWARM BLENDER_EEVEE False False 10.6\nWARM BLENDER_EEVEE True False 6.15\nWARM BLENDER_EEVEE True True 1.21\n00:23.668  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.66\nWARM OPTIX 1.74\n"
+   },
+   {
+    "step": "again",
+    "wall_s": 3.491,
+    "rc": 0,
+    "out": "WARM BLENDER_WORKBENCH False False 0.66\nWARM BLENDER_WORKBENCH True False 0.01\nWARM BLENDER_WORKBENCH True True 0.01\nWARM BLENDER_EEVEE False False 0.2\nWARM BLENDER_EEVEE True False 0.16\nWARM BLENDER_EEVEE True True 0.1\n00:02.027  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library\nWARM CUDA 0.56\nWARM OPTIX 0.5\n"
+   },
+   {
+    "step": "tar",
+    "wall_s": 0.909,
+    "rc": 0,
+    "out": "0\t.nv\n8.9M\t.cache/blender\n5.7M\t.cache/nvidia\n0\t.cache/thumbnails\n.cache/nvidia\n.cache/nvidia/GLCache\n.cache/nvidia/GLCache/859caba4ce7e52c01fd3201e2258d0c9\n.cache/nvidia/GLCache/859caba4ce7e52c01fd3201e2258d0c9/68c6153ef1796d5c\n.cache/nvidia/GLCache/859caba4ce7e52c01fd3201e2258d0c9/68c6153ef1796d5c/c477084dadcc71a7.toc\n.cache/nvidia/GLCache/859caba4ce7e52c01fd3201e2258d0c9/68c6153ef1796d5c/c477084dadcc71a7.bin\n.nv\n.nv/ComputeCache\ntotal 111399\ndrwxrwxrwx. 2 nobody nogroup        0 Dec 23 22:34 .\ndrwxr-xr-x. 1 root   root         133 Dec 23 22:33 ..\n-rw-rw-rw-. 1 nobody nogroup 15513600 Dec 23 22:34 cache-a10g-small.tar\n-rw-r--r--. 1 root   root    15339520 Dec 23 22:34 cache-h200.tar\n-rw-rw-rw-. 1 nobody nogroup 15503360 Dec 23 22:34 cache-l40sx1.tar\n-rw-rw-rw-. 1 nobody nogroup 15503360 Dec 23 22:34 cache-l4x1.tar\n-rw-rw-rw-. 1 nobody nogroup 45086720 Dec 23 22:34 cache-rtx-pro-6000.tar\n-rw-rw-rw-. 1 nobody nogroup  3436047 Dec 23 22:29 kernel_sm_80.cubin.zst\n-rw-rw-rw-. 1 nobody nogroup  3688771 Dec 23 22:30 kernel_sm_90.cubin.zst\n12079849\ntar: Removing leading `/' from member names\ntar: Removing leading `/' from hard link targets\n"
+   },
+   {
+    "step": "end",
+    "t": 1798065255.6904173
+   }
+  ]
+ }
+]

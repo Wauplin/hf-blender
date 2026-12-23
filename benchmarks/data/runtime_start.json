@@ -1,0 +1,1757 @@
+[
+ {
+  "tag": "start",
+  "flavor": "cpu-basic",
+  "job": "6b2c4c3a1ba84414f28d2fce",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4092157,
+  "submit_done": 1798065210.7648282,
+  "seen": {
+   "SCHEDULING": 1798065210.9297526,
+   "RUNNING": 1798065217.2680485,
+   "COMPLETED": 1798065223.589849
+  },
+  "created": 1798065210.627,
+  "started": 1798065217.137,
+  "finished": 1798065221.4,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065216.7416983,
+    "t_shell": 1798065216.701388,
+    "gpu": "",
+    "cpus": 2,
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "flavor": "cpu-basic",
+    "boot": "8273a124",
+    "node_uptime_s": 2628498.48
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.114,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.402,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065218.25928
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "cpu-basic",
+  "job": "6b2c4c3ab24e6835cb625e95",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4094872,
+  "submit_done": 1798065210.790785,
+  "seen": {
+   "SCHEDULING": 1798065210.9367795,
+   "RUNNING": 1798065217.2664895,
+   "COMPLETED": 1798065226.7577837
+  },
+  "created": 1798065210.637,
+  "started": 1798065217.054,
+  "finished": 1798065224.21,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065216.94828,
+    "t_shell": 1798065216.909807,
+    "gpu": "",
+    "cpus": 2,
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "flavor": "cpu-basic",
+    "boot": "2e1b89ac",
+    "node_uptime_s": 2781837.11
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.125,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.591,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065218.665477
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "cpu-basic",
+  "job": "6b2c4c3ab24e6835cb625e8c",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4097366,
+  "submit_done": 1798065210.7296476,
+  "seen": {
+   "SCHEDULING": 1798065210.9280345,
+   "RUNNING": 1798065217.265725,
+   "COMPLETED": 1798065226.7351053
+  },
+  "created": 1798065210.604,
+  "started": 1798065217.034,
+  "finished": 1798065224.197,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065216.95533,
+    "t_shell": 1798065216.909703,
+    "gpu": "",
+    "cpus": 2,
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "flavor": "cpu-basic",
+    "boot": "2e1b89ac",
+    "node_uptime_s": 2781837.12
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.117,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.593,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065218.6666324
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "cpu-basic",
+  "job": "6b2c4c3ab24e6835cb625e8d",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.410113,
+  "submit_done": 1798065210.7476928,
+  "seen": {
+   "SCHEDULING": 1798065210.9331443,
+   "RUNNING": 1798065220.4343088,
+   "COMPLETED": 1798065223.591949
+  },
+  "created": 1798065210.61,
+  "started": 1798065217.386,
+  "finished": 1798065222.73,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065216.8727303,
+    "t_shell": 1798065216.8365586,
+    "gpu": "",
+    "cpus": 2,
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "flavor": "cpu-basic",
+    "boot": "f9907e60",
+    "node_uptime_s": 832763.61
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.119,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.508,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065218.500006
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "cpu-upgrade",
+  "job": "6b2c4c3a1ba84414f28d2fc9",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4103847,
+  "submit_done": 1798065210.7357585,
+  "seen": {
+   "SCHEDULING": 1798065210.9291868,
+   "RUNNING": 1798065223.5906363,
+   "COMPLETED": 1798065229.9168968
+  },
+  "created": 1798065210.609,
+  "started": 1798065220.501,
+  "finished": 1798065228.832,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065220.1708179,
+    "t_shell": 1798065220.097719,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "eff7814f",
+    "node_uptime_s": 1233990.3
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.296,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 3.934,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065224.4059434
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "cpu-upgrade",
+  "job": "6b2c4c3a1ba84414f28d2fca",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4106944,
+  "submit_done": 1798065210.7549477,
+  "seen": {
+   "SCHEDULING": 1798065210.932727,
+   "RUNNING": 1798065223.5988204,
+   "COMPLETED": 1798065233.0439887
+  },
+  "created": 1798065210.614,
+  "started": 1798065222.586,
+  "finished": 1798065231.859,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065221.9060612,
+    "t_shell": 1798065221.8178036,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "2d3243f8",
+    "node_uptime_s": 789634.05
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.364,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 5.476,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065227.7517326
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "cpu-upgrade",
+  "job": "6b2c4c3ab24e6835cb625e98",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4120824,
+  "submit_done": 1798065210.8008487,
+  "seen": {
+   "SCHEDULING": 1798065210.9630723,
+   "RUNNING": 1798065214.116126,
+   "COMPLETED": 1798065226.7436903
+  },
+  "created": 1798065210.638,
+  "started": 1798065213.619,
+  "finished": 1798065226.033,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065212.922867,
+    "t_shell": 1798065212.8767953,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "56bdfad2",
+    "node_uptime_s": 1230609.06
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.152,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.254,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065215.3318775
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "cpu-upgrade",
+  "job": "6b2c4c3a1ba84414f28d2fd2",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.414104,
+  "submit_done": 1798065210.8055377,
+  "seen": {
+   "SCHEDULING": 1798065210.9727557,
+   "RUNNING": 1798065223.5965564,
+   "COMPLETED": 1798065229.8778133
+  },
+  "created": 1798065210.638,
+  "started": 1798065221.162,
+  "finished": 1798065229.69,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065220.6219485,
+    "t_shell": 1798065220.529604,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "22c352be",
+    "node_uptime_s": 789869.77
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.358,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.785,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065223.7703931
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "t4-small",
+  "job": "6b2c4c3ab24e6835cb625e99",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4174674,
+  "submit_done": 1798065210.7999892,
+  "seen": {
+   "SCHEDULING": 1798065210.9397879,
+   "RUNNING": 1798065214.1215134,
+   "COMPLETED": 1798065217.277664
+  },
+  "created": 1798065210.641,
+  "started": 1798065213.573,
+  "finished": 1798065216.708,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065213.0247076,
+    "t_shell": 1798065212.9881997,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "c842554d",
+    "node_uptime_s": 10871.4
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.139,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.847,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065215.0406725
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "t4-small",
+  "job": "6b2c4c3a1ba84414f28d2fd4",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.41839,
+  "submit_done": 1798065210.8101118,
+  "seen": {
+   "SCHEDULING": 1798065210.944324,
+   "RUNNING": 1798065214.1150033,
+   "COMPLETED": 1798065217.264356
+  },
+  "created": 1798065210.646,
+  "started": 1798065213.53,
+  "finished": 1798065216.659,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065213.02339,
+    "t_shell": 1798065212.9795146,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "b2262a81",
+    "node_uptime_s": 14655.32
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.151,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.903,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065215.1111028
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "t4-small",
+  "job": "6b2c4c3a1ba84414f28d2fcb",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4190679,
+  "submit_done": 1798065210.780671,
+  "seen": {
+   "SCHEDULING": 1798065210.9321432,
+   "RUNNING": 1798065214.1204624,
+   "COMPLETED": 1798065217.2743793
+  },
+  "created": 1798065210.624,
+  "started": 1798065213.556,
+  "finished": 1798065216.693,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065213.0272262,
+    "t_shell": 1798065212.9878118,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "4a7b61e1",
+    "node_uptime_s": 6529.22
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.139,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.824,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065215.01872
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "t4-small",
+  "job": "6b2c4c3ab24e6835cb625e93",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4196813,
+  "submit_done": 1798065210.7727115,
+  "seen": {
+   "SCHEDULING": 1798065210.9267433,
+   "RUNNING": 1798065214.1114998,
+   "COMPLETED": 1798065217.263264
+  },
+  "created": 1798065210.632,
+  "started": 1798065213.242,
+  "finished": 1798065216.375,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065212.7149057,
+    "t_shell": 1798065212.6699202,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "f719b3aa",
+    "node_uptime_s": 5403.49
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.134,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.766,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065214.6430762
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "t4-small",
+  "job": "6b2c4c3a1ba84414f28d2fcf",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4205947,
+  "submit_done": 1798065210.7707505,
+  "seen": {
+   "SCHEDULING": 1798065210.9274287,
+   "RUNNING": 1798065214.193466,
+   "COMPLETED": 1798065217.3370419
+  },
+  "created": 1798065210.628,
+  "started": 1798065213.655,
+  "finished": 1798065216.879,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065213.1047878,
+    "t_shell": 1798065213.0669024,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "9ffd9729",
+    "node_uptime_s": 547.55
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.141,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.822,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065215.098691
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "t4-small",
+  "job": "6b2c4c3ab24e6835cb625ea1",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4217002,
+  "submit_done": 1798065210.8348885,
+  "seen": {
+   "SCHEDULING": 1798065210.9771473,
+   "RUNNING": 1798065223.6046093,
+   "COMPLETED": 1798065236.162799
+  },
+  "created": 1798065210.665,
+  "started": 1798065223.26,
+  "finished": 1798065235.456,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065222.9660535,
+    "t_shell": 1798065222.9275546,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "500547da",
+    "node_uptime_s": 575.73
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.144,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.927,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065225.065583
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "l4x1",
+  "job": "6b2c4c3ab24e6835cb625ea2",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.422232,
+  "submit_done": 1798065210.8366547,
+  "seen": {
+   "SCHEDULING": 1798065210.9757664,
+   "RUNNING": 1798065214.1237164,
+   "COMPLETED": 1798065217.2723398
+  },
+  "created": 1798065210.668,
+  "started": 1798065213.972,
+  "finished": 1798065217.105,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065213.4243927,
+    "t_shell": 1798065213.3904464,
+    "gpu": "NVIDIA L4, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l4x1",
+    "boot": "20ed90c2",
+    "node_uptime_s": 829.37
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.11,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.42,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065214.9811335
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "l4x1",
+  "job": "6b2c4c3ab24e6835cb625e90",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4227953,
+  "submit_done": 1798065210.7579415,
+  "seen": {
+   "SCHEDULING": 1798065210.9286225,
+   "RUNNING": 1798065214.1098235,
+   "COMPLETED": 1798065217.2668583
+  },
+  "created": 1798065210.621,
+  "started": 1798065213.413,
+  "finished": 1798065216.533,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065212.91148,
+    "t_shell": 1798065212.8771017,
+    "gpu": "NVIDIA L4, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l4x1",
+    "boot": "51015110",
+    "node_uptime_s": 1378.36
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.108,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.41,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065214.4569688
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "l4x1",
+  "job": "6b2c4c3a1ba84414f28d2fd5",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4245162,
+  "submit_done": 1798065210.8073022,
+  "seen": {
+   "SCHEDULING": 1798065210.9454894,
+   "RUNNING": 1798065214.1218498,
+   "COMPLETED": 1798065217.283923
+  },
+  "created": 1798065210.646,
+  "started": 1798065213.508,
+  "finished": 1798065216.635,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065213.0104675,
+    "t_shell": 1798065212.9765315,
+    "gpu": "NVIDIA L4, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l4x1",
+    "boot": "b1c7a60f",
+    "node_uptime_s": 835.83
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.114,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.467,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065214.6195116
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "a10g-small",
+  "job": "6b2c4c3ab24e6835cb625e97",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.42505,
+  "submit_done": 1798065210.7945144,
+  "seen": {
+   "SCHEDULING": 1798065210.9373481,
+   "RUNNING": 1798065223.5892787,
+   "COMPLETED": 1798065236.167409
+  },
+  "created": 1798065210.638,
+  "started": 1798065220.545,
+  "finished": 1798065233.709,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065220.3734944,
+    "t_shell": 1798065220.3347063,
+    "gpu": "NVIDIA A10G, 620.73.04",
+    "cpus": 3,
+    "cpu": "AMD EPYC 7R32",
+    "flavor": "a10g-small",
+    "boot": "0e14b4af",
+    "node_uptime_s": 815.9
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.135,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.744,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065222.2789364
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "a10g-small",
+  "job": "6b2c4c3a1ba84414f28d2fcd",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4255369,
+  "submit_done": 1798065210.7717545,
+  "seen": {
+   "SCHEDULING": 1798065210.9317234,
+   "RUNNING": 1798065220.4373217,
+   "COMPLETED": 1798065236.1620777
+  },
+  "created": 1798065210.627,
+  "started": 1798065220.09,
+  "finished": 1798065233.261,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065219.9686506,
+    "t_shell": 1798065219.9298582,
+    "gpu": "NVIDIA A10G, 620.73.04",
+    "cpus": 3,
+    "cpu": "AMD EPYC 7R32",
+    "flavor": "a10g-small",
+    "boot": "fb071475",
+    "node_uptime_s": 799.56
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.127,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.769,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065221.8919628
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "a10g-small",
+  "job": "6b2c4c3a1ba84414f28d2fd3",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.426053,
+  "submit_done": 1798065210.7980506,
+  "seen": {
+   "SCHEDULING": 1798065210.9473,
+   "RUNNING": 1798065223.5930643,
+   "COMPLETED": 1798065236.28849
+  },
+  "created": 1798065210.636,
+  "started": 1798065221.739,
+  "finished": 1798065233.909,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065220.8520298,
+    "t_shell": 1798065220.8097064,
+    "gpu": "NVIDIA A10G, 620.73.04",
+    "cpus": 3,
+    "cpu": "AMD EPYC 7R32",
+    "flavor": "a10g-small",
+    "boot": "034618a8",
+    "node_uptime_s": 2255.61
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.132,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.77,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065222.781913
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "a10g-small",
+  "job": "6b2c4c3a1ba84414f28d2fdc",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4300902,
+  "submit_done": 1798065210.8357189,
+  "seen": {
+   "SCHEDULING": 1798065210.973299,
+   "RUNNING": 1798065223.5874238,
+   "COMPLETED": 1798065239.3325453
+  },
+  "created": 1798065210.667,
+  "started": 1798065222.372,
+  "finished": 1798065236.552,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065221.3960783,
+    "t_shell": 1798065221.3559966,
+    "gpu": "NVIDIA A10G, 620.73.04",
+    "cpus": 3,
+    "cpu": "AMD EPYC 7R32",
+    "flavor": "a10g-small",
+    "boot": "da6ceca4",
+    "node_uptime_s": 884.32
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.129,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.778,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065223.3293555
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "a10g-small",
+  "job": "6b2c4c3ab24e6835cb625e96",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.430492,
+  "submit_done": 1798065210.8018603,
+  "seen": {
+   "SCHEDULING": 1798065210.948868,
+   "RUNNING": 1798065223.5927184,
+   "COMPLETED": 1798065236.1605082
+  },
+  "created": 1798065210.637,
+  "started": 1798065220.369,
+  "finished": 1798065233.54,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065220.0896225,
+    "t_shell": 1798065220.0513985,
+    "gpu": "NVIDIA A10G, 620.73.04",
+    "cpus": 3,
+    "cpu": "AMD EPYC 7R32",
+    "flavor": "a10g-small",
+    "boot": "ad5af96f",
+    "node_uptime_s": 879.87
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.127,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.76,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065222.0018706
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "a10g-small",
+  "job": "6b2c4c3ab24e6835cb625e94",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4328344,
+  "submit_done": 1798065210.785159,
+  "seen": {
+   "SCHEDULING": 1798065210.9414034,
+   "RUNNING": 1798065223.590927,
+   "COMPLETED": 1798065236.1614475
+  },
+  "created": 1798065210.631,
+  "started": 1798065221.503,
+  "finished": 1798065234.679,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065220.9399981,
+    "t_shell": 1798065220.9022732,
+    "gpu": "NVIDIA A10G, 620.73.04",
+    "cpus": 3,
+    "cpu": "AMD EPYC 7R32",
+    "flavor": "a10g-small",
+    "boot": "86800e89",
+    "node_uptime_s": 801.18
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.138,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.743,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065222.8468251
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "l40sx1",
+  "job": "6b2c4c3a1ba84414f28d2fd0",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4332578,
+  "submit_done": 1798065210.7754796,
+  "seen": {
+   "SCHEDULING": 1798065210.9303007,
+   "RUNNING": 1798066105.1528919,
+   "COMPLETED": 1798066117.8814123
+  },
+  "created": 1798065210.628,
+  "started": 1798066104.957,
+  "finished": 1798066116.118,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066104.1989353,
+    "t_shell": 1798066104.1635256,
+    "gpu": "NVIDIA L40S, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l40sx1",
+    "boot": "f0dbdf1a",
+    "node_uptime_s": 64.18
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.116,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.482,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798066105.8249388
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "l40sx1",
+  "job": "6b2c4c3ab24e6835cb625e92",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4344873,
+  "submit_done": 1798065210.7734752,
+  "seen": {
+   "SCHEDULING": 1798065210.9337492,
+   "RUNNING": 1798065557.4591243,
+   "COMPLETED": 1798065566.9683323
+  },
+  "created": 1798065210.628,
+  "started": 1798065555.262,
+  "finished": 1798065565.451,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065555.2206626,
+    "t_shell": 1798065555.1842885,
+    "gpu": "NVIDIA L40S, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l40sx1",
+    "boot": "b26ec9a4",
+    "node_uptime_s": 5250.99
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.123,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.462,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065556.831462
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "l40sx1",
+  "job": "6b2c4c3ab24e6835cb625ea0",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4354944,
+  "submit_done": 1798065210.8408604,
+  "seen": {
+   "SCHEDULING": 1798065210.9866655,
+   "RUNNING": 1798065261.4012325,
+   "COMPLETED": 1798065264.549437
+  },
+  "created": 1798065210.665,
+  "started": 1798065258.221,
+  "finished": 1798065261.438,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065257.6957676,
+    "t_shell": 1798065257.6612482,
+    "gpu": "NVIDIA L40S, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l40sx1",
+    "boot": "ed905fae",
+    "node_uptime_s": 3588.65
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.115,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.423,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065259.2664883
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "l40sx1",
+  "job": "6b2c4c3a1ba84414f28d2fe1",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4364083,
+  "submit_done": 1798065210.82571,
+  "seen": {
+   "SCHEDULING": 1798065210.9670522,
+   "RUNNING": 1798065255.1001334,
+   "COMPLETED": 1798065258.2476728
+  },
+  "created": 1798065210.673,
+  "started": 1798065252.185,
+  "finished": 1798065255.326,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065251.6632595,
+    "t_shell": 1798065251.628148,
+    "gpu": "NVIDIA L40S, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l40sx1",
+    "boot": "ed905fae",
+    "node_uptime_s": 3582.62
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.118,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.42,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065253.2348762
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "l40sx1",
+  "job": "6b2c4c3ab24e6835cb625e9a",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4382572,
+  "submit_done": 1798065210.8087301,
+  "seen": {
+   "SCHEDULING": 1798065210.9460993,
+   "RUNNING": 1798065248.8015718,
+   "COMPLETED": 1798065251.951264
+  },
+  "created": 1798065210.641,
+  "started": 1798065246.156,
+  "finished": 1798065249.289,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065245.635458,
+    "t_shell": 1798065245.5999093,
+    "gpu": "NVIDIA L40S, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l40sx1",
+    "boot": "ed905fae",
+    "node_uptime_s": 3576.58
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.11,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.442,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065247.213172
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2c4c3a1ba84414f28d2fdb",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4384978,
+  "submit_done": 1798065210.827484,
+  "seen": {
+   "SCHEDULING": 1798065210.9788477,
+   "RUNNING": 1798065223.5876913,
+   "COMPLETED": 1798065226.7304885
+  },
+  "created": 1798065210.664,
+  "started": 1798065222.99,
+  "finished": 1798065225.09,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065222.068534,
+    "t_shell": 1798065222.0398326,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "e159d003",
+    "node_uptime_s": 1428949.37
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.108,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.387,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065223.5946052
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2c4c3a1ba84414f28d2fee",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4389782,
+  "submit_done": 1798065210.9307346,
+  "seen": {
+   "SCHEDULING": 1798065211.0827703,
+   "RUNNING": 1798065214.2609751,
+   "COMPLETED": 1798065217.419843
+  },
+  "created": 1798065210.76,
+  "started": 1798065213.517,
+  "finished": 1798065216.662,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065213.4372847,
+    "t_shell": 1798065213.4066796,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "ddc1c71c",
+    "node_uptime_s": 1407098.57
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.115,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.403,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065214.9853852
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2c4c3ab24e6835cb625e9d",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.441944,
+  "submit_done": 1798065210.823359,
+  "seen": {
+   "SCHEDULING": 1798065210.9707856,
+   "RUNNING": 1798065214.2352579,
+   "COMPLETED": 1798065217.421389
+  },
+  "created": 1798065210.653,
+  "started": 1798065213.951,
+  "finished": 1798065217.073,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065213.843434,
+    "t_shell": 1798065213.8036706,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "b30e7811",
+    "node_uptime_s": 814607.95
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.113,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.372,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065215.356718
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2c4c3a1ba84414f28d2fd7",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4431653,
+  "submit_done": 1798065210.8198674,
+  "seen": {
+   "SCHEDULING": 1798065210.966333,
+   "RUNNING": 1798065223.5889938,
+   "COMPLETED": 1798065226.7624893
+  },
+  "created": 1798065210.655,
+  "started": 1798065223.318,
+  "finished": 1798065226.447,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065222.397057,
+    "t_shell": 1798065222.3674061,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "23113453",
+    "node_uptime_s": 1429233.49
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.111,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.404,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065223.9413085
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2c4c3a1ba84414f28d2fd9",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4437716,
+  "submit_done": 1798065210.826585,
+  "seen": {
+   "SCHEDULING": 1798065210.9600356,
+   "RUNNING": 1798065214.1110942,
+   "COMPLETED": 1798065217.2688975
+  },
+  "created": 1798065210.659,
+  "started": 1798065213.528,
+  "finished": 1798065216.652,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065213.444769,
+    "t_shell": 1798065213.4168785,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "ddc1c71c",
+    "node_uptime_s": 1407098.58
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.11,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.386,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065214.9678683
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "a100-large",
+  "job": "6b2c4c3ab24e6835cb625ea5",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4453387,
+  "submit_done": 1798065210.8376298,
+  "seen": {
+   "SCHEDULING": 1798065210.9952774,
+   "RUNNING": 1798065233.0198698,
+   "COMPLETED": 1798065236.1597416
+  },
+  "created": 1798065210.674,
+  "started": 1798065232.697,
+  "finished": 1798065235.842,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065231.865236,
+    "t_shell": 1798065231.8304849,
+    "gpu": "NVIDIA A100-SXM4-80GB, 595.112.13",
+    "cpus": 12,
+    "cpu": "Intel(R) Xeon(R) Platinum 8275CL CPU @ 3.00GHz",
+    "flavor": "a100-large",
+    "boot": "7ed79ade",
+    "node_uptime_s": 28594.85
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.133,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.838,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065233.871312
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "a100-large",
+  "job": "6b2c4c3a1ba84414f28d2fd8",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4456835,
+  "submit_done": 1798065210.8221946,
+  "seen": {
+   "SCHEDULING": 1798065210.9825459,
+   "RUNNING": 1798065226.7332394,
+   "COMPLETED": 1798065229.878988
+  },
+  "created": 1798065210.658,
+  "started": 1798065225.595,
+  "finished": 1798065228.849,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065224.6964867,
+    "t_shell": 1798065224.66365,
+    "gpu": "NVIDIA A100-SXM4-80GB, 595.112.13",
+    "cpus": 12,
+    "cpu": "Intel(R) Xeon(R) Platinum 8275CL CPU @ 3.00GHz",
+    "flavor": "a100-large",
+    "boot": "7ed79ade",
+    "node_uptime_s": 28587.68
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.132,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.768,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065226.622562
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "a100-large",
+  "job": "6b2c4c3ab24e6835cb625e9f",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.447285,
+  "submit_done": 1798065210.8207912,
+  "seen": {
+   "SCHEDULING": 1798065210.9598768,
+   "RUNNING": 1798065236.1835277,
+   "COMPLETED": 1798065239.321812
+  },
+  "created": 1798065210.66,
+  "started": 1798065233.677,
+  "finished": 1798065236.863,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065233.3001285,
+    "t_shell": 1798065233.2647786,
+    "gpu": "NVIDIA A100-SXM4-80GB, 595.112.13",
+    "cpus": 12,
+    "cpu": "Intel(R) Xeon(R) Platinum 8275CL CPU @ 3.00GHz",
+    "flavor": "a100-large",
+    "boot": "8d221ff5",
+    "node_uptime_s": 46760.69
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.139,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.769,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065235.2362025
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "h200",
+  "job": "6b2c4c3ab24e6835cb625ea7",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.4482992,
+  "submit_done": 1798065210.8397377,
+  "seen": {
+   "SCHEDULING": 1798065210.9865212,
+   "RUNNING": 1798065223.601325,
+   "COMPLETED": 1798065226.7456884
+  },
+  "created": 1798065210.678,
+  "started": 1798065223.369,
+  "finished": 1798065225.375,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065222.169045,
+    "t_shell": 1798065222.1388593,
+    "gpu": "NVIDIA H200, 595.112.13",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8488C",
+    "flavor": "h200",
+    "boot": "61f43fad",
+    "node_uptime_s": 364599.34
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.116,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.483,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065223.792233
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "h200",
+  "job": "6b2c4c3a1ba84414f28d2fe0",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.453189,
+  "submit_done": 1798065210.8284907,
+  "seen": {
+   "SCHEDULING": 1798065210.9705613,
+   "RUNNING": 1798065226.747485,
+   "COMPLETED": 1798065229.8852365
+  },
+  "created": 1798065210.67,
+  "started": 1798065224.026,
+  "finished": 1798065227.186,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065223.4735465,
+    "t_shell": 1798065223.444584,
+    "gpu": "NVIDIA H200, 595.112.13",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8488C",
+    "flavor": "h200",
+    "boot": "cb4c3798",
+    "node_uptime_s": 156.46
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.108,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.386,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065224.994336
+   }
+  ]
+ },
+ {
+  "tag": "start",
+  "flavor": "h200",
+  "job": "6b2c4c3ab24e6835cb625e9b",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.453492,
+  "submit_done": 1798065210.7990022,
+  "seen": {
+   "SCHEDULING": 1798065210.953162,
+   "RUNNING": 1798065226.771363,
+   "COMPLETED": 1798065229.9150648
+  },
+  "created": 1798065210.643,
+  "started": 1798065225.051,
+  "finished": 1798065228.293,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065224.8760703,
+    "t_shell": 1798065224.8477063,
+    "gpu": "NVIDIA H200, 595.112.13",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8488C",
+    "flavor": "h200",
+    "boot": "8ddf472f",
+    "node_uptime_s": 138.46
+   },
+   {
+    "step": "blender_version",
+    "wall_s": 0.101,
+    "rc": 0,
+    "out": "Blender 5.2.6 LTS\n"
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.388,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798065226.3884947
+   }
+  ]
+ }
+]

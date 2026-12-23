@@ -1,0 +1,144 @@
+[
+ {
+  "tag": "caps-all",
+  "flavor": "t4-small",
+  "job": "6b2c48be1ba84414f28d28a3",
+  "stage": "COMPLETED",
+  "submit_call": 1798064318.5562844,
+  "submit_done": 1798064318.8269153,
+  "seen": {
+   "SCHEDULING": 1798064318.9770393,
+   "RUNNING": 1798064331.5317202,
+   "COMPLETED": 1798064490.8823714
+  },
+  "created": 1798064318.733,
+  "started": 1798064331.428,
+  "finished": 1798064489.17,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798064331.2793233,
+    "t_shell": 1798064331.2425458,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small"
+   },
+   {
+    "step": "libs",
+    "wall_s": 0.31,
+    "rc": 0,
+    "out": "3\nnvidia_icd.json\n\tdeviceName         = Tesla T4\n\tdeviceName         = llvmpipe (LLVM 19.1.7, 256 bits)\n"
+   },
+   {
+    "step": "vulkan",
+    "rc": 0,
+    "wall_s": 24.775,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.872,
+    "gpu": [
+     "VULKAN",
+     "Tesla T4",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.465,
+    "frames_s": [
+     20.379,
+     1.812
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 1510.0,
+    "gpu_power_max_w": 78.91
+   },
+   {
+    "step": "opengl",
+    "rc": 0,
+    "wall_s": 29.237,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.656,
+    "gpu": [
+     "OPENGL",
+     "Tesla T4/PCIe/SSE2",
+     "4.6.0 NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.445,
+    "frames_s": [
+     26.005,
+     1.935
+    ],
+    "gpu_util_max": 98.0,
+    "gpu_mem_max_mb": 1400.0,
+    "gpu_power_max_w": 71.11
+   },
+   {
+    "step": "optix",
+    "rc": 0,
+    "wall_s": 11.465,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 32,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.615,
+    "devices": [
+     "Tesla T4"
+    ],
+    "scene_build_s": 0.346,
+    "frames_s": [
+     9.9
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 1626.0,
+    "gpu_power_max_w": 72.43
+   },
+   {
+    "step": "opengl_xvfb",
+    "rc": "timeout",
+    "wall_s": 90.117,
+    "log": "b\"00:00.063  translation      | WARNING 'locale' data path for translations not found\\n00:00.098  system.path      | WARNING Could not get a list of mounted file-systems\\n\"",
+    "gpu_util_max": 0.0,
+    "gpu_mem_max_mb": 0.0,
+    "gpu_power_max_w": 42.14
+   },
+   {
+    "step": "end",
+    "t": 1798064487.2131689
+   }
+  ]
+ }
+]

@@ -1,0 +1,305 @@
+[
+ {
+  "tag": "versions",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2c4c3ab24e6835cb625e8a",
+  "stage": "COMPLETED",
+  "submit_call": 1798065210.420012,
+  "submit_done": 1798065210.7114089,
+  "seen": {
+   "SCHEDULING": 1798065210.864715,
+   "RUNNING": 1798065223.4284842,
+   "COMPLETED": 1798065355.604502
+  },
+  "created": 1798065210.596,
+  "started": 1798065223.044,
+  "finished": 1798065354.572,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798065222.1436899,
+    "t_shell": 1798065222.1152174,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "f7d5f6a0",
+    "node_uptime_s": 1694703.3
+   },
+   {
+    "step": "get45",
+    "wall_s": 13.807,
+    "rc": 0,
+    "out": "id-offsetof -Wno-sign-compare -Wlogical-op -Winit-self -Wmissing-include-dirs -Wno-div-by-zero -Wtype-limits -Werror=return-type -Wno-char-subscripts -Wno-unknown-pragmas -Wpointer-arith -Wunused-parameter -Wwrite-strings -Wundef -Wcomma-subscript -Wformat-signedness -Wrestrict -Wno-suggest-override -Wuninitialized -Wno-stringop-overread -Wno-stringop-overflow -Wimplicit-fallthrough=5 -Wundef -Wmissing-declarations  -march=x86-64-v2 -pipe -fPIC -funsigned-char -fno-strict-aliasing -ffp-contract=off  \n\tbuild link flags:  -Wl,--version-script='/home/blender/git/blender-v450/blender.git/source/creator/symbols_unix.map'\n\tbuild system: CMake\ndebconf: unable to initialize frontend: Dialog\ndebconf: (TERM is not set, so the dialog frontend is not usable.)\ndebconf: falling back to frontend: Readline\ndebconf: unable to initialize frontend: Readline\ndebconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 1.)\ndebconf: falling back to frontend: Teletype\ndebconf: unable to initialize frontend: Teletype\ndebconf: (This frontend requires a controlling tty.)\ndebconf: falling back to frontend: Noninteractive\n"
+   },
+   {
+    "step": "cycles_5.2_1",
+    "rc": 0,
+    "wall_s": 19.658,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.353,
+    "devices": [
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "scene_build_s": 0.444,
+    "frames_s": [
+     10.935,
+     3.293,
+     3.26
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 4869.0,
+    "gpu_power_max_w": 347.8
+   },
+   {
+    "step": "cycles_4.5_1",
+    "rc": 0,
+    "wall_s": 17.248,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.327,
+    "devices": [
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "scene_build_s": 0.867,
+    "frames_s": [
+     9.695,
+     3.049,
+     3.033
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 5035.0,
+    "gpu_power_max_w": 387.87
+   },
+   {
+    "step": "cycles_5.2_2",
+    "rc": 0,
+    "wall_s": 11.867,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.501,
+    "devices": [
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "scene_build_s": 0.342,
+    "frames_s": [
+     4.093,
+     3.28,
+     3.336
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 4869.0,
+    "gpu_power_max_w": 354.27
+   },
+   {
+    "step": "cycles_4.5_2",
+    "rc": 0,
+    "wall_s": 10.939,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.331,
+    "devices": [
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "scene_build_s": 0.723,
+    "frames_s": [
+     3.608,
+     3.025,
+     2.985
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 4995.0,
+    "gpu_power_max_w": 391.23
+   },
+   {
+    "step": "nodenoise_5.2",
+    "rc": 0,
+    "wall_s": 11.281,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": false
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.499,
+    "devices": [
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "scene_build_s": 0.312,
+    "frames_s": [
+     3.909,
+     3.138,
+     3.124
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 4013.0,
+    "gpu_power_max_w": 351.5
+   },
+   {
+    "step": "nodenoise_4.5",
+    "rc": 0,
+    "wall_s": 10.451,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": false
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.318,
+    "devices": [
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "scene_build_s": 0.7,
+    "frames_s": [
+     3.448,
+     2.858,
+     2.881
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 4129.0,
+    "gpu_power_max_w": 372.62
+   },
+   {
+    "step": "eevee_5.2",
+    "rc": 0,
+    "wall_s": 10.988,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 6,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.656,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.474,
+    "frames_s": [
+     7.484,
+     0.447,
+     0.403,
+     0.43,
+     0.4,
+     0.404
+    ],
+    "gpu_util_max": 51.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 193.2
+   },
+   {
+    "step": "eevee_4.5",
+    "rc": 0,
+    "wall_s": 24.307,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 6,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.317,
+    "gpu": [
+     "SystemError('GPU functions for drawing are not available in background mode')"
+    ],
+    "scene_build_s": 0.637,
+    "frames_s": [
+     20.646,
+     0.597,
+     0.511,
+     0.491,
+     0.413,
+     0.476
+    ],
+    "gpu_util_max": 62.0,
+    "gpu_mem_max_mb": 1735.0,
+    "gpu_power_max_w": 187.01
+   },
+   {
+    "step": "end",
+    "t": 1798065352.7202623
+   }
+  ]
+ }
+]

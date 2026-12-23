@@ -1,0 +1,345 @@
+[
+ {
+  "tag": "eevee-cpu",
+  "flavor": "cpu-upgrade",
+  "job": "6b2c48beb24e6835cb625703",
+  "stage": "COMPLETED",
+  "submit_call": 1798064318.4959614,
+  "submit_done": 1798064318.78534,
+  "seen": {
+   "SCHEDULING": 1798064318.963386,
+   "RUNNING": 1798064328.393711,
+   "COMPLETED": 1798065027.761492
+  },
+  "created": 1798064318.687,
+  "started": 1798064327.728,
+  "finished": 1798065026.736,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798064327.1461105,
+    "t_shell": 1798064327.0945659,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade"
+   },
+   {
+    "step": "llvmpipe_vulkan",
+    "rc": "timeout",
+    "wall_s": 240.609,
+    "log": "b\"00:00.098  translation      | WARNING 'locale' data path for translations not found\\n00:00.490  system.path      | WARNING Could not get a list of mounted file-systems\\n02:48.922  render           | Saved: '/tmp/bench/f000.png'\\n\""
+   },
+   {
+    "step": "llvmpipe_opengl",
+    "rc": "timeout",
+    "wall_s": 240.448,
+    "log": "b\"00:00.104  translation      | WARNING 'locale' data path for translations not found\\n00:00.145  system.path      | WARNING Could not get a list of mounted file-systems\\n03:08.805  render           | Saved: '/tmp/bench/f000.png'\\n\""
+   },
+   {
+    "step": "workbench_vulkan",
+    "rc": 0,
+    "wall_s": 120.123,
+    "cfg": {
+     "engine": "workbench",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.934,
+    "gpu": [
+     "VULKAN",
+     "llvmpipe (LLVM 19.1.7, 256 bits)",
+     "llvmpipe Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)"
+    ],
+    "scene_build_s": 0.487,
+    "frames_s": [
+     44.846,
+     37.476,
+     35.856
+    ]
+   },
+   {
+    "step": "workbench_opengl",
+    "rc": 0,
+    "wall_s": 96.959,
+    "cfg": {
+     "engine": "workbench",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.894,
+    "gpu": [
+     "OPENGL",
+     "llvmpipe (LLVM 19.1.7, 256 bits)",
+     "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1"
+    ],
+    "scene_build_s": 0.601,
+    "frames_s": [
+     34.84,
+     30.133,
+     30.085
+    ]
+   },
+   {
+    "step": "end",
+    "t": 1798065025.288224
+   }
+  ]
+ },
+ {
+  "tag": "eevee-cpu",
+  "flavor": "cpu-performance",
+  "job": "6b2c48beb24e6835cb625702",
+  "stage": "COMPLETED",
+  "submit_call": 1798064318.4962695,
+  "submit_done": 1798064318.7786064,
+  "seen": {
+   "SCHEDULING": 1798064318.925557,
+   "RUNNING": 1798064328.3429098,
+   "COMPLETED": 1798064836.4071393
+  },
+  "created": 1798064318.676,
+  "started": 1798064326.637,
+  "finished": 1798064834.728,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798064325.6595073,
+    "t_shell": 1798064325.625439,
+    "gpu": "",
+    "cpus": 32,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-performance"
+   },
+   {
+    "step": "llvmpipe_vulkan",
+    "rc": 0,
+    "wall_s": 179.502,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.386,
+    "gpu": [
+     "VULKAN",
+     "llvmpipe (LLVM 19.1.7, 256 bits)",
+     "llvmpipe Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)"
+    ],
+    "scene_build_s": 0.294,
+    "frames_s": [
+     98.634,
+     78.556
+    ]
+   },
+   {
+    "step": "llvmpipe_opengl",
+    "rc": 0,
+    "wall_s": 176.95,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.499,
+    "gpu": [
+     "OPENGL",
+     "llvmpipe (LLVM 19.1.7, 256 bits)",
+     "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1"
+    ],
+    "scene_build_s": 0.327,
+    "frames_s": [
+     97.614,
+     78.007
+    ]
+   },
+   {
+    "step": "workbench_vulkan",
+    "rc": 0,
+    "wall_s": 77.974,
+    "cfg": {
+     "engine": "workbench",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.523,
+    "gpu": [
+     "VULKAN",
+     "llvmpipe (LLVM 19.1.7, 256 bits)",
+     "llvmpipe Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)"
+    ],
+    "scene_build_s": 0.267,
+    "frames_s": [
+     28.11,
+     24.548,
+     24.284
+    ]
+   },
+   {
+    "step": "workbench_opengl",
+    "rc": 0,
+    "wall_s": 72.873,
+    "cfg": {
+     "engine": "workbench",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.503,
+    "gpu": [
+     "OPENGL",
+     "llvmpipe (LLVM 19.1.7, 256 bits)",
+     "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1"
+    ],
+    "scene_build_s": 0.311,
+    "frames_s": [
+     24.991,
+     23.546,
+     23.333
+    ]
+   },
+   {
+    "step": "end",
+    "t": 1798064832.9595377
+   }
+  ]
+ },
+ {
+  "tag": "eevee-cpu",
+  "flavor": "t4-small",
+  "job": "6b2c48beb24e6835cb625704",
+  "stage": "ERROR",
+  "submit_call": 1798064318.49655,
+  "submit_done": 1798064318.836551,
+  "seen": {
+   "SCHEDULING": 1798064318.9915469,
+   "RUNNING": 1798064334.6892638,
+   "ERROR": 1798065040.87794
+  },
+  "created": 1798064318.687,
+  "started": 1798064331.752,
+  "finished": 1798065038.825,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798064331.4812782,
+    "t_shell": 1798064331.4408352,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small"
+   },
+   {
+    "step": "llvmpipe_vulkan",
+    "rc": "timeout",
+    "wall_s": 240.32,
+    "log": "b\"00:00.073  translation      | WARNING 'locale' data path for translations not found\\n00:00.140  system.path      | WARNING Could not get a list of mounted file-systems\\n\"",
+    "gpu_util_max": 0.0,
+    "gpu_mem_max_mb": 0.0,
+    "gpu_power_max_w": 14.07
+   },
+   {
+    "step": "llvmpipe_opengl",
+    "rc": "timeout",
+    "wall_s": 240.304,
+    "log": "b\"00:00.064  translation      | WARNING 'locale' data path for translations not found\\n00:00.099  system.path      | WARNING Could not get a list of mounted file-systems\\n\"",
+    "gpu_util_max": 0.0,
+    "gpu_mem_max_mb": 0.0,
+    "gpu_power_max_w": 14.14
+   },
+   {
+    "step": "workbench_vulkan",
+    "rc": 0,
+    "wall_s": 187.912,
+    "cfg": {
+     "engine": "workbench",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.679,
+    "gpu": [
+     "VULKAN",
+     "llvmpipe (LLVM 19.1.7, 256 bits)",
+     "llvmpipe Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)"
+    ],
+    "scene_build_s": 0.362,
+    "frames_s": [
+     65.561,
+     60.623,
+     60.508
+    ],
+    "gpu_util_max": 0.0,
+    "gpu_mem_max_mb": 0.0,
+    "gpu_power_max_w": 14.22
+   }
+  ],
+  "log_tail": [
+   "RESULT {\"step\": \"start\", \"t\": 1798064331.4812782, \"t_shell\": 1798064331.4408352, \"gpu\": \"Tesla T4, 620.73.04\", \"cpus\": 3, \"cpu\": \"Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz\", \"flavor\": \"t4-small\"}",
+   "RESULT {\"step\": \"llvmpipe_vulkan\", \"rc\": \"timeout\", \"wall_s\": 240.32, \"log\": \"b\\\"00:00.073  translation      | WARNING 'locale' data path for translations not found\\\\n00:00.140  system.path      | WARNING Could not get a list of mounted file-systems\\\\n\\\"\", \"gpu_util_max\": 0.0, \"gpu_mem_max_mb\": 0.0, \"gpu_power_max_w\": 14.07}",
+   "RESULT {\"step\": \"llvmpipe_opengl\", \"rc\": \"timeout\", \"wall_s\": 240.304, \"log\": \"b\\\"00:00.064  translation      | WARNING 'locale' data path for translations not found\\\\n00:00.099  system.path      | WARNING Could not get a list of mounted file-systems\\\\n\\\"\", \"gpu_util_max\": 0.0, \"gpu_mem_max_mb\": 0.0, \"gpu_power_max_w\": 14.14}",
+   "RESULT {\"step\": \"workbench_vulkan\", \"rc\": 0, \"wall_s\": 187.912, \"cfg\": {\"engine\": \"workbench\", \"device\": \"OPTIX\", \"samples\": 128, \"raytracing\": false, \"frames\": 3, \"size\": [1920, 1080], \"out\": \"\", \"denoise\": true}, \"blender\": \"5.2.6 LTS\", \"t0_to_script_s\": 0.679, \"gpu\": [\"VULKAN\", \"llvmpipe (LLVM 19.1.7, 256 bits)\", \"llvmpipe Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)\"], \"scene_build_s\": 0.362, \"frames_s\": [65.561, 60.623, 60.508], \"gpu_util_max\": 0.0, \"gpu_mem_max_mb\": 0.0, \"gpu_power_max_w\": 14.22}"
+  ]
+ }
+]

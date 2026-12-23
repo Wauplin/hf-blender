@@ -12,7 +12,7 @@ RUN set -eu; s="${BLENDER_VERSION%.*}"; f="blender-${BLENDER_VERSION}-linux-x64.
     rm -rf /opt/blender/$s/scripts/addons_core/cycles/lib/*.fatbin* /opt/blender/$s/scripts/addons_core/cycles/lib/*.hipfb*; \
     # CUDA kernels of cards older than T4 (sm_75), static libs, UI translations: 270 MB nobody loads here
     rm -f /opt/blender/$s/scripts/addons_core/cycles/lib/kernel_sm_[3-6]*.cubin* /opt/blender/$s/scripts/addons_core/cycles/lib/kernel_sm_70.cubin*; \
-    rm -rf /opt/blender/$s/datafiles/locale; find /opt/blender -name '*.a' -delete; \
+    find /opt/blender/$s/datafiles/locale -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +; find /opt/blender -name '*.a' -delete; \
     ln -s "$s" /opt/blender/current; \
     # two OFL display faces Debian does not package
     mkdir /opt/fonts; for u in dmserifdisplay/DMSerifDisplay-Regular.ttf anton/Anton-Regular.ttf; do \
@@ -38,8 +38,11 @@ RUN ln -s /opt/blender/blender /usr/local/bin/blender \
     && for n in python python3; do ln -s "$(ls /opt/blender/current/python/bin/python3.* | head -1)" /usr/local/bin/$n; done \
     && blender --version && python3 -c "import numpy, PIL, cv2, scipy, soundfile, huggingface_hub" \
     && ffmpeg -hide_banner -encoders | grep -E 'libx264|libx265'
-# "all" asks the NVIDIA container toolkit for the graphics libraries (EGL, Vulkan, OptiX), not just CUDA
-ENV NVIDIA_DRIVER_CAPABILITIES=all NVIDIA_VISIBLE_DEVICES=all PYTHONUNBUFFERED=1
+# Shader and kernel caches of every HF GPU (EEVEE first frame 21 s -> 4 s on T4) and Cycles CUDA kernels for A100/H200
+# (first frame 4+ min -> seconds). Made by runtime/bench/merge_cache.py, stored only in the Space repo.
+ADD warm-cache.tar.gz /
+# HF Jobs always inject NVIDIA's graphics libraries; other hosts need the capabilities variable
+ENV NVIDIA_DRIVER_CAPABILITIES=all PYTHONUNBUFFERED=1
 COPY web /srv/web
 EXPOSE 7860
 CMD ["python3", "-m", "http.server", "7860", "--directory", "/srv/web"]
