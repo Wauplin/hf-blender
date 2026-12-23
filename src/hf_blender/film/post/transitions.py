@@ -86,8 +86,9 @@ def _whip_path(p: float) -> float:
 
 
 def zoom(a, b, p, ctx):
-    """Flies through the outgoing picture. The incoming one grows out of its middle, with soft edges, and never needs
-    more than its own pixels: nothing is mirrored. After the cut `a` is the last frame of its shot."""
+    """Flies through the outgoing picture; the incoming one grows out of its middle, with soft edges. Only the last few
+    percent around it are mirrored, so that no frame stays visible while it settles. After the cut `a` is the last
+    frame of its shot."""
     reach = 1.15 * ctx.options["strength"]  # in powers of e
     here, before = reach * in_out_quint(p), reach * in_out_quint(p - ctx.step)
     blur = min((here - before) * 0.9, 0.4)
@@ -103,6 +104,7 @@ def zoom(a, b, p, ctx):
         for n in (width, height)
     )
     mask = np.outer(_smooth(down), _smooth(across)) * smooth((p - 0.48) / 0.14)
+    mask = np.maximum(mask, smooth((size - 0.85) / 0.1))
     return _mix(out, small, cv2.convertScaleAbs(mask, alpha=255))
 
 

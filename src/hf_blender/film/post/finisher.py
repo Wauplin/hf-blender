@@ -31,7 +31,9 @@ from ..timeline import FIRST_FRAME, Timeline
 from . import encode, typeset
 from .compose import Compositor, FrameSource
 
-CHUNK_SECONDS = 1.0  # also the longest wait after the last frame: one core needs about 10 s for it at 1080p
+# One core works on a chunk, so its cost is also the shortest wait after the last frame: about 10 s for 60 megapixels.
+CHUNK_SECONDS = 1.0
+CHUNK_MEGAPIXELS = 65.0
 CONTACT_CELLS = 24
 
 
@@ -64,7 +66,8 @@ class Finisher:
         self.parts = self.out / ".parts"
         self.parts.mkdir(parents=True, exist_ok=True)
         length = self.timeline.length
-        size = max(int(self.film.fps * CHUNK_SECONDS), 1)
+        pixels = max(f.width * f.height for f in self.film.formats) / 1e6
+        size = max(int(min(self.film.fps * CHUNK_SECONDS, CHUNK_MEGAPIXELS / pixels)), 4)
         ranges = [range(a, min(a + size, length)) for a in range(0, length, size)]
         self.waiting = [Chunk(f.name, i, r) for i, r in enumerate(ranges) for f in self.film.formats]
         self.compositors = {f.name: Compositor(self.film, f, source) for f in self.film.formats}
@@ -102,6 +105,7 @@ class Finisher:
         stats = [future.result() for future in self.running]
         self.audio = self.root / self.film.audio if self.film.audio else self.music and Path(self.music.result())
         self.pool.shutdown()
+        chunks_done = time.monotonic()
         with ThreadPoolExecutor() as pool:
             files = [file for made in pool.map(self._deliver, self.film.formats) for file in made]
         frames = sum(s["frames"] for s in stats)
@@ -113,6 +117,7 @@ class Finisher:
             "post": {
                 "wall_seconds": round(time.monotonic() - self.started, 2),
                 "seconds_after_last_frame": round(time.monotonic() - self.last_ready, 2),
+                "delivery_seconds": round(time.monotonic() - chunks_done, 2),
                 "workers": self.workers,
                 "cpu_ms_per_frame": {
                     k: round(1000 * sum(s[k] for s in stats) / frames, 1) for k in ("load", "compose", "encode")

@@ -146,7 +146,6 @@ at = 0.85
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -156,7 +155,6 @@ at = 2.35
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -166,7 +164,6 @@ at = 3.85
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -176,7 +173,6 @@ at = 5.35
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -186,7 +182,6 @@ at = 6.85
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -196,7 +191,6 @@ at = 8.35
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -206,7 +200,6 @@ at = 9.85
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -216,7 +209,6 @@ at = 11.35
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -226,7 +218,6 @@ at = 12.85
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -236,7 +227,6 @@ at = 14.35
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -246,7 +236,6 @@ at = 15.85
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -256,7 +245,6 @@ at = 17.35
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -266,7 +254,6 @@ at = 18.85
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -276,7 +263,6 @@ at = 20.35
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -286,7 +272,6 @@ at = 21.85
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -296,4 +281,3 @@ at = 23.35
 duration = 1.3
 size = 60
 weight = 650
-shade = 1.0

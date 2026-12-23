@@ -17,7 +17,7 @@ from .typeset import luminance
 SAMPLES = (0.0, 0.7, 1.5)  # seconds after the start of the text
 READABLE = 4.5  # contrast ratio of WCAG for small text
 READABLE_LARGE = 3.0
-BUSY = 34.0  # standard deviation of the grey levels, 0..255
+BUSY = 12.0  # standard deviation of the grey levels (0..255) under the halo; flat walls have 1 to 6
 PLATE = 0.62  # opacity
 
 
