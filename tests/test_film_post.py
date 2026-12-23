@@ -47,6 +47,15 @@ def test_transitions_start_on_a_and_end_on_b(name):
     assert abs(before.astype(int) - A).max() <= 2 and abs(after.astype(int) - B).max() <= 2
 
 
+@pytest.mark.parametrize("sizes", [(0.1, 0.3), (0.3, 0.1), (0.2, 0.2)])
+def test_a_match_cut_never_shows_the_border_of_a_picture(sizes):
+    ramp = np.repeat(np.linspace(0, 250, 160, dtype=np.uint8)[None, :, None], 90, 0).repeat(3, 2)
+    points = ((0.4, 0.5, sizes[0]), (0.65, 0.45, sizes[1]))
+    for p in np.linspace(0, 1, 21):
+        row = TRANSITIONS["match"](ramp, ramp, float(p), Context({}, {}, anchors=points))[45, :, 0].astype(int)
+        assert (np.diff(row) >= -1).all(), p  # a mirrored border would make the ramp go back down
+
+
 def test_neutral_grade_changes_nothing_and_exposure_keeps_black():
     picture = np.random.default_rng(0).integers(0, 255, (90, 160, 3), np.uint8)
     assert (Grade(dict(catalog.GRADE), 160, 90).apply(picture, 0) == picture).all()

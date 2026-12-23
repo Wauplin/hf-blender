@@ -186,24 +186,43 @@ def glitch(a, b, p, ctx):
 
 
 def match(a, b, p, ctx):
-    """Moves and scales both pictures so that their shared object overlaps all the way through the dissolve."""
-    from_a, from_b = ctx.anchors
-    if from_a is None or from_b is None or min(from_a[2], from_b[2]) <= 0:
+    """Moves and scales both pictures so that their shared object overlaps, with a short dissolve in the middle."""
+    start, end = ctx.anchors
+    if start is None or end is None or min(start[2], end[2]) <= 0:
         return crossfade(a, b, p, ctx)
-    # Shrinking a picture shows its borders. So the closer picture is dissolved in late, or out early, when it is
-    # near its own size.
-    lead = min(max(math.log(from_b[2] / from_a[2]), -1), 1)
-    weight = smooth((p - (0.3 + 0.22 * lead)) / 0.4)
-    travel = smoother(p)
+    # A shrunk picture would show its borders. So the object grows to the size at which both pictures fill the frame,
+    # stays there for the dissolve, then takes its size in the incoming picture.
+    shared = max(_filling_radius(anchor, _between(start, end, t)) for t in (0.4, 0.5, 0.6) for anchor in (start, end))
+    if p < 0.5:
+        radius = start[2] * (shared / start[2]) ** smooth(p / 0.4)
+    else:
+        radius = shared * (end[2] / shared) ** smooth((p - 0.6) / 0.4)
+    x, y = _between(start, end, p)
     height, width = a.shape[:2]
-    x, y = (from_a[i] + (from_b[i] - from_a[i]) * travel for i in (0, 1))
-    radius = from_a[2] ** (1 - travel) * from_b[2] ** travel
     layers = []
-    for picture, (ax, ay, ar) in ((a, from_a), (b, from_b)):
-        scale = min(max(radius / ar, 0.2), 5.0)
-        matrix = np.float32([[scale, 0, (x - ax * scale) * width], [0, scale, (y - ay * scale) * height]])
-        layers.append(cv2.warpAffine(picture, matrix, (width, height), borderMode=cv2.BORDER_REFLECT))
+    for picture, (ax, ay, ar), visible in ((a, start, p < 0.6), (b, end, p > 0.4)):
+        if visible:
+            scale = min(max(radius, _filling_radius((ax, ay, ar), (x, y))) / ar, 6.0)
+            matrix = np.float32([[scale, 0, (x - ax * scale) * width], [0, scale, (y - ay * scale) * height]])
+            layers.append(cv2.warpAffine(picture, matrix, (width, height), borderMode=cv2.BORDER_REFLECT))
+    if len(layers) == 1:
+        return layers[0]
+    weight = smooth((p - 0.4) / 0.2)
     return cv2.addWeighted(layers[0], 1 - weight, layers[1], weight, 0)
+
+
+def _between(start, end, p):
+    travel = smoother(p)
+    return tuple(start[i] + (end[i] - start[i]) * travel for i in (0, 1))
+
+
+def _filling_radius(anchor, position):
+    """The smallest size of the object, once moved to `position`, with which its picture still fills the frame."""
+    scale = 1.0
+    for at, to in zip(anchor[:2], position):
+        at = min(max(at, 0.02), 0.98)
+        scale = max(scale, to / at, (1 - to) / (1 - at))
+    return anchor[2] * scale
 
 
 TRANSITIONS = {

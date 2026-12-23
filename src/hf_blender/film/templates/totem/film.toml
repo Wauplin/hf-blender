@@ -65,6 +65,7 @@ anchor = "ring"             # exported by shots/detail.py with ctx.anchor("ring"
 shot = "detail"
 at = 0.5
 reach = 1.3
+only = ["16:9"]            # a vertical frame has no room beside the totem
 
 [[text]]
 style = "end_card"

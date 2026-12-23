@@ -14,7 +14,7 @@ def build(ctx):
     kit.light.background("#2B3C74", 0.25)
     kit.light.area("Sun", (8, 5, 5), (0, 0, 0), 900, 4, color="#FFB98A")
     kit.light.area("Sky", (-7, -7, 8), (0, 0, 0), 900, 7, color="#8FA8FF")
-    kit.stage.cyclorama("#1B2850", width=90, front=40, back=16, height=30, radius=9)
+    kit.stage.cyclorama("#1B2850", width=220, front=40, back=16, height=30, radius=9)
 
     rod = kit.stage.cylinder((0, 0, 0.5), radius=0.13, depth=1.0, bevel=0.03, sides=32, name="Rod")
     kit.material.assign(rod, kit.material.plastic("#2C3F78", roughness=0.55))
