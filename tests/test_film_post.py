@@ -22,6 +22,16 @@ from hf_blender.film.post.typeset import Face, wrap  # noqa: E402
 A, B = np.full((90, 160, 3), 40, np.uint8), np.full((90, 160, 3), 200, np.uint8)
 
 
+def test_moods_are_the_ones_of_the_audio_layer():
+    pytest.importorskip("scipy")
+    pytest.importorskip("soundfile")
+    from hf_blender.audio import MOODS, SFX
+
+    assert catalog.MOODS == {name: mood.bpm for name, mood in MOODS.items()}
+    assert set(catalog.TRANSITION_SOUNDS.values()) <= set(SFX)
+    assert set(catalog.TRANSITION_SOUNDS) <= set(catalog.TRANSITIONS)
+
+
 def test_catalog_and_code_name_the_same_things():
     assert set(TRANSITIONS) == set(catalog.TRANSITIONS)
     assert set(STYLES) == set(catalog.TEXT_STYLES)

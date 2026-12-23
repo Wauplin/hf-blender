@@ -21,7 +21,7 @@ import cv2
 import numpy as np
 
 from ...remote.finish import check_delivery
-from .. import spec
+from .. import catalog, spec
 from .. import timeline as timeline_module
 from ..encode_presets import PRESETS
 from ..formats import Format
@@ -72,6 +72,7 @@ class Finisher:
         # Processes are spawned: a fork of the coordinator would inherit its threads and locks.
         self.pool = ProcessPoolExecutor(self.workers, get_context("spawn"), _start, (str(root), source, overrides))
         self.running: list[Future] = []
+        self.music = self.pool.submit(_compose_music, str(self.parts / "music.wav")) if self.film.mood else None
         self.started = time.monotonic()
         self.last_ready = self.started
 
@@ -99,6 +100,7 @@ class Finisher:
             self.pool.shutdown(cancel_futures=True)
             raise RuntimeError(f"{len(missing)} rendered frames are missing, first: {missing[0]}")
         stats = [future.result() for future in self.running]
+        self.audio = self.root / self.film.audio if self.film.audio else self.music and Path(self.music.result())
         self.pool.shutdown()
         with ThreadPoolExecutor() as pool:
             files = [file for made in pool.map(self._deliver, self.film.formats) for file in made]
@@ -131,12 +133,13 @@ class Finisher:
     def _deliver(self, fmt: Format) -> list[str]:
         """The first format gets plain names (film.mp4), the others carry theirs (film-9x16.mp4)."""
         suffix = "" if fmt is self.film.formats[0] else f"-{fmt.slug}"
-        audio = self.root / self.film.audio if self.film.audio else None
         files = []
         for i, name in enumerate(self._outputs()):
             chunks = sorted(self.parts.glob(f"{fmt.slug}-{name}-*.mp4"))
             stem = "film" if i == 0 else name
-            encode.join(chunks, self.out / f"{stem}{suffix}.mp4", self.timeline.seconds, audio, PRESETS[name].audio)
+            encode.join(
+                chunks, self.out / f"{stem}{suffix}.mp4", self.timeline.seconds, self.audio, PRESETS[name].audio
+            )
             files.append(f"{stem}{suffix}.mp4")
         poster = cv2.imread(str(self.parts / f"{fmt.slug}-{self.timeline.thumbnail:06d}.png"))
         cv2.imwrite(str(self.out / f"poster{suffix}.jpg"), poster, [cv2.IMWRITE_JPEG_QUALITY, 92])
@@ -232,6 +235,29 @@ _worker: dict = {}
 
 def _start(root: str, source: FrameSource, overrides: dict) -> None:
     _worker.update(film=spec.load(root, **overrides), source=source, compositors={})
+
+
+def _compose_music(out: str) -> str:
+    """An original soundtrack of the length of the film: sections follow the shots, sounds land on the transitions."""
+    from ...audio import make_soundtrack
+
+    film = _worker["film"]
+    timeline = timeline_module.build(film)
+    sections = None
+    if any(shot.energy is not None for shot in film.shots):
+        sections = [
+            {"name": clip.shot.id, "start": clip.start / film.fps}
+            | ({} if clip.shot.energy is None else {"energy": clip.shot.energy})
+            for clip in timeline.clips
+        ]
+    sounds = catalog.TRANSITION_SOUNDS
+    events = [
+        {"type": sounds[cut.transition.type], "t": cut.at / film.fps, "gain_db": -4}
+        for cut in timeline.cuts
+        if cut.transition.type in sounds
+    ]
+    make_soundtrack(film.mood, film.bpm, timeline.seconds, sections, events, film.seed, out=out)
+    return out
 
 
 def _make_chunk(chunk: Chunk, parts: str, outputs: tuple[str, ...], stills: list[int]) -> dict:

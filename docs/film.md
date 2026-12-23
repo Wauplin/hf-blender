@@ -38,9 +38,11 @@ display = "Bricolage Grotesque" # Inter, Space Grotesk, Bricolage Grotesque, Ins
 [grade]
 contrast = 1.05                 # exposure (stops), saturation, temperature (-1..1), vignette, grain, bloom (0..1)
 
-[audio]
-file = "audio/mix.wav"
-beats = "audio/beats.json"      # {"beats": [seconds, ...]}, or: bpm = 120
+[audio]                         # compose original music, with sounds on the transitions...
+mood = "playful"                # ambient upbeat cinematic lofi playful corporate
+bpm = 112
+# file = "audio/mix.wav"        # ...or bring yours
+# beats = "audio/beats.json"    # {"beats": [seconds, ...]}, or bpm = 120 and offset = 0.1
 
 [[shot]]
 id = "stack"                    # shots/stack.py; or script = "shots/other.py"; or blend = "assets/x.blend", camera = "Cam", blend_start = 1
@@ -50,6 +52,7 @@ focus = [0.5, 0.5]              # what a crop to another aspect ratio keeps
 params = { speed = 2 }          # ctx.params
 grade = { exposure = 0.3 }      # exposure, contrast, saturation, temperature of this shot
 quality = "high"
+energy = 0.8                    # 0..1, how full the composed music is
 
 [[text]]
 style = "title"

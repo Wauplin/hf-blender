@@ -146,4 +146,8 @@ GRADE_LIMITS = {
 }  # fmt: skip
 SHOT_GRADE = ("exposure", "contrast", "saturation", "temperature")  # the others belong to the whole film
 
+# Moods of the soundtracks that hf_blender.audio composes, with their usual tempo.
+MOODS = {"ambient": 72, "upbeat": 122, "cinematic": 90, "lofi": 80, "playful": 112, "corporate": 110}
+TRANSITION_SOUNDS = {"whip": "whoosh", "zoom": "whoosh", "push": "whoosh", "slide": "whoosh", "flash": "impact"}
+
 QUALITIES = ("draft", "social", "standard", "high")

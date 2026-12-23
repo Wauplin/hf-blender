@@ -59,6 +59,7 @@ class Shot:
     params: dict[str, Any]  # free values for the shot script
     grade: dict[str, float]
     quality: str | None
+    energy: float | None  # 0..1, how full the composed music is during the shot
 
 
 @dataclass(frozen=True)
@@ -99,6 +100,8 @@ class Film:
     fade_out: float
     fade_color: str
     audio: Path | None
+    mood: str | None  # composes an original soundtrack instead of reading `audio`
+    bpm: float | None
     beats: BeatGrid | None
     thumbnail: Time | None
     outputs: list[str]
@@ -235,7 +238,7 @@ def parse(data: dict[str, Any], root: Path, path: Path | None = None) -> Film:
     palette = _palette(top, problems)
     fonts = _fonts(top, root, problems)
     formats, sources = _formats(head, problems)
-    audio, beats = _audio(top, root, problems)
+    sound = _audio(top, root, problems)
     shots = [
         _shot(_Table(raw, f'[[shot]] {i} "{_name(raw)}"', problems), root, palette)
         for i, raw in enumerate(top.take("shot", list, []), 1)
@@ -274,16 +277,15 @@ def parse(data: dict[str, Any], root: Path, path: Path | None = None) -> Film:
         fade_in=head.number("fade_in", 0.0, 0, 10),
         fade_out=head.number("fade_out", 0.0, 0, 10),
         fade_color=_color(head, "fade_color", "#000000", palette),
-        audio=audio,
-        beats=beats,
+        **sound,
         thumbnail=head.time("thumbnail", None),
         outputs=head.take("outputs", list, ["youtube"]),
     )
     for name in film.outputs:
         if name not in PRESETS:
             head.fail(f"'outputs' {_unknown(name, PRESETS)}")
-    if beats is None and _uses_beats(film):
-        problems.append('times in beats ("8b") need a tempo: set bpm, or beats = "<file>.json", in [audio]')
+    if film.beats is None and _uses_beats(film):
+        problems.append('times in beats ("8b") need a tempo: set mood, bpm, or beats = "<file>.json", in [audio]')
     head.close()
     top.close()
     if problems:
@@ -356,12 +358,20 @@ def _formats(head: _Table, problems: list[str]) -> tuple[list[Format], dict[str,
     return formats, plan_sources(formats, set(render))
 
 
-def _audio(top: _Table, root: Path, problems: list[str]) -> tuple[Path | None, BeatGrid | None]:
+def _audio(top: _Table, root: Path, problems: list[str]) -> dict[str, Any]:
     table = _Table(top.take("audio", dict, {}), "[audio]", problems)
     audio, beats_file = table.file("file", root), table.file("beats", root)
     bpm = table.take("bpm", float, None)
     offset = table.take("offset", float, 0.0)
+    mood = table.choice("mood", catalog.MOODS, None)
     table.close()
+    if mood and (audio or beats_file or offset):
+        table.fail("'mood' composes the music and its beats: leave out file, beats and offset")
+    if mood:
+        bpm = bpm or catalog.MOODS[mood]
+    if bpm is not None and not 40 <= bpm <= 200:
+        table.fail(f"'bpm' must be between 40 and 200, got {bpm:g}")
+        bpm = None
     beats = None
     if beats_file and (root / beats_file).is_file():
         try:
@@ -370,7 +380,7 @@ def _audio(top: _Table, root: Path, problems: list[str]) -> tuple[Path | None, B
             table.fail(f"'beats': {error}")
     elif bpm:
         beats = BeatGrid.constant(bpm, offset)
-    return audio, beats
+    return {"audio": audio, "mood": mood, "bpm": bpm, "beats": beats}
 
 
 def _shot(table: _Table, root: Path, palette: dict[str, str]) -> Shot:
@@ -398,6 +408,7 @@ def _shot(table: _Table, root: Path, palette: dict[str, str]) -> Shot:
         params=table.take("params", dict, {}),
         grade={k: v for k, v in grade.items() if v != catalog.GRADE[k]},
         quality=table.choice("quality", catalog.QUALITIES, None),
+        energy=table.number("energy", 0.5, 0, 1) if "energy" in table.data else table.take("energy", float, None),
     )
     table.close()
     return shot
