@@ -115,6 +115,22 @@ def test_finisher_streams_and_delivers_every_format(small_film, tmp_path):
     assert count == 30 and int(video.get(cv2.CAP_PROP_FRAME_WIDTH)) == 360
 
 
+def test_a_callout_keeps_its_side_when_its_point_crosses_the_middle(small_film):
+    from hf_blender.film.post.text import Callout
+
+    film = spec.load(small_film[0])
+    text = next(t for t in film.texts if t.style == "callout")
+    text.options.update(anchor="p", point=[])
+    sides = set()
+    for x in (0.4, 0.6):  # two processes which first see the point at different places
+        overlay = Callout(film, text, film.formats[0], 3.0)
+        overlay.draw(
+            np.zeros((360, 640, 3), np.uint8), 1.0, lambda name, first=False, x=x: (0.4 if first else x, 0.5, 0, True)
+        )
+        sides.add(overlay.side)
+    assert len(sides) == 1
+
+
 def test_highlights_fit_the_limit():
     assert encode.highlights([], 4.0) == [(0.0, 4.0)]
     ranges = encode.highlights([5, 10, 15], 20.0)

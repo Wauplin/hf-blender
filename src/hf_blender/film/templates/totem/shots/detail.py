@@ -8,8 +8,7 @@ def build(ctx):
     kit.stage.cyclorama(ctx.palette["bg"])
     kit.light.softbox(target=(0, 0, 1.6), scale=1.4, power=0.8)
 
-    parts = totem.build(ctx, totem.materials(ctx))
-    drum, ball = parts[1], parts[3]
+    totem.build(ctx, totem.materials(ctx))
     ctx.anchor("ring", (0.55, -0.3, 1.5))
 
     rig = kit.camera.Rig(lens=70, frames=(ctx.start, ctx.end))

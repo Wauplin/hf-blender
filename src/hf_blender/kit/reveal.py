@@ -35,7 +35,9 @@ def assemble(objects, start, length=32, stagger=1.0, spread=4.0, spin=180.0, ord
     for obj, first in _schedule(objects, start, stagger, order, seed):
         obj.rotation_mode = "XYZ"
         place, turn, size = obj.location.copy(), Vector(obj.rotation_euler), obj.scale.copy()
-        away = Vector((rng.gauss(0, 1), rng.gauss(0, 1), abs(rng.gauss(0, 1)))).normalized() * spread * rng.uniform(0.6, 1)
+        away = (
+            Vector((rng.gauss(0, 1), rng.gauss(0, 1), abs(rng.gauss(0, 1)))).normalized() * spread * rng.uniform(0.6, 1)
+        )
         tilt = Vector([math.radians(rng.uniform(-spin, spin)) for _ in range(3)])
         _bake(obj, "location", first, length, lambda x, p=place, a=away: p + a * (1 - x), ease)
         _bake(obj, "rotation_euler", first, length, lambda x, t=turn, d=tilt: t + d * (1 - x), ease)

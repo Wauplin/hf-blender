@@ -86,7 +86,10 @@ class FilmContext:
         """A font file for 3D text: a role of [fonts] or a file name of the film."""
         name = self._need("fonts").get(role, role)
         bold = {"Inter": "InterDisplay-Bold.ttf", "Space Grotesk": "SpaceGrotesk-Bold.ttf"}
-        bundled = {"Instrument Serif": "InstrumentSerif-Regular.ttf", "Instrument Serif Italic": "InstrumentSerif-Italic.ttf"}
+        bundled = {
+            "Instrument Serif": "InstrumentSerif-Regular.ttf",
+            "Instrument Serif Italic": "InstrumentSerif-Italic.ttf",
+        }
         file = FONTS / (bold.get(name) or bundled.get(name) or name.replace(" ", "") + ".ttf")
         return file if file.is_file() else self.asset(name)
 
@@ -101,7 +104,9 @@ class FilmContext:
     def _need(self, key):
         # Only what the script mentions is sent, so that a new title font does not render every shot again.
         if key not in self._film:
-            raise KeyError(f"ctx.{key} was not sent: write ctx.{key} literally in the shot file, or in a file it imports")
+            raise KeyError(
+                f"ctx.{key} was not sent: write ctx.{key} literally in the shot file, or in a file it imports"
+            )
         return self._film[key]
 
     # --- anchors

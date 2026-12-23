@@ -65,7 +65,13 @@ def render_shots(film: Film, step: int = 1, preview: bool = False) -> list[Rende
             assets += helpers(film.root / shot.script)
             shots.append(
                 RenderShot(
-                    film.root / shot.script, frames=wide, only=frames, assets=assets, context=CONTEXT, params=params, **common
+                    film.root / shot.script,
+                    frames=wide,
+                    only=frames,
+                    assets=assets,
+                    context=CONTEXT,
+                    params=params,
+                    **common,
                 )
             )
     return shots

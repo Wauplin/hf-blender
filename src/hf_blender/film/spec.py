@@ -230,7 +230,7 @@ def parse(data: dict[str, Any], root: Path, path: Path | None = None) -> Film:
     top = _Table(data, "", problems)
     head = _Table(top.take("film", dict, {}), "[film]", problems)
     if "film" not in data:
-        problems.append("the [film] table is missing; it holds at least title = \"...\"")
+        problems.append('the [film] table is missing; it holds at least title = "..."')
 
     palette = _palette(top, problems)
     fonts = _fonts(top, root, problems)
@@ -466,7 +466,7 @@ def _text(table: _Table, shots: list[str], palette: dict, fonts: dict, formats: 
         if bool(options["anchor"]) == bool(options["point"]):
             table.fail('a callout needs either anchor = "<name>" (exported by ctx.anchor()) or point = [x, y]')
         elif options["anchor"] and not shot:
-            table.fail("a callout with an anchor needs shot = \"<id>\", the shot which exports it")
+            table.fail('a callout with an anchor needs shot = "<id>", the shot which exports it')
         if options["side"] not in ("auto", "left", "right"):
             table.fail(f"'side' {_unknown(options['side'], ('auto', 'left', 'right'))}")
     table.close()
@@ -475,7 +475,9 @@ def _text(table: _Table, shots: list[str], palette: dict, fonts: dict, formats: 
 
 def _check_words(table: _Table, words: list) -> None:
     for word in words:
-        if not (isinstance(word, list) and len(word) == 2 and isinstance(word[0], str) and isinstance(word[1], (int, float))):
+        if not (
+            isinstance(word, list) and len(word) == 2 and isinstance(word[0], str) and isinstance(word[1], (int, float))
+        ):
             table.fail(f"'words' must hold [\"word\", seconds] pairs, got {word!r}")
             return
 

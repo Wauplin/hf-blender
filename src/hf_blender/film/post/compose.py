@@ -70,6 +70,10 @@ class Compositor:
         for index, scene_frame in self.timeline.sources(frame):
             shot = clips[index].shot
             paths.append(self.source.frame(shot.id, self.rendered, scene_frame))
+        for span in self.timeline.texts:  # a callout chooses its side on its first frame
+            if span.start < frame < span.end and span.text.options.get("anchor"):
+                clip = next(c for c in clips if c.shot.id == span.text.shot)
+                paths.append(self.source.frame(clip.shot.id, self.rendered, clip.scene_frame(span.start)))
         return paths
 
     def _window(self, clip: Clip, width: int, height: int) -> tuple[int, int, int, int]:
@@ -157,8 +161,12 @@ class Compositor:
                 self.overlays[number] = STYLES[text.style](self.film, text, self.fmt, seconds)
             index = next((i for i, c in enumerate(self.timeline.clips) if c.shot.id == text.shot), None)
 
-            def lookup(name: str, index=index):
-                return None if index is None else self.anchor(index, name, self.timeline.clips[index].scene_frame(frame))
+            def lookup(name: str, first: bool = False, index=index, start=span.start):
+                if index is None:
+                    return None
+                clip = self.timeline.clips[index]
+                scene_frame = clip.scene_frame(start if first else frame)
+                return self.anchor(index, name, scene_frame) if scene_frame in clip.scene_frames else None
 
             self.overlays[number].draw(picture, (frame - span.start) / self.film.fps, lookup)
 
@@ -173,4 +181,3 @@ class Compositor:
             return picture
         color = np.full_like(picture, bgr(film.color(film.fade_color)))
         return cv2.addWeighted(picture, shown, color, 1 - shown, 0)
-

@@ -132,7 +132,9 @@ def build(film: Film) -> Timeline:
         head = start - into.start if into and into.transition.overlap else 0
         tail = out.end - end if out and out.transition.overlap else 0
         if head >= FIRST_FRAME:
-            problems.append(f'[[shot]] "{shot.id}": the transition into it may take at most {2 * FIRST_FRAME - 2} frames')
+            problems.append(
+                f'[[shot]] "{shot.id}": the transition into it may take at most {2 * FIRST_FRAME - 2} frames'
+            )
         clips.append(Clip(shot, start, end, head, tail))
 
     spans = []
@@ -140,6 +142,8 @@ def build(film: Film) -> Timeline:
         index = next((i for i, s in enumerate(film.shots) if s.id == text.shot), None)
         origin = 0.0 if index is None else edges[index]
         limit = edges[-1] if index is None else edges[index + 1]
+        if out := next((c for c in cuts if c.index == index), None):
+            limit = out.start / fps  # words are gone before the transition starts
         start = advance(origin, text.at)
         usual = catalog.TEXT_STYLES[text.style].duration
         if text.duration:

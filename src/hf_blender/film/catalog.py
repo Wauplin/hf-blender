@@ -83,9 +83,7 @@ class TextStyle:
     options: dict = field(default_factory=dict)
 
 
-POSITIONS = tuple(
-    "top-left top top-right left center right bottom-left bottom bottom-right".split()
-)
+POSITIONS = tuple("top-left top top-right left center right bottom-left bottom bottom-right".split())
 
 TEXT_STYLES: dict[str, TextStyle] = {
     "title": TextStyle(

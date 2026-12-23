@@ -178,7 +178,9 @@ def glitch(a, b, p, ctx):
     for _ in range(int(5 * power)):
         w, h = int(width * rng.uniform(0.04, 0.22)), unit * int(rng.integers(1, 4))
         x, y = int(rng.integers(0, width - w)), int(rng.integers(0, height - h))
-        out[y : y + h, x : x + w] = 255 - out[y : y + h, x : x + w] if rng.random() < 0.3 else out[y : y + h, x : x + w][:, :, ::-1]
+        out[y : y + h, x : x + w] = (
+            255 - out[y : y + h, x : x + w] if rng.random() < 0.3 else out[y : y + h, x : x + w][:, :, ::-1]
+        )
     out[::3] = cv2.convertScaleAbs(out[::3], alpha=1 - 0.25 * min(power, 1))
     return out
 

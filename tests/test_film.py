@@ -130,7 +130,9 @@ def test_render_shots_send_only_what_a_script_uses(film):
 def test_a_longer_transition_adds_frames_but_keeps_the_hash(film):
     keys, counts = set(), []
     for seconds in (0.4, 1.0):
-        loaded = film(HEAD + shot("a", 2, f'transition = {{ type = "crossfade", duration = {seconds} }}') + shot("b", 2))
+        loaded = film(
+            HEAD + shot("a", 2, f'transition = {{ type = "crossfade", duration = {seconds} }}') + shot("b", 2)
+        )
         one = render_shots(loaded)[0]
         keys.add(one.key(one.settings))
         counts.append(len(one.only))
@@ -152,6 +154,12 @@ def test_default_text_duration_stops_at_the_end_of_its_shot(film):
     text = '[[text]]\nstyle = "lower_third"\ntext = "N"\nshot = "a"\nat = 0.5\n'
     line = timeline.build(film(HEAD + shot("a", 2) + shot("b", 5) + text))
     assert (line.texts[0].start, line.texts[0].end) == (15, 60)
+
+
+def test_words_leave_before_the_transition(film):
+    text = '[[text]]\nstyle = "title"\ntext = "N"\nshot = "a"\n'
+    line = timeline.build(film(HEAD + shot("a", 2, 'transition = "crossfade"') + shot("b", 2) + text))
+    assert line.texts[0].end == line.cuts[0].start == 51
 
 
 def test_catalog_is_consistent():

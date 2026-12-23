@@ -1,7 +1,7 @@
 """Procedural materials: no image, no UV map, they work on any mesh. Sizes are in scene units.
 
-    cube.data.materials.append(material.wood("#8A5A34"))
-    material.assign(cube, material.metal("gold", roughness=0.2))
+cube.data.materials.append(material.wood("#8A5A34"))
+material.assign(cube, material.metal("gold", roughness=0.2))
 """
 
 import bpy

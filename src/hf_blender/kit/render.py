@@ -1,8 +1,8 @@
 """Render setup: quality presets, colour management, motion blur.
 
-    render.quality("standard")
-    render.color("AgX", look="Medium High Contrast", exposure=0.2)
-    render.motion_blur(0.5)
+render.quality("standard")
+render.color("AgX", look="Medium High Contrast", exposure=0.2)
+render.motion_blur(0.5)
 """
 
 import bpy

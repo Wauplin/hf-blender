@@ -1,7 +1,7 @@
 """Light setups. Each returns its lights, so that you can move or dim them. Sizes are for a subject about 2 units tall.
 
-    light.studio(target=(0, 0, 1), scale=1.5)      # scale: your subject compared to 2 units
-    light.golden_hour()
+light.studio(target=(0, 0, 1), scale=1.5)      # scale: your subject compared to 2 units
+light.golden_hour()
 """
 
 import math
@@ -72,8 +72,24 @@ def night_neon(left="#FF3D81", right="#28E0D2", target=(0, 0, 1), scale=1.0, pow
     background("#0B0F22", 0.12)
     watts = power * scale * scale
     return [
-        area("Neon left", (x - 3.6 * scale, y - 0.6 * scale, z + 0.8 * scale), target, 420 * watts, 0.35 * scale, 4 * scale, left),
-        area("Neon right", (x + 3.6 * scale, y + 0.4 * scale, z + 0.8 * scale), target, 420 * watts, 0.35 * scale, 4 * scale, right),
+        area(
+            "Neon left",
+            (x - 3.6 * scale, y - 0.6 * scale, z + 0.8 * scale),
+            target,
+            420 * watts,
+            0.35 * scale,
+            4 * scale,
+            left,
+        ),
+        area(
+            "Neon right",
+            (x + 3.6 * scale, y + 0.4 * scale, z + 0.8 * scale),
+            target,
+            420 * watts,
+            0.35 * scale,
+            4 * scale,
+            right,
+        ),
         area("Moon", (x, y + 1.5 * scale, z + 5 * scale), target, 90 * watts, 2 * scale, color="#9DB4FF"),
     ]
 

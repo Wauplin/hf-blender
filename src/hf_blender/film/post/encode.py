@@ -37,7 +37,7 @@ class ChunkWriter:
             preset = PRESETS[name]
             size = ":".join(map(str, output_size(fmt, name)))
             command += ["-map", "0:v", "-vf", TO_VIDEO.format(size=size), "-c:v", "libx264", "-profile:v", "high"]
-            command += ["-preset", preset.speed, "-crf", str(preset.crf), "-g", str(fps * 2), "-bf", "2"]
+            command += ["-preset", preset.speed, "-crf", str(preset.crf), "-g", str(fps), "-bf", "2"]
             command += ["-x264-params", "open-gop=0", "-threads", str(threads), *TAGS]
             command += ["-video_track_timescale", str(fps * 512), str(path)]
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -91,5 +91,7 @@ def loop(video: Path, out: Path, ranges: list[tuple[float, float]], width: int =
         codec = ["-c:v", "libwebp", "-quality", "62", "-compression_level", "5", "-loop", "0"]
         run(["ffmpeg", "-y", "-v", "error", "-i", video, "-an", "-vf", base, *codec, out])
     else:
-        palette = "split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4"
+        palette = (
+            "split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4"
+        )
         run(["ffmpeg", "-y", "-v", "error", "-i", video, "-an", "-vf", f"{base},{palette}", "-loop", "0", out])

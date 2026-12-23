@@ -1,6 +1,6 @@
 """Turns rendered frames into the finished files, while the frames are still arriving.
 
-The film is cut into chunks of about two seconds. As soon as every frame of a chunk exists, a process composes and
+The film is cut into chunks of one second. As soon as every frame of a chunk exists, a process composes and
 encodes it: memory stays constant whatever the length, all CPU cores work, and when the last frame lands only the last
 chunks are left. Chunks are joined without encoding again.
 """
@@ -11,27 +11,27 @@ import json
 import os
 import shutil
 import time
-from concurrent.futures import Future, ProcessPoolExecutor
+from collections.abc import Callable
+from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass
 from multiprocessing import get_context
 from pathlib import Path
-from typing import Callable
 
 import cv2
 import numpy as np
 
+from ...remote.finish import check_delivery
 from .. import spec
 from .. import timeline as timeline_module
-from ...remote.finish import check_delivery
 from ..encode_presets import PRESETS
 from ..formats import Format
-from ..spec import Film
 from ..shots import FILM_FOLDER, render_name
+from ..spec import Film
 from ..timeline import FIRST_FRAME, Timeline
 from . import encode, typeset
 from .compose import Compositor, FrameSource
 
-CHUNK_SECONDS = 2.0
+CHUNK_SECONDS = 1.0  # also the longest wait after the last frame: one core needs about 10 s for it at 1080p
 CONTACT_CELLS = 24
 
 
@@ -64,9 +64,7 @@ class Finisher:
         self.parts = self.out / ".parts"
         self.parts.mkdir(parents=True, exist_ok=True)
         length = self.timeline.length
-        # A short film is cut finer, so that every core has something to do.
-        seconds = CHUNK_SECONDS if self.timeline.seconds > CHUNK_SECONDS * self.workers else CHUNK_SECONDS / 2
-        size = max(int(self.film.fps * seconds), 1)
+        size = max(int(self.film.fps * CHUNK_SECONDS), 1)
         ranges = [range(a, min(a + size, length)) for a in range(0, length, size)]
         self.waiting = [Chunk(f.name, i, r) for i, r in enumerate(ranges) for f in self.film.formats]
         self.compositors = {f.name: Compositor(self.film, f, source) for f in self.film.formats}
@@ -102,7 +100,8 @@ class Finisher:
             raise RuntimeError(f"{len(missing)} rendered frames are missing, first: {missing[0]}")
         stats = [future.result() for future in self.running]
         self.pool.shutdown()
-        files = [file for fmt in self.film.formats for file in self._deliver(fmt)]
+        with ThreadPoolExecutor() as pool:
+            files = [file for made in pool.map(self._deliver, self.film.formats) for file in made]
         frames = sum(s["frames"] for s in stats)
         report = {
             "frames": self.timeline.length,
@@ -137,12 +136,9 @@ class Finisher:
         for i, name in enumerate(self._outputs()):
             chunks = sorted(self.parts.glob(f"{fmt.slug}-{name}-*.mp4"))
             stem = "film" if i == 0 else name
-            encode.join(
-                chunks, self.out / f"{stem}{suffix}.mp4", self.timeline.seconds, audio, PRESETS[name].audio
-            )
+            encode.join(chunks, self.out / f"{stem}{suffix}.mp4", self.timeline.seconds, audio, PRESETS[name].audio)
             files.append(f"{stem}{suffix}.mp4")
-        shutil.move(self.parts / f"{fmt.slug}-{self.timeline.thumbnail:06d}.png", self.parts / "poster.png")
-        poster = cv2.imread(str(self.parts / "poster.png"))
+        poster = cv2.imread(str(self.parts / f"{fmt.slug}-{self.timeline.thumbnail:06d}.png"))
         cv2.imwrite(str(self.out / f"poster{suffix}.jpg"), poster, [cv2.IMWRITE_JPEG_QUALITY, 92])
         cells = [(f, cv2.imread(str(self.parts / f"{fmt.slug}-{f:06d}.jpg"))) for f in self.contact]
         sheet = contact_sheet(self.film, self.timeline, cells)
@@ -152,9 +148,19 @@ class Finisher:
         preview = self.out / ("film" if self._outputs()[0] == "preview" else "preview")
         preview = preview.with_name(f"{preview.name}{suffix}.mp4")
         width = 560 if fmt.aspect >= 1 else 320
-        for kind in ("gif", "webp"):
-            encode.loop(preview, self.out / f"preview{suffix}.{kind}", ranges, width)
-        return [*files, *(f"{n}{suffix}.{e}" for n, e in (("poster", "jpg"), ("contact", "jpg"), ("preview", "gif"), ("preview", "webp")))]
+        with ThreadPoolExecutor() as pool:  # ffmpeg does the work
+            list(
+                pool.map(
+                    lambda e: encode.loop(preview, self.out / f"preview{suffix}.{e}", ranges, width), ("gif", "webp")
+                )
+            )
+        return [
+            *files,
+            *(
+                f"{n}{suffix}.{e}"
+                for n, e in (("poster", "jpg"), ("contact", "jpg"), ("preview", "gif"), ("preview", "webp"))
+            ),
+        ]
 
 
 # --- the finish step of a render run ----------------------------------------------------------------------------------

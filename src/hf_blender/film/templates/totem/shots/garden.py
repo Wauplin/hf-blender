@@ -23,9 +23,11 @@ def build(ctx):
             copy.location.x += x
             copy.location.y += y
             pile.append(copy)
-        kit.reveal.grow(pile, start=ctx.start - 14 + i * 0.9, length=20, stagger=3)
+        kit.reveal.grow(pile, start=ctx.start - 14 + i * 0.9, length=14, stagger=7)
 
     rig = kit.camera.Rig(target=(0, 0, 1.4), lens=42, frames=(ctx.start, ctx.end))
-    rig.orbit(radius=9, radius_to=15 if not ctx.portrait else 19, start=22, end=-6, height=1.2, height_to=7.0, ease="smooth")
+    rig.orbit(
+        radius=9, radius_to=15 if not ctx.portrait else 19, start=22, end=-6, height=1.2, height_to=7.0, ease="smooth"
+    )
     rig.focus((0, 0, 1.6), fstop=4)
     rig.bake()

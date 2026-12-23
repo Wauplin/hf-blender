@@ -1,7 +1,7 @@
 """Easing curves and keyframes that work with the layered actions of Blender 5.
 
-    easing.animate(cube, "location", {101: (0, 0, 0), 131: (0, 0, 2)}, ease="out_back")
-    easing.animate(material.node_tree.nodes["Emission"].inputs["Strength"], "default_value", {101: 0, 121: 8})
+easing.animate(cube, "location", {101: (0, 0, 0), 131: (0, 0, 2)}, ease="out_back")
+easing.animate(material.node_tree.nodes["Emission"].inputs["Strength"], "default_value", {101: 0, 121: 8})
 """
 
 import math
@@ -55,7 +55,12 @@ def out_elastic(x):
 
 
 def out_bounce(x):
-    for limit, shift, base in ((1 / 2.75, 0, 0), (2 / 2.75, 1.5, 0.75), (2.5 / 2.75, 2.25, 0.9375), (2, 2.625, 0.984375)):
+    for limit, shift, base in (
+        (1 / 2.75, 0, 0),
+        (2 / 2.75, 1.5, 0.75),
+        (2.5 / 2.75, 2.25, 0.9375),
+        (2, 2.625, 0.984375),
+    ):
         if x < limit:
             return 7.5625 * (x - shift / 2.75) ** 2 + base
 

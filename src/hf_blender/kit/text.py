@@ -1,7 +1,7 @@
 """3D text. For flat titles and captions prefer the overlays of film.toml: they need no render.
 
-    title = text.add("HELLO", size=1.2, depth=0.15, font="/path/font.ttf")
-    letters = text.letters("HELLO", size=1.2)     # one object per letter, ready for `reveal`
+title = text.add("HELLO", size=1.2, depth=0.15, font="/path/font.ttf")
+letters = text.letters("HELLO", size=1.2)     # one object per letter, ready for `reveal`
 """
 
 import math
@@ -9,7 +9,9 @@ import math
 import bpy
 
 
-def add(body, size=1.0, depth=0.12, bevel=0.012, font=None, align="CENTER", standing=True, location=(0, 0, 0), spacing=1.0):
+def add(
+    body, size=1.0, depth=0.12, bevel=0.012, font=None, align="CENTER", standing=True, location=(0, 0, 0), spacing=1.0
+):
     """A text object facing -Y (standing) or up. The baseline is at `location`."""
     curve = bpy.data.curves.new(body[:24] or "Text", "FONT")
     curve.body, curve.size = body, size

@@ -6,7 +6,7 @@ Motion follows one rule: things arrive fast and settle slowly (ease out), and le
 from __future__ import annotations
 
 import math
-from typing import Callable
+from collections.abc import Callable
 
 import cv2
 import numpy as np
@@ -19,8 +19,8 @@ from .typeset import Block, Face, Line, Sprite, bgr, draw, fill, fit
 
 LEAVE = 0.35  # seconds of the exit
 
-# Position of an anchor in the picture: (x, y in 0..1, radius, visible). None when it was not exported.
-AnchorLookup = Callable[[str], "tuple[float, float, float, bool] | None"]
+# (name, at the start of the text?) -> position in the picture: (x, y in 0..1, radius, visible). None when not exported.
+AnchorLookup = Callable[..., "tuple[float, float, float, bool] | None"]
 
 
 class Overlay:
@@ -49,7 +49,7 @@ class Overlay:
 
     def paint(self, picture: np.ndarray, t: float, leave: float, anchors: AnchorLookup) -> None: ...
 
-    def draw(self, picture: np.ndarray, t: float, anchors: AnchorLookup = lambda name: None) -> None:
+    def draw(self, picture: np.ndarray, t: float, anchors: AnchorLookup = lambda name, first=False: None) -> None:
         """Draws the overlay at `t` seconds after its start. `leave` goes from 0 to 1 during the exit."""
         leave = ramp(t, self.seconds - min(LEAVE, self.seconds / 3), min(LEAVE, self.seconds / 3))
         if self.shade is not None:
@@ -73,7 +73,13 @@ class Overlay:
     def headline(self, max_width: float) -> Face:
         text = self.text
         return fit(
-            text.text, self.font(text.font), text.size * self.unit, text.weight, self.film.root, max_width, self.max_lines
+            text.text,
+            self.font(text.font),
+            text.size * self.unit,
+            text.weight,
+            self.film.root,
+            max_width,
+            self.max_lines,
         )
 
     @property
@@ -113,7 +119,9 @@ class Overlay:
         small = np.zeros(((bottom - top) // step + 1, (right - left) // step + 1), np.float32)
         for s in self.sprites:
             x, y = int(s.x - left) // step, int(s.y - top) // step
-            shrunk = cv2.resize(s.mask, (max(s.mask.shape[1] // step, 1), max(s.mask.shape[0] // step, 1)), interpolation=cv2.INTER_AREA)
+            shrunk = cv2.resize(
+                s.mask, (max(s.mask.shape[1] // step, 1), max(s.mask.shape[0] // step, 1)), interpolation=cv2.INTER_AREA
+            )
             region = small[y : y + shrunk.shape[0], x : x + shrunk.shape[1]]
             np.maximum(region, shrunk[: region.shape[0], : region.shape[1]], out=region)
         small = np.clip(cv2.GaussianBlur(small, (0, 0), spread / step) * 2.2, 0, 1)
@@ -152,7 +160,9 @@ class Title(Overlay):
         size, color = self.text.size, self.color(self.text.color)
         shrink = face.size / (size * self.unit)
         small = max(size * 0.32 * shrink, 34)
-        self.kicker = Line(self.options["kicker"].upper(), self.face("mono", max(small * 0.68, 25), 550), self.color("accent"))
+        self.kicker = Line(
+            self.options["kicker"].upper(), self.face("mono", max(small * 0.68, 25), 550), self.color("accent")
+        )
         self.kicker.face = Face(self.kicker.face.path, self.kicker.face.size, self.kicker.face.weight, 0.12)
         self.main = Line(self.text.text, face, color, gap=face.size * 0.42 if self.kicker.text else 0)
         self.main.leading = 1.02
@@ -173,7 +183,9 @@ class Subtitle(Overlay):
     def layout(self):
         width = min(self.right - self.left, self.widest, self.text.size * self.unit * 24)
         weight = self.text.weight or 480
-        face = fit(self.text.text, self.font(self.text.font), self.text.size * self.unit, weight, self.film.root, width, 3)
+        face = fit(
+            self.text.text, self.font(self.text.font), self.text.size * self.unit, weight, self.film.root, width, 3
+        )
         block = Block([Line(self.text.text, face, self.color(self.text.color), 1.35)], width, self.align)
         block.measure()
         self.sprites = block.place(*self.place(block))
@@ -297,7 +309,11 @@ class Counter(Overlay):
             self.number = Face.named(self.font(self.text.font), smaller, self.text.weight, self.film.root, tabular=True)
         label = self.face("text", max(self.text.size * 0.17, 28), 480)
         line = Line(self.text.text, label, self.color(self.text.color), 1.3, self.number.size * 0.2)
-        block = Block([Line(widest.replace(" ", "\u00a0"), self.number, self.text.color and self.color(self.text.color)), line], limit, self.align)
+        block = Block(
+            [Line(widest.replace(" ", "\u00a0"), self.number, self.text.color and self.color(self.text.color)), line],
+            limit,
+            self.align,
+        )
         block.measure()
         x, y = self.place(block)
         self.sprites = block.place(x, y)
@@ -332,35 +348,40 @@ class Callout(Overlay):
         detail = self.face("text", size * 0.76, 460)
         color = self.color(self.text.color)
         self.block = Block(
-            [part for part in (Line(self.text.text, face, color, 1.2), Line(self.options["detail"], detail, color, 1.35, face.size * 0.5)) if part.text],
+            [
+                part
+                for part in (
+                    Line(self.text.text, face, color, 1.2),
+                    Line(self.options["detail"], detail, color, 1.35, face.size * 0.5),
+                )
+                if part.text
+            ],
             min(self.fmt.width * 0.36, self.widest, size * self.unit * 13),
         )
         self.block.measure()
         self.words = self.block.place(0, 0)
         self.sprites = self.words
         self.halo = self._shade() if self.text.shade else None
-        self.side = None
+        self.side = {"left": -1, "right": 1}.get(self.options["side"])
 
     def paint(self, picture, t, leave, anchors):
         if self.options["anchor"]:
             found = anchors(self.options["anchor"])
             if found is None or not found[3]:
                 return
-            x, y = found[0] * self.fmt.width, found[1] * self.fmt.height
+            first = anchors(self.options["anchor"], first=True) or found
         else:
-            x, y = self.options["point"][0] * self.fmt.width, self.options["point"][1] * self.fmt.height
+            found = first = self.options["point"]
+        x, y = found[0] * self.fmt.width, found[1] * self.fmt.height
         unit, visible = self.unit, 1 - smooth(leave)
         accent, ink = bgr(self.color("accent")), bgr(self.color(self.text.color))
         reach = 92 * unit * self.options["reach"]
         span = self.block.width + 16 * unit
-        if self.options["side"] != "auto":
-            side = 1 if self.options["side"] == "right" else -1
-        else:  # outwards, away from the subject; decided once, a label must not jump sides
-            self.side = self.side or (1 if x >= self.fmt.width / 2 else -1)
-            side = self.side
-        if not self.left <= x + side * (reach + span) <= self.right:
-            side = -side if self.left <= x - side * (reach + span) <= self.right else side
-        up = -1 if y - reach - self.block.height > self.top else 1
+        if self.side is None:
+            # Decided once, from where the point is when the text starts: a label must not jump sides.
+            self.side = self._best_side(first[0] * self.fmt.width, reach + span)
+        side = self.side
+        up = -1 if first[1] * self.fmt.height - reach - self.block.height > self.top else 1
         elbow = (x + side * reach * 0.8, y + up * reach * 0.8)
         end = (elbow[0] + side * span, elbow[1])
 
@@ -378,10 +399,18 @@ class Callout(Overlay):
         shown = ramp(t, 0.4, 0.55)
         if self.halo is not None and shown > 0:
             mask, hx, hy, color = self.halo
-            typeset.blend(picture, mask, color, int(hx + text_x), int(hy + text_y), self.text.shade * smooth(shown) * visible)
+            typeset.blend(
+                picture, mask, color, int(hx + text_x), int(hy + text_y), self.text.shade * smooth(shown) * visible
+            )
         for sprite in self.words:
             lift = (1 - out_cubic(shown)) * 12 * unit * (1 if up < 0 else -1)
             draw(picture, sprite, alpha=smooth(shown) * visible, dx=text_x, dy=text_y + lift)
+
+    def _best_side(self, x: float, length: float) -> int:
+        """Outwards, away from the subject, when there is room for the label."""
+        outwards = 1 if x >= self.fmt.width / 2 else -1
+        fits = {side: self.left <= x + side * length <= self.right for side in (-1, 1)}
+        return outwards if fits[outwards] or not fits[-outwards] else -outwards
 
 
 class EndCard(Overlay):
@@ -471,7 +500,12 @@ def _path(picture, points, drawn, thick, color, alpha, skip=0.0):
         ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
         nx, ny = -uy * thick / 2, ux * thick / 2
         start, stop = (a[0] + ux * begin, a[1] + uy * begin), (a[0] + ux * part, a[1] + uy * part)
-        quad = [(start[0] + nx, start[1] + ny), (stop[0] + nx, stop[1] + ny), (stop[0] - nx, stop[1] - ny), (start[0] - nx, start[1] - ny)]
+        quad = [
+            (start[0] + nx, start[1] + ny),
+            (stop[0] + nx, stop[1] + ny),
+            (stop[0] - nx, stop[1] - ny),
+            (start[0] - nx, start[1] - ny),
+        ]
         xs, ys = [q[0] for q in quad], [q[1] for q in quad]
         box = (min(xs), min(ys), max(xs), max(ys))
         _shape(picture, box, color, alpha, lambda m, ox, oy: cv2.fillPoly(

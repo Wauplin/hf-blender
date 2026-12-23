@@ -107,7 +107,9 @@ class Sprite:
     order: int = 0  # reading order, for staggered animations
 
 
-def word_sprite(text: str, face: Face, x: float, baseline: float, color: tuple[int, int, int], order: int = 0) -> Sprite:
+def word_sprite(
+    text: str, face: Face, x: float, baseline: float, color: tuple[int, int, int], order: int = 0
+) -> Sprite:
     pad = max(face.size // 5, 3)
     xs, width = face.positions(text)
     top, bottom = int(face.size * 1.05) + pad, int(face.size * 0.36) + pad

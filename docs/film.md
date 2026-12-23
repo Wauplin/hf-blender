@@ -1,0 +1,145 @@
+# Films
+
+A film is a folder: `film.toml` says what happens when, one Python file per shot builds the 3D scene. Transitions, text,
+grade and sound are added after the render, so changing them never renders a shot again.
+
+```bash
+hf blender film init my-film        # a small film that works as it is
+hf blender film check my-film       # free: validates, prints the timeline
+hf blender film preview my-film     # animatic + contact sheet, about a cent
+hf blender film estimate my-film    # price and duration of every fleet
+hf blender film render my-film      # only renders what changed
+```
+
+Work in that order, and look at `out/preview/contact.jpg` before paying for the render. Times and framing are right in the
+animatic; light and materials are close (EEVEE instead of Cycles).
+
+## film.toml
+
+```toml
+[film]
+title = "Balance"
+fps = 30
+resolution = "1080p"            # short side: 360p 480p 540p 720p 1080p 1440p 4k
+formats = ["16:9", "9:16"]      # the first is the main one
+quality = "social"              # draft, social, standard, high
+outputs = ["youtube"]           # youtube, social, web; a small preview, poster, contact sheet, GIF and WebP always come along
+fade_in = 0.4                   # seconds, also fade_out, fade_color
+thumbnail = 6.9                 # moment of the poster
+seed = 0
+
+[palette]                       # or: palette = "midnight"   (above [film])
+base = "clay"                   # paper midnight forest clay neon mono
+accent = "#D4532F"              # roles: bg ink muted accent accent2, plus names of your own
+
+[fonts]                         # display, text, mono: a family below, or a .ttf of the film folder
+display = "Bricolage Grotesque" # Inter, Space Grotesk, Bricolage Grotesque, Instrument Serif (Italic), Anton, JetBrains Mono
+
+[grade]
+contrast = 1.05                 # exposure (stops), saturation, temperature (-1..1), vignette, grain, bloom (0..1)
+
+[audio]
+file = "audio/mix.wav"
+beats = "audio/beats.json"      # {"beats": [seconds, ...]}, or: bpm = 120
+
+[[shot]]
+id = "stack"                    # shots/stack.py; or script = "shots/other.py"; or blend = "assets/x.blend", camera = "Cam", blend_start = 1
+duration = "8b"
+transition = "whip"             # to the next shot
+focus = [0.5, 0.5]              # what a crop to another aspect ratio keeps
+params = { speed = 2 }          # ctx.params
+grade = { exposure = 0.3 }      # exposure, contrast, saturation, temperature of this shot
+quality = "high"
+
+[[text]]
+style = "title"
+text = "Everything finds its balance"
+shot = "stack"                  # `at` counts from the start of the shot (without it: of the film)
+at = 1.0
+```
+
+**Times** are seconds (`2.5`), beats (`"8b"`) or frames (`"12f"`). A whole number of beats always ends on a beat, and rounding
+never adds up along the film.
+
+**Mistakes** are all reported at once with their place and a hint (`did you mean "crossfade"?`).
+
+## Transitions
+
+| name | default | extra frames | options |
+|---|---|---|---|
+| `cut` | | no | |
+| `crossfade` | 0.6 s | yes | |
+| `dip` | 0.7 s | no | `color` |
+| `whip` | 0.5 s | no | `direction` left right up down |
+| `zoom` | 0.6 s | no | `strength` |
+| `push`, `slide` | 0.7, 0.8 s | yes | `direction` |
+| `wipe` | 0.8 s | yes | `shape` circle linear diamond clock blinds luma, `angle`, `softness`, `center`, `color` (rim) |
+| `leak` | 0.9 s | yes | `color` |
+| `flash`, `glitch` | 0.4 s | no | `color`, `strength` |
+| `match` | 0.5 s | yes | `anchor`: an object that both shots export; the pictures are lined up on it |
+
+Write `transition = "whip"` or `transition = { type = "whip", duration = 0.4, direction = "up" }`. A transition is centred on
+the cut and does not shorten the film. "Extra frames": both shots are visible at once, so each renders *handle* frames
+outside of its visible part. A longer transition later adds only those frames.
+
+Use one or two kinds in a film, and plain cuts for the rest. `examples/transitions` shows them all.
+
+## Text
+
+`title` (`kicker`, `detail`), `subtitle`, `lower_third` (`detail`), `caption` (`words = [["Hello", 0.0], ["there", 0.4]]`,
+`max_words`, `highlight`), `counter` (`from`, `to`, `decimals`, `prefix`, `suffix`, `count` seconds), `callout` (`anchor` or
+`point = [x, y]`, `detail`, `side`, `reach`), `end_card` (`detail`). `examples/text-styles` shows them all.
+
+Common keys: `position` (`top-left` ... `center` ... `bottom-right`), `offset`, `size` (thousandths of the short side), `width`
+(widest line, 0..1), `font`, `weight`, `color`, `align`, `shade` (soft halo that keeps words readable), `only = ["9:16"]`.
+Lines are balanced, long titles shrink to fit, and text stays inside the safe area; in vertical films this
+leaves the zones where social apps draw their buttons.
+
+A **callout that follows the scene**: in the shot `ctx.anchor("ring", ring_object)`, in film.toml `anchor = "ring"`. The position is
+written into each rendered PNG, so it is exact and needs no extra step.
+
+## Shots
+
+```python
+def build(ctx):
+    kit = ctx.kit
+    kit.stage.cyclorama(ctx.palette["bg"])
+    kit.light.studio(target=(0, 0, 1))
+    ball = kit.stage.sphere((0, 0, 1), radius=0.8)
+    kit.material.assign(ball, kit.material.ceramic(ctx.palette["accent"]))
+    kit.reveal.grow(ball, start=ctx.frame(0.2), length=20)
+    rig = kit.camera.Rig(target=(0, 0, 1), lens=50, frames=(ctx.start, ctx.end))
+    rig.orbit(radius=rig.distance_for(3, 3), start=-20, end=10, height=1)
+    rig.bake()
+```
+
+`ctx`: `scene fps frames duration start end width height aspect portrait palette params rng seed quality kit root`,
+`frame(seconds)`, `beats` and `beat(n)` (scene frames), `color(name)` (linear RGB), `font(role)`, `asset(name)`,
+`anchor(name, point or object, radius)`.
+
+- The first visible frame is always 101. Let motion run on before `ctx.start` and after `ctx.end`: transitions show those frames.
+- Use `ctx.rng`, never unseeded randomness: each worker builds the scene for itself.
+- A file of `shots/` may import its neighbours (`import totem`). A shot is rendered again when its file, those files, its assets,
+  its duration, or the parts of film.toml it mentions (`palette`, `font`, `beats`) change.
+
+## Several aspect ratios
+
+Text is laid out again for each format, never cropped. Pictures are cut out of another format's frames when no pixel has to be
+invented: 1:1 and 4:5 come free with 16:9 at the same resolution, and 9:16 at 1080p comes free with 16:9 in **4k**. Otherwise the
+format is rendered: use `ctx.portrait` and `rig.distance_for(width, height)` to frame both. `render_formats = ["1:1"]` forces a render.
+`film check` prints what is cut and what is rendered.
+
+## Use only one part
+
+- **The kit without films**: `kit/` is plain `bpy`. Copy one file next to any Blender script; each module works alone.
+- **Post without Blender**: put pictures in `<frames>/<shot>/16x9/0101.png` (0101 is the first visible frame), then:
+  ```python
+  from hf_blender.film.post.compose import Folder
+  from hf_blender.film.post.finisher import Finisher
+
+  if __name__ == "__main__":
+      print(Finisher("my-film", Folder("frames"), "out").close())
+  ```
+  It needs numpy, opencv-python-headless, pillow and ffmpeg (all in the runtime image). Shots still need a script or a .blend to exist.
+- **Your own scenes**: `blend = "assets/x.blend"` shots mix freely with scripts.
+- **One picture**: `Compositor(film, film.formats[0], Folder("frames")).picture(42)` is film frame 42, finished, as an array.

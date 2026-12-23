@@ -31,7 +31,9 @@ def disc(count, radius=5.0, jitter=0.35, seed=0):
     points = []
     for i in range(count):
         r, a = radius * math.sqrt((i + 0.5) / count), i * golden
-        points.append((r * math.cos(a) + rng.gauss(0, jitter * step), r * math.sin(a) + rng.gauss(0, jitter * step), 0.0))
+        points.append(
+            (r * math.cos(a) + rng.gauss(0, jitter * step), r * math.sin(a) + rng.gauss(0, jitter * step), 0.0)
+        )
     return points
 
 
@@ -41,7 +43,9 @@ def shell(count, radius=2.0, center=(0, 0, 0)):
     for i in range(count):
         z = 1 - 2 * (i + 0.5) / count
         r = math.sqrt(1 - z * z)
-        points.append(tuple(c + radius * v for c, v in zip(center, (r * math.cos(i * golden), r * math.sin(i * golden), z))))
+        points.append(
+            tuple(c + radius * v for c, v in zip(center, (r * math.cos(i * golden), r * math.sin(i * golden), z)))
+        )
     return points
 
 

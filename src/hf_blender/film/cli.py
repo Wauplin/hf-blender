@@ -45,7 +45,9 @@ def add_film_commands(commands, add_goal_arguments) -> None:
     sub.add_argument("--out", help="local folder (default: <film>/out/preview)")
     sub.add_argument("--project", help="folder in your bucket (default: name of the film folder)")
 
-    sub = command("estimate", cmd_estimate, "Measure a few frames of each shot, then print time and cost of every fleet")
+    sub = command(
+        "estimate", cmd_estimate, "Measure a few frames of each shot, then print time and cost of every fleet"
+    )
     add_goal_arguments(sub)
     sub.add_argument("--project")
     sub.add_argument("--quick", action="store_true", help="rough rule of thumb, no job")
@@ -56,7 +58,9 @@ def add_film_commands(commands, add_goal_arguments) -> None:
     sub.add_argument("--flavor", help="GPU, or a mixed fleet like l4x1:6,t4-small:4 (default: from the estimate)")
     sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the estimate)")
     sub.add_argument("--max-usd", type=float, help="refuse to start above this price, stop the run when it is reached")
-    sub.add_argument("--force", action="store_true", help="with --max-usd: accept a film that changed since its estimate")
+    sub.add_argument(
+        "--force", action="store_true", help="with --max-usd: accept a film that changed since its estimate"
+    )
     sub.add_argument("--quality", choices=("draft", "social", "standard", "high"), help="instead of film.toml's")
     sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
     sub.add_argument("--timeout", default="1h", help="hard limit of each job (default 1h)")
@@ -101,8 +105,10 @@ def cmd_check(args) -> None:
         "title": film.title,
         "seconds": round(timeline.seconds, 3),
         "fps": fps,
-        "formats": {f.name: [f.width, f.height, f"cut from {s}" if s != f.name else "rendered"] for f, s in (
-            (f, film.sources[f.name]) for f in film.formats)},  # fmt: skip
+        "formats": {
+            f.name: [f.width, f.height, f"cut from {s}" if s != f.name else "rendered"]
+            for f, s in ((f, film.sources[f.name]) for f in film.formats)
+        },  # fmt: skip
         "frames_to_render": sum(len(shot.only) for shot in renders),
         "shots": rows,
         "texts": [
@@ -171,7 +177,9 @@ def cmd_render(args) -> None:
         job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=args.max_usd, on_progress=_say
     )
     if args.detach:
-        _emit(args, {"project": run.project, **run.meta}, f"{run.url}\nFollow: hf blender status {run.project} {run.id}")
+        _emit(
+            args, {"project": run.project, **run.meta}, f"{run.url}\nFollow: hf blender status {run.project} {run.id}"
+        )
         return
     _finish(args, run, Path(args.out or film.root / "out"))
 

@@ -1,13 +1,13 @@
 """Backgrounds and simple solids.
 
-    stage.cyclorama("#EDE6DA")            # endless studio backdrop
-    stage.box((0, 0, 0.5), (1, 1, 1), bevel=0.05)
+stage.cyclorama("#EDE6DA")            # endless studio backdrop
+stage.box((0, 0, 0.5), (1, 1, 1), bevel=0.05)
 """
 
 import math
 
-import bpy
 import bmesh
+import bpy
 
 
 def cyclorama(color="#EDE6DA", width=60.0, front=30.0, back=9.0, height=30.0, radius=6.0, roughness=0.9):
