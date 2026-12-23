@@ -9,7 +9,8 @@ def build(ctx):
     scene = ctx.scene
     scene.render.engine = "BLENDER_EEVEE"
     world = bpy.data.worlds.new("World")
-    world.color = (0.005, 0.005, 0.02)
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.002, 0.002, 0.008, 1)
     scene.world = world
     floor = bpy.data.materials.new("Floor")
     shader = floor.node_tree.nodes["Principled BSDF"]

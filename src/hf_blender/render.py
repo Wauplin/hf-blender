@@ -271,14 +271,14 @@ class Run:
         lead = [job for job in self.jobs() if (job.labels or {}).get("role") in ("coordinator", "solo")]
         return not lead or jobs_api.is_active(lead[0])
 
-    def wait(self, on_progress: Callable[[str], None] = lambda message: None, poll: float = 2.0) -> "Run":
+    def wait(self, on_progress: Callable[[str], None] = lambda message: None, poll: float = 1.0) -> "Run":
         """Block until the run ends, clean up its jobs, record the actual cost. Raises RenderError if it failed."""
         stage, shown, polls = "", 0.0, 0
         while True:
             state, polls = self.state(), polls + 1
             if state and state["status"] in ENDED:
                 break
-            if polls % 5 == 0 and not self._coordinator_active():
+            if polls % 10 == 0 and not self._coordinator_active():
                 state = self.state()  # it may have ended normally in between
                 break
             now, before = time.monotonic(), stage
@@ -287,11 +287,15 @@ class Run:
                 on_progress(progress_line(state, self.meta))
                 shown = now
             time.sleep(poll)
-        self._clean_up()
+        if not self._is_solo(state):  # a job alone ends by itself, a second after its report: do not wait for it
+            self._clean_up()
         self.finalize(state)
         if not state or state["status"] != "done":
             self._raise(state or {})
         return self
+
+    def _is_solo(self, state: dict | None) -> bool:
+        return bool(state and "ended" in state["times"]) and len(self.meta.get("jobs", [])) == 1
 
     def _clean_up(self, patience: float = 20) -> None:
         """Workers leave by themselves within seconds; cancel the ones that are queued or stuck."""
@@ -307,7 +311,7 @@ class Run:
             return self.meta["actual"]
         state = state or self.state() or {}
         ours = self.jobs()
-        if not ours or any(jobs_api.is_active(job) for job in ours):
+        if not ours or not self._is_solo(state) and any(jobs_api.is_active(job) for job in ours):
             return None
         times = state.get("times", {})
         finished = times.get("finished")
@@ -319,7 +323,7 @@ class Run:
             "status": "stopped" if status == "running" else status,
             "error": state.get("error"),
             "time_s": round(finished - launched, 1) if finished else None,
-            "cost_usd": round(sum(jobs_api.cost(job, self.prices) for job in ours), 4),
+            "cost_usd": round(sum(jobs_api.cost(job, self.prices, times.get("ended")) for job in ours), 4),
             "gpu_minutes": round(sum(map(jobs_api.seconds, gpu)) / 60, 2),
             "frames_rendered": frames.get("done", 0) - frames.get("reused", 0),
             "frames_reused": frames.get("reused", 0),
@@ -329,7 +333,8 @@ class Run:
         }
         self.meta["actual"]["quote"] = quote_actual(self.meta, state)
         self.save()
-        update_project_page(self.store, self.project)
+        if self.meta["kind"] != "still":  # stills are meant to be quick; the next render lists them
+            update_project_page(self.store, self.project)
         return self.meta["actual"]
 
     def _raise(self, state: dict) -> None:

@@ -115,13 +115,13 @@ def seconds(job: JobInfo) -> float:
     return ((job.finished_at or datetime.now(timezone.utc)) - job.started_at).total_seconds()
 
 
-def cost(job: JobInfo, prices: dict[str, float]) -> float:
+def cost(job: JobInfo, prices: dict[str, float], ended: float | None = None) -> float:
     """Dollars, from start and end times and the billing rule: equal to the Hub's own figures (`billed`, which come a
-    minute later) for 74 of the 75 jobs we compared."""
+    minute later) for 74 of the 75 jobs we compared. `ended`: when a job that still looks active stopped working."""
     if not job.started_at:
         return 0.0
     start = job.started_at.timestamp()
-    end = job.finished_at.timestamp() - STATUS_LAG_SECONDS if job.finished_at else time.time()
+    end = job.finished_at.timestamp() - STATUS_LAG_SECONDS if job.finished_at else ended or time.time()
     return billed_minutes(start, max(end, start + 1)) * prices.get(str(job.flavor), 0.0)
 
 

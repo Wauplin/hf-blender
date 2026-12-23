@@ -5,6 +5,7 @@ import json
 import re
 import sys
 from collections import defaultdict
+from importlib.resources import files
 from pathlib import Path
 
 from . import __version__, hardware
@@ -17,44 +18,6 @@ from .projects import list_runs, update_project_page
 from .render import RenderError, Run, inspect_shots, progress_line, render
 from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames
 from .store import Store
-
-STARTER = '''"""A scene for hf-blender: build(ctx) creates everything, Blender runs it on every worker."""
-
-import math
-
-import bpy
-
-
-def build(ctx):
-    scene = ctx.scene
-
-    world = bpy.data.worlds.new("World")
-    world.color = (0.02, 0.025, 0.04)
-    scene.world = world
-
-    material = bpy.data.materials.new("Paint")
-    shader = material.node_tree.nodes["Principled BSDF"]
-    shader.inputs["Base Color"].default_value = (0.9, 0.25, 0.05, 1)
-    shader.inputs["Roughness"].default_value = 0.25
-
-    bpy.ops.mesh.primitive_plane_add(size=60)
-    bpy.ops.mesh.primitive_torus_add(location=(0, 0, 1.3), major_segments=96, minor_segments=32)
-    ring = bpy.context.object
-    bpy.ops.object.shade_smooth()
-    ring.data.materials.append(material)
-    ring.rotation_euler = (0, 0, 0)
-    ring.keyframe_insert("rotation_euler", frame=ctx.frame_start)
-    ring.rotation_euler = (math.pi, 0, math.pi)
-    ring.keyframe_insert("rotation_euler", frame=ctx.frame_end)
-
-    bpy.ops.object.light_add(type="AREA", location=(4, -4, 6))
-    light = bpy.context.object
-    light.data.energy, light.data.size = 900, 4
-    light.rotation_euler = (0.75, 0, 0.785)
-
-    bpy.ops.object.camera_add(location=(0, -7, 2.6), rotation=(1.38, 0, 0))
-    scene.camera = bpy.context.object
-'''
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -175,7 +138,7 @@ def cmd_init(args) -> None:
         scene = Path(args.dir or project) / "scene.py"
         if not scene.exists():
             scene.parent.mkdir(parents=True, exist_ok=True)
-            scene.write_text(STARTER)
+            scene.write_text(files("hf_blender").joinpath("data/starter_scene.py").read_text())
         update_project_page(store, project, args.description or "")
         text += f"\nProject {project}: {store.url(project)}\nStarter scene: {scene}\nLook at it:  hf blender still {scene} --project {project}"
     emit(args, {"bucket": store.bucket, "project": project, "scene": str(scene) if scene else None}, text)

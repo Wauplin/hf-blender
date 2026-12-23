@@ -21,10 +21,18 @@ Demos: https://huggingface.co/buckets/Wauplin/hf-blender-media/tree/audio (four 
 from hf_blender.audio import make_soundtrack
 
 make_soundtrack(
-    mood="upbeat", bpm=120, duration=20,
-    sections=[{"name": "intro", "beats": 8}, {"name": "build", "beats": 8}, {"name": "climax", "beats": 16}, {"name": "logo", "beats": 8}],
+    mood="upbeat",
+    bpm=120,
+    duration=20,
+    sections=[
+        {"name": "intro", "beats": 8},
+        {"name": "build", "beats": 8},
+        {"name": "climax", "beats": 16},
+        {"name": "logo", "beats": 8},
+    ],
     events=[{"type": "whoosh", "beat": 20}, {"type": "click", "t": 5.25, "gain_db": -3}],
-    seed=1, out="audio/soundtrack.wav",
+    seed=1,
+    out="audio/soundtrack.wav",
 )
 ```
 

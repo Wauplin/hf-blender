@@ -21,6 +21,7 @@ from .hardware import Flavor, data
 
 WORKER_COUNTS = (1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 50, 64, 80, 99)
 DRAWS = 150
+UNMEASURED_HANDICAP = 1.2
 SUPPLY_SPREAD = 0.35  # relative uncertainty (1 sigma) of the number of GPUs that we get
 Z90 = 1.2816  # 90th percentile of the normal law
 DEFAULT_TIME_VALUE = 0.10  # dollars that one minute of waiting is worth, for the balanced choice
@@ -299,7 +300,13 @@ def choose(
             return choice, goal, f"NOT REACHED: no option meets the {goal} at p90. This is the fastest one."
         choice = min(options, key=lambda o: o.cost_p90)
         return choice, goal, f"NOT REACHED: no option meets the {goal} at p90. This is the least expensive one."
-    choice = min(options, key=lambda o: o.cost_p50 + time_value * o.time_p50 / 60)
+
+    def burden(option: Option) -> float:
+        """Dollars, waiting included. A GPU on which this scene was not measured must look clearly better to win."""
+        doubt = 1.0 if option.measured else UNMEASURED_HANDICAP
+        return doubt * (option.cost_p50 + time_value * option.time_p50 / 60)
+
+    choice = min(options, key=burden)
     more = [
         o for o in options if [f for f, _ in o.fleet] == [f for f, _ in choice.fleet] and o.workers > choice.workers
     ]
