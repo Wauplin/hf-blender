@@ -1,0 +1,142 @@
+# Paper Plane: one flight through seven worlds. Every cut falls on a bar; the plane never moves by a pixel across one.
+
+[film]
+title = "Paper Plane"
+fps = 24
+resolution = "1080p"
+formats = ["16:9"]
+quality = "social"
+outputs = ["youtube"]
+thumbnail = 31.8
+seed = 7
+
+[palette]
+base = "midnight"
+coral = "#D8432B"
+navy = "#1D3F8F"
+paper = "#F0EADC"
+
+[fonts]
+display = "Instrument Serif"
+
+[grade]
+contrast = 1.06
+saturation = 1.04
+vignette = 0.22
+grain = 0.10
+bloom = 0.16
+
+[audio]                         # composed by tools/sound.py
+file = "audio/flight.ogg"
+bpm = 90
+
+[[shot]]
+id = "desk"
+duration = "12b"
+params = { world = "desk" }
+
+[[shot]]
+id = "city"
+duration = "8b"
+transition = { type = "wipe", shape = "circle", duration = "10f", center = [0.5, 0.45], softness = 0.12, color = "#FFE9C4" }
+params = { world = "city" }
+
+[[shot]]
+id = "canyon"
+duration = "8b"
+transition = { type = "whip", duration = "10f", direction = "left" }
+grade = { contrast = 1.10, saturation = 1.05 }
+params = { world = "canyon" }
+
+[[shot]]
+id = "clockwork"
+duration = "8b"
+grade = { contrast = 1.10, temperature = -0.08 }
+params = { world = "clockwork" }
+
+[[shot]]
+id = "reef"
+duration = "8b"
+transition = { type = "flash", duration = "12f", color = "#E8FFFB" }
+params = { world = "reef" }
+
+[[shot]]
+id = "aurora"
+duration = "8b"
+transition = { type = "crossfade", duration = "20f" }
+params = { world = "aurora" }
+
+[[shot]]
+id = "home"
+duration = "8b"
+params = { world = "home" }
+
+[[text]]
+style = "subtitle"
+text = "One sheet of paper."
+shot = "desk"
+at = "1b"
+duration = "5b"
+position = "top-left"
+font = "display"
+size = 46
+
+[[text]]
+style = "subtitle"
+text = "No engine."
+shot = "city"
+at = "1b"
+duration = "5b"
+position = "top-left"
+font = "display"
+size = 46
+
+[[text]]
+style = "subtitle"
+text = "No map."
+shot = "canyon"
+at = "1b"
+duration = "5b"
+position = "top-left"
+font = "display"
+size = 46
+
+[[text]]
+style = "subtitle"
+text = "No hurry."
+shot = "clockwork"
+at = "1b"
+duration = "5b"
+position = "top-left"
+font = "display"
+size = 46
+
+[[text]]
+style = "subtitle"
+text = "Hold your breath."
+shot = "reef"
+at = "1b"
+duration = "5b"
+position = "top-left"
+font = "display"
+size = 46
+
+[[text]]
+style = "subtitle"
+text = "Look up."
+shot = "aurora"
+at = "1b"
+duration = "5b"
+position = "top-left"
+font = "display"
+size = 46
+
+[[text]]
+style = "title"
+text = "Paper Plane"
+detail = "Seven worlds, one flight"
+shot = "home"
+at = "3b"
+duration = "4b"
+position = "left"
+size = 96
