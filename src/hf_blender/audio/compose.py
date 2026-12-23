@@ -82,10 +82,10 @@ MOODS: dict[str, Mood] = {
         4,
         0.52,
         (
-            ("chords", "pad", 0.0, -13, 0.35, 0, 1),
+            ("chords", "pad", 0.0, -15, 0.35, 0, 1),
             ("arp", "pluck", 0.2, -13, 0.2, 0.35, 0.4),
             ("bass_eighths", "synth_bass", 0.5, -8, 0, 0, 1),
-            ("stabs", "supersaw", 0.7, -13, 0.25, 0.15, 0.8),
+            ("stabs", "supersaw", 0.7, -15.5, 0.25, 0.15, 0.8),
             ("melody", "lead", 0.85, -14, 0.25, 0.35, 0.4),
             ("bass_long", "sub_bass", 0.3, -12, 0, 0, 0.6),
         ),
@@ -125,7 +125,7 @@ MOODS: dict[str, Mood] = {
             0.65: {"taiko": "9.....5...7.....", "tom": "............5.35"},
             0.85: {"taiko": "9..5..7.9..5..7.", "tom": "..3.5...3.3.5.57", "snare": "3.3.3.333.3.3.33"},
         },
-        drum_gain=-1,
+        drum_gain=1.5,
         room=3.2,
         tail=3.0,
         fill="tom",
@@ -155,12 +155,12 @@ MOODS: dict[str, Mood] = {
                 "rim": "..........3.....",
             },
         },
-        drum_gain=-3,
+        drum_gain=-1.5,
         pump=0.3,
         room=1.3,
         tail=2.6,
         fill="dusty_snare",
-        dust=1.0,
+        dust=0.4,
         tone=(-10, -5, -6.5, -8, -11, -19, -24, -27, -36),
         accents=((), (), 0),
     ),
@@ -896,7 +896,7 @@ class _Composer:
         amount = self.mood.dust
         position = t * SR + 5 + amount * (3.2 * np.sin(2 * np.pi * 0.55 * t) + 1.0 * np.sin(2 * np.pi * 5.1 * t))
         x = np.stack([np.interp(position, np.arange(self.n), x[:, c]) for c in range(2)], axis=1)
-        x = dsp.lowpass(x, 8500, 2)
+        x = dsp.lowpass(x, 9500, 2)
         crackle = np.zeros((self.n, 2))
         for start in rng.integers(0, self.n, int(9 * self.n / SR)):
             crackle[start : start + 40, rng.integers(2)] += (np.exp(-np.arange(40) / 9) * rng.exponential(0.018))[

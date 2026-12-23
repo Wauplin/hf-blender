@@ -61,23 +61,21 @@ def warm(m, s, v, rng):
 
 
 def strings(m, s, v, rng):
+    """A section of eight players: own tuning, own vibrato, and the resonances of a wooden body."""
     n = n_samples(s + 0.35)
     t = np.arange(n) / SR
-    vibrato = 1 + 0.0028 * np.minimum(t / 0.6, 1) * np.sin(2 * np.pi * 5.4 * t + rng.uniform(0, 6.28))
-    f = midi_hz(m) * vibrato
     x = np.zeros((n, 2))
-    for _i, position in enumerate((-0.7, -0.35, 0, 0.35, 0.7)):
-        x += pan(saw(f * 2 ** (rng.uniform(-9, 9) / 1200), n, rng.random()), position)
-    x = x / 2.2 + highpass(rng.standard_normal((n, 2)), 3000) * 0.012  # bow noise
+    for position in np.linspace(-0.8, 0.8, 8):
+        depth = rng.uniform(0.0015, 0.0038) * np.minimum(t / rng.uniform(0.4, 0.8), 1)
+        vibrato = 1 + depth * np.sin(2 * np.pi * rng.uniform(4.8, 6.1) * t + rng.uniform(0, 6.28))
+        x += pan(saw(midi_hz(m) * vibrato * 2 ** (rng.uniform(-10, 10) / 1200), n, rng.random()), position)
+    x = x / 2.8 + highpass(rng.standard_normal((n, 2)), 3000) * 0.012  # bow noise
+    body = sum(bandpass(x, f * 0.85, f * 1.18, 1) * g for f, g in ((285, 0.5), (470, 0.45), (1150, 0.5), (2600, 0.6)))
+    x = 0.6 * x + body
     short = s < 0.45
-    cutoff = _filter_env(
-        n, 700, 2200 + 2600 * v, 0.03 if short else 0.3, 0.12 if short else 1.5, 0.15 if short else 0.6
-    )
-    return (
-        sweep_lowpass(x, cutoff, 0.7, 256)
-        * adsr(n, 0.018 if short else 0.16, 0.3, 0.55 if short else 0.9, 0.3)[:, None]
-        * v
-    )
+    peak, attack, decay, sustain = (2200 + 2600 * v, 0.03, 0.12, 0.15) if short else (1900 + 2300 * v, 0.3, 1.5, 0.6)
+    x = sweep_lowpass(x, _filter_env(n, 700, peak, attack, decay, sustain), 0.7, 256)
+    return x * adsr(n, 0.018 if short else 0.16, 0.3, 0.55 if short else 0.9, 0.3)[:, None] * v
 
 
 def brass(m, s, v, rng):
