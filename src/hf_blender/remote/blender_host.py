@@ -7,6 +7,7 @@ Errors come back as {"ok": false, "kind": "...", "error": "..."}. Kind `scene` (
 useless), `gpu` (this machine is wrong) or `render` (this frame failed).
 """
 
+import faulthandler
 import importlib
 import importlib.util
 import json
@@ -20,6 +21,7 @@ from pathlib import Path
 
 import bpy
 
+STUCK_SECONDS = 60
 ENGINES = {"cycles": "CYCLES", "eevee": "BLENDER_EEVEE"}
 
 
@@ -216,6 +218,7 @@ def select_device(scene, allow_cpu: bool) -> str:
             device.use = device.type == kind
         if names := [device.name for device in preferences.devices if device.use]:
             scene.cycles.device = "GPU"
+            scene.cycles.denoising_use_gpu = True  # same result as on the CPU, up to 10 times faster
             if kind != "OPTIX" and scene.cycles.denoiser == "OPTIX":
                 scene.cycles.denoiser = "OPENIMAGEDENOISE"
             return f"{kind} {', '.join(names)}"
@@ -270,6 +273,7 @@ def render(frame: int, path: str, scale: float = 1.0, samples: float = 1.0) -> d
 
 
 def answer(command: dict) -> dict:
+    faulthandler.dump_traceback_later(STUCK_SECONDS, repeat=True)  # shows in the log where a stuck script is
     try:
         if command["cmd"] == "load":
             started = time.monotonic()
@@ -280,9 +284,18 @@ def answer(command: dict) -> dict:
         return {"ok": False, "kind": "gpu", "error": str(error)}
     except SceneError as error:
         return {"ok": False, "kind": "scene", "error": str(error)}
-    except (Exception, SystemExit):
+    except (Exception, SystemExit) as error:
         kind = "scene" if command["cmd"] == "load" else "render"
-        return {"ok": False, "kind": kind, "error": traceback.format_exc(limit=-6).strip()}
+        return {"ok": False, "kind": kind, "error": short_traceback(error)}
+    finally:
+        faulthandler.cancel_dump_traceback_later()
+
+
+def short_traceback(error: BaseException) -> str:
+    """The traceback without our own functions: only the lines of the scene script."""
+    frames = [f for f in traceback.extract_tb(error.__traceback__) if f.filename != __file__]
+    lines = traceback.format_list(frames[-6:]) + traceback.format_exception_only(error)
+    return "".join(lines).strip()
 
 
 def main() -> None:

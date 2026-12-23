@@ -63,7 +63,7 @@ class Coordinator:
             known = self._read_json(self.project / "shots" / shot["key"] / "shot.json").get("info")
             if known:
                 self.info[name] = known
-            if shot["frames"] or known:
+            if known or (shot["frames"] and not self.options["on_request"]):  # a probe first opens the scene
                 self.set_range(name, shot["frames"] or known["frames"])
 
     # ---- frames

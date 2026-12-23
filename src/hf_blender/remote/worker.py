@@ -103,6 +103,10 @@ class Blender:
         for line in stream:
             if not re.match(r"\s*$|Fra:\d+|.*\| (Rendering|Sample|Synchronizing|Updating)", line):
                 self.log.append(line.rstrip())
+                if "Timeout (" in line:
+                    log("Blender is stuck or slow, see the traceback:")
+                if line.startswith(("Timeout (", "  File ")):
+                    print(line.rstrip(), flush=True)
 
     def ask(self, **command) -> dict:
         if not self.process or self.process.poll() is not None:

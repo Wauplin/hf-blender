@@ -75,7 +75,7 @@ class Plan:
             "choice": asdict(self.choice),
             "why": self.why,
             "notes": self.notes,
-            "options": [asdict(option) for option in self.options],
+            "options": [asdict(option) for option in self.options if option.pareto],  # the others are never better
         }
 
 

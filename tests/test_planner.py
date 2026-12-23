@@ -48,7 +48,7 @@ def test_frame_curve_interpolates():
 
 def test_sampling():
     assert sample_frames(1, 240, 3) == [1, 121, 240]
-    assert sample_frames(1, 240, 5) == [1, 61, 120, 180, 240]
+    assert sample_frames(1, 240, 5) == [1, 61, 121, 180, 240]
     assert sample_frames(5, 7, 5) == [5, 6, 7]
     assert worst_gap({1: 1.0, 50: 1.1, 100: 4.0}) == 75
     assert worst_gap({1: 1.0, 2: 4.0}) is None
