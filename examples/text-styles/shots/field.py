@@ -5,20 +5,20 @@ import math
 VIEWS = {  # start and end of the dolly, target, lens
     "low": ((-3.0, -9.0, 2.2), (1.0, -8.6, 2.6), (0, 2, 1.0), 40),
     "top": ((0.0, -5.0, 12.0), (0.0, -3.2, 13.0), (0, 0, 0), 45),
-    "side": ((-7.5, -4.5, 3.0), (-6.0, -6.0, 3.4), (1.5, 1, 0.8), 55),
+    "side": ((-7.5, -5.5, 3.6), (-6.0, -7.0, 4.0), (0.6, -0.6, 1.2), 55),
 }
 
 
 def build(ctx):
     kit = ctx.kit
-    kit.light.gradient_sky(horizon="#26345F", zenith="#070B18", strength=0.5)
-    kit.light.area("Sun", (7, 6, 6), (0, 0, 0), 2600, 3, color="#FFC08A")
-    kit.light.area("Sky", (-7, -5, 7), (0, 0, 0), 900, 6, color="#7FA0FF")
-    kit.stage.floor("#0E1730", z=-0.02)
+    kit.light.background("#2B3C74", 0.25)
+    kit.light.area("Sun", (8, 5, 5), (0, 0, 0), 900, 4, color="#FFB98A")
+    kit.light.area("Sky", (-7, -7, 8), (0, 0, 0), 900, 7, color="#8FA8FF")
+    kit.stage.cyclorama("#1B2850", width=90, front=40, back=16, height=30, radius=9)
 
     rod = kit.stage.cylinder((0, 0, 0.5), radius=0.13, depth=1.0, bevel=0.03, sides=32, name="Rod")
-    kit.material.assign(rod, kit.material.plastic("#33487F", roughness=0.4))
-    bright = kit.material.metal("#FFB454", roughness=0.25)
+    kit.material.assign(rod, kit.material.plastic("#2C3F78", roughness=0.55))
+    bright = kit.material.plastic("#FFA63D", roughness=0.3)
     size = 25
     rods = kit.scatter.copies(rod, kit.scatter.grid(size, size, step=0.42))
     frames = list(range(ctx.start - 30, ctx.end + 31, 3))
@@ -27,13 +27,17 @@ def build(ctx):
         heights = [height(x, y, (f - ctx.start) / ctx.fps) for f in frames]
         kit.easing.bake(one, "scale", frames, [(1, 1, h) for h in heights])
         kit.easing.bake(one, "location", frames, [(x, y, h / 2) for h in heights])
-        if i == size * 8 + 15:
+        if i == size * 9 + 13:
             one.data = one.data.copy()
+            heights = [h + 0.45 for h in heights]  # taller than its neighbours, so that it stays in sight
+            kit.easing.bake(one, "scale", frames, [(1, 1, h) for h in heights])
+            kit.easing.bake(one, "location", frames, [(x, y, h / 2) for h in heights])
             kit.material.assign(one, bright)
             tip = [(f, (x, y, h)) for f, h in zip(frames, heights)]
             marker(ctx, tip)
 
     start, end, target, lens = VIEWS[ctx.params["view"]]
+    lens *= 0.8 if ctx.portrait else 1.0
     rig = kit.camera.Rig(target=target, lens=lens, frames=(ctx.start, ctx.end))
     rig.dolly(start, end)
     rig.focus(fstop=2.0)

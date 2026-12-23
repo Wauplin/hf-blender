@@ -97,15 +97,15 @@ TEXT_STYLES: dict[str, TextStyle] = {
         "ink",
         {"kicker": "", "detail": ""},
     ),
-    "subtitle": TextStyle("A quieter line, for under a title.", None, "center", 42, "text", "ink"),
+    "subtitle": TextStyle("A quieter line, for under a title.", None, "center", 48, "text", "ink"),
     "lower_third": TextStyle(
-        "Name and role beside an accent bar.", 4.0, "bottom-left", 50, "display", "ink", {"detail": ""}
+        "Name and role beside an accent bar.", 4.0, "bottom-left", 58, "display", "ink", {"detail": ""}
     ),
     "caption": TextStyle(
         "Spoken words, a few at a time, the current one highlighted.",
         None,
         "bottom",
-        56,
+        66,
         "display",
         "ink",
         {"words": [], "max_words": 5, "highlight": "accent"},
@@ -123,7 +123,7 @@ TEXT_STYLES: dict[str, TextStyle] = {
         "A label tied by a thin line to a point of the 3D scene, which it follows.",
         None,
         "center",
-        40,
+        46,
         "text",
         "ink",
         {"anchor": "", "point": [], "detail": "", "side": "auto", "reach": 1.0},

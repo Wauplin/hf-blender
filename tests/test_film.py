@@ -1,0 +1,161 @@
+"""film.toml, the timeline and what gets rendered. No network, no Blender, no numpy."""
+
+import textwrap
+from pathlib import Path
+
+import pytest
+
+from hf_blender.film import catalog, formats, spec, timeline
+from hf_blender.film.shots import helpers, render_shots
+from hf_blender.film.units import BeatGrid, Time
+
+ROOT = Path(__file__).parent.parent
+FILMS = [ROOT / "src/hf_blender/film/templates/totem", ROOT / "examples/transitions", ROOT / "examples/text-styles"]
+
+
+@pytest.fixture
+def film(tmp_path):
+    """Writes a film folder and loads it. Shots named in the TOML get an empty script."""
+
+    def make(toml: str, scripts: dict[str, str] | None = None, **overrides):
+        (tmp_path / "shots").mkdir(exist_ok=True)
+        for name, source in ({"a": "", "b": "", "c": ""} | (scripts or {})).items():
+            (tmp_path / "shots" / f"{name}.py").write_text(source or "def build(ctx):\n    pass\n")
+        (tmp_path / "film.toml").write_text(textwrap.dedent(toml))
+        return spec.load(tmp_path, **overrides)
+
+    return make
+
+
+HEAD = '[film]\ntitle = "T"\nfps = 30\n'
+
+
+def shot(name, duration, extra=""):
+    value = f'"{duration}"' if isinstance(duration, str) else duration
+    return f'[[shot]]\nid = "{name}"\nduration = {value}\n{extra}\n'
+
+
+@pytest.mark.parametrize("folder", FILMS, ids=lambda p: p.name)
+def test_shipped_films_are_valid(folder):
+    film = spec.load(folder)
+    assert timeline.build(film).length > 0
+    assert render_shots(film)
+
+
+def test_all_problems_are_reported_at_once_with_hints(film):
+    with pytest.raises(spec.FilmError) as error:
+        film(
+            """
+            [film]
+            title = "T"
+            qualty = "high"
+            [[shot]]
+            id = "a"
+            duration = "long"
+            transition = "crosfade"
+            [[text]]
+            style = "titel"
+            text = "x"
+            shot = "z"
+            """
+        )
+    message = str(error.value)
+    for part in ('did you mean "quality"', "cannot read the time 'long'", 'did you mean "crossfade"', 'did you mean "title"',
+                 '"z" is unknown', '[[shot]] 1 "a"'):  # fmt: skip
+        assert part in message
+
+
+def test_missing_script_and_missing_tempo_are_explained(film):
+    with pytest.raises(spec.FilmError, match="there is no shots/ghost.py"):
+        film(HEAD + shot("ghost", 1))
+    with pytest.raises(spec.FilmError, match="need a tempo"):
+        film(HEAD + shot("a", "4b"))
+
+
+def test_transitions_are_paid_with_handles_and_keep_the_length(film):
+    line = timeline.build(film(HEAD + shot("a", 2, 'transition = "crossfade"') + shot("b", 2)))
+    first, second = line.clips
+    assert line.length == 120
+    assert (first.head, first.tail, second.head, second.tail) == (0, 9, 9, 0)
+    assert first.scene_frames == range(101, 170) and second.scene_frames == range(92, 161)
+    cut = line.cuts[0]
+    assert (cut.start, cut.end) == (51, 69)
+    assert [i for i, _ in line.sources(51)] == [0, 1] and line.sources(50) == [(0, 151)]
+    assert 0 < cut.progress(51) < cut.progress(68) < 1
+
+
+def test_transition_without_overlap_needs_no_handles(film):
+    line = timeline.build(film(HEAD + shot("a", 2, 'transition = "whip"') + shot("b", 2)))
+    assert [clip.head + clip.tail for clip in line.clips] == [0, 0]
+    assert line.sources(59) == [(0, 160)] and line.sources(60) == [(1, 101)]
+
+
+def test_overlapping_transitions_are_refused(film):
+    slow = 'transition = { type = "crossfade", duration = 2 }'
+    with pytest.raises(spec.FilmError, match="too short"):
+        timeline.build(film(HEAD + shot("a", 3, slow) + shot("b", 1, slow) + shot("c", 3)))
+
+
+def test_beats_do_not_drift(film):
+    audio = "[audio]\nbpm = 128\n"
+    line = timeline.build(film(HEAD + audio + "".join(shot(n, "7b") for n in "abc")))
+    assert [clip.end for clip in line.clips] == [round(7 * k * 60 / 128 * 30) for k in (1, 2, 3)]
+
+
+def test_whole_beats_land_on_a_beat():
+    grid = BeatGrid((0.1, 0.6, 1.1, 1.6))
+    assert grid.advance(0.0, 2) == pytest.approx(1.1)  # the first shot takes up the offset of the track
+    assert grid.advance(1.1, 10) == pytest.approx(6.1)  # the tempo goes on after the list
+    assert Time.parse("2.5s") == Time(2.5) and Time.parse("8b").unit == "b" and Time.parse("12f").unit == "f"
+
+
+def test_formats_cut_only_when_no_pixel_is_invented():
+    wide, tall, square = (formats.Format.make(n, 1080) for n in ("16:9", "9:16", "1:1"))
+    assert formats.plan_sources([wide, tall, square], set()) == {"16:9": "16:9", "9:16": "9:16", "1:1": "16:9"}
+    assert formats.plan_sources([wide, square], {"1:1"})["1:1"] == "1:1"
+    big = formats.Format.make("16:9", 2160)
+    assert tall.can_reuse(big)
+    assert (tall.width, tall.height) == (1080, 1920)
+
+
+def test_render_shots_send_only_what_a_script_uses(film):
+    scripts = {"a": "import tools\n\ndef build(ctx):\n    ctx.palette\n", "tools": "SIZE = 1\n", "b": ""}
+    loaded = film(HEAD + shot("a", 1) + shot("b", 1), scripts)
+    first, second = render_shots(loaded)
+    assert "palette" in first.params["film"] and "palette" not in second.params["film"]
+    assert [p.name for p in helpers(loaded.root / "shots/a.py")] == ["tools.py"]
+    assert "tools.py" in first.files()
+
+
+def test_a_longer_transition_adds_frames_but_keeps_the_hash(film):
+    keys, counts = set(), []
+    for seconds in (0.4, 1.0):
+        loaded = film(HEAD + shot("a", 2, f'transition = {{ type = "crossfade", duration = {seconds} }}') + shot("b", 2))
+        one = render_shots(loaded)[0]
+        keys.add(one.key(one.settings))
+        counts.append(len(one.only))
+    assert len(keys) == 1 and counts == [66, 75]
+
+
+def test_animatic_renders_one_frame_in_n(film):
+    one = render_shots(film(HEAD + shot("a", 1)), step=6)[0]
+    assert one.only == [101, 107, 113, 119, 125]
+
+
+def test_blend_shots_are_shifted_to_their_own_frames(film, tmp_path):
+    (tmp_path / "scene.blend").write_bytes(b"BLENDER")
+    one = render_shots(film(HEAD + shot("a", 1, 'blend = "scene.blend"\nblend_start = 250\ncamera = "Cam"')))[0]
+    assert one.only == list(range(250, 280)) and one.camera == "Cam" and one.context is None
+
+
+def test_default_text_duration_stops_at_the_end_of_its_shot(film):
+    text = '[[text]]\nstyle = "lower_third"\ntext = "N"\nshot = "a"\nat = 0.5\n'
+    line = timeline.build(film(HEAD + shot("a", 2) + shot("b", 5) + text))
+    assert (line.texts[0].start, line.texts[0].end) == (15, 60)
+
+
+def test_catalog_is_consistent():
+    for palette in catalog.PALETTES.values():
+        assert set(palette) == set(catalog.PALETTE_ROLES)
+    fonts = ROOT / "src/hf_blender/film/fonts"
+    assert all((fonts / family["file"]).is_file() for family in catalog.FONTS.values())

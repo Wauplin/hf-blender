@@ -1,0 +1,121 @@
+"""Compositing on small synthetic pictures. Skipped where numpy, OpenCV or Pillow are missing (they live in the job)."""
+
+import shutil
+import struct
+import zlib
+
+import pytest
+
+np = pytest.importorskip("numpy")
+cv2 = pytest.importorskip("cv2")
+pytest.importorskip("PIL")
+
+from hf_blender.film import catalog, spec, timeline  # noqa: E402
+from hf_blender.film.post import anchors, encode  # noqa: E402
+from hf_blender.film.post.compose import Compositor, Folder  # noqa: E402
+from hf_blender.film.post.finisher import Finisher  # noqa: E402
+from hf_blender.film.post.grade import Grade  # noqa: E402
+from hf_blender.film.post.text import STYLES  # noqa: E402
+from hf_blender.film.post.transitions import TRANSITIONS, Context  # noqa: E402
+from hf_blender.film.post.typeset import Face, wrap  # noqa: E402
+
+A, B = np.full((90, 160, 3), 40, np.uint8), np.full((90, 160, 3), 200, np.uint8)
+
+
+def test_catalog_and_code_name_the_same_things():
+    assert set(TRANSITIONS) == set(catalog.TRANSITIONS)
+    assert set(STYLES) == set(catalog.TEXT_STYLES)
+
+
+@pytest.mark.parametrize("name", TRANSITIONS)
+def test_transitions_start_on_a_and_end_on_b(name):
+    known = catalog.TRANSITIONS[name]
+    context = Context(dict(known.options), {"color": (255, 255, 255)}, anchors=((0.5, 0.5, 0.2), (0.5, 0.5, 0.3)))
+    before = TRANSITIONS[name](A.copy(), B.copy() if known.overlap else None, 0.0, context)
+    after = TRANSITIONS[name](A.copy() if known.overlap else None, B.copy(), 1.0, context)
+    assert before.shape == after.shape == A.shape and before.dtype == np.uint8
+    assert abs(before.astype(int) - A).max() <= 2 and abs(after.astype(int) - B).max() <= 2
+
+
+def test_neutral_grade_changes_nothing_and_exposure_keeps_black():
+    picture = np.random.default_rng(0).integers(0, 255, (90, 160, 3), np.uint8)
+    assert (Grade(dict(catalog.GRADE), 160, 90).apply(picture, 0) == picture).all()
+    ramp = np.repeat(np.arange(0, 256, 2, np.uint8), 3).reshape(1, -1, 3)
+    out = Grade({"exposure": 1.0}, ramp.shape[1], 1).apply(ramp, 0)[0, :, 1].astype(int)
+    assert out[0] == 0 and (np.diff(out) >= 0).all() and out[64] > ramp[0, 64, 1]
+
+
+def test_wrapping_is_balanced():
+    face = Face.named("Inter", 40)
+    lines = wrap("Everything in this film finds its balance", face, face.width("Everything in this film finds"))
+    widths = [face.width(" ".join(line)) for line in lines]
+    assert len(lines) == 2 and min(widths) > 0.6 * max(widths)
+
+
+def test_anchors_travel_in_the_png(tmp_path):
+    points = {"ring": (0.25, 0.5, 0.1, True), "tip": (1.2, 0.1, 0.0, False)}
+    cv2.imwrite(str(tmp_path / "a.png"), A)
+    data = (tmp_path / "a.png").read_bytes()
+    text = b"tEXt" + b"Note\0" + anchors.dumps(points).encode()
+    chunk = struct.pack(">I", len(text) - 4) + text + struct.pack(">I", zlib.crc32(text))
+    (tmp_path / "b.png").write_bytes(data[:33] + chunk + data[33:])  # after the header
+    assert anchors.read(tmp_path / "b.png") == points
+    assert anchors.read(tmp_path / "a.png") == {}
+
+
+@pytest.fixture
+def small_film(tmp_path):
+    root = tmp_path / "film"
+    (root / "shots").mkdir(parents=True)
+    texts = "".join(
+        f'[[text]]\nstyle = "{style}"\ntext = "Some words"\n' + ("point = [0.4, 0.5]\n" if style == "callout" else "")
+        for style in STYLES
+    )
+    (root / "film.toml").write_text(
+        '[film]\ntitle = "T"\nfps = 10\nresolution = "360p"\nformats = ["16:9", "1:1"]\n'
+        '[[shot]]\nid = "a"\nduration = 1.5\ntransition = "crossfade"\n[[shot]]\nid = "b"\nduration = 1.5\n' + texts
+    )
+    for name in "ab":
+        (root / "shots" / f"{name}.py").write_text("def build(ctx): pass\n")
+    film = spec.load(root)
+    for i, clip in enumerate(timeline.build(film).clips):
+        folder = tmp_path / "frames" / clip.shot.id / "16x9"
+        folder.mkdir(parents=True)
+        for frame in clip.scene_frames:
+            cv2.imwrite(str(folder / f"{frame:04d}.png"), np.full((360, 640, 3), 60 + 90 * i, np.uint8))
+    return root, tmp_path / "frames"
+
+
+def test_a_frame_does_not_depend_on_the_order_of_work(small_film):
+    root, frames = small_film
+    film = spec.load(root)
+    one, two = (Compositor(film, film.formats[0], Folder(frames)) for _ in range(2))
+    forward = [one.picture(n) for n in range(10, 16)]
+    backward = [two.picture(n) for n in reversed(range(10, 16))][::-1]
+    assert all((x == y).all() for x, y in zip(forward, backward))
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_finisher_streams_and_delivers_every_format(small_film, tmp_path):
+    root, frames = small_film
+    late = frames / "b" / "16x9" / "0115.png"
+    kept = late.read_bytes()
+    late.unlink()
+    finisher = Finisher(root, Folder(frames), tmp_path / "out", workers=2)
+    assert finisher.poll() == 2 and finisher.missing() == [str(late)]  # the last chunk of both formats
+    late.write_bytes(kept)
+    assert finisher.poll() == 0
+    report = finisher.close()
+    assert report["frames"] == 30 and "film-1x1.mp4" in report["files"]
+    assert all((tmp_path / "out" / name).stat().st_size for name in report["files"])
+    video = cv2.VideoCapture(str(tmp_path / "out" / "film-1x1.mp4"))
+    count = 0
+    while video.read()[0]:
+        count += 1
+    assert count == 30 and int(video.get(cv2.CAP_PROP_FRAME_WIDTH)) == 360
+
+
+def test_highlights_fit_the_limit():
+    assert encode.highlights([], 4.0) == [(0.0, 4.0)]
+    ranges = encode.highlights([5, 10, 15], 20.0)
+    assert len(ranges) == 4 and sum(b - a for a, b in ranges) == pytest.approx(6.0)

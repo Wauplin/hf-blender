@@ -329,7 +329,7 @@ class Callout(Overlay):
     def layout(self):
         size = self.text.size
         face = self.face(self.text.font, size, self.text.weight or 620)
-        detail = self.face("text", size * 0.74, 420)
+        detail = self.face("text", size * 0.76, 460)
         color = self.color(self.text.color)
         self.block = Block(
             [part for part in (Line(self.text.text, face, color, 1.2), Line(self.options["detail"], detail, color, 1.35, face.size * 0.5)) if part.text],
@@ -374,7 +374,7 @@ class Callout(Overlay):
         _path(picture, [(x, y), elbow, end], drawn, max(1.8 * unit, 1.2), ink, visible, skip=11 * unit)
 
         text_x = elbow[0] + 10 * unit if side > 0 else end[0] + 6 * unit
-        text_y = elbow[1] - self.block.height - 15 * unit if up < 0 else elbow[1] + 18 * unit
+        text_y = elbow[1] - self.block.height - 24 * unit if up < 0 else elbow[1] + 18 * unit
         shown = ramp(t, 0.4, 0.55)
         if self.halo is not None and shown > 0:
             mask, hx, hy, color = self.halo

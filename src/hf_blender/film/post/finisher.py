@@ -63,8 +63,10 @@ class Finisher:
         self.workers = workers or os.cpu_count() or 2
         self.parts = self.out / ".parts"
         self.parts.mkdir(parents=True, exist_ok=True)
-        size = max(int(self.film.fps * CHUNK_SECONDS), 1)
         length = self.timeline.length
+        # A short film is cut finer, so that every core has something to do.
+        seconds = CHUNK_SECONDS if self.timeline.seconds > CHUNK_SECONDS * self.workers else CHUNK_SECONDS / 2
+        size = max(int(self.film.fps * seconds), 1)
         ranges = [range(a, min(a + size, length)) for a in range(0, length, size)]
         self.waiting = [Chunk(f.name, i, r) for i, r in enumerate(ranges) for f in self.film.formats]
         self.compositors = {f.name: Compositor(self.film, f, source) for f in self.film.formats}

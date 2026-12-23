@@ -455,7 +455,7 @@ def _text(table: _Table, shots: list[str], palette: dict, fonts: dict, formats: 
         color=_color(table, "color", style.color, palette),
         align=table.choice("align", ("auto", "left", "center", "right"), "auto"),
         width=table.number("width", 0.0, 0, 1) or None,
-        shade=table.number("shade", 0.88 if name == "end_card" else 0.35, 0, 1),
+        shade=table.number("shade", 0.88 if name == "end_card" else 0.5, 0, 1),
         only=tuple(only),
         options=options,
     )
