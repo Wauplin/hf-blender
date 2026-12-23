@@ -90,19 +90,20 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
     }
 
 
-def run_script(shot: dict, folder: Path) -> None:
-    """Execute the scene file, then its `build(ctx)` if it has one."""
+def run_script(shot: dict, folder: Path, function: str = "build", out: Path | None = None) -> None:
+    """Execute the scene file, then its `build(ctx)` if it has one. `hf blender bake` calls `bake(ctx)` instead."""
     path = folder / shot["source"]
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
     spec = importlib.util.spec_from_file_location("scene_" + re.sub(r"\W", "_", shot["key"]), path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    if build := getattr(module, "build", None):
+    if build := getattr(module, function, None):
         context = Context(shot, folder)
+        context.out = out  # where bake(ctx) writes, None in build(ctx)
         if shot["context"]:
-            name, _, function = shot["context"].partition(":")
-            context = getattr(importlib.import_module(name), function)(context)
+            name, _, maker = shot["context"].partition(":")
+            context = getattr(importlib.import_module(name), maker)(context)
         build(context)
 
 
@@ -313,4 +314,5 @@ def main() -> None:
             print(json.dumps(answer(json.loads(line))), file=answers, flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

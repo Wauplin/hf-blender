@@ -2,6 +2,7 @@
 
     <project>/PROJECT.md
     <project>/shots/<shot>-<hash8>/   src/  frames/0001.png  shot.json  probe.json
+    <project>/bakes/<name>-<hash8>/   src/  out/  bake.json  log.txt
     <project>/runs/<run>/             run.json  job.json  state.json  code/  source/  out/  logs/
 
 `run.json` is written by the launcher (settings, plan, job ids, actual cost), `job.json` is what the jobs execute,
@@ -31,6 +32,10 @@ def new_run_id(slug: str, now: datetime | None = None) -> str:
 
 def shot_dir(project: str, key: str) -> str:
     return f"{project}/shots/{key}"
+
+
+def bake_dir(project: str, key: str) -> str:
+    return f"{project}/bakes/{key}"
 
 
 def run_dir(project: str, run: str) -> str:

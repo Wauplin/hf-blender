@@ -67,7 +67,8 @@ def inspect_shots(job: RenderJob, store: Store) -> list[ShotFiles]:
         remote = shot.remote(job.settings_of(shot))
         folder = shot_dir(job.project, remote["key"])
         stored = store.files(f"{folder}/")
-        description = store.read_json(f"{folder}/shot.json") if f"{folder}/shot.json" in stored else None
+        # read, whatever the listing says: right after an estimate it can miss the files that were just written
+        description = store.read_json(f"{folder}/shot.json")
         return ShotFiles(
             remote=remote,
             folder=folder,
@@ -75,7 +76,7 @@ def inspect_shots(job: RenderJob, store: Store) -> list[ShotFiles]:
             stored=stored,
             frames=store.frames(job.project, remote["key"], stored),
             info=(description or {}).get("info"),
-            probe=store.read_json(f"{folder}/probe.json") if f"{folder}/probe.json" in stored else None,
+            probe=store.read_json(f"{folder}/probe.json"),
         )
 
     with ThreadPoolExecutor(8) as pool:

@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import __version__, hardware
 from . import jobs as jobs_api
+from .bake import bake
 from .estimate import DEFAULT_FLAVORS, Goal, check_cap, choose_fleet, default_flavor, estimate
 from .film.cli import add_film_commands
 from .layout import slugify
@@ -238,6 +239,33 @@ def cmd_estimate(args) -> None:
         print(f"This probe cost ${data['probe_cost_usd']:.3f}; its frames are kept for the render.")
 
 
+def cmd_bake(args) -> None:
+    [scene] = args.scenes if len(args.scenes) == 1 else [None]
+    if not scene:
+        raise UserError("Give one file: a .py with bake(ctx), or a .blend with physics.")
+    shot = make_job(args).shots[0]
+    settings = make_job(args).settings
+    result = bake(
+        shot,
+        args.project or shot.name,
+        out=args.out,
+        settings=settings,
+        flavor=args.flavor,
+        timeout=args.timeout,
+        force=args.force,
+        on_progress=say,
+    )
+    for line in result.log:
+        say(f"| {line}")
+    text = "\n".join(f"{path}  ({size / 1e6:.1f} MB)" for path, size in result.files.items())
+    text += "\nReused, nothing to pay." if result.reused else f"\n{duration(result.time_s)}, ${result.cost_usd:.4f}"
+    if shot.is_python:
+        text += f"\nNext: hf blender still SCENE.py --assets {result.out}"
+    else:
+        text += f"\nNext: hf blender still {next(iter(result.files))}"
+    emit(args, result.to_dict(), text)
+
+
 def option_table(options: list[Option], choice: Option, rows: int = 12) -> str:
     """The Pareto front (thinned out), with the choice."""
     front = sorted((o for o in options if o.pareto or o is choice), key=lambda o: o.time_p50)
@@ -261,6 +289,8 @@ def cmd_render(args) -> None:
     finish = Finish()
     if args.finish == "none":
         finish = Finish("hf_blender.remote.finish:none")
+    elif args.finish == "loop":
+        finish = Finish("hf_blender.remote.loop:loop")
     elif args.finish != "video":
         finish = Finish(args.finish)
     if args.workers and not args.flavor:
@@ -312,6 +342,8 @@ def summary(run: Run) -> str:
             if check["ok"]
             else f"Delivery check: LOOK AT IT: {'; '.join(check['problems'])}"
         )
+    if seam := result.get("seam"):
+        lines.append(f"Loop: the step from the last frame to the first is {seam['ratio']} x its neighbours")
     if planned := run.meta.get("estimate"):
         lines.append(
             f"Estimate was {duration(planned['time_p50'])} (p90 {duration(planned['time_p90'])}), "
@@ -456,6 +488,23 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--flavor", help=f"GPU (default: first available of {', '.join(DEFAULT_FLAVORS)})")
     sub.add_argument("--out", help="local folder (default: hf-blender-out)")
 
+    sub = command("bake", cmd_bake, "Run a simulation once on a CPU job, and keep the result for all workers")
+    sub.add_argument("scenes", nargs="*", metavar="FILE", help=".py with bake(ctx), or a .blend with physics")
+    sub.add_argument("--project", help="folder in your bucket (default: name of the file)")
+    sub.add_argument("--frames", help="range, like 1-240, available as ctx.frame_start and ctx.frame_end")
+    sub.add_argument("--fps", type=int)
+    sub.add_argument("--assets", nargs="+", default=[], help="files or folders that the file needs")
+    sub.add_argument("--params", default="{}", help="JSON object, available as ctx.params")
+    sub.add_argument("--flavor", default="cpu-upgrade", help="CPU job to use (default: cpu-upgrade)")
+    sub.add_argument("--timeout", default="1h", help="hard limit of the job")
+    sub.add_argument("--force", action="store_true", help="bake again, even if nothing changed")
+    sub.add_argument("--out", help="local folder of the result (default: bakes/<name> next to the file)")
+    sub.add_argument("--json", action="store_true", help="machine-readable output")
+    sub.set_defaults(
+        size=None, engine=None, samples=None, noise_threshold=None, denoiser=None, format=None, color_depth=None
+    )
+    sub.set_defaults(camera=None, scene=None)
+
     sub = command("estimate", cmd_estimate, "Measure a few frames, then print time and cost of every fleet")
     add_scene_arguments(sub)
     add_goal_arguments(sub)
@@ -475,7 +524,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
     sub.add_argument("--out", help="download the results into this folder")
     sub.add_argument("--name", help="readable part of the run id")
-    sub.add_argument("--finish", default="video", help="video, none, or your own module:function")
+    sub.add_argument(
+        "--finish", default="video", help="video, loop (checks the seam, adds a WebP), none, or module:function"
+    )
     sub.add_argument("--timeout", help="hard limit of each job (default: 3 times the estimate, at least 20m; else 1h)")
     sub.add_argument("--queue-timeout", default="5m", help="give up on a GPU after that time in the queue")
     sub.add_argument("--max-attempts", type=int, default=3, help="per frame")
