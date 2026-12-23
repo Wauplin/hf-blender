@@ -1,0 +1,1374 @@
+[
+ {
+  "tag": "baked",
+  "flavor": "t4-small",
+  "job": "6b2c4f7eb24e6835cb6264fa",
+  "stage": "COMPLETED",
+  "submit_call": 1798066046.1449554,
+  "submit_done": 1798066046.4479656,
+  "seen": {
+   "SCHEDULING": 1798066046.5848012,
+   "RUNNING": 1798066232.4878016,
+   "COMPLETED": 1798066450.9231524
+  },
+  "created": 1798066046.293,
+  "started": 1798066231.962,
+  "finished": 1798066448.156,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066231.4110003,
+    "t_shell": 1798066231.373912,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "b2262a81",
+    "node_uptime_s": 15673.71
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 9.874,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/t4-small-eevee-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.781,
+    "gpu": [
+     "VULKAN",
+     "Tesla T4",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.481,
+    "frames_s": [
+     3.727,
+     1.842,
+     1.824
+    ],
+    "gpu_util_max": 97.0,
+    "gpu_mem_max_mb": 1510.0,
+    "gpu_power_max_w": 73.5
+   },
+   {
+    "step": "eevee_raytracing",
+    "rc": 0,
+    "wall_s": 9.491,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": true,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/t4-small-eeveert-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.711,
+    "gpu": [
+     "VULKAN",
+     "Tesla T4",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.442,
+    "frames_s": [
+     3.014,
+     2.385,
+     2.344
+    ],
+    "gpu_util_max": 96.0,
+    "gpu_mem_max_mb": 1512.0,
+    "gpu_power_max_w": 71.61
+   },
+   {
+    "step": "optix",
+    "rc": 0,
+    "wall_s": 63.061,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/t4-small-optix-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.61,
+    "devices": [
+     "Tesla T4"
+    ],
+    "scene_build_s": 0.337,
+    "frames_s": [
+     31.662,
+     29.88
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 1622.0,
+    "gpu_power_max_w": 75.84
+   },
+   {
+    "step": "eevee_opengl",
+    "rc": 0,
+    "wall_s": 30.162,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.655,
+    "gpu": [
+     "OPENGL",
+     "Tesla T4/PCIe/SSE2",
+     "4.6.0 NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.462,
+    "frames_s": [
+     26.862,
+     1.941
+    ],
+    "gpu_util_max": 97.0,
+    "gpu_mem_max_mb": 1400.0,
+    "gpu_power_max_w": 72.43
+   },
+   {
+    "step": "cuda",
+    "rc": 0,
+    "wall_s": 101.345,
+    "cfg": {
+     "engine": "cycles",
+     "device": "CUDA",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.65,
+    "devices": [
+     "Tesla T4"
+    ],
+    "scene_build_s": 0.365,
+    "frames_s": [
+     50.2,
+     49.62
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 1655.0,
+    "gpu_power_max_w": 81.14
+   },
+   {
+    "step": "end",
+    "t": 1798066445.3838613
+   }
+  ]
+ },
+ {
+  "tag": "baked",
+  "flavor": "l4x1",
+  "job": "6b2c4f7e1ba84414f28d35c1",
+  "stage": "COMPLETED",
+  "submit_call": 1798066046.1452508,
+  "submit_done": 1798066046.449241,
+  "seen": {
+   "SCHEDULING": 1798066046.58766,
+   "RUNNING": 1798066052.871489,
+   "COMPLETED": 1798066150.3814783
+  },
+  "created": 1798066046.273,
+  "started": 1798066050.867,
+  "finished": 1798066149.181,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066050.441492,
+    "t_shell": 1798066050.407111,
+    "gpu": "NVIDIA L4, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l4x1",
+    "boot": "bf47034e",
+    "node_uptime_s": 52455.36
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 6.134,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/l4x1-eevee-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.564,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA L4",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.477,
+    "frames_s": [
+     2.234,
+     0.851,
+     0.821
+    ],
+    "gpu_util_max": 91.0,
+    "gpu_mem_max_mb": 1566.0,
+    "gpu_power_max_w": 63.73
+   },
+   {
+    "step": "eevee_raytracing",
+    "rc": 0,
+    "wall_s": 5.194,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": true,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/l4x1-eeveert-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.658,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA L4",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.476,
+    "frames_s": [
+     1.472,
+     1.059,
+     1.114
+    ],
+    "gpu_util_max": 91.0,
+    "gpu_mem_max_mb": 1568.0,
+    "gpu_power_max_w": 62.92
+   },
+   {
+    "step": "optix",
+    "rc": 0,
+    "wall_s": 24.808,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/l4x1-optix-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.49,
+    "devices": [
+     "NVIDIA L4"
+    ],
+    "scene_build_s": 0.305,
+    "frames_s": [
+     12.442,
+     11.117
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 2195.0,
+    "gpu_power_max_w": 73.34
+   },
+   {
+    "step": "eevee_opengl",
+    "rc": 0,
+    "wall_s": 17.765,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.511,
+    "gpu": [
+     "OPENGL",
+     "NVIDIA L4/PCIe/SSE2",
+     "4.6.0 NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.417,
+    "frames_s": [
+     15.733,
+     0.878
+    ],
+    "gpu_util_max": 98.0,
+    "gpu_mem_max_mb": 1619.0,
+    "gpu_power_max_w": 58.16
+   },
+   {
+    "step": "cuda",
+    "rc": 0,
+    "wall_s": 40.938,
+    "cfg": {
+     "engine": "cycles",
+     "device": "CUDA",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.491,
+    "devices": [
+     "NVIDIA L4"
+    ],
+    "scene_build_s": 0.3,
+    "frames_s": [
+     20.083,
+     19.733
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 2228.0,
+    "gpu_power_max_w": 76.34
+   },
+   {
+    "step": "end",
+    "t": 1798066145.3218222
+   }
+  ]
+ },
+ {
+  "tag": "baked",
+  "flavor": "a10g-small",
+  "job": "6b2c4f7eb24e6835cb6264f8",
+  "stage": "COMPLETED",
+  "submit_call": 1798066046.1454408,
+  "submit_done": 1798066046.4370937,
+  "seen": {
+   "SCHEDULING": 1798066046.6230109,
+   "RUNNING": 1798066052.9068134,
+   "COMPLETED": 1798066156.6583674
+  },
+  "created": 1798066046.283,
+  "started": 1798066051.064,
+  "finished": 1798066154.254,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066050.6024008,
+    "t_shell": 1798066050.5629954,
+    "gpu": "NVIDIA A10G, 620.73.04",
+    "cpus": 3,
+    "cpu": "AMD EPYC 7R32",
+    "flavor": "a10g-small",
+    "boot": "61f40b40",
+    "node_uptime_s": 127.52
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 6.791,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/a10g-small-eevee-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.811,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA A10G",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.427,
+    "frames_s": [
+     2.728,
+     0.811,
+     0.789
+    ],
+    "gpu_util_max": 90.0,
+    "gpu_mem_max_mb": 1581.0,
+    "gpu_power_max_w": 174.0
+   },
+   {
+    "step": "eevee_raytracing",
+    "rc": 0,
+    "wall_s": 4.831,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": true,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/a10g-small-eeveert-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.686,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA A10G",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.424,
+    "frames_s": [
+     1.573,
+     0.96,
+     0.983
+    ],
+    "gpu_util_max": 91.0,
+    "gpu_mem_max_mb": 1583.0,
+    "gpu_power_max_w": 198.29
+   },
+   {
+    "step": "optix",
+    "rc": 0,
+    "wall_s": 25.933,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/a10g-small-optix-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.566,
+    "devices": [
+     "NVIDIA A10G"
+    ],
+    "scene_build_s": 0.301,
+    "frames_s": [
+     13.109,
+     11.397
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 2677.0,
+    "gpu_power_max_w": 222.54
+   },
+   {
+    "step": "eevee_opengl",
+    "rc": 0,
+    "wall_s": 24.959,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.591,
+    "gpu": [
+     "OPENGL",
+     "NVIDIA A10G/PCIe/SSE2",
+     "4.6.0 NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.392,
+    "frames_s": [
+     22.869,
+     0.843
+    ],
+    "gpu_util_max": 93.0,
+    "gpu_mem_max_mb": 1427.0,
+    "gpu_power_max_w": 156.55
+   },
+   {
+    "step": "cuda",
+    "rc": 0,
+    "wall_s": 37.491,
+    "cfg": {
+     "engine": "cycles",
+     "device": "CUDA",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.581,
+    "devices": [
+     "NVIDIA A10G"
+    ],
+    "scene_build_s": 0.299,
+    "frames_s": [
+     18.475,
+     17.796
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 2614.0,
+    "gpu_power_max_w": 225.48
+   },
+   {
+    "step": "end",
+    "t": 1798066150.6354105
+   }
+  ]
+ },
+ {
+  "tag": "baked",
+  "flavor": "l40sx1",
+  "job": "6b2c4f7e1ba84414f28d35c2",
+  "stage": "COMPLETED",
+  "submit_call": 1798066046.1456518,
+  "submit_done": 1798066046.4450777,
+  "seen": {
+   "SCHEDULING": 1798066046.5811143,
+   "RUNNING": 1798066125.2446175,
+   "COMPLETED": 1798066181.748618
+  },
+  "created": 1798066046.28,
+  "started": 1798066122.024,
+  "finished": 1798066179.203,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066121.6087413,
+    "t_shell": 1798066121.5674055,
+    "gpu": "NVIDIA L40S, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l40sx1",
+    "boot": "f0dbdf1a",
+    "node_uptime_s": 81.58
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 5.737,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/l40sx1-eevee-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 2.047,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA L40S",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.471,
+    "frames_s": [
+     1.943,
+     0.557,
+     0.538
+    ],
+    "gpu_util_max": 10.0,
+    "gpu_mem_max_mb": 1636.0,
+    "gpu_power_max_w": 175.67
+   },
+   {
+    "step": "eevee_raytracing",
+    "rc": 0,
+    "wall_s": 3.723,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": true,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/l40sx1-eeveert-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.665,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA L40S",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.459,
+    "frames_s": [
+     1.139,
+     0.658,
+     0.632
+    ],
+    "gpu_util_max": 43.0,
+    "gpu_mem_max_mb": 1638.0,
+    "gpu_power_max_w": 208.4
+   },
+   {
+    "step": "optix",
+    "rc": 0,
+    "wall_s": 11.729,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/l40sx1-optix-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.502,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "scene_build_s": 0.58,
+    "frames_s": [
+     5.821,
+     4.262
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 3935.0,
+    "gpu_power_max_w": 319.4
+   },
+   {
+    "step": "eevee_opengl",
+    "rc": 0,
+    "wall_s": 17.412,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.487,
+    "gpu": [
+     "OPENGL",
+     "NVIDIA L40S/PCIe/SSE2",
+     "4.6.0 NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.426,
+    "frames_s": [
+     15.755,
+     0.52
+    ],
+    "gpu_util_max": 89.0,
+    "gpu_mem_max_mb": 1650.0,
+    "gpu_power_max_w": 171.4
+   },
+   {
+    "step": "cuda",
+    "rc": 0,
+    "wall_s": 15.518,
+    "cfg": {
+     "engine": "cycles",
+     "device": "CUDA",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.506,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "scene_build_s": 0.295,
+    "frames_s": [
+     7.48,
+     6.894
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 3919.0,
+    "gpu_power_max_w": 318.35
+   },
+   {
+    "step": "end",
+    "t": 1798066175.7538052
+   }
+  ]
+ },
+ {
+  "tag": "baked",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2c4f7eb24e6835cb6264f6",
+  "stage": "COMPLETED",
+  "submit_call": 1798066046.14601,
+  "submit_done": 1798066046.4357557,
+  "seen": {
+   "SCHEDULING": 1798066046.5767465,
+   "RUNNING": 1798066052.8779783,
+   "COMPLETED": 1798066106.3136332
+  },
+  "created": 1798066046.275,
+  "started": 1798066052.348,
+  "finished": 1798066103.526,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066051.2981126,
+    "t_shell": 1798066051.2676659,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "4b322401",
+    "node_uptime_s": 1427688.47
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 5.123,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/rtx-pro-6000-eevee-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.528,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.539,
+    "frames_s": [
+     1.924,
+     0.44,
+     0.422
+    ],
+    "gpu_util_max": 60.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 174.63
+   },
+   {
+    "step": "eevee_raytracing",
+    "rc": 0,
+    "wall_s": 3.306,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": true,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/rtx-pro-6000-eeveert-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.646,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.5,
+    "frames_s": [
+     0.94,
+     0.506,
+     0.497
+    ],
+    "gpu_util_max": 82.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 215.63
+   },
+   {
+    "step": "optix",
+    "rc": 0,
+    "wall_s": 9.307,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/rtx-pro-6000-optix-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.501,
+    "devices": [
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "scene_build_s": 0.312,
+    "frames_s": [
+     4.829,
+     3.342
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 4869.0,
+    "gpu_power_max_w": 359.01
+   },
+   {
+    "step": "eevee_opengl",
+    "rc": 0,
+    "wall_s": 16.59,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.493,
+    "gpu": [
+     "OPENGL",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition/PCIe/SSE2",
+     "4.6.0 NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.43,
+    "frames_s": [
+     14.9,
+     0.465
+    ],
+    "gpu_util_max": 69.0,
+    "gpu_mem_max_mb": 1659.0,
+    "gpu_power_max_w": 171.99
+   },
+   {
+    "step": "cuda",
+    "rc": 0,
+    "wall_s": 14.374,
+    "cfg": {
+     "engine": "cycles",
+     "device": "CUDA",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.498,
+    "devices": [
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "scene_build_s": 0.311,
+    "frames_s": [
+     7.004,
+     6.296
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 4853.0,
+    "gpu_power_max_w": 311.49
+   },
+   {
+    "step": "end",
+    "t": 1798066100.0325742
+   }
+  ]
+ },
+ {
+  "tag": "baked",
+  "flavor": "a100-large",
+  "job": "6b2c4f7eb24e6835cb6264f9",
+  "stage": "COMPLETED",
+  "submit_call": 1798066046.1464243,
+  "submit_done": 1798066046.446627,
+  "seen": {
+   "SCHEDULING": 1798066046.5839896,
+   "RUNNING": 1798066056.0292175,
+   "COMPLETED": 1798066159.818105
+  },
+  "created": 1798066046.29,
+  "started": 1798066053.803,
+  "finished": 1798066159.237,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066052.9783492,
+    "t_shell": 1798066052.9432135,
+    "gpu": "NVIDIA A100-SXM4-80GB, 595.112.13",
+    "cpus": 12,
+    "cpu": "Intel(R) Xeon(R) Platinum 8275CL CPU @ 3.00GHz",
+    "flavor": "a100-large",
+    "boot": "7bd2072b",
+    "node_uptime_s": 147113.9
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 9.001,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/a100-large-eevee-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 2.1,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA A100-SXM4-80GB",
+     "NVIDIA 595.112.13"
+    ],
+    "scene_build_s": 0.789,
+    "frames_s": [
+     3.375,
+     1.148,
+     1.301
+    ],
+    "gpu_util_max": 93.0,
+    "gpu_mem_max_mb": 1635.0,
+    "gpu_power_max_w": 187.52
+   },
+   {
+    "step": "eevee_raytracing",
+    "rc": 0,
+    "wall_s": 7.271,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": true,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/a100-large-eeveert-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.918,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA A100-SXM4-80GB",
+     "NVIDIA 595.112.13"
+    ],
+    "scene_build_s": 0.745,
+    "frames_s": [
+     2.131,
+     1.551,
+     1.528
+    ],
+    "gpu_util_max": 92.0,
+    "gpu_mem_max_mb": 1637.0,
+    "gpu_power_max_w": 190.55
+   },
+   {
+    "step": "optix",
+    "rc": 0,
+    "wall_s": 32.493,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/a100-large-optix-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.641,
+    "devices": [
+     "NVIDIA A100-SXM4-80GB"
+    ],
+    "scene_build_s": 0.492,
+    "frames_s": [
+     16.446,
+     14.442
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 3955.0,
+    "gpu_power_max_w": 223.99
+   },
+   {
+    "step": "eevee_opengl",
+    "rc": 0,
+    "wall_s": 22.991,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.58,
+    "gpu": [
+     "OPENGL",
+     "NVIDIA A100-SXM4-80GB/PCIe/SSE2",
+     "4.6.0 NVIDIA 595.112.13"
+    ],
+    "scene_build_s": 0.592,
+    "frames_s": [
+     20.211,
+     1.181
+    ],
+    "gpu_util_max": 95.0,
+    "gpu_mem_max_mb": 1474.0,
+    "gpu_power_max_w": 189.79
+   },
+   {
+    "step": "cuda",
+    "rc": 0,
+    "wall_s": 30.867,
+    "cfg": {
+     "engine": "cycles",
+     "device": "CUDA",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.578,
+    "devices": [
+     "NVIDIA A100-SXM4-80GB"
+    ],
+    "scene_build_s": 0.502,
+    "frames_s": [
+     15.031,
+     14.355
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 3931.0,
+    "gpu_power_max_w": 284.81
+   },
+   {
+    "step": "end",
+    "t": 1798066155.6367335
+   }
+  ]
+ },
+ {
+  "tag": "baked",
+  "flavor": "h200",
+  "job": "6b2c4f7eb24e6835cb6264f7",
+  "stage": "COMPLETED",
+  "submit_call": 1798066046.1468532,
+  "submit_done": 1798066046.4511108,
+  "seen": {
+   "SCHEDULING": 1798066046.5871086,
+   "RUNNING": 1798066056.0166194,
+   "COMPLETED": 1798066159.827503
+  },
+  "created": 1798066046.28,
+  "started": 1798066054.072,
+  "finished": 1798066157.497,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066053.495348,
+    "t_shell": 1798066053.4646466,
+    "gpu": "NVIDIA H200, 595.112.13",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8488C",
+    "flavor": "h200",
+    "boot": "41eccccd",
+    "node_uptime_s": 578556.86
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 17.001,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/h200-eevee-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.698,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA H200",
+     "NVIDIA 595.112.13"
+    ],
+    "scene_build_s": 0.935,
+    "frames_s": [
+     5.647,
+     4.243,
+     4.218
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 1653.0,
+    "gpu_power_max_w": 136.75
+   },
+   {
+    "step": "eevee_raytracing",
+    "rc": 0,
+    "wall_s": 14.137,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": true,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/h200-eeveert-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.783,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA H200",
+     "NVIDIA 595.112.13"
+    ],
+    "scene_build_s": 0.75,
+    "frames_s": [
+     4.202,
+     4.052,
+     4.039
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 1655.0,
+    "gpu_power_max_w": 148.41
+   },
+   {
+    "step": "optix",
+    "rc": 0,
+    "wall_s": 22.67,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "/cache/img/h200-optix-",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.524,
+    "devices": [
+     "NVIDIA H200"
+    ],
+    "scene_build_s": 0.515,
+    "frames_s": [
+     11.606,
+     9.664
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 4691.0,
+    "gpu_power_max_w": 282.95
+   },
+   {
+    "step": "eevee_opengl",
+    "rc": 0,
+    "wall_s": 24.788,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.515,
+    "gpu": [
+     "OPENGL",
+     "NVIDIA H200/PCIe/SSE2",
+     "4.6.0 NVIDIA 595.112.13"
+    ],
+    "scene_build_s": 0.559,
+    "frames_s": [
+     18.801,
+     4.451
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 1473.0,
+    "gpu_power_max_w": 136.52
+   },
+   {
+    "step": "cuda",
+    "rc": 0,
+    "wall_s": 21.978,
+    "cfg": {
+     "engine": "cycles",
+     "device": "CUDA",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 2,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.517,
+    "devices": [
+     "NVIDIA H200"
+    ],
+    "scene_build_s": 0.52,
+    "frames_s": [
+     10.558,
+     10.063
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 4673.0,
+    "gpu_power_max_w": 259.89
+   },
+   {
+    "step": "end",
+    "t": 1798066154.142036
+   }
+  ]
+ }
+]

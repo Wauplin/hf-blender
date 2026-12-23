@@ -301,5 +301,914 @@
     "t": 1798065352.7202623
    }
   ]
+ },
+ {
+  "tag": "versions",
+  "flavor": "t4-small",
+  "job": "6b2c5020b24e6835cb6265e6",
+  "stage": "COMPLETED",
+  "submit_call": 1798066208.6814985,
+  "submit_done": 1798066208.9226162,
+  "seen": {
+   "SCHEDULING": 1798066209.0668337,
+   "RUNNING": 1798066215.3520033,
+   "COMPLETED": 1798066824.67983
+  },
+  "created": 1798066208.81,
+  "started": 1798066212.952,
+  "finished": 1798066824.126,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066212.4088132,
+    "t_shell": 1798066212.3710637,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "4a7b61e1",
+    "node_uptime_s": 7528.6
+   },
+   {
+    "step": "get45",
+    "wall_s": 20.871,
+    "rc": 0,
+    "out": "id-offsetof -Wno-sign-compare -Wlogical-op -Winit-self -Wmissing-include-dirs -Wno-div-by-zero -Wtype-limits -Werror=return-type -Wno-char-subscripts -Wno-unknown-pragmas -Wpointer-arith -Wunused-parameter -Wwrite-strings -Wundef -Wcomma-subscript -Wformat-signedness -Wrestrict -Wno-suggest-override -Wuninitialized -Wno-stringop-overread -Wno-stringop-overflow -Wimplicit-fallthrough=5 -Wundef -Wmissing-declarations  -march=x86-64-v2 -pipe -fPIC -funsigned-char -fno-strict-aliasing -ffp-contract=off  \n\tbuild link flags:  -Wl,--version-script='/home/blender/git/blender-v450/blender.git/source/creator/symbols_unix.map'\n\tbuild system: CMake\ndebconf: unable to initialize frontend: Dialog\ndebconf: (TERM is not set, so the dialog frontend is not usable.)\ndebconf: falling back to frontend: Readline\ndebconf: unable to initialize frontend: Readline\ndebconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 1.)\ndebconf: falling back to frontend: Teletype\ndebconf: unable to initialize frontend: Teletype\ndebconf: (This frontend requires a controlling tty.)\ndebconf: falling back to frontend: Noninteractive\n"
+   },
+   {
+    "step": "cycles_5.2_1",
+    "rc": 0,
+    "wall_s": 90.643,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.829,
+    "devices": [
+     "Tesla T4"
+    ],
+    "scene_build_s": 0.391,
+    "frames_s": [
+     30.591,
+     28.73,
+     28.755
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 1630.0,
+    "gpu_power_max_w": 76.51
+   },
+   {
+    "step": "cycles_4.5_1",
+    "rc": 0,
+    "wall_s": 89.101,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.394,
+    "devices": [
+     "Tesla T4"
+    ],
+    "scene_build_s": 0.321,
+    "frames_s": [
+     30.596,
+     28.678,
+     28.675
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 1688.0,
+    "gpu_power_max_w": 77.0
+   },
+   {
+    "step": "cycles_5.2_2",
+    "rc": 0,
+    "wall_s": 89.097,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.625,
+    "devices": [
+     "Tesla T4"
+    ],
+    "scene_build_s": 0.354,
+    "frames_s": [
+     29.833,
+     28.927,
+     28.855
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 1622.0,
+    "gpu_power_max_w": 76.95
+   },
+   {
+    "step": "cycles_4.5_2",
+    "rc": 0,
+    "wall_s": 87.971,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.385,
+    "devices": [
+     "Tesla T4"
+    ],
+    "scene_build_s": 0.345,
+    "frames_s": [
+     29.55,
+     28.699,
+     28.687
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 1688.0,
+    "gpu_power_max_w": 75.18
+   },
+   {
+    "step": "nodenoise_5.2",
+    "rc": 0,
+    "wall_s": 86.428,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": false
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.635,
+    "devices": [
+     "Tesla T4"
+    ],
+    "scene_build_s": 0.341,
+    "frames_s": [
+     28.963,
+     28.144,
+     28.042
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 806.0,
+    "gpu_power_max_w": 75.32
+   },
+   {
+    "step": "nodenoise_4.5",
+    "rc": 0,
+    "wall_s": 85.099,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": false
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.393,
+    "devices": [
+     "Tesla T4"
+    ],
+    "scene_build_s": 0.321,
+    "frames_s": [
+     28.391,
+     27.895,
+     27.887
+    ],
+    "gpu_util_max": 100.0,
+    "gpu_mem_max_mb": 824.0,
+    "gpu_power_max_w": 75.56
+   },
+   {
+    "step": "eevee_5.2",
+    "rc": 0,
+    "wall_s": 13.656,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 6,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.727,
+    "gpu": [
+     "VULKAN",
+     "Tesla T4",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.442,
+    "frames_s": [
+     3.692,
+     1.708,
+     1.772,
+     1.714,
+     1.708,
+     1.717
+    ],
+    "gpu_util_max": 97.0,
+    "gpu_mem_max_mb": 1510.0,
+    "gpu_power_max_w": 73.34
+   },
+   {
+    "step": "eevee_4.5",
+    "rc": 0,
+    "wall_s": 46.824,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 6,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.38,
+    "gpu": [
+     "SystemError('GPU functions for drawing are not available in background mode')"
+    ],
+    "scene_build_s": 0.31,
+    "frames_s": [
+     36.738,
+     1.866,
+     1.871,
+     1.828,
+     1.821,
+     1.875
+    ],
+    "gpu_util_max": 98.0,
+    "gpu_mem_max_mb": 1231.0,
+    "gpu_power_max_w": 71.86
+   },
+   {
+    "step": "end",
+    "t": 1798066822.1327705
+   }
+  ]
+ },
+ {
+  "tag": "versions",
+  "flavor": "a10g-small",
+  "job": "6b2c50201ba84414f28d36af",
+  "stage": "COMPLETED",
+  "submit_call": 1798066208.6817431,
+  "submit_done": 1798066208.965397,
+  "seen": {
+   "SCHEDULING": 1798066209.1045918,
+   "RUNNING": 1798066212.245491,
+   "COMPLETED": 1798066492.567438
+  },
+  "created": 1798066208.82,
+  "started": 1798066211.684,
+  "finished": 1798066489.697,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066211.250859,
+    "t_shell": 1798066211.2066486,
+    "gpu": "NVIDIA A10G, 620.73.04",
+    "cpus": 3,
+    "cpu": "AMD EPYC 7R32",
+    "flavor": "a10g-small",
+    "boot": "f3fc56c5",
+    "node_uptime_s": 288.67
+   },
+   {
+    "step": "get45",
+    "wall_s": 18.999,
+    "rc": 0,
+    "out": "id-offsetof -Wno-sign-compare -Wlogical-op -Winit-self -Wmissing-include-dirs -Wno-div-by-zero -Wtype-limits -Werror=return-type -Wno-char-subscripts -Wno-unknown-pragmas -Wpointer-arith -Wunused-parameter -Wwrite-strings -Wundef -Wcomma-subscript -Wformat-signedness -Wrestrict -Wno-suggest-override -Wuninitialized -Wno-stringop-overread -Wno-stringop-overflow -Wimplicit-fallthrough=5 -Wundef -Wmissing-declarations  -march=x86-64-v2 -pipe -fPIC -funsigned-char -fno-strict-aliasing -ffp-contract=off  \n\tbuild link flags:  -Wl,--version-script='/home/blender/git/blender-v450/blender.git/source/creator/symbols_unix.map'\n\tbuild system: CMake\ndebconf: unable to initialize frontend: Dialog\ndebconf: (TERM is not set, so the dialog frontend is not usable.)\ndebconf: falling back to frontend: Readline\ndebconf: unable to initialize frontend: Readline\ndebconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 1.)\ndebconf: falling back to frontend: Teletype\ndebconf: unable to initialize frontend: Teletype\ndebconf: (This frontend requires a controlling tty.)\ndebconf: falling back to frontend: Noninteractive\n"
+   },
+   {
+    "step": "cycles_5.2_1",
+    "rc": 0,
+    "wall_s": 38.161,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.669,
+    "devices": [
+     "NVIDIA A10G"
+    ],
+    "scene_build_s": 0.305,
+    "frames_s": [
+     13.132,
+     11.305,
+     11.261
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 2677.0,
+    "gpu_power_max_w": 232.12
+   },
+   {
+    "step": "cycles_4.5_1",
+    "rc": 0,
+    "wall_s": 35.058,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.356,
+    "devices": [
+     "NVIDIA A10G"
+    ],
+    "scene_build_s": 0.277,
+    "frames_s": [
+     12.263,
+     10.86,
+     10.896
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 2727.0,
+    "gpu_power_max_w": 234.94
+   },
+   {
+    "step": "cycles_5.2_2",
+    "rc": 0,
+    "wall_s": 35.889,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.589,
+    "devices": [
+     "NVIDIA A10G"
+    ],
+    "scene_build_s": 0.296,
+    "frames_s": [
+     12.022,
+     11.301,
+     11.247
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 2677.0,
+    "gpu_power_max_w": 227.2
+   },
+   {
+    "step": "cycles_4.5_2",
+    "rc": 0,
+    "wall_s": 34.061,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.358,
+    "devices": [
+     "NVIDIA A10G"
+    ],
+    "scene_build_s": 0.277,
+    "frames_s": [
+     11.301,
+     10.864,
+     10.857
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 2727.0,
+    "gpu_power_max_w": 229.47
+   },
+   {
+    "step": "nodenoise_5.2",
+    "rc": 0,
+    "wall_s": 35.008,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": false
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.577,
+    "devices": [
+     "NVIDIA A10G"
+    ],
+    "scene_build_s": 0.307,
+    "frames_s": [
+     11.646,
+     11.026,
+     10.966
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 1803.0,
+    "gpu_power_max_w": 226.86
+   },
+   {
+    "step": "nodenoise_4.5",
+    "rc": 0,
+    "wall_s": 33.1,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": false
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.354,
+    "devices": [
+     "NVIDIA A10G"
+    ],
+    "scene_build_s": 0.278,
+    "frames_s": [
+     10.913,
+     10.514,
+     10.524
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 1851.0,
+    "gpu_power_max_w": 228.83
+   },
+   {
+    "step": "eevee_5.2",
+    "rc": 0,
+    "wall_s": 7.86,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 6,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.679,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA A10G",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.43,
+    "frames_s": [
+     2.512,
+     0.797,
+     0.767,
+     0.75,
+     0.757,
+     0.757
+    ],
+    "gpu_util_max": 90.0,
+    "gpu_mem_max_mb": 1581.0,
+    "gpu_power_max_w": 205.7
+   },
+   {
+    "step": "eevee_4.5",
+    "rc": 0,
+    "wall_s": 38.344,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 6,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.356,
+    "gpu": [
+     "SystemError('GPU functions for drawing are not available in background mode')"
+    ],
+    "scene_build_s": 0.256,
+    "frames_s": [
+     33.467,
+     0.828,
+     0.821,
+     0.82,
+     0.828,
+     0.822
+    ],
+    "gpu_util_max": 96.0,
+    "gpu_mem_max_mb": 1277.0,
+    "gpu_power_max_w": 202.55
+   },
+   {
+    "step": "end",
+    "t": 1798066487.762414
+   }
+  ]
+ },
+ {
+  "tag": "versions",
+  "flavor": "l40sx1",
+  "job": "6b2c5020b24e6835cb6265e7",
+  "stage": "COMPLETED",
+  "submit_call": 1798066208.6819072,
+  "submit_done": 1798066208.9669216,
+  "seen": {
+   "SCHEDULING": 1798066209.1084495,
+   "RUNNING": 1798066256.2467928,
+   "COMPLETED": 1798066391.677372
+  },
+  "created": 1798066208.816,
+  "started": 1798066253.502,
+  "finished": 1798066390.994,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798066252.9482524,
+    "t_shell": 1798066252.9125767,
+    "gpu": "NVIDIA L40S, 620.73.04",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "l40sx1",
+    "boot": "f0dbdf1a",
+    "node_uptime_s": 212.93
+   },
+   {
+    "step": "get45",
+    "wall_s": 15.977,
+    "rc": 0,
+    "out": "id-offsetof -Wno-sign-compare -Wlogical-op -Winit-self -Wmissing-include-dirs -Wno-div-by-zero -Wtype-limits -Werror=return-type -Wno-char-subscripts -Wno-unknown-pragmas -Wpointer-arith -Wunused-parameter -Wwrite-strings -Wundef -Wcomma-subscript -Wformat-signedness -Wrestrict -Wno-suggest-override -Wuninitialized -Wno-stringop-overread -Wno-stringop-overflow -Wimplicit-fallthrough=5 -Wundef -Wmissing-declarations  -march=x86-64-v2 -pipe -fPIC -funsigned-char -fno-strict-aliasing -ffp-contract=off  \n\tbuild link flags:  -Wl,--version-script='/home/blender/git/blender-v450/blender.git/source/creator/symbols_unix.map'\n\tbuild system: CMake\ndebconf: unable to initialize frontend: Dialog\ndebconf: (TERM is not set, so the dialog frontend is not usable.)\ndebconf: falling back to frontend: Readline\ndebconf: unable to initialize frontend: Readline\ndebconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 1.)\ndebconf: falling back to frontend: Teletype\ndebconf: unable to initialize frontend: Teletype\ndebconf: (This frontend requires a controlling tty.)\ndebconf: falling back to frontend: Noninteractive\n"
+   },
+   {
+    "step": "cycles_5.2_1",
+    "rc": 0,
+    "wall_s": 16.177,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.385,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "scene_build_s": 0.349,
+    "frames_s": [
+     5.558,
+     4.201,
+     4.156
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 3935.0,
+    "gpu_power_max_w": 332.0
+   },
+   {
+    "step": "cycles_4.5_1",
+    "rc": 0,
+    "wall_s": 15.607,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.298,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "scene_build_s": 0.281,
+    "frames_s": [
+     5.523,
+     4.422,
+     4.417
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 4017.0,
+    "gpu_power_max_w": 331.19
+   },
+   {
+    "step": "cycles_5.2_2",
+    "rc": 0,
+    "wall_s": 14.453,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.493,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "scene_build_s": 0.296,
+    "frames_s": [
+     4.807,
+     4.167,
+     4.123
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 3935.0,
+    "gpu_power_max_w": 349.13
+   },
+   {
+    "step": "cycles_4.5_2",
+    "rc": 0,
+    "wall_s": 14.707,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.3,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "scene_build_s": 0.276,
+    "frames_s": [
+     4.806,
+     4.433,
+     4.433
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 4017.0,
+    "gpu_power_max_w": 345.19
+   },
+   {
+    "step": "nodenoise_5.2",
+    "rc": 0,
+    "wall_s": 13.851,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": false
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.493,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "scene_build_s": 0.298,
+    "frames_s": [
+     4.619,
+     4.073,
+     4.028
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 3089.0,
+    "gpu_power_max_w": 352.64
+   },
+   {
+    "step": "nodenoise_4.5",
+    "rc": 0,
+    "wall_s": 13.966,
+    "cfg": {
+     "engine": "cycles",
+     "device": "OPTIX",
+     "samples": 128,
+     "raytracing": false,
+     "frames": 3,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": false
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.294,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "scene_build_s": 0.28,
+    "frames_s": [
+     4.596,
+     4.252,
+     4.252
+    ],
+    "gpu_util_max": 99.0,
+    "gpu_mem_max_mb": 3173.0,
+    "gpu_power_max_w": 354.73
+   },
+   {
+    "step": "eevee_5.2",
+    "rc": 0,
+    "wall_s": 5.467,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 6,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 0.629,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA L40S",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.453,
+    "frames_s": [
+     1.854,
+     0.486,
+     0.464,
+     0.475,
+     0.464,
+     0.468
+    ],
+    "gpu_util_max": 82.0,
+    "gpu_mem_max_mb": 1636.0,
+    "gpu_power_max_w": 232.79
+   },
+   {
+    "step": "eevee_4.5",
+    "rc": 0,
+    "wall_s": 26.269,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 6,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "4.5.18 LTS",
+    "t0_to_script_s": 0.294,
+    "gpu": [
+     "SystemError('GPU functions for drawing are not available in background mode')"
+    ],
+    "scene_build_s": 0.203,
+    "frames_s": [
+     23.402,
+     0.44,
+     0.456,
+     0.439,
+     0.449,
+     0.442
+    ],
+    "gpu_util_max": 92.0,
+    "gpu_mem_max_mb": 1720.0,
+    "gpu_power_max_w": 205.91
+   },
+   {
+    "step": "end",
+    "t": 1798066389.4559247
+   }
+  ]
  }
 ]
