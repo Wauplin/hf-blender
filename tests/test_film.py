@@ -223,6 +223,10 @@ def test_still_renders_only_what_its_pictures_need(film):
     assert frames == [3, 30, 45]
     job = still_job(loaded, "p", frames, None, {})
     assert {s.name: s.only for s in job.shots} == {"a": [104, 131], "b": [101, 116]}
+    words = '[[text]]\nstyle = "title"\ntext = "x"\nshot = "b"\n'  # its automatic colour looks at three moments
+    loaded_words = film(HEAD + shot("a", 1) + shot("b", 1) + words)
+    assert still_job(loaded_words, "p", [45], None, {}).shots[0].only == [101, 116, 122, 130]
+    loaded = film(HEAD + shot("a", 1, 'transition = "crossfade"') + shot("b", 1))
     full = {s.name: s.remote(s.settings)["key"] for s in render_shots(loaded)}
     assert all(s.remote(s.settings)["key"] == full[s.name] for s in job.shots)
     with pytest.raises(UserError, match="no shot"):

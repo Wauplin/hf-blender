@@ -49,6 +49,8 @@ class FinishContext:
     def frame(self, shot: str, number: int) -> Path:
         """Local path of a frame. Waits for it, raises RunFailed when it will never come."""
         path = self._coordinator.frame_path(shot, number)
+        if number not in self.frame_numbers(shot):
+            raise ValueError(f"frame {number} of {shot} is not part of this run: add it to `only`, or request() it")
         self._coordinator.wait(lambda: number in self._coordinator.dispatcher.done[shot])
         return path
 

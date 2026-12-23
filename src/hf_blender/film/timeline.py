@@ -63,6 +63,21 @@ class TextSpan:
     end: int
 
 
+def automatic(text: Text) -> bool:
+    """The colour or the plate of the text is chosen from the pictures behind it, see post/legibility.py."""
+    return text.style != "end_card" and (text.color == "auto" or text.plate is None)
+
+
+SAMPLES = (0.0, 0.7, 1.5)  # seconds after the start of the text
+
+
+def deciding_frames(span: TextSpan, fps: int) -> list[int]:
+    """The film frames from which a text chooses its colour, its plate, or the side of a callout."""
+    if automatic(span.text):
+        return sorted({min(span.start + round(seconds * fps), span.end - 1) for seconds in SAMPLES})
+    return [span.start] if span.text.options.get("anchor") else []
+
+
 @dataclass(frozen=True)
 class Timeline:
     fps: int

@@ -175,10 +175,10 @@ def still_job(film: Film, project: str, frames: list[int], formats: list[str] | 
     formats = formats or [f.name for f in film.formats]
     for frame in frames:
         needs = timeline.sources(frame)
-        for span in timeline.texts:  # a callout chooses its side on its first frame
-            if span.start < frame < span.end and span.text.options.get("anchor"):
-                index = next(i for i, c in enumerate(timeline.clips) if c.shot.id == span.text.shot)
-                needs.append((index, timeline.clips[index].scene_frame(span.start)))
+        for span in timeline.texts:
+            if span.start <= frame < span.end:
+                for other in timeline_module.deciding_frames(span, film.fps):
+                    needs += timeline.sources(other)
         for index, scene_frame in needs:
             shot = timeline.clips[index].shot
             shift = shot.blend_start - FIRST_FRAME if shot.blend else 0

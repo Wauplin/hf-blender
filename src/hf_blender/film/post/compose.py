@@ -73,19 +73,13 @@ class Compositor:
             paths.append(self.source.frame(shot.id, self.rendered, scene_frame))
         for span in self.timeline.texts:
             if span.start <= frame < span.end and self._shows(span):
-                for other in self._deciding_frames(span):
+                for other in timeline_module.deciding_frames(span, self.film.fps):
                     for index, scene_frame in self.timeline.sources(other):
                         paths.append(self.source.frame(clips[index].shot.id, self.rendered, scene_frame))
         return list(dict.fromkeys(paths))
 
     def _shows(self, span: TextSpan) -> bool:
         return not span.text.only or self.fmt.name in span.text.only
-
-    def _deciding_frames(self, span: TextSpan) -> list[int]:
-        """The film frames from which a text chooses its colour, its plate, or the side of a callout."""
-        if legibility.automatic(span.text):
-            return legibility.sample_frames(span.start, span.end, self.film.fps)
-        return [span.start] if span.text.options.get("anchor") else []
 
     def _window(self, clip: Clip, width: int, height: int) -> tuple[int, int, int, int]:
         """The part (x, y, w, h) of a rendered picture that this format shows, around the focus of the shot."""
@@ -176,11 +170,11 @@ class Compositor:
         def make(text: Text) -> Overlay:
             return STYLES[text.style](self.film, text, self.fmt, (span.end - span.start) / self.film.fps)
 
-        if not legibility.automatic(span.text):
+        if not timeline_module.automatic(span.text):
             return make(replace(span.text, color="ink") if span.text.color == "auto" else span.text)
         views = [
             (self.grade.apply(self._base(frame), frame), self._anchor_lookup(span, frame))
-            for frame in self._deciding_frames(span)
+            for frame in timeline_module.deciding_frames(span, self.film.fps)
         ]
 
         def look(text: Text) -> list[legibility.Background]:

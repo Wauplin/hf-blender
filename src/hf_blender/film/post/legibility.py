@@ -14,7 +14,6 @@ import numpy as np
 from ..spec import Film, Text
 from .typeset import luminance
 
-SAMPLES = (0.0, 0.7, 1.5)  # seconds after the start of the text
 READABLE = 4.5  # contrast ratio of WCAG for small text
 READABLE_LARGE = 3.0
 BUSY = 12.0  # standard deviation of the grey levels (0..255) under the halo; flat walls have 1 to 6
@@ -28,14 +27,6 @@ class Background:
     dark: float
     light: float
     busy: float
-
-
-def sample_frames(start: int, end: int, fps: int) -> list[int]:
-    return sorted({min(start + round(seconds * fps), end - 1) for seconds in SAMPLES})
-
-
-def automatic(text: Text) -> bool:
-    return text.style != "end_card" and (text.color == "auto" or text.plate is None)
 
 
 def measure(picture: np.ndarray, box, color_behind: tuple[int, int, int], shade: float) -> Background | None:
