@@ -127,6 +127,8 @@ def mat(name, color="#808080", rough=0.5, metal=0.0, bump=None, vary=0.0, **kw):
         hsv = node(nt, "HueSaturation", {"Color": rgba(color), "Value": math_(nt, "MULTIPLY_ADD", r, 2 * vary, 1 - vary)})
         nt.links.new(hsv.outputs[0], p.inputs["Base Color"])
     m.diffuse_color = rgba(color)
+    if kw.get("transmission_weight"):
+        m.use_raytrace_refraction = True  # EEVEE: without it, glass shows the world instead of what is behind
     return m
 
 

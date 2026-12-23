@@ -11,8 +11,10 @@ import importlib
 import json
 import os
 import re
+import resource
 import subprocess
 import sys
+import threading
 import time
 
 import bpy
@@ -106,33 +108,34 @@ class Phases:
     """Splits a render into sync / bvh / render from Cycles' own status messages."""
 
     def __init__(self):
-        for h, fn in (("render_init", self.init), ("render_stats", self.stats), ("render_post", self.post), ("render_write", self.write)):
+        for h, fn in (("render_stats", self.stats), ("render_post", self.post), ("render_write", self.write)):
             getattr(bpy.app.handlers, h).append(fn)
         self.begin()
+        threading.Thread(target=self.poll, daemon=True).start()
+
+    def poll(self):
+        """Peak VRAM of the machine's GPUs while a frame renders (nvidia-smi, twice a second)."""
+        while True:
+            if self.watch:
+                self.vram = max(self.vram, gpu_mem() or 0)
+            time.sleep(0.5)
 
     def begin(self):
         self.t0 = self.last = time.perf_counter()
-        self.phase, self.sec, self.peak, self.sample, self.vram = "sync", {"sync": 0.0, "bvh": 0.0, "render": 0.0}, 0.0, 0, 0
+        self.phase, self.sec, self.sample, self.vram = "sync", {"sync": 0.0, "bvh": 0.0, "render": 0.0}, 0, 0
         self.end = self.saved = None
+        self.watch = True
 
     def tick(self, phase):
         now = time.perf_counter()
         self.sec[self.phase] += now - self.last
         self.last, self.phase = now, phase
 
-    def init(self, *a):
-        pass
-
     def stats(self, *a):
         s = next((x for x in a if isinstance(x, str)), "")
-        m = re.search(r"Peak:?\s*([\d.]+)\s*([MG])", s)
-        if m:
-            self.peak = max(self.peak, float(m[1]) * (1024 if m[2] == "G" else 1))
         m = re.search(r"Sample (\d+)/(\d+)", s)
         if m:
             self.sample = max(self.sample, int(m[1]))
-            if not self.vram and self.sample > 0:
-                self.vram = gpu_mem() or 0
         if "BVH" in s:
             self.tick("bvh")
         elif m or "Rendering" in s or "Denois" in s or "Finish" in s or "Sample" in s:
@@ -186,6 +189,8 @@ def main():
         s.eevee.taa_render_samples = samples
         s.eevee.use_raytracing = True
         s.eevee.use_shadows = True
+        if hasattr(mod, "eevee"):
+            mod.eevee()
     if a.save_blend:
         os.makedirs(os.path.dirname(os.path.abspath(a.save_blend)), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.save_blend), compress=True)
@@ -202,11 +207,11 @@ def main():
         s.frame_set(f)
         r.filepath = os.path.join(a.out, f"{f:04d}")
         bpy.ops.render.render(write_still=True)
-        done = time.perf_counter()
+        done, ph.watch = time.perf_counter(), False
         row = dict(event="frame", scene=a.scene, frame=f, engine=a.engine, device=dev, res=a.res, samples=samples,
                    total_s=round(done - ph.t0, 3), sync_s=round(ph.sec["sync"], 3), bvh_s=round(ph.sec["bvh"], 3),
                    render_s=round(ph.sec["render"], 3), save_s=round(done - (ph.end or done), 3), last_sample=ph.sample,
-                   peak_mb=round(ph.peak), gpu_used_mb=ph.vram, triangles=tri[0])  # fmt: skip
+                   peak_ram_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), peak_vram_mb=ph.vram, triangles=tri[0])  # fmt: skip
         print("HFB " + json.dumps(row), flush=True)
 
 

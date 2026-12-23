@@ -49,9 +49,9 @@ def brushed(name, color, rough=0.24):
 def knob(parent, name, r, h, loc, alu, mark, teeth):
     """Knurled knob along local Z; the parent frame points it at the viewer."""
     g = C.Geo()
-    g.lathe([(0, 0), (r * 1.1, 0), (r * 1.1, h * 0.12), (r, h * 0.12)], alu, 96)
+    g.lathe([(0, 0), (r * 1.1, 0), (r * 1.1, h * 0.12), (r * 0.9, h * 0.12)], alu, 96)
     g.lathe([(r, h * 0.12), (r, h * 0.88)], alu, teeth * 6, wob=lambda a: 1 + 0.016 * max(-0.6, min(0.6, math.sin(a * teeth))))
-    g.lathe([(r * 1.0, h * 0.88), (r * 0.95, h), (r * 0.86, h), (r * 0.84, h * 0.97), (0, h * 0.95)], alu, 128)
+    g.lathe([(r * 1.02, h * 0.86), (r * 1.02, h * 0.89), (r * 0.95, h), (r * 0.86, h), (r * 0.84, h * 0.97), (0, h * 0.95)], alu, 128)
     o = g.obj(name, loc, (math.pi / 2, 0, 0), parent=parent, sharp=28)
     C.Geo().box((r * 0.07, r * 0.36, 0.006), mark, (0, r * 0.6, h * 0.965)).obj(name + " mark", parent=o, bevel=0.001)
     return o
@@ -74,6 +74,7 @@ def build(ctx):
     orange = C.mat("Needle", "#FF4A12", 0.3, emission_color="#FF4A12", emission_strength=1.2)
     glow = C.mat("Dial paper", "#FFC46B", 0.6, emission_color="#FFA63D", emission_strength=1.15)
     glass = C.mat("Dial glass", "#FFFFFF", 0.02, transmission_weight=1.0, ior=1.45)
+    glass.thickness_mode = "SLAB"  # EEVEE only: a thin pane, not a solid lens
     cloth = C.mat("Speaker cloth", "#1B1614", 0.9, bump=(300, 0.4))
     set_ = C.mat("Backdrop", "#E58C72", 0.75, bump=(60, 0.02))
     podium = C.mat("Podium", "#EFA58C", 0.55, bump=(180, 0.03))

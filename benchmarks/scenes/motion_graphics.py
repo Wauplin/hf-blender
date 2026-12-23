@@ -45,7 +45,7 @@ def patterns(mats):
         g = C.Geo()
         for poly, m, z in polys:
             g.prism(poly, 0.012, mats[m], (0, 0, z))
-        out.append(g.mesh(name, smooth=False))
+        out.append((g.mesh(name, smooth=False), {m for _, m, _ in polys}))
 
     for a, b in ((CREAM, CORAL), (INK, SUN), (CREAM, BLUE), (PINK, INK), (SUN, TEAL)):
         motif("quarter", (sector(0.92, 0, q, -h, -h), a, 0), (sector(0.46, 0, q, -h, -h), b, 0.012))
@@ -79,7 +79,7 @@ def build(ctx):
                 continue
             c = r.choices(cols, (5, 4, 4, 3, 3, 3, 2))[0]
             b = C.add_obj("Block", blocks[c], (x, y, 0))
-            p = C.add_obj("Tile", r.choice(pats), (0, 0, 0.001), (0, 0, r.randrange(4) * math.pi / 2), parent=b)
+            p = C.add_obj("Tile", r.choice([p for p, used in pats if c not in used]), (0, 0, 0.001), (0, 0, r.randrange(4) * math.pi / 2), parent=b)
             d = math.hypot(x * 0.8, y)
             amp = 0.35 + 0.085 * d
             C.bake(b, "location", lambda t, x=x, y=y, d=d, amp=amp: (x, y, amp * math.sin(d * 0.62 - t * C.TAU * 2) + 0.012 * d * d), ctx, 4)

@@ -23,6 +23,7 @@ BANDS = (  # RGB weight, relative refraction: six bands that add up to white
 def dispersive(name, tint="#FFFFFF", ior=1.5, spread=0.045, rough=0.0):
     """Cycles has no spectral dispersion: add one glass lobe per colour band, each with its own IOR."""
     m, nt, out = C.new_mat(name)
+    m.use_raytrace_refraction = True  # EEVEE only
     t, last = C.rgba(tint), None
     for (r, g, b), k in BANDS:
         n = C.node(nt, "BsdfGlass", {"Color": (r * t[0], g * t[1], b * t[2], 1), "Roughness": rough, "IOR": ior + spread * k})
@@ -64,11 +65,11 @@ def build(ctx):
     v = [(x, y, z) for y, z in prof for x in (-18, 18)]
     C.Geo().add(v, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(prof) - 1)], m).obj("Table", sharp=0)
 
-    clear = dispersive("Crystal", ior=1.52, spread=0.05)
-    rose = dispersive("Rose glass", "#FF9FB4", 1.5, 0.045)
-    aqua = dispersive("Aqua glass", "#8FE3E8", 1.5, 0.045)
+    clear = dispersive("Crystal", ior=1.52, spread=0.075)
+    rose = dispersive("Rose glass", "#FF9FB4", 1.5, 0.06)
+    aqua = dispersive("Aqua glass", "#8FE3E8", 1.5, 0.06)
     amber = dispersive("Amber glass", "#FFC061", 1.5, 0.04)
-    violet = dispersive("Violet glass", "#B9A2FF", 1.52, 0.05)
+    violet = dispersive("Violet glass", "#B9A2FF", 1.52, 0.065)
     gold = C.mat("Gold", "#F2B661", 0.12, 1.0)
 
     def spin(o, a0, a1):
@@ -78,7 +79,7 @@ def build(ctx):
 
     # fluted column
     seg = 160
-    g = C.Geo().lathe([(0, 0), (0.42, 0), (0.42, 2.5), (0, 2.5)], aqua, seg, wob=lambda a: 1 + 0.055 * math.cos(a * 16))
+    g = C.Geo().lathe([(0, 0), (0.42, 0), (0.42, 2.05), (0, 2.05)], aqua, seg, wob=lambda a: 1 + 0.055 * math.cos(a * 16))
     o = g.obj("Fluted column", (-1.35, 0.75, 0.002), bevel=0.03, segments=3, sharp=50)
     spin(o, 0, 1.2)
     # crystal ball on a gold ring
@@ -92,10 +93,10 @@ def build(ctx):
     spin(o, 0, math.pi)
     # leaning prism, ribbed disc, torus and marbles
     tri = [(0.42 * math.cos(a), 0.42 * math.sin(a)) for a in (math.radians(90 + 120 * i) for i in range(3))]
-    o = C.Geo().prism(tri, 1.9, clear, (0, 0.95, 0), (math.pi / 2, 0, 0)).obj("Prism", (-0.55, -1.15, 0.225), (0, 0, 1.2), bevel=0.015, segments=2)
-    spin(o, 1.05, 1.45)
-    C.Geo().tube([(0.36 * math.cos(a), 0.36 * math.sin(a), 0) for a in (C.TAU * i / 96 for i in range(96))], 0.15, amber, 40, closed=True).obj("Amber torus", (1.1, -0.95, 0.152), sharp=0)
-    disc = C.add_obj("Disc", None, (-2.55, -0.25, 0.86))
+    o = C.Geo().prism(tri, 1.9, clear, (0, 0.95, 0), (math.pi / 2, 0, 0)).obj("Prism", (-1.1, -1.5, 0.225), (0, 0, 1.2), bevel=0.015, segments=2)
+    spin(o, 1.0, 1.35)
+    C.Geo().tube([(0.36 * math.cos(a), 0.36 * math.sin(a), 0) for a in (C.TAU * i / 96 for i in range(96))], 0.15, amber, 40, closed=True).obj("Amber torus", (1.35, -1.15, 0.152), sharp=0)
+    disc = C.add_obj("Disc", None, (-2.4, -0.2, 0.86))
     disc.rotation_euler = (math.pi / 2, 0, 0.5)
     prof = [(0, -0.07)] + [(0.84 * i / 48, -0.07 - 0.028 * math.cos(i * math.pi / 3)) for i in range(1, 48)] + [(0.86, 0)]
     prof += [(0.84 * i / 48, 0.07 + 0.028 * math.cos(i * math.pi / 3)) for i in range(47, 0, -1)] + [(0, 0.07)]
@@ -103,23 +104,23 @@ def build(ctx):
     del d
     C.key(disc, "rotation_euler", 1, (math.pi / 2, 0, 0.75))
     C.key(disc, "rotation_euler", F, (math.pi / 2, 0, 0.15))
-    marbles = ((2.35, -0.75, 0.2, aqua, 0.5), (0.35, -1.75, 0.13, violet, -0.6), (2.75, -1.35, 0.12, clear, 0.5), (-1.75, -1.45, 0.17, amber, 0.45), (-2.2, 1.6, 0.3, violet, 0.2), (3.1, 0.9, 0.34, clear, -0.2))
+    marbles = ((2.35, -0.75, 0.2, aqua, 0.5), (0.3, -1.8, 0.13, violet, 0.45), (2.75, -1.35, 0.12, clear, 0.5), (-2.9, -1.7, 0.2, amber, 0.4), (-2.2, 1.6, 0.3, violet, 0.2), (3.1, 0.9, 0.34, clear, -0.2))
     for x, y, r, mm, dx in marbles:
         o = C.Geo().ball(r, mm, seg=64, rings=32).obj("Marble", (x, y, r + 0.002), sharp=0)
         C.key(o, "location", 1, (x, y, r + 0.002))
         C.key(o, "location", F, (x + dx, y - abs(dx) * 0.3, r + 0.002))
 
     # hard, low back light: small enough for crisp shapes, big enough for path tracing to find it
-    sun = C.light("AREA", (-4.4, 7.4, 6.0), 2600, "#FFF0DC", 0.6, (0, 0, 0.4), shape="DISK", name="Back light")
-    C.key(sun, "location", 1, (-4.8, 7.2, 6.0))
-    C.key(sun, "location", F, (-3.2, 7.8, 6.0))
+    sun = C.light("AREA", (-3.4, 4.9, 6.6), 2400, "#FFF0DC", 0.6, (0, 0, 0.4), shape="DISK", name="Back light")
+    C.key(sun, "location", 1, (-3.9, 4.6, 6.6))
+    C.key(sun, "location", F, (-2.2, 5.4, 6.6))
     C.light("AREA", (6, -2, 6), 60, "#D9E4FF", 4, (0, 0, 0.5), name="Fill")
 
     focus = C.add_obj("Focus", None, (0.1, -0.45, 0.8))
-    cam = C.camera(62, 4.0, focus)
+    cam = C.camera(57, 4.0, focus)
 
     def pos(t):
         a = math.radians(C.lerp(-103, -80, C.smooth(t)))
-        return (9.6 * math.cos(a), 9.6 * math.sin(a), C.lerp(5.0, 4.2, C.smooth(t)))
+        return (9.9 * math.cos(a), 9.9 * math.sin(a), C.lerp(5.6, 4.8, C.smooth(t)))
 
     C.cam_path(cam, pos, lambda t: (0.1, -0.1, 0.78), ctx)

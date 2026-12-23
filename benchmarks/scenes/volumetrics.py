@@ -19,8 +19,8 @@ def island(x, y):
     plateau = np.clip(1.25 - d, -1, 0.55) / 0.55
     h = 9.5 * plateau * (0.72 + 0.6 * rough * (1.0 - 0.62 * np.clip(plateau, 0, 1) ** 2)) + 1.6 * rough
     flat = np.exp(-(((x - LX) / 7.0) ** 2 + ((y - LY) / 7.0) ** 2) ** 2)
-    flat = np.maximum(flat, np.exp(-(((x - 21) / 8.0) ** 2 + ((y - 8) / 6.0) ** 2) ** 2))
-    return h * (1 - flat) + 7.2 * flat
+    flat = np.maximum(flat, np.exp(-(((x - 21) / 8.0) ** 2 + ((y - 5) / 7.5) ** 2) ** 2))
+    return h * (1 - flat) + 9.2 * flat
 
 
 def fog(ctx):
@@ -34,7 +34,7 @@ def fog(ctx):
     low = C.math_(nt, "EXPONENT", C.math_(nt, "MULTIPLY", z, -0.16))  # a bank lying on the water
     wisps = C.node(nt, "MapRange", {0: n.outputs[0], 1: 0.42, 2: 0.72}, interpolation_type="SMOOTHSTEP").outputs[0]
     high = C.math_(nt, "MULTIPLY_ADD", wisps, 0.0105, 0.0022)
-    dens = C.math_(nt, "MULTIPLY_ADD", C.math_(nt, "MULTIPLY", low, C.math_(nt, "MULTIPLY_ADD", wisps, 1.0, 0.12)), 0.030, high)
+    dens = C.math_(nt, "MULTIPLY_ADD", C.math_(nt, "MULTIPLY", low, C.math_(nt, "MULTIPLY_ADD", wisps, 1.0, 0.06)), 0.034, high)
     v = C.node(nt, "VolumePrincipled", {"Color": "#E9F0FA", "Density": dens, "Anisotropy": 0.45, "Absorption Color": (0, 0, 0, 1)})
     nt.links.new(v.outputs[0], out.inputs["Volume"])
     return m
@@ -61,7 +61,7 @@ def sea():
 
 def build(ctx):
     F = ctx.frames
-    C.setup(ctx, exposure=0.6, max_bounces=8, diffuse_bounces=3, glossy_bounces=4, transmission_bounces=6, volume_bounces=2, transparent_max_bounces=16,
+    C.setup(ctx, look_="AgX - High Contrast", exposure=1.0, max_bounces=8, diffuse_bounces=3, glossy_bounces=4, transmission_bounces=6, volume_bounces=2, transparent_max_bounces=16,
             caustics_reflective=False, caustics_refractive=False, sample_clamp_indirect=8.0)  # fmt: skip
 
     # ---- sky: afterglow at the horizon, stars and a hazy moon
@@ -73,9 +73,9 @@ def build(ctx):
     star = C.node(nt, "MapRange", {0: vo.outputs["Distance"], 1: 0.085, 2: 0.02}).outputs[0]
     star = C.math_(nt, "MULTIPLY", star, C.math_(nt, "POWER", C.node(nt, "SeparateColor", {0: vo.outputs["Color"]}).outputs[0], 6.0))
     star = C.math_(nt, "MULTIPLY", star, C.node(nt, "MapRange", {0: z, 1: 0.12, 2: 0.4}).outputs[0])
-    md = C.look((0, 0, 0), (-0.42, 1.0, 0.36)).to_matrix() @ C.Vector((0, 0, -1))
+    md = C.look((0, 0, 0), (-0.33, 1.0, 0.30)).to_matrix() @ C.Vector((0, 0, -1))
     dm = C.node(nt, "VectorMath", {0: co, 1: tuple(md)}, operation="DOT_PRODUCT").outputs["Value"]
-    disc = C.node(nt, "MapRange", {0: dm, 1: 0.99925, 2: 0.99945}).outputs[0]
+    disc = C.node(nt, "MapRange", {0: dm, 1: 0.99962, 2: 0.99973}).outputs[0]
     halo = C.math_(nt, "POWER", C.math_(nt, "MAXIMUM", dm, 0.0), 90.0)
     clouds = C.node(nt, "TexNoise", {"Vector": C.node(nt, "Mapping", {"Vector": co, "Scale": (2.2, 2.2, 9.0)}).outputs[0], "Scale": 1.6, "Detail": 9, "Roughness": 0.6})
     cf = C.node(nt, "MapRange", {0: clouds.outputs[0], 1: 0.47, 2: 0.7}, interpolation_type="SMOOTHSTEP").outputs[0]
@@ -85,9 +85,10 @@ def build(ctx):
     lum = C.math_(nt, "MULTIPLY_ADD", halo, 0.35, lum)
     sky = C.mix(nt, 1.0, sky, C.node(nt, "CombineColor", {0: lum, 1: lum, 2: lum}).outputs[0], "ADD")
     nt.links.new(sky, bg.inputs[0])
-    bg.inputs[1].default_value = 0.55
-    moon = C.light("SUN", (0, 0, 0), 0.35, "#BFD2FF", math.radians(1.0), name="Moon")
+    bg.inputs[1].default_value = 0.34
+    moon = C.light("SUN", (0, 0, 0), 1.1, "#BFD2FF", math.radians(1.0), name="Moon")
     moon.rotation_euler = C.look(tuple(md), (0, 0, 0))
+    C.light("SUN", (0, 0, 0), 0.4, "#8FB0F0", 1.2, rot=C.look((-0.75, -0.55, 0.6), (0, 0, 0)), name="Sky glow")
 
     # ---- sea
     me = C.Geo().add([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], [(0, 1, 2, 3)], sea())
@@ -131,7 +132,7 @@ def build(ctx):
     copper = C.mat("Copper roof", "#4E8C7A", 0.5, 0.4, bump=(3, 0.3))
     lens = C.emit("Lens", "#FFE3AE", 90)
     win = C.emit("Lit window", "#FFB45A", 9)
-    T = C.add_obj("Lighthouse", None, (LX, LY, 7.0))
+    T = C.add_obj("Lighthouse", None, (LX, LY, 9.0))
 
     def rad(z):
         return 3.5 - 1.35 * (z / 20.5) ** 0.72
@@ -169,7 +170,7 @@ def build(ctx):
     opt = C.add_obj("Optic", None, (0, 0, LAMP - 7.0), parent=T)
     C.Geo().lathe([(0, -0.75), (0.45, -0.7), (0.62, 0), (0.45, 0.7), (0, 0.75)], lens, 24).obj("Lens", parent=opt)
     for s in (0, 1):
-        l = C.light("SPOT", (0.8 * (1 - 2 * s), 0, 0), 1.5e6, "#FFE6B8", 0.35, rot=(math.pi / 2 - 0.012, 0, -math.pi / 2 + math.pi * s), name="Beam", spot_size=math.radians(7.5), spot_blend=0.55)
+        l = C.light("SPOT", (0.8 * (1 - 2 * s), 0, 0), 2.2e6, "#FFE6B8", 0.35, rot=(math.pi / 2 - 0.012, 0, -math.pi / 2 + math.pi * s), name="Beam", spot_size=math.radians(7.5), spot_blend=0.55)
         l.parent = opt
     C.key(opt, "rotation_euler", 1, (0, 0, math.radians(262)), "LINEAR")
     C.key(opt, "rotation_euler", F, (0, 0, math.radians(262 - 150)), "LINEAR")
@@ -178,7 +179,7 @@ def build(ctx):
 
     # ---- keeper's cottage, wall, lamps, steps
     slate = C.mat("Slate", "#2B3038", 0.55, bump=(3.0, 0.4))
-    H = C.add_obj("Cottage", None, (21.0, 7.5, 6.9), (0, 0, 0.12))
+    H = C.add_obj("Cottage", None, (21.0, 6.0, 9.0), (0, 0, 0.12))
     g = C.Geo().box((9, 5.2, 3.2), white, (0, 0, 1.6))
     g.add([(-4.5, -2.6, 3.2), (-4.5, 2.6, 3.2), (-4.5, 0, 5.6), (4.5, -2.6, 3.2), (4.5, 2.6, 3.2), (4.5, 0, 5.6)], [(0, 2, 1), (3, 4, 5)], white)
     for s in (-1, 1):
@@ -192,7 +193,7 @@ def build(ctx):
     l = C.light("AREA", (0.2, -2.9, 1.8), 900, "#FFAE55", 7, rot=(math.pi / 2, 0, 0), size_y=1.0, name="Window light")
     l.parent = H
     g = C.Geo()
-    for k, (x, y) in enumerate(((15.4, 1.0), (4.2, 0.4), (27.6, 2.6))):
+    for k, (x, y) in enumerate(((15.4, 1.0), (4.2, 0.4), (27.6, 2.6), (-6.0, -3.0), (0.5, -7.0), (10.5, -9.0))):
         zz = float(island(np.array(x), np.array(y)))
         g.cyl(0.05, 2.9, iron, (x, y, zz - 0.3), seg=10).ball(0.17, win, (x, y, zz + 2.65)).lathe([(0.3, 0), (0, 0.22)], iron, 16, (x, y, zz + 2.8))
         C.light("POINT", (x, y, zz + 2.4), 420, "#FFB25C", 0.15, name="Lamp")
@@ -226,7 +227,7 @@ def build(ctx):
     l.parent = B
     l = C.light("POINT", (1.4, 0, 1.9), 160, "#FFB765", 0.2, name="Cabin light")
     l.parent = B
-    p0, p1 = (-19.5, -25.0), (-14.5, -21.5)
+    p0, p1 = (-18.0, -29.0), (-11.5, -26.0)
     yaw = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
     C.bake(B, "location", lambda t: (C.lerp(p0[0], p1[0], t), C.lerp(p0[1], p1[1], t), 0.12 + 0.22 * math.sin(C.TAU * 1.6 * t)), ctx, 3)
     C.bake(B, "rotation_euler", lambda t: (0.075 * math.sin(C.TAU * 1.3 * t + 0.6), 0.05 * math.sin(C.TAU * 1.6 * t + 1.5), yaw), ctx, 3)
@@ -239,4 +240,4 @@ def build(ctx):
     s.eevee.use_volumetric_shadows = True
 
     cam = C.camera(30, clip=(0.1, 900))
-    C.cam_path(cam, lambda t: C.lerp((-12.0, -64.0, 3.4), (-7.0, -55.0, 4.6), C.smooth(t)), lambda t: C.lerp((0.5, 0, 14.0), (1.5, 0, 15.0), C.smooth(t)), ctx)
+    C.cam_path(cam, lambda t: C.lerp((-12.0, -64.0, 3.4), (-9.0, -59.0, 4.2), C.smooth(t)), lambda t: C.lerp((0.5, 0, 14.0), (1.0, 0, 13.6), C.smooth(t)), ctx)

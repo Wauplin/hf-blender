@@ -11,7 +11,7 @@ import numpy as np
 
 SAMPLES = 128
 DECK, VY = 64.0, 430.0  # rail height and position of the viaduct across the valley
-SUN_EL, SUN_AZ = math.radians(24), math.radians(-125)  # where the sun is, azimuth from +X
+SUN_EL, SUN_AZ = math.radians(29), math.radians(122)  # where the sun is, azimuth from +X
 SPAN = 23.0
 
 
@@ -43,7 +43,7 @@ def haze(nt, shader):
     sun = (math.cos(SUN_AZ) * math.cos(SUN_EL), math.sin(SUN_AZ) * math.cos(SUN_EL), math.sin(SUN_EL))
     dt = C.node(nt, "VectorMath", {0: g.outputs["Incoming"], 1: tuple(-c for c in sun)}, operation="DOT_PRODUCT").outputs["Value"]
     warm = C.math_(nt, "POWER", C.math_(nt, "MAXIMUM", dt, 0.0), 5.0)
-    e = C.node(nt, "Emission", {"Color": C.mix(nt, warm, "#A9BEDA", "#FFD3A0"), "Strength": C.math_(nt, "MULTIPLY_ADD", warm, 0.75, 0.62)})
+    e = C.node(nt, "Emission", {"Color": C.mix(nt, warm, "#9DBCE8", "#FFC888"), "Strength": C.math_(nt, "MULTIPLY_ADD", warm, 0.75, 0.62)})
     f = C.math_(nt, "MULTIPLY", f, C.node(nt, "LightPath").outputs["Is Camera Ray"])
     return C.node(nt, "MixShader", {0: f, 1: shader, 2: e.outputs[0]}).outputs[0]
 
@@ -60,7 +60,7 @@ def foliage(name, stops, trans=0.25):
     m, nt, out = C.new_mat(name)
     r = C.node(nt, "ObjectInfo").outputs["Random"]
     c = C.ramp(nt, r, stops)
-    d = C.node(nt, "BsdfPrincipled", {"Base Color": c, "Roughness": 0.6})
+    d = C.node(nt, "BsdfPrincipled", {"Base Color": c, "Roughness": 0.75, "Specular IOR Level": 0.12})
     t = C.node(nt, "BsdfTranslucent", {"Color": c})
     mx = C.node(nt, "MixShader", {0: trans, 1: d.outputs[0], 2: t.outputs[0]})
     nt.links.new(mx.outputs[0], out.inputs[0])
@@ -230,10 +230,10 @@ def train(red, cream, dark, glow, steel):
 
 def build(ctx):
     r = np.random.default_rng(getattr(ctx, "seed", 0) + 5)
-    C.setup(ctx, exposure=0.35, max_bounces=6, diffuse_bounces=3, glossy_bounces=2, transmission_bounces=3, transparent_max_bounces=4,
+    C.setup(ctx, look_="AgX - High Contrast", exposure=0.7, max_bounces=6, diffuse_bounces=3, glossy_bounces=2, transmission_bounces=3, transparent_max_bounces=4,
             caustics_reflective=False, caustics_refractive=False, sample_clamp_indirect=6.0)  # fmt: skip
     sd = (math.cos(SUN_AZ) * math.cos(SUN_EL), math.sin(SUN_AZ) * math.cos(SUN_EL), math.sin(SUN_EL))
-    sun = C.light("SUN", (0, 0, 0), 7.0, "#FFC48A", math.radians(0.9), name="Sun")
+    sun = C.light("SUN", (0, 0, 0), 9.0, "#FFC890", math.radians(0.9), name="Sun")
     sun.rotation_euler = C.look(sd, (0, 0, 0))
     w, nt, bg = C.world()
     co = C.node(nt, "TexCoord").outputs["Generated"]
@@ -331,7 +331,7 @@ def build(ctx):
     bark = hazed(C.mat("Bark", "#5A4636", 0.9))
     spruce = foliage("Spruce", [(0.0, "#1F3A24"), (0.5, "#2F4F2C"), (1.0, "#45602F")], 0.15)
     larch = foliage("Larch", [(0.0, "#C98A22"), (0.5, "#E0A62E"), (1.0, "#B9701E")], 0.35)
-    beech = foliage("Beech", [(0.0, "#A93A1C"), (0.35, "#D2691E"), (0.7, "#E39A2B"), (1.0, "#8E9A35")], 0.4)
+    beech = foliage("Beech", [(0.0, "#A8431E"), (0.25, "#C9702A"), (0.55, "#DDA236"), (0.8, "#B9A23C"), (1.0, "#6F8436")], 0.4)
     for k in range(5):
         conifer(coll, f"a{k} spruce", r, spruce, bark, 17 + 2.6 * k, 0.17 + 0.012 * (k % 3))
     for k in range(3):
@@ -371,5 +371,5 @@ def build(ctx):
     rot = np.stack([r.normal(0, 0.025, len(x)), r.normal(0, 0.025, len(x)), r.uniform(0, C.TAU, len(x))], 1)
     C.scatter("Forest", np.stack([x, y, h - 0.4], 1), rot, r.uniform(0.62, 1.12, len(x)) * np.clip(1.1 - h / 1500, 0.6, 1), idx, coll)
 
-    cam = C.camera(34, clip=(1, 12000))
+    cam = C.camera(40, clip=(1, 12000))
     C.cam_path(cam, lambda t: C.lerp((-105, -95, 118), (-55, 20, 108), C.smooth(t)), lambda t: C.lerp((mid + 25, VY, 74), (mid + 35, VY + 60, 72), C.smooth(t)), ctx)

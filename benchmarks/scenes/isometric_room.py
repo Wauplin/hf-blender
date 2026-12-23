@@ -128,7 +128,7 @@ def build(ctx):
     k = Kit(rnd)
     U = rnd.uniform
     C.setup(ctx, exposure=0.1, max_bounces=8, diffuse_bounces=5, glossy_bounces=3, transmission_bounces=6, caustics_reflective=False, caustics_refractive=False)
-    C.world("#CFE3F5", 0.6, camera_color="#E9C9B1")
+    C.world("#CFE3F5", 0.6, camera_color="#EDBB98")
 
     wall = C.mat("Sage plaster", "#A9BFA0", 0.8, bump=(18, 0.08))
     wain = C.mat("Panelling", "#5E8672", 0.45)
@@ -331,9 +331,9 @@ def build(ctx):
 
     # ---- floor plants, flower buckets, watering can, ladder
     k.plant("monstera", 1.75, pm=k.pots[3]).obj("Monstera", (-1.8, -1.9, 0), (0, 0, 0.4))
-    k.plant("olive", 1.7, pm=k.pots[7]).obj("Olive tree", (1.85, 1.3, 0))
+    k.plant("olive", 1.65, pm=k.pots[7]).obj("Olive tree", (-0.72, 1.6, 0))
     k.plant("snake", 1.8, pm=k.pots[6]).obj("Snake plant", (1.28, 1.55, 0), (0, 0, 1))
-    k.plant("bush", 1.6, pm=k.pots[0]).obj("Bush", (-0.75, 1.72, 0))
+    k.plant("bush", 1.6, pm=k.pots[0]).obj("Bush", (1.9, 1.25, 0))
     for i, (x_, y_, c) in enumerate(((1.95, -0.75, 0), (1.62, -1.12, 2), (2.0, -1.3, 4), (1.62, -1.62, 1), (1.98, -1.85, 3), (1.25, -1.9, 5))):
         g = C.Geo().lathe([(0, 0), (0.1, 0), (0.145, 0.34), (0.155, 0.345), (0.145, 0.35), (0.135, 0.33), (0.13, 0.28), (0, 0.28)], k.metal if i % 2 else k.white, 36)
         for j in range(15):
@@ -382,12 +382,12 @@ def build(ctx):
     C.key(sun, "rotation_euler", ctx.frames, aim(1), "LINEAR")
     C.light("AREA", (3.5, -4.5, 6.5), 90, "#FFEAD6", 5, (0, 0, 0.8), name="Sky fill")
 
-    cam = C.camera(85, clip=(1, 100))
+    cam = C.camera(71, clip=(1, 100))
     el = math.radians(31)
 
     def pos(t):
         a = math.radians(C.lerp(-60, -42, C.smooth(t)))
-        d = C.lerp(20.6, 19.0, C.smooth(t))
+        d = C.lerp(23.4, 21.8, C.smooth(t))
         return (d * math.cos(a) * math.cos(el), d * math.sin(a) * math.cos(el), 1.25 + d * math.sin(el))
 
     C.cam_path(cam, pos, lambda t: (0, 0, 1.18), ctx)

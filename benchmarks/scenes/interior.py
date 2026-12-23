@@ -128,6 +128,14 @@ def palm(rnd, leaf, bark, pot, soil, h=1.6):
     return g
 
 
+def eevee():
+    """Called by run.py for EEVEE only, which does not block sky light with walls unless light probes are baked."""
+    C.bpy.context.scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0.22
+    C.bpy.context.scene.eevee.use_fast_gi = True
+    for m in C.bpy.data.materials:
+        m.use_raytrace_refraction = m.name == "Water"
+
+
 def build(ctx):
     rnd = C.rng(ctx, 4)
     C.setup(ctx, exposure=0.5, max_bounces=14, diffuse_bounces=8, glossy_bounces=5, transmission_bounces=8, transparent_max_bounces=12,
@@ -272,13 +280,13 @@ def build(ctx):
         g.at()
         g.obj("Teak lounger", parent=e, bevel=0.005)
         roll = [(0.0, 0)] + [(0.085, 0), (0.095, 0.02), (0.095, 0.44), (0.085, 0.46), (0.06, 0.45), (0.055, 0.46), (0.02, 0.45), (0, 0.455)]
-        C.Geo().lathe(roll, tw, 40).obj("Rolled towel", (-0.23, 0.55, 0.42), (0, math.pi / 2, 0), parent=e)
+        C.Geo().lathe(roll, tw, 40).obj("Rolled towel", (-0.23, 0.45, 0.42), (0, math.pi / 2, 0), parent=e)
         return e
 
     for i, y in enumerate((4.6, 7.6, 10.6, 13.6)):
-        lounger(-3.72, y, math.pi / 2 - 0.02 * (-1) ** i, towel if i % 2 else coral)
+        lounger(-3.72, y, 0.04 * (-1) ** i, towel if i % 2 else coral)
     stool = lambda x, y: C.Geo().cyl(0.21, 0.04, teak, (0, 0, 0.42), seg=40).lathe([(0.17, 0.42), (0.1, 0.2), (0.17, 0)], teak, 40).obj("Side table", (x, y, 0), bevel=0.006)  # noqa: E731
-    for y in (6.1, 12.1):
+    for y in (6.35, 12.35):
         stool(-3.85, y)
         C.Geo().lathe([(0, 0), (0.05, 0), (0.055, 0.02), (0.035, 0.15), (0.018, 0.2), (0.022, 0.25)], C.mat("Bottle", "#3E7F86", 0.12, coat_weight=0.6), 32).obj("Bottle", (-3.9, y, 0.462))
     g = C.Geo()
