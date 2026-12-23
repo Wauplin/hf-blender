@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hf-blender"
+version = "0.1.0"
+description = "Render Blender videos on Hugging Face Jobs, with the price known before you pay"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["huggingface_hub>=2.7"]
+
+[project.scripts]
+hf-blender = "hf_blender.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Wauplin/hf-blender"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hf_blender"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120

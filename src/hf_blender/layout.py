@@ -1,0 +1,46 @@
+"""Where everything lives in the bucket. Pure functions, no network.
+
+    <project>/PROJECT.md
+    <project>/shots/<shot>-<hash8>/   src/  frames/0001.png  shot.json  probe.json
+    <project>/runs/<run>/             run.json  job.json  state.json  code/  source/  out/  logs/
+
+`run.json` is written by the launcher (settings, plan, job ids, actual cost), `job.json` is what the jobs execute,
+`state.json` is the live progress written by the coordinator.
+"""
+
+import os
+import re
+from datetime import datetime, timezone
+
+DEFAULT_BUCKET_NAME = "blender-projects"
+PROJECT_MOUNT = "/project"  # the project folder of the bucket, as seen by the jobs
+
+
+def slugify(text: str, max_length: int = 40) -> str:
+    """`My Scene_v2.blend` -> `my-scene-v2-blend`. Safe for paths, job labels and network groups."""
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:max_length].strip("-")
+    return slug or "untitled"
+
+
+def new_run_id(slug: str, now: datetime | None = None) -> str:
+    """`20270131-0915-first-try-4f2a`: sortable, readable, and unique when several runs start in the same minute."""
+    now = now or datetime.now(timezone.utc)
+    return f"{now:%Y%m%d-%H%M}-{slugify(slug, 30)}-{os.urandom(2).hex()}"
+
+
+def shot_dir(project: str, key: str) -> str:
+    return f"{project}/shots/{key}"
+
+
+def run_dir(project: str, run: str) -> str:
+    return f"{project}/runs/{run}"
+
+
+def frame_name(frame: int, extension: str = "png") -> str:
+    return f"{frame:04d}.{extension}"
+
+
+def parse_frame_name(path: str) -> int | None:
+    """Frame number of `.../frames/0012.png`, None for anything else."""
+    match = re.fullmatch(r"(-?\d{4,})\.(png|jpg|exr)", path.rsplit("/", 1)[-1])
+    return int(match.group(1)) if match else None

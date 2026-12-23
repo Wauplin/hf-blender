@@ -1,0 +1,403 @@
+"""One per run: hands out frames over HTTP, stores them in the bucket, runs the finish step, reports progress.
+
+    python3 -m hf_blender.remote.coordinator <project folder> <run> [--solo]
+
+`--solo` also starts a worker in the same job (stills, probes, one-worker renders). The job needs no token: the bucket
+is mounted. Everything it knows is in `runs/<run>/state.json`, rewritten every few seconds.
+"""
+
+import importlib
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+import traceback
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
+
+from .dispatch import Dispatcher
+from .finish import FinishContext, RunFailed
+
+PORT = 8765
+STATE_SECONDS = 3
+JOB_START_SECONDS = 6  # a worker job is already billed for about that long when it says hello
+
+
+class Coordinator:
+    def __init__(self, project: Path, run: str):
+        self.project, self.run_folder = project, project / "runs" / run
+        self.job = json.loads((self.run_folder / "job.json").read_text())
+        self.options = self.job["options"]
+        self.shots = {shot["name"]: shot for shot in self.job["shots"]}
+        self.local = Path("/tmp/hfb-run")
+        self.started = time.time()
+        self.stage, self.status, self.error = "waiting for workers", "running", None
+        self.times: dict[str, float] = {}
+        self.info: dict[str, dict] = {}
+        self.timings: dict[str, dict[int, dict]] = {name: {} for name in self.shots}
+        self.wanted: dict[str, list[int]] = {name: [] for name in self.shots}
+        self.reused = 0
+        self.workers: dict[str, dict] = {}  # what the dispatcher does not need: job id, device, times
+        self.result: dict | None = None
+        self.changed = threading.Condition()  # guards everything above and the dispatcher
+        self.dispatcher = Dispatcher(
+            {name: None for name in self.shots},
+            expected_workers=self.options["workers"],
+            max_attempts=self.options["max_attempts"],
+            hold=self.options["hold_workers"],
+            start_timeout=self.options["start_timeout"],
+        )
+        self.stored = {name: self._stored_frames(shot) for name, shot in self.shots.items()}
+        for name, shot in self.shots.items():
+            (self.local / name).mkdir(parents=True, exist_ok=True)
+            description = self._read_json(self.project / "shots" / shot["key"] / "shot.json")
+            known = shot["frames"] or description.get("info", {}).get("frames")
+            if description.get("info"):
+                self.info[name] = description["info"]
+            # a check run loads every shot, even when its range is known
+            if known and not (self.options["check_only"]):
+                self.set_range(name, known)
+
+    # ---- frames
+
+    def frame_path(self, shot: str, frame: int) -> Path:
+        return self.local / shot / f"{frame:04d}.{self.extension(shot)}"
+
+    def extension(self, shot: str) -> str:
+        return self.shots[shot]["settings"].get("format", "png")
+
+    def bucket_frames(self, shot: str) -> Path:
+        return self.project / "shots" / self.shots[shot]["key"] / "frames"
+
+    def _stored_frames(self, shot: dict) -> set[int]:
+        folder = self.project / "shots" / shot["key"] / "frames"
+        extension = shot["settings"].get("format", "png")
+        return {int(path.stem) for path in folder.glob(f"*.{extension}")} if folder.is_dir() else set()
+
+    def set_range(self, shot: str, frame_range: list[int]) -> None:
+        first, last = frame_range
+        frames = [] if self.options["check_only"] else self.shots[shot]["only"] or range(first, last + 1)
+        self._want(shot, list(frames))
+
+    def _want(self, shot: str, frames: list[int]) -> None:
+        """Take the frames that the bucket already has, ask the dispatcher for the others."""
+        reusable = [frame for frame in frames if frame in self.stored[shot]]
+        with ThreadPoolExecutor(32) as pool:
+            good = [f for f, ok in zip(reusable, pool.map(lambda f: self._fetch(shot, f), reusable)) if ok]
+        self.reused += len(good)
+        for frame in good:
+            self.dispatcher.mark_done(shot, frame)
+        self.wanted[shot] = sorted({*self.wanted[shot], *frames})
+        self.dispatcher.set_frames(shot, frames)
+
+    def _fetch(self, shot: str, frame: int) -> bool:
+        source, target = self.bucket_frames(shot) / f"{frame:04d}.{self.extension(shot)}", self.frame_path(shot, frame)
+        try:
+            shutil.copyfile(source, target)
+        except OSError:
+            return False
+        return is_complete(target.read_bytes())
+
+    def request(self, shot: str, frames: list[int]) -> None:
+        with self.changed:
+            self._want(shot, frames)
+            self.changed.notify_all()
+
+    # ---- waiting, for the finish step
+
+    def wait(self, ready: Callable):
+        """Block until `ready()` is truthy and return it. Raises RunFailed when the run failed."""
+        with self.changed:
+            while not (value := ready()):
+                if self.dispatcher.error:
+                    raise RunFailed(self.dispatcher.error)
+                self.changed.wait(1)
+            return value
+
+    # ---- HTTP calls of the workers
+
+    def handle(self, path: str, query: dict, body: bytes) -> dict:
+        worker, shot = query["worker"], query.get("shot", "")
+        frame = int(query["frame"]) if query.get("frame") else None
+        if path == "frame":
+            return self._store(worker, shot, frame, body)
+        with self.changed:
+            if path == "register":
+                return self._register(worker, query)
+            if worker not in self.dispatcher.workers:
+                return {"do": "exit"}
+            answer = {}
+            if path == "next":
+                answer = self.dispatcher.next(worker)
+            elif path == "heartbeat":
+                answer = {"do": self.dispatcher.heartbeat(worker)}
+            elif path == "loaded":
+                self._loaded(worker, shot, json.loads(body))
+            elif path == "rendered":
+                self._rendered(worker, shot, frame, json.loads(body))
+            elif path in ("frame_failed", "load_failed"):
+                self._failed(worker, shot, frame, json.loads(body))
+            if not self.dispatcher.workers[worker].alive:
+                self.workers[worker].setdefault("ended", time.time())
+            if path != "heartbeat":
+                self.changed.notify_all()
+            return answer
+
+    def _register(self, worker: str, query: dict) -> dict:
+        now = time.time()
+        self.workers[worker] = {"job": query["job"], "flavor": query["flavor"], "joined": now}
+        self.dispatcher.register(worker, query["flavor"])
+        self.times.setdefault("first_worker", now)
+        self.log(f"worker {worker} ({query['flavor']}) joined")
+        if self.dispatcher.finished and not self.dispatcher.hold:
+            self.dispatcher.worker_left(worker, "came after the last frame")
+            self.workers[worker]["ended"] = now
+            return {"do": "exit"}
+        return self.job
+
+    def _loaded(self, worker: str, shot: str, report: dict) -> None:
+        info = report["info"]
+        self.workers[worker].update(device=info["device"], load_seconds=round(report["seconds"], 2))
+        self.dispatcher.loaded(worker, shot, report["seconds"])
+        first_time = shot in self.dispatcher.unknown
+        if first_time or shot not in self.info:
+            self.info[shot] = info
+            description = {**self.shots[shot], "info": info}
+            self._write_json(self.project / "shots" / self.shots[shot]["key"] / "shot.json", description)
+        if first_time:
+            self.log(f"{shot}: {info}")
+            self.set_range(shot, info["frames"])
+
+    def _rendered(self, worker: str, shot: str, frame: int, timing: dict) -> None:
+        self.dispatcher.rendered(worker, shot, frame, timing["seconds"])
+        self.timings[shot].setdefault(frame, {**timing, "worker": worker})
+        self.workers[worker]["vram_mb"] = timing["vram_mb"]
+        self.stage = "rendering"
+
+    def _store(self, worker: str, shot: str, frame: int, image: bytes) -> dict:
+        """Outside of the lock: many frames may arrive together. Written twice: locally for the finish step, bucket."""
+        if not is_complete(image):
+            with self.changed:
+                self.dispatcher.frame_failed(worker, shot, frame, "the image arrived incomplete")
+            return {}
+        path = self.frame_path(shot, frame)
+        temporary = path.with_suffix(f".{worker}")
+        temporary.write_bytes(image)
+        temporary.rename(path)
+        folder = self.bucket_frames(shot)
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / path.name).write_bytes(image)
+        with self.changed:
+            self.dispatcher.mark_done(shot, frame)
+            self.times.setdefault("first_frame", time.time())
+            self.times["last_frame"] = time.time()
+            self.changed.notify_all()
+        return {}
+
+    def _failed(self, worker: str, shot: str, frame: int | None, report: dict) -> None:
+        where = shot if frame is None else f"{shot} frame {frame}"
+        self.log(f"worker {worker}: {where} failed ({report['kind']}): {report['error']}")
+        logs = self.run_folder / "logs"
+        logs.mkdir(parents=True, exist_ok=True)
+        name = f"error-{shot}-{'load' if frame is None else frame}-{worker}.log"
+        (logs / name).write_text(f"{where}\n{report['error']}\n\n--- Blender log\n{report['log']}\n")
+        if report["kind"] == "scene":
+            self.dispatcher.fail(f"{shot} cannot be rendered:\n{report['error']}")
+        elif report["kind"] == "gpu":
+            self.dispatcher.worker_left(worker, report["error"])
+        else:
+            tail = "\n".join(report["log"].splitlines()[-15:])
+            self.dispatcher.frame_failed(worker, shot, frame, f"{report['error']}\n--- Blender log ({name})\n{tail}")
+
+    # ---- running
+
+    def main(self, solo: bool) -> int:
+        signal.signal(signal.SIGTERM, self._cancelled)
+        server = Server(("0.0.0.0", PORT), Handler)
+        server.coordinator = self
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.log(f"run {self.job['run']}: {len(self.shots)} shot(s), {self.reused} frame(s) already in the bucket")
+        if solo and not (self.dispatcher.finished and not self.dispatcher.hold):
+            command = [sys.executable, "-m", "hf_blender.remote.worker", f"http://localhost:{PORT}"]
+            subprocess.Popen([*command, str(self.project), self.job["run"]])
+        finishing = threading.Thread(target=self._finish, daemon=True)
+        finishing.start()
+        self.write_state()
+        written = time.monotonic()
+        while finishing.is_alive():
+            finishing.join(0.5)
+            with self.changed:
+                self.dispatcher.tick()
+                self._check_spend()
+                for name, worker in self.workers.items():
+                    if not self.dispatcher.workers[name].alive:
+                        worker.setdefault("ended", time.time())
+            if time.monotonic() - written > STATE_SECONDS:
+                self.write_state()
+                written = time.monotonic()
+        self.status = "failed" if self.error else "done"
+        self.stage = self.status
+        self.times["ended"] = time.time()
+        self.write_state()  # late workers read it and leave
+        self._dismiss_workers()
+        self.write_state()
+        self.log(f"{self.status}. {self.error or json.dumps(self.result)}")
+        return 1 if self.error else 0
+
+    def _finish(self) -> None:
+        """Run the finish function, then copy what it made. Any error ends the run with a readable reason."""
+        out = Path("/tmp/hfb-out")
+        out.mkdir(exist_ok=True)
+        try:
+            module, _, function = self.job["finish"]["function"].partition(":")
+            context = FinishContext(self, self.job["finish"]["params"], out)
+            result = getattr(importlib.import_module(module), function)(context) or {}
+            self.wait(lambda: self.dispatcher.finished)
+            if any(out.iterdir()):
+                shutil.copytree(out, self.run_folder / "out", copy_function=shutil.copyfile, dirs_exist_ok=True)
+            self.times["finished"] = time.time()
+            self.result = result
+        except RunFailed as error:
+            self.error = str(error)
+        except Exception:
+            finish = self.job["finish"]["function"]
+            self.error = (
+                f"The finish step {finish} failed (rendered frames are safe):\n{traceback.format_exc(limit=-5)}"
+            )
+        finally:
+            with self.changed:
+                self.dispatcher.hold = False
+                if self.error:
+                    self.dispatcher.fail(self.error)
+
+    def _dismiss_workers(self) -> None:
+        """Stay a moment, so that workers hear that they can leave."""
+        deadline = time.monotonic() + 12
+        while self.dispatcher.alive() and time.monotonic() < deadline:
+            time.sleep(0.2)
+
+    def _cancelled(self, *_) -> None:
+        self.status = self.stage = "stopped"
+        self.write_state()
+        os._exit(143)
+
+    # ---- money and state
+
+    def spend(self) -> float:
+        """Dollars so far, from the prices given by the launcher. The Jobs API has the final word."""
+        now, prices, granularity = time.time(), self.options["prices"], self.options["billing_seconds"]
+        jobs = {os.environ.get("JOB_ID", ""): (self.options["coordinator_flavor"], self.started, now)}
+        for worker in self.workers.values():
+            jobs.setdefault(worker["job"], (worker["flavor"], worker["joined"], worker.get("ended", now)))
+        total = 0.0
+        for flavor, start, end in jobs.values():
+            seconds = end - start + JOB_START_SECONDS
+            total += prices.get(flavor, 0) * -(-seconds // granularity) * granularity / 60
+        return total
+
+    def _check_spend(self) -> None:
+        cap = self.options["max_usd"]
+        if cap and not self.dispatcher.finished and self.spend() >= cap:
+            self.dispatcher.fail(
+                f"Stopped: the run reached its cap of ${cap:.2f}. Finished frames are saved: launch it again with a "
+                "higher --max-usd to render only the rest."
+            )
+
+    def write_state(self) -> None:
+        with self.changed:
+            done = {name: self.dispatcher.done[name] & set(self.wanted[name]) for name in self.shots}
+            workers = [
+                {
+                    "id": name,
+                    **{k: v for k, v in extra.items()},
+                    "alive": self.dispatcher.workers[name].alive,
+                    "frames": self.dispatcher.workers[name].frames,
+                    "note": self.dispatcher.workers[name].note,
+                }
+                for name, extra in self.workers.items()
+            ]
+            state = {
+                "run": self.job["run"],
+                "status": self.status,
+                "stage": self.stage,
+                "error": self.error or self.dispatcher.error,
+                "frames": {
+                    "done": sum(map(len, done.values())),
+                    "total": sum(map(len, self.wanted.values())),
+                    "known": not self.dispatcher.unknown,
+                    "reused": self.reused,
+                    "reissued": self.dispatcher.reissued,
+                },
+                "spend_usd": round(self.spend(), 5),
+                "times": {"started": self.started, "updated": time.time(), **self.times},
+                "workers": workers,
+                "shots": {n: {"info": self.info.get(n), "timings": self.timings[n]} for n in self.shots},
+                "finish": self.result,
+            }
+            text = json.dumps(state)
+        try:
+            (self.run_folder / "state.json").write_text(text)
+        except OSError as error:
+            self.log(f"cannot write state.json: {error}")
+
+    @staticmethod
+    def _read_json(path: Path) -> dict:
+        try:
+            return json.loads(path.read_text())
+        except (OSError, ValueError):
+            return {}
+
+    @staticmethod
+    def _write_json(path: Path, data: dict) -> None:
+        path.write_text(json.dumps(data, indent=1))
+
+    @staticmethod
+    def log(*parts) -> None:
+        print(time.strftime("%H:%M:%S"), *parts, flush=True)
+
+
+def is_complete(image: bytes) -> bool:
+    """Whether a PNG or a JPG has its end marker (EXR: is not empty)."""
+    if image.startswith(b"\x89PNG"):
+        return image.endswith(b"IEND\xaeB`\x82")
+    if image.startswith(b"\xff\xd8"):
+        return image.rstrip(b"\0").endswith(b"\xff\xd9")
+    return len(image) > 0
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 256
+    coordinator: Coordinator
+
+
+class Handler(BaseHTTPRequestHandler):
+    server: Server
+
+    def do_POST(self) -> None:
+        url = urlsplit(self.path)
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        try:
+            answer, code = self.server.coordinator.handle(url.path.strip("/"), dict(parse_qsl(url.query)), body), 200
+        except Exception:
+            traceback.print_exc()
+            answer, code = {"error": "see the coordinator log"}, 500
+        payload = json.dumps(answer).encode()
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def log_message(self, *_) -> None:
+        pass
+
+
+if __name__ == "__main__":
+    sys.exit(Coordinator(Path(sys.argv[1]), sys.argv[2]).main(solo="--solo" in sys.argv))

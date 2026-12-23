@@ -1,0 +1,224 @@
+"""What happens to the frames, in the coordinator job. Write your own: any `module:function` that takes a FinishContext.
+
+The function starts with the run. `context.frame(shot, n)` blocks until that frame exists, so encoding happens while
+the GPUs are still rendering. What it writes in `context.out` lands in `runs/<run>/out/`; what it returns (JSON) lands in
+`state.json` and `run.json`.
+
+    def my_finish(context):
+        for shot in context.shots:
+            for path in context.frames(shot):
+                ...
+        return {"video": "film.mp4"}
+"""
+
+import json
+import subprocess
+import threading
+from collections.abc import Iterator
+from pathlib import Path
+
+CONTACT_IMAGES = 12
+
+
+class RunFailed(Exception):
+    """The frame that we wait for will never come."""
+
+
+class FinishContext:
+    """The view of a run given to finish functions. Thread-safe."""
+
+    def __init__(self, coordinator, params: dict, out: Path):
+        self._coordinator = coordinator
+        self.params = params
+        self.out = out  # local folder, copied to runs/<run>/out/ at the end
+        self.job: dict = coordinator.job  # the whole job.json
+        self.shots: list[str] = [shot["name"] for shot in self.job["shots"]]
+        self.run_folder: Path = coordinator.run_folder  # bucket mount: files of the run, `RenderJob.files` included
+        self.project_folder: Path = coordinator.project
+
+    def info(self, shot: str) -> dict:
+        """`frames` [first, last], `width`, `height`, `fps`, `device`... Waits until a worker has loaded the shot."""
+        return self._coordinator.wait(lambda: self._coordinator.info.get(shot))
+
+    def frame_numbers(self, shot: str) -> list[int]:
+        """The frames this run delivers, in order. Waits until the range is known."""
+        return sorted(self._coordinator.wait(lambda: self._coordinator.wanted[shot]))
+
+    def frame(self, shot: str, number: int) -> Path:
+        """Local path of a frame. Waits for it, raises RunFailed when it will never come."""
+        path = self._coordinator.frame_path(shot, number)
+        self._coordinator.wait(lambda: number in self._coordinator.dispatcher.done[shot])
+        return path
+
+    def frames(self, shot: str) -> Iterator[Path]:
+        for number in self.frame_numbers(shot):
+            yield self.frame(shot, number)
+
+    def request(self, shot: str, numbers: list[int]) -> None:
+        """Ask for more frames. Needs `RenderJob.hold_workers`, otherwise the workers may be gone."""
+        self._coordinator.request(shot, numbers)
+
+    def timings(self, shot: str) -> dict[int, dict]:
+        """`{frame: {"seconds", "first", "first_seconds"?, "vram_mb", "worker"}}` of the frames rendered in this run."""
+        return dict(self._coordinator.timings[shot])
+
+    def log(self, *parts) -> None:
+        self._coordinator.log("finish:", *parts)
+
+
+# ---- the built-in finishes
+
+
+def none(context: FinishContext) -> dict:
+    """Only the frames."""
+    for shot in context.shots:
+        for _ in context.frames(shot):
+            pass
+    return {}
+
+
+def stills(context: FinishContext) -> dict:
+    """Each frame as a JPG, small enough to be looked at."""
+    images = []
+    for shot in context.shots:
+        for number in context.frame_numbers(shot):
+            name = f"{shot}-{number:04d}.jpg"
+            save_jpg(context.frame(shot, number), context.out / name, context.params.get("max_size", 1600))
+            images.append(name)
+    return {"images": images}
+
+
+def video(context: FinishContext) -> dict:
+    """All shots one after the other as an mp4, plus poster.jpg, contact.jpg, preview.gif and a delivery check."""
+    name = context.params.get("name", "video") + ".mp4"
+    target = context.out / name
+    fps = context.params.get("fps") or context.info(context.shots[0])["fps"]
+    paths: list[Path] = []
+
+    def images() -> Iterator[bytes]:
+        for shot in context.shots:
+            for path in context.frames(shot):
+                paths.append(path)
+                yield path.read_bytes()
+
+    encode(images(), target, fps, crf=context.params.get("crf", 16))
+    picks = [paths[i * (len(paths) - 1) // max(1, min(CONTACT_IMAGES, len(paths)) - 1)] for i in range(CONTACT_IMAGES)]
+    jobs = [
+        threading.Thread(target=save_jpg, args=(paths[len(paths) * 2 // 5], context.out / "poster.jpg", 1920)),
+        threading.Thread(target=contact_sheet, args=(list(dict.fromkeys(picks)), context.out / "contact.jpg")),
+        threading.Thread(target=preview, args=(target, context.out / "preview.gif")),
+    ]
+    for job in jobs:
+        job.start()
+    delivery = check_delivery(target, len(paths), fps)
+    for job in jobs:
+        job.join()
+    return {"video": name, "poster": "poster.jpg", "contact": "contact.jpg", "preview": "preview.gif", "check": delivery}
+
+
+# ---- building blocks
+
+
+def encode(images: Iterator[bytes], target: Path, fps: float, crf: int = 16) -> None:
+    """Pipe images (PNG or JPG) into an H.264 mp4 that plays everywhere, with correct colors (BT.709)."""
+    command = ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps), "-i", "-"]
+    command += ["-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"]
+    command += ["-c:v", "libx264", "-crf", str(crf), "-preset", "medium", "-movflags", "+faststart"]
+    command += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(target)]
+    process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        for image in images:
+            process.stdin.write(image)
+        process.stdin.close()
+    except BrokenPipeError:
+        pass
+    except BaseException:
+        process.kill()
+        raise
+    errors = process.stderr.read().decode(errors="replace")
+    if process.wait():
+        raise RuntimeError(f"ffmpeg failed: {errors[-1500:]}")
+
+
+def save_jpg(source: Path, target: Path, max_size: int) -> None:
+    from PIL import Image
+
+    with Image.open(source) as image:
+        image = image.convert("RGB")
+        image.thumbnail((max_size, max_size))
+        image.save(target, quality=88)
+
+
+def contact_sheet(sources: list[Path], target: Path, columns: int = 4, width: int = 480) -> None:
+    """A grid of images, to judge a whole video at a glance."""
+    from PIL import Image
+
+    images = []
+    for source in sources:
+        with Image.open(source) as image:
+            images.append(image.convert("RGB").resize((width, round(width * image.height / image.width))))
+    columns = min(columns, len(images))
+    height = max(image.height for image in images)
+    rows = -(-len(images) // columns)
+    sheet = Image.new("RGB", (columns * width, rows * height))
+    for index, image in enumerate(images):
+        sheet.paste(image, (index % columns * width, index // columns * height))
+    sheet.save(target, quality=85)
+
+
+def preview(source: Path, target: Path, seconds: float = 6) -> None:
+    """A small GIF of the beginning."""
+    look = "fps=10,scale=360:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer"
+    command = ["ffmpeg", "-y", "-loglevel", "error", "-t", str(seconds), "-i", str(source), "-vf", look, str(target)]
+    subprocess.run(command, check=True)
+
+
+def check_delivery(video: Path, expected_frames: int, fps: float) -> dict:
+    """Verify the encoded file rather than trust it: frame count, rate, duration, black and repeated frames."""
+    import numpy
+
+    probe = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-of", "json", "-show_entries"]
+    probe += ["stream=width,height,r_frame_rate:format=duration,size", str(video)]
+    found = json.loads(subprocess.check_output(probe))
+    stream, container = found["streams"][0], found["format"]
+    small = ["ffmpeg", "-loglevel", "error", "-i", str(video), "-vf", "scale=96:54,format=gray"]
+    raw = subprocess.check_output([*small, "-f", "rawvideo", "-"])
+    images = numpy.frombuffer(raw, numpy.uint8).reshape(-1, 54, 96).astype(numpy.int16)
+    numerator, denominator = map(int, stream["r_frame_rate"].split("/"))
+    black = [i + 1 for i, image in enumerate(images) if image.max() < 20]
+    repeated = [i + 2 for i in range(len(images) - 1) if abs(images[i + 1] - images[i]).max() == 0]
+    result = {
+        "frames": len(images),
+        "expected_frames": expected_frames,
+        "fps": round(numerator / denominator, 3),
+        "duration": round(float(container["duration"]), 3),
+        "size_mb": round(int(container["size"]) / 1e6, 2),
+        "width": stream["width"],
+        "height": stream["height"],
+        "black_frames": black,
+        "repeated_frames": repeated,
+    }
+    problems = []
+    if len(images) != expected_frames:
+        problems.append(f"{len(images)} frames instead of {expected_frames}")
+    if abs(result["fps"] - fps) > 0.01:
+        problems.append(f"{result['fps']} fps instead of {fps}")
+    if abs(result["duration"] - expected_frames / fps) > 1.5 / fps:
+        problems.append(f"{result['duration']}s instead of {expected_frames / fps:.2f}s")
+    if black:
+        problems.append(f"{len(black)} black frames (positions {ranges(black)})")
+    if repeated:
+        problems.append(f"{len(repeated)} frames identical to the previous one (positions {ranges(repeated)})")
+    return {"ok": not problems, "problems": problems, **result}
+
+
+def ranges(numbers: list[int], limit: int = 5) -> str:
+    """[1, 2, 3, 7] -> "1-3, 7"."""
+    groups: list[list[int]] = []
+    for number in numbers:
+        if groups and number == groups[-1][-1] + 1:
+            groups[-1].append(number)
+        else:
+            groups.append([number])
+    text = ", ".join(f"{g[0]}-{g[-1]}" if len(g) > 1 else str(g[0]) for g in groups[:limit])
+    return text + (", ..." if len(groups) > limit else "")

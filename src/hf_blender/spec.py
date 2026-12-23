@@ -1,0 +1,240 @@
+"""What to render: `Settings`, `Shot`, `Finish`, `RenderJob`. Pure data, validation and hashing, no network.
+
+A shot is content-addressed: its key is `<name>-<hash8>`, where the hash covers everything that can change a pixel
+(source file, assets, settings, context, params). Same key = same frames, so finished frames are never paid twice.
+"""
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from .layout import slugify
+
+
+class UserError(Exception):
+    """An error that the user can fix. The message says what to do next."""
+
+
+@dataclass
+class Settings:
+    """Render settings. None = keep what the scene says (`.blend`), or the default below (`.py`)."""
+
+    engine: str | None = None  # "cycles" or "eevee"
+    width: int | None = None
+    height: int | None = None
+    fps: int | None = None
+    samples: int | None = None
+    noise_threshold: float | None = None  # Cycles adaptive sampling; 0 = off
+    denoiser: str | None = None  # "oidn", "optix" or "none"
+    scale: int | None = None  # percent of the resolution, for quick looks
+    format: str | None = None  # "png" (default), "jpg" or "exr"
+    color_depth: int | None = None  # 8 (default) or 16 for png
+
+    ENGINES = ("cycles", "eevee")
+    DENOISERS = ("oidn", "optix", "none")
+    FORMATS = ("png", "jpg", "exr")
+
+    def validate(self) -> None:
+        for name, value, allowed in (
+            ("engine", self.engine, self.ENGINES),
+            ("denoiser", self.denoiser, self.DENOISERS),
+            ("format", self.format, self.FORMATS),
+        ):
+            if value is not None and value not in allowed:
+                raise UserError(f"Unknown {name} {value!r}: use one of {', '.join(allowed)}.")
+        for name in ("width", "height", "fps", "samples", "scale"):
+            value = getattr(self, name)
+            if value is not None and value < 1:
+                raise UserError(f"{name} must be at least 1, not {value}.")
+
+    def explicit(self) -> dict:
+        return {key: value for key, value in asdict(self).items() if value is not None}
+
+    def merged(self, other: "Settings | None") -> "Settings":
+        """A copy where the explicit values of `other` win."""
+        return Settings(**{**asdict(self), **(other.explicit() if other else {})})
+
+
+# What a `.py` scene starts from. `build(ctx)` may change these; values given explicitly are applied again after it.
+PY_DEFAULTS = Settings(
+    engine="cycles", width=1920, height=1080, fps=24, samples=128, noise_threshold=0.02, denoiser="oidn"
+)
+
+
+@dataclass
+class Shot:
+    """One continuous scene: a `.blend`, or a `.py` that defines `build(ctx)` (or builds the scene when executed).
+
+    `frames` is the full inclusive range (None: the scene's own). `only` renders a subset of it, for stills and probes,
+    and shares its frames with the full render.
+    """
+
+    source: str | Path
+    name: str = ""
+    frames: tuple[int, int] | None = None
+    only: list[int] | None = None
+    assets: list[str | Path] = field(default_factory=list)
+    settings: Settings | None = None  # wins over the job's settings
+    camera: str | None = None
+    scene: str | None = None  # scene name inside a .blend
+    context: str | None = None  # "module:function(basic_ctx) -> ctx", to give build() a richer ctx
+    params: dict = field(default_factory=dict)  # JSON, available as ctx.params
+
+    def __post_init__(self):
+        self.source = Path(self.source).expanduser()
+        self.name = slugify(self.name or self.source.stem)
+
+    @property
+    def is_python(self) -> bool:
+        return self.source.suffix == ".py"
+
+    def validate(self) -> None:
+        if self.source.suffix not in (".py", ".blend"):
+            raise UserError(f"{self.source}: a scene is a .blend or a .py file.")
+        if not self.source.is_file():
+            raise UserError(f"{self.source} does not exist.")
+        if self.frames and self.frames[0] > self.frames[1]:
+            raise UserError(f"Frame range {self.frames[0]}-{self.frames[1]} is empty.")
+        if self.frames and self.only:
+            outside = [f for f in self.only if not self.frames[0] <= f <= self.frames[1]]
+            if outside:
+                raise UserError(f"Frames {outside} are outside of the range {self.frames[0]}-{self.frames[1]}.")
+
+    def files(self) -> dict[str, Path]:
+        """`{path in src/: local file}`. Files next to the source keep their relative path, others go to assets/."""
+        root = self.source.resolve().parent
+        found = {self.source.name: self.source.resolve()}
+        for asset in self.assets:
+            asset = Path(asset).expanduser().resolve()
+            if not asset.exists():
+                raise UserError(f"Asset {asset} does not exist.")
+            base = root if asset.is_relative_to(root) else None
+            for file in [asset] if asset.is_file() else sorted(asset.rglob("*")):
+                parts = file.relative_to(asset.parent).parts
+                if not file.is_file() or "__pycache__" in parts or any(p.startswith(".") for p in parts):
+                    continue
+                target = file.relative_to(base) if base else Path("assets", *parts)
+                found[target.as_posix()] = file
+        return found
+
+    def key(self, settings: Settings) -> str:
+        """`<name>-<hash8>`, see the module docstring."""
+        identity = {
+            "files": {path: file_hash(file) for path, file in sorted(self.files().items())},
+            "source": self.source.name,
+            "settings": settings.explicit(),
+            "camera": self.camera,
+            "scene": self.scene,
+            "context": self.context,
+            "params": self.params,
+            # build(ctx) may depend on the number of frames; a .blend does not
+            "frames": self.frames if self.is_python else None,
+        }
+        digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+        return f"{self.name}-{digest[:8]}"
+
+    def remote(self, settings: Settings) -> dict:
+        """The description of this shot that the jobs read."""
+        return {
+            "name": self.name,
+            "key": self.key(settings),
+            "source": self.source.name,
+            "frames": list(self.frames) if self.frames else None,
+            "only": sorted(set(self.only)) if self.only else None,
+            "settings": settings.explicit(),
+            "defaults": PY_DEFAULTS.explicit() if self.is_python else {},
+            "camera": self.camera,
+            "scene": self.scene,
+            "context": self.context,
+            "params": self.params,
+        }
+
+
+@dataclass
+class Finish:
+    """What the coordinator does with the frames: `module:function` called with a `hf_blender.remote.finish.FinishContext`.
+
+    It starts with the run, not after it, so it can encode while frames arrive. It returns a JSON dict, kept in the run.
+    """
+
+    function: str = "hf_blender.remote.finish:video"
+    params: dict = field(default_factory=dict)
+
+
+@dataclass
+class RenderJob:
+    """Everything `render()` needs."""
+
+    project: str
+    shots: list[Shot]
+    settings: Settings = field(default_factory=Settings)
+    fleet: list[tuple[str, int]] = field(default_factory=lambda: [("l4x1", 4)])  # (flavor, number of jobs)
+    finish: Finish = field(default_factory=Finish)
+    slug: str = ""  # readable part of the run id
+    kind: str = "render"  # "render", "still" or "estimate"
+    timeout: str = "1h"  # hard limit of every job
+    queue_timeout: str = "10m"  # give up on a GPU that is not available after that
+    max_attempts: int = 3  # per frame
+    allow_cpu: bool = False
+    hold_workers: bool = False  # keep workers until the finish step ends, when it asks for more frames
+    repeat_first: bool = False  # probes: render the first frame twice, to separate warm-up from steady speed
+    files: dict[str, str | Path] = field(default_factory=dict)  # extra {path in the run folder: local file} for finish
+
+    def __post_init__(self):
+        self.project = slugify(self.project)
+        self.slug = slugify(self.slug or (self.shots[0].name if self.shots else self.kind))
+
+    @property
+    def workers(self) -> int:
+        return sum(count for _, count in self.fleet)
+
+    def settings_of(self, shot: Shot) -> Settings:
+        return self.settings.merged(shot.settings)
+
+    def validate(self) -> None:
+        if not self.shots:
+            raise UserError("Nothing to render: give at least one scene.")
+        names = [shot.name for shot in self.shots]
+        if len(set(names)) != len(names):
+            raise UserError(f"Shot names must be unique, got {', '.join(names)}.")
+        if self.workers < 1 or any(count < 1 for _, count in self.fleet):
+            raise UserError("The fleet needs at least one worker, for example --flavor l4x1 --workers 4.")
+        if self.workers > 99:
+            raise UserError(
+                f"{self.workers} workers: a network group holds 100 jobs, so at most 99 workers. "
+                "Use fewer, faster GPUs (hf blender hardware), or split the shots over several runs."
+            )
+        for shot in self.shots:
+            shot.validate()
+            self.settings_of(shot).validate()
+
+
+def file_hash(path: Path) -> str:
+    with open(path, "rb") as file:
+        digest = hashlib.sha256()
+        while chunk := file.read(1 << 20):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def parse_frames(text: str) -> tuple[int, int]:
+    """`1-120` or `7` -> an inclusive range."""
+    first, _, last = text.partition("-")
+    try:
+        return int(first), int(last or first)
+    except ValueError:
+        raise UserError(f"Frames {text!r}: use a range like 1-120.") from None
+
+
+def parse_fleet(flavors: str, workers: int | None) -> list[tuple[str, int]]:
+    """`l4x1` + 8 workers, or a mixed fleet `l4x1:6,t4-small:4`."""
+    fleet = []
+    for part in flavors.split(","):
+        name, _, count = part.strip().partition(":")
+        if count and not count.isdigit():
+            raise UserError(f"Fleet {part!r}: use flavor:count, like l4x1:6.")
+        fleet.append((name, int(count) if count else (workers or 1)))
+    if workers and any(":" in part for part in flavors.split(",")):
+        raise UserError("Give the counts either in --flavor (l4x1:6,t4-small:4) or with --workers, not both.")
+    return fleet
