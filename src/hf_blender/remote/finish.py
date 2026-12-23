@@ -35,6 +35,7 @@ class FinishContext:
         self.shots: list[str] = [shot["name"] for shot in self.job["shots"]]
         self.run_folder: Path = coordinator.run_folder  # bucket mount: files of the run, `RenderJob.files` included
         self.project_folder: Path = coordinator.project
+        self.frames_folder: Path = coordinator.local  # local disk: <shot>/0001.png, each file appears complete
 
     def info(self, shot: str) -> dict:
         """`frames` [first, last], `width`, `height`, `fps`, `device`... Waits until a worker has loaded the shot."""
@@ -53,6 +54,16 @@ class FinishContext:
     def frames(self, shot: str) -> Iterator[Path]:
         for number in self.frame_numbers(shot):
             yield self.frame(shot, number)
+
+    def wait_for_more(self, seen: int) -> int:
+        """Wait until more than `seen` frames are there, whichever they are, and return how many. For finish steps that
+        watch `frames_folder` instead of asking for frames one by one."""
+
+        def count() -> int:
+            total = sum(map(len, self._coordinator.dispatcher.done.values()))
+            return total if total > seen else 0
+
+        return self._coordinator.wait(count)
 
     def request(self, shot: str, numbers: list[int]) -> None:
         """Ask for more frames. Needs `RenderJob.on_request`, otherwise the workers may be gone."""

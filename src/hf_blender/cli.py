@@ -10,6 +10,7 @@ from pathlib import Path
 from . import __version__, hardware
 from . import jobs as jobs_api
 from .estimate import DEFAULT_FLAVORS, Goal, check_cap, choose_fleet, default_flavor, estimate
+from .film.cli import add_film_commands
 from .layout import slugify
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
@@ -515,6 +516,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--queue-timeout", default="10m", help="give up on a GPU after that time in the queue")
     sub.add_argument("--max-attempts", type=int, default=3, help="per frame")
     sub.add_argument("--allow-cpu", action="store_true", help="accept to render on CPU, much slower")
+
+    add_film_commands(commands, add_goal_arguments)
 
     sub = command(
         "status", cmd_status, "Progress of a run (default: the latest of the project; no project: active jobs)"

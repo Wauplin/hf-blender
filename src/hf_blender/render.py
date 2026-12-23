@@ -9,6 +9,7 @@ The launcher uploads the scene, starts the jobs and may then disappear: the jobs
 
 import json
 import time
+from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
@@ -22,6 +23,7 @@ from .projects import update_project_page
 from .spec import RenderJob, UserError
 from .store import Store
 
+PROGRESS_SECONDS = 15  # one line of progress that often, and at each change of stage
 ENDED = ("done", "failed", "stopped")
 
 
@@ -269,7 +271,7 @@ class Run:
 
     def wait(self, on_progress: Callable[[str], None] = lambda message: None, poll: float = 2.0) -> "Run":
         """Block until the run ends, clean up its jobs, record the actual cost. Raises RenderError if it failed."""
-        shown, polls = "", 0
+        stage, shown, polls = "", 0.0, 0
         while True:
             state, polls = self.state(), polls + 1
             if state and state["status"] in ENDED:
@@ -277,10 +279,11 @@ class Run:
             if polls % 5 == 0 and not self._coordinator_active():
                 state = self.state()  # it may have ended normally in between
                 break
-            line = progress_line(state, self.meta)
-            if line != shown:
-                on_progress(line)
-                shown = line
+            now, before = time.monotonic(), stage
+            stage = state["stage"] if state else "starting"
+            if stage != before or now - shown > PROGRESS_SECONDS:
+                on_progress(progress_line(state, self.meta))
+                shown = now
             time.sleep(poll)
         self._clean_up()
         self.finalize(state)
@@ -376,7 +379,11 @@ def quote_actual(meta: dict, state: dict) -> str | None:
         return None
     info = next((shot["info"] for shot in state["shots"].values() if shot["info"]), {})
     size = f" at {info['width']}x{info['height']}" if info else ""
-    fleet = " + ".join(f"{count} x {flavor}" for flavor, count in meta["fleet"])
+    worked = Counter(worker["flavor"] for worker in state["workers"] if worker["frames"])
+    fleet = " + ".join(f"{count} x {flavor}" for flavor, count in worked.items()) or "no GPU"
+    asked = sum(count for _, count in meta["fleet"])
+    if worked and sum(worked.values()) < asked:
+        fleet += f" ({asked} GPUs requested, the others came too late)"
     day = time.strftime("%Y-%m-%d", time.gmtime(meta["launched"]))
     reused = f" ({actual['frames_reused']} more reused)" if actual["frames_reused"] else ""
     return (

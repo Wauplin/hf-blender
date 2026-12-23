@@ -299,6 +299,7 @@ def short_traceback(error: BaseException) -> str:
 
 
 def main() -> None:
+    faulthandler.enable()
     commands_fd, answers_fd = map(int, sys.argv[sys.argv.index("--") + 1 :])
     with os.fdopen(commands_fd) as commands, os.fdopen(answers_fd, "w") as answers:
         for line in commands:  # ends when the worker closes the pipe

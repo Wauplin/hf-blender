@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 
 DEFAULT_BUCKET_NAME = "blender-projects"
 PROJECT_MOUNT = "/project"  # the project folder of the bucket, as seen by the jobs
+RUN_MOUNT = "/run-folder"  # the folder of the run, mounted a second time by the coordinator, see Launcher._start
 
 
 def slugify(text: str, max_length: int = 40) -> str:

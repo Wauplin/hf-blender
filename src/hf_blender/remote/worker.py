@@ -11,6 +11,7 @@ import os
 import queue
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -85,6 +86,7 @@ class Blender:
         self.process = subprocess.Popen(
             ["blender", "-b", "--factory-startup", "--enable-autoexec", "-noaudio", "--python-use-system-env"]
             + ["--gpu-backend", "vulkan"]  # EEVEE without a display
+            + ["--disable-crash-handler"]  # it can hang: a crash must end the process, faulthandler prints the traceback
             + ["--python", str(host), "--", str(commands_read), str(answers_write)],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
@@ -258,6 +260,14 @@ class Worker:
         data = {"kind": answer["kind"], "error": answer["error"], "log": self.blender.tail()}
         self.coordinator.post(what, data, shot=shot, frame="" if frame is None else frame)
 
+    def leave(self) -> None:
+        """Stop now and give the frames back, without waiting for the coordinator to notice."""
+        self.blender.kill()
+        try:
+            self.coordinator.call("leaving", patience=0)
+        except CoordinatorGone:
+            pass
+
     def _heartbeat(self) -> None:
         while not self.stopping:
             time.sleep(HEARTBEAT_SECONDS)
@@ -297,15 +307,27 @@ def main(url: str, project: str, run: str) -> int:
     gpus = list_gpus()
     job = os.environ.get("JOB_ID", str(os.getpid()))[-6:]
     log(f"worker {job}: {os.environ.get('HF_JOB_FLAVOR')}, {len(gpus)} GPU")
-    codes = []
+    codes, workers = [], []
+
+    def cancelled(*_) -> None:
+        """Without a handler, the main process of a container ignores SIGTERM: a cancelled job would go on for a minute,
+        and be billed for it."""
+        log("cancelled")
+        for worker in workers:
+            worker.leave()
+        os._exit(143)
+
+    signal.signal(signal.SIGTERM, cancelled)
 
     def one(name: str, gpu: str | None) -> None:
         try:
-            Worker(url, Path(project), run, name, gpu).run()
+            workers.append(Worker(url, Path(project), run, name, gpu))
+            workers[-1].run()
             codes.append(0)
         except CoordinatorGone as error:
-            log(f"coordinator gone: {error}")
-            codes.append(1)
+            over = workers[-1].coordinator.run_ended()
+            log("the run is over" if over else f"coordinator gone: {error}")
+            codes.append(0 if over else 1)
         except Exception:
             traceback.print_exc()
             codes.append(1)

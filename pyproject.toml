@@ -28,7 +28,7 @@ pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 120
-include = ["src/**/*.py", "tests/**/*.py"]
+extend-exclude = ["benchmarks", "runtime", "src/hf_blender/film", "src/hf_blender/kit"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

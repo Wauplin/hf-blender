@@ -136,6 +136,7 @@ def evaluate(work: list[ShotWork], fleet: list[tuple[Flavor, int]], draws: int =
     fixed = data()["seconds"]
     jobs = [flavor for flavor, count in fleet for _ in range(count)]
     speeds = {flavor.name: [_seconds_on(shot, flavor) for shot in work] for flavor, _ in fleet}
+    default_queue = {False: fixed["queue"], True: fixed["queue_low_availability"]}
     pixels = sum(shot.frames * shot.megapixels for shot in work)
     longest_frame = max(seconds for shots in speeds.values() for seconds, _ in shots)
     loads_each = max(1.0, len(work) / len(jobs))  # scenes that a worker loads
@@ -149,10 +150,7 @@ def evaluate(work: list[ShotWork], fleet: list[tuple[Flavor, int]], draws: int =
             warm_ups = [s.load + s.first * seconds / _probe_seconds(s) for s, (seconds, _) in zip(work, shots)]
             setup[name] = loads_each * mean(warm_ups) * _lognormal(rng, 0.15)
         launch = _draw(rng, fixed["launch"])
-        starts = [
-            launch + _draw(rng, fixed["queue_low_availability" if job.availability == "low" else "queue"])
-            for job in jobs
-        ]
+        starts = [launch + _draw(rng, job.queue or default_queue[job.availability == "low"]) for job in jobs]
         ready = [start + _draw(rng, fixed["boot"]) + setup[job.name] for start, job in zip(starts, jobs)]
         end = _fill(ready, [1 / alone[job.name] for job in jobs]) + (0.5 * longest_frame if len(jobs) > 1 else 0)
         finish = _draw(rng, fixed["finish"]) + pixels * _draw(rng, fixed["encode_per_megapixel_frame"])

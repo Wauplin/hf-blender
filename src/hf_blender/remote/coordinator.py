@@ -1,6 +1,6 @@
 """One per run: hands out frames over HTTP, stores them in the bucket, runs the finish step, reports progress.
 
-    python3 -m hf_blender.remote.coordinator <project folder> <run> [--solo]
+    python3 -m hf_blender.remote.coordinator <project folder> <run> <run folder> [--solo]
 
 `--solo` also starts a worker in the same job (stills, probes, one-worker renders). The job needs no token: the bucket
 is mounted. Everything it knows is in `runs/<run>/state.json`, rewritten every few seconds.
@@ -33,8 +33,8 @@ JOB_START_SECONDS = 1  # between the billed start of a worker job and its hello
 
 
 class Coordinator:
-    def __init__(self, project: Path, run: str):
-        self.project, self.run_folder = project, project / "runs" / run
+    def __init__(self, project: Path, run: str, run_folder: Path):
+        self.project, self.run, self.run_folder = project, run, run_folder
         self.job = json.loads((self.run_folder / "job.json").read_text())
         self.options = self.job["options"]
         self.shots = {shot["name"]: shot for shot in self.job["shots"]}
@@ -140,6 +140,8 @@ class Coordinator:
                 answer = self.dispatcher.next(worker)
             elif path == "heartbeat":
                 answer = {"do": self.dispatcher.heartbeat(worker)}
+            elif path == "leaving":
+                self.dispatcher.worker_left(worker, "its job was cancelled")
             elif path == "loaded":
                 self._loaded(worker, shot, json.loads(body))
             elif path == "rendered":
@@ -232,7 +234,7 @@ class Coordinator:
         self.log(f"run {self.job['run']}: {len(self.shots)} shot(s), {self.reused} frame(s) already in the bucket")
         if solo and not (self.dispatcher.finished and not self.dispatcher.hold):
             command = [sys.executable, "-m", "hf_blender.remote.worker", f"http://localhost:{PORT}"]
-            subprocess.Popen([*command, str(self.project), self.job["run"]])
+            subprocess.Popen([*command, str(self.project), self.run])
         if self.options["check_scenes"]:
             self._check_scenes()
         finishing = threading.Thread(target=self._finish, daemon=True)
@@ -432,4 +434,4 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    sys.exit(Coordinator(Path(sys.argv[1]), sys.argv[2]).main(solo="--solo" in sys.argv))
+    sys.exit(Coordinator(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])).main(solo="--solo" in sys.argv))

@@ -14,6 +14,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from statistics import median
 
+HOPELESS = 8  # a frame that takes 20 times longer than expected (at least 80 s more) is stuck: restart Blender
+
 
 @dataclass
 class Worker:
@@ -152,7 +154,8 @@ class Dispatcher:
         if worker.current:
             elapsed = self.clock() - worker.since
             done_elsewhere = worker.current[1] in self.done[worker.current[0]]
-            if elapsed > self.frame_timeout or (done_elsewhere and self._lateness(worker) > 1):
+            patience = 1 if done_elsewhere else HOPELESS
+            if elapsed > self.frame_timeout or self._lateness(worker) > patience:
                 return "restart"
         return "ok"
 

@@ -10,7 +10,7 @@ from huggingface_hub import HfApi, JobInfo, Volume
 from huggingface_hub.utils import get_session, hf_raise_for_status
 
 from .billing import TAIL_SECONDS, billed_minutes
-from .layout import PROJECT_MOUNT
+from .layout import PROJECT_MOUNT, RUN_MOUNT, run_dir
 
 IMAGE = os.environ.get("HF_BLENDER_IMAGE", "hf.co/spaces/Wauplin/hf-blender-runtime")
 COORDINATOR_FLAVOR = "cpu-upgrade"
@@ -33,11 +33,11 @@ class Launcher:
 
     def solo(self, flavor: str) -> JobInfo:
         """Coordinator and worker in a single job: no network, one bill."""
-        command = ["python3", "-m", "hf_blender.remote.coordinator", PROJECT_MOUNT, self.run, "--solo"]
+        command = ["python3", "-m", "hf_blender.remote.coordinator", PROJECT_MOUNT, self.run, RUN_MOUNT, "--solo"]
         return self._start("solo", flavor, command, writes=True)
 
     def coordinator(self) -> JobInfo:
-        command = ["python3", "-m", "hf_blender.remote.coordinator", PROJECT_MOUNT, self.run]
+        command = ["python3", "-m", "hf_blender.remote.coordinator", PROJECT_MOUNT, self.run, RUN_MOUNT]
         network = {"network_group": self.group, "network_aliases": ["coordinator"]}
         return self._start("coordinator", COORDINATOR_FLAVOR, command, writes=True, **network)
 
@@ -56,6 +56,13 @@ class Launcher:
 
     def _start(self, role: str, flavor: str, command: list[str], writes: bool, **network) -> JobInfo:
         code = f"{PROJECT_MOUNT}/runs/{self.run}/code"
+        project = {"type": "bucket", "source": self.bucket, "path": self.project, "mount_path": PROJECT_MOUNT}
+        volumes = [Volume(**project, read_only=not writes)]
+        if writes:
+            # A mount uploads its files after 2 quiet seconds, or every 30 s while files keep coming. With its own mount,
+            # state.json does not wait behind the frames.
+            run_folder = run_dir(self.project, self.run)
+            volumes.append(Volume(type="bucket", source=self.bucket, path=run_folder, mount_path=RUN_MOUNT))
         return self.api.run_job(
             image=IMAGE,
             command=command,
@@ -64,15 +71,7 @@ class Launcher:
             timeout=self.timeout,
             scheduling_timeout=self.queue_timeout,
             labels={**LABEL, "project": self.project, "run": self.run, "role": role, **extra_labels()},
-            volumes=[
-                Volume(
-                    type="bucket",
-                    source=self.bucket,
-                    mount_path=PROJECT_MOUNT,
-                    path=self.project,
-                    read_only=not writes,
-                )
-            ],
+            volumes=volumes,
             **network,
         )
 
