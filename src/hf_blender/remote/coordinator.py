@@ -29,7 +29,7 @@ from .worker import Blender, BlenderDied
 
 PORT = 8765
 STATE_SECONDS = 3
-JOB_START_SECONDS = 6  # a worker job is already billed for about that long when it says hello
+JOB_START_SECONDS = 1  # between the billed start of a worker job and its hello
 
 
 class Coordinator:

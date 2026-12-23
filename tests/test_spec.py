@@ -1,0 +1,90 @@
+from datetime import datetime
+
+import pytest
+
+from hf_blender.layout import frame_name, new_run_id, parse_frame_name, slugify
+from hf_blender.render import trim_fleet
+from hf_blender.spec import RenderJob, Settings, Shot, UserError, parse_fleet, parse_frames
+
+SCENE = "def build(ctx):\n    pass\n"
+
+
+@pytest.fixture
+def folder(tmp_path):
+    (tmp_path / "scene.py").write_text(SCENE)
+    (tmp_path / "scene.blend").write_bytes(b"BLENDER")
+    (tmp_path / "textures" / "wood").mkdir(parents=True)
+    (tmp_path / "textures" / "wood" / "oak.png").write_bytes(b"oak")
+    (tmp_path / "textures" / ".hidden").write_bytes(b"x")
+    return tmp_path
+
+
+def test_key_changes_with_what_changes_pixels(folder):
+    base = Settings(samples=64)
+    key = Shot(folder / "scene.py", frames=(1, 10)).key(base)
+    assert key == Shot(folder / "scene.py", frames=(1, 10)).key(base)
+    assert key.startswith("scene-") and len(key) == len("scene-") + 8
+    others = {
+        Shot(folder / "scene.py", frames=(1, 10)).key(Settings(samples=65)),
+        Shot(folder / "scene.py", frames=(1, 11)).key(base),
+        Shot(folder / "scene.py", frames=(1, 10), params={"a": 1}).key(base),
+        Shot(folder / "scene.py", frames=(1, 10), assets=[folder / "textures"]).key(base),
+        Shot(folder / "scene.py", frames=(1, 10), camera="Top").key(base),
+    }
+    (folder / "scene.py").write_text(SCENE + "# changed\n")
+    others.add(Shot(folder / "scene.py", frames=(1, 10)).key(base))
+    assert key not in others and len(others) == 6
+
+
+def test_key_ignores_what_does_not(folder):
+    full = Shot(folder / "scene.py", frames=(1, 10)).key(Settings())
+    assert full == Shot(folder / "scene.py", frames=(1, 10), only=[3]).key(Settings())  # stills share frames
+    blend = Shot(folder / "scene.blend", frames=(1, 10)).key(Settings())
+    assert blend == Shot(folder / "scene.blend", frames=(1, 20)).key(Settings())  # a longer range reuses frames
+
+
+def test_assets_keep_their_place(folder, tmp_path_factory):
+    elsewhere = tmp_path_factory.mktemp("elsewhere") / "sky.hdr"
+    elsewhere.write_bytes(b"sky")
+    files = Shot(folder / "scene.blend", assets=[folder / "textures", elsewhere]).files()
+    assert sorted(files) == ["assets/sky.hdr", "scene.blend", "textures/wood/oak.png"]
+
+
+def test_validation_messages(folder):
+    def problem(**changes):
+        with pytest.raises(UserError) as error:
+            RenderJob(**{"project": "p", "shots": [Shot(folder / "scene.py")], **changes}).validate()
+        return str(error.value)
+
+    assert "does not exist" in problem(shots=[Shot(folder / "nope.py")])
+    assert ".blend or a .py" in problem(shots=[Shot(folder / "scene.gltf")])
+    assert "empty" in problem(shots=[Shot(folder / "scene.py", frames=(5, 1))])
+    assert "outside" in problem(shots=[Shot(folder / "scene.py", frames=(1, 5), only=[9])])
+    assert "unique" in problem(shots=[Shot(folder / "scene.py"), Shot(folder / "scene.blend")])
+    assert "at most 99" in problem(fleet=[("l4x1", 120)])
+    assert "engine" in problem(settings=Settings(engine="arnold"))
+    (folder / "bad.py").write_text("def build(:\n")
+    assert "not valid Python" in problem(shots=[Shot(folder / "bad.py")])
+
+
+def test_parsing():
+    assert parse_frames("1-240") == (1, 240) and parse_frames("7") == (7, 7)
+    assert parse_fleet("l4x1", 8) == [("l4x1", 8)]
+    assert parse_fleet("l4x1:6,t4-small:4", None) == [("l4x1", 6), ("t4-small", 4)]
+    for bad in (("l4x1:6", 4), ("l4x1:x", None)):
+        with pytest.raises(UserError):
+            parse_fleet(*bad)
+
+
+def test_trim_fleet():
+    assert trim_fleet([("l4x1", 4)], None) == [("l4x1", 4)]
+    assert trim_fleet([("l4x1", 4), ("t4-small", 4)], 5) == [("l4x1", 4), ("t4-small", 1)]
+    assert trim_fleet([("l4x1", 4), ("t4-small", 4)], 3) == [("l4x1", 3)]
+    assert trim_fleet([("l4x1", 4)], 0) == [("cpu-upgrade", 1)]
+
+
+def test_layout():
+    assert slugify("My Scene_v2.blend") == "my-scene-v2-blend" and slugify("??") == "untitled"
+    assert new_run_id("First try", datetime(2027, 1, 31, 9, 15)).startswith("20270131-0915-first-try-")
+    assert parse_frame_name("p/frames/" + frame_name(12)) == 12
+    assert parse_frame_name("p/shot.json") is None
