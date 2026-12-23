@@ -144,9 +144,9 @@ text = "Cut"
 position = "bottom"
 at = 0.85
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -154,9 +154,9 @@ text = "Crossfade"
 position = "bottom"
 at = 2.35
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -164,9 +164,9 @@ text = "Dip to colour"
 position = "bottom"
 at = 3.85
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -174,9 +174,9 @@ text = "Whip pan"
 position = "bottom"
 at = 5.35
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -184,9 +184,9 @@ text = "Zoom through"
 position = "bottom"
 at = 6.85
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -194,9 +194,9 @@ text = "Push"
 position = "bottom"
 at = 8.35
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -204,9 +204,9 @@ text = "Slide"
 position = "bottom"
 at = 9.85
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -214,9 +214,9 @@ text = "Circle wipe"
 position = "bottom"
 at = 11.35
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -224,9 +224,9 @@ text = "Luma wipe"
 position = "bottom"
 at = 12.85
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -234,9 +234,9 @@ text = "Linear wipe with a rim"
 position = "bottom"
 at = 14.35
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -244,9 +244,9 @@ text = "Blinds"
 position = "bottom"
 at = 15.85
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -254,9 +254,9 @@ text = "Clock wipe"
 position = "bottom"
 at = 17.35
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -264,9 +264,9 @@ text = "Light leak"
 position = "bottom"
 at = 18.85
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -274,9 +274,9 @@ text = "Flash"
 position = "bottom"
 at = 20.35
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -284,9 +284,9 @@ text = "Glitch"
 position = "bottom"
 at = 21.85
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0
 
 [[text]]
 style = "subtitle"
@@ -294,6 +294,6 @@ text = "Match cut"
 position = "bottom"
 at = 23.35
 duration = 1.3
-size = 46
-weight = 600
-shade = 0.8
+size = 60
+weight = 650
+shade = 1.0

@@ -188,9 +188,12 @@ def glitch(a, b, p, ctx):
 def match(a, b, p, ctx):
     """Moves and scales both pictures so that their shared object overlaps all the way through the dissolve."""
     from_a, from_b = ctx.anchors
-    weight = smooth((p - 0.2) / 0.6)
-    if from_a is None or from_b is None:
-        return cv2.addWeighted(a, 1 - weight, b, weight, 0)
+    if from_a is None or from_b is None or min(from_a[2], from_b[2]) <= 0:
+        return crossfade(a, b, p, ctx)
+    # Shrinking a picture shows its borders. So the closer picture is dissolved in late, or out early, when it is
+    # near its own size.
+    lead = min(max(math.log(from_b[2] / from_a[2]), -1), 1)
+    weight = smooth((p - (0.3 + 0.22 * lead)) / 0.4)
     travel = smoother(p)
     height, width = a.shape[:2]
     x, y = (from_a[i] + (from_b[i] - from_a[i]) * travel for i in (0, 1))

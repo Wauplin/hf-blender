@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-23",
+ "what": "CPU cost of film post-production: 9 s synthetic film (PNG frames), crossfade + zoom, title + caption + counter, full grade (contrast, saturation, vignette, grain, bloom), outputs youtube + preview",
+ "flavor": "cpu-upgrade (8 vCPU)",
+ "note": "wall_s includes process start, joining, contact sheet, GIF and WebP. Short film: the last figure is pessimistic for longer ones. Chunks were 1 s.",
+ "status": "measured",
+ "results": [
+  {
+   "resolution": "720p",
+   "cpus": 8,
+   "frames": 270,
+   "wall_s": 24.6,
+   "fps": 11.0,
+   "cpu_ms_per_frame": {
+    "load": 28.8,
+    "compose": 60.4,
+    "encode": 72.8
+   },
+   "mb": 3.2
+  },
+  {
+   "resolution": "1080p",
+   "cpus": 8,
+   "frames": 270,
+   "wall_s": 29.9,
+   "fps": 9.0,
+   "cpu_ms_per_frame": {
+    "load": 60.3,
+    "compose": 103.5,
+    "encode": 141.4
+   },
+   "mb": 8.4
+  },
+  {
+   "resolution": "4k",
+   "cpus": 8,
+   "frames": 270,
+   "wall_s": 67.8,
+   "fps": 4.0,
+   "cpu_ms_per_frame": {
+    "load": 217.5,
+    "compose": 316.4,
+    "encode": 540.9
+   },
+   "mb": 41.6
+  }
+ ]
+}

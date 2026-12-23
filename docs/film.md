@@ -132,6 +132,21 @@ invented: 1:1 and 4:5 come free with 16:9 at the same resolution, and 9:16 at 10
 format is rendered: use `ctx.portrait` and `rig.distance_for(width, height)` to frame both. `render_formats = ["1:1"]` forces a render.
 `film check` prints what is cut and what is rendered.
 
+## What post costs
+
+Post runs in the coordinator (`cpu-upgrade`, 8 vCPU) while frames arrive, one chunk of a second per core, so memory does not grow
+with the length. Measured on 2026-12-23 with transitions, three texts, a full grade and two encodes
+(`benchmarks/data/film_post.json`):
+
+| | reading | composing | encoding | CPU per frame | 8 vCPU can follow, at most |
+|---|---|---|---|---|---|
+| 720p | 29 ms | 60 ms | 73 ms | 0.16 s | 49 frames/s (computed) |
+| 1080p | 60 ms | 104 ms | 141 ms | 0.31 s | 26 frames/s (computed) |
+| 4K | 218 ms | 316 ms | 541 ms | 1.07 s | 7 frames/s (computed) |
+
+Each extra format or output adds its own cost. When only film.toml changed (text, grade, transitions of the same length), `render`
+finds every frame in the bucket and runs this step alone, in one CPU job.
+
 ## Use only one part
 
 - **The kit without films**: `kit/` is plain `bpy`. Copy one file next to any Blender script; each module works alone.
