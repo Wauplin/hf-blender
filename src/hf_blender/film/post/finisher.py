@@ -1,0 +1,291 @@
+"""Turns rendered frames into the finished files, while the frames are still arriving.
+
+The film is cut into chunks of about two seconds. As soon as every frame of a chunk exists, a process composes and
+encodes it: memory stays constant whatever the length, all CPU cores work, and when the last frame lands only the last
+chunks are left. Chunks are joined without encoding again.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import time
+from concurrent.futures import Future, ProcessPoolExecutor
+from dataclasses import dataclass
+from multiprocessing import get_context
+from pathlib import Path
+from typing import Callable
+
+import cv2
+import numpy as np
+
+from .. import spec
+from .. import timeline as timeline_module
+from ...remote.finish import check_delivery
+from ..encode_presets import PRESETS
+from ..formats import Format
+from ..spec import Film
+from ..shots import FILM_FOLDER, render_name
+from ..timeline import FIRST_FRAME, Timeline
+from . import encode, typeset
+from .compose import Compositor, FrameSource
+
+CHUNK_SECONDS = 2.0
+CONTACT_CELLS = 24
+
+
+@dataclass(frozen=True)
+class Chunk:
+    format: str
+    number: int
+    frames: range
+
+
+class Finisher:
+    """`poll()` starts every chunk whose frames are there and never blocks; `close()` waits and writes the files.
+
+    `overrides` replace keys of the [film] table of film.toml (a lower resolution for previews).
+    """
+
+    def __init__(
+        self,
+        root: Path,
+        source: FrameSource,
+        out: Path,
+        workers: int | None = None,
+        ready: Callable[[Path], bool] = Path.exists,
+        **overrides,
+    ):
+        self.root, self.source, self.out, self.ready = Path(root), source, Path(out), ready
+        self.film = spec.load(root, **overrides)
+        self.timeline = timeline_module.build(self.film)
+        self.workers = workers or os.cpu_count() or 2
+        self.parts = self.out / ".parts"
+        self.parts.mkdir(parents=True, exist_ok=True)
+        size = max(int(self.film.fps * CHUNK_SECONDS), 1)
+        length = self.timeline.length
+        ranges = [range(a, min(a + size, length)) for a in range(0, length, size)]
+        self.waiting = [Chunk(f.name, i, r) for i, r in enumerate(ranges) for f in self.film.formats]
+        self.compositors = {f.name: Compositor(self.film, f, source) for f in self.film.formats}
+        self.contact = contact_frames(self.timeline)
+        # Processes are spawned: a fork of the coordinator would inherit its threads and locks.
+        self.pool = ProcessPoolExecutor(self.workers, get_context("spawn"), _start, (str(root), source, overrides))
+        self.running: list[Future] = []
+        self.started = time.monotonic()
+        self.last_ready = self.started
+
+    def poll(self) -> int:
+        """Starts the chunks that became complete. Returns how many still wait for frames."""
+        for future in self.running:
+            if future.done():
+                future.result()  # raises the error of a failed chunk at once
+        still = []
+        for chunk in self.waiting:
+            if all(self.ready(p) for f in chunk.frames for p in self.compositors[chunk.format].inputs(f)):
+                wanted = {f for f in chunk.frames if f in self.contact or f == self.timeline.thumbnail}
+                arguments = (chunk, str(self.parts), tuple(self._outputs()), sorted(wanted))
+                self.running.append(self.pool.submit(_make_chunk, *arguments))
+                self.last_ready = time.monotonic()
+            else:
+                still.append(chunk)
+        self.waiting = still
+        return len(still)
+
+    def close(self) -> dict:
+        """Waits for the chunks, writes every output and returns a JSON report with the measured cost."""
+        if self.poll():
+            missing = self.missing()
+            self.pool.shutdown(cancel_futures=True)
+            raise RuntimeError(f"{len(missing)} rendered frames are missing, first: {missing[0]}")
+        stats = [future.result() for future in self.running]
+        self.pool.shutdown()
+        files = [file for fmt in self.film.formats for file in self._deliver(fmt)]
+        frames = sum(s["frames"] for s in stats)
+        report = {
+            "frames": self.timeline.length,
+            "seconds": round(self.timeline.seconds, 3),
+            "formats": {f.name: self.film.sources[f.name] for f in self.film.formats},
+            "files": files,
+            "post": {
+                "wall_seconds": round(time.monotonic() - self.started, 2),
+                "seconds_after_last_frame": round(time.monotonic() - self.last_ready, 2),
+                "workers": self.workers,
+                "cpu_ms_per_frame": {
+                    k: round(1000 * sum(s[k] for s in stats) / frames, 1) for k in ("load", "compose", "encode")
+                },
+            },
+        }
+        (self.out / "post.json").write_text(json.dumps(report, indent=1))
+        shutil.rmtree(self.parts)
+        return report
+
+    def missing(self) -> list[str]:
+        paths = {str(p) for c in self.waiting for f in c.frames for p in self.compositors[c.format].inputs(f)}
+        return sorted(p for p in paths if not self.ready(Path(p)))
+
+    def _outputs(self) -> list[str]:
+        return list(dict.fromkeys([*self.film.outputs, "preview"]))  # the preview also feeds the GIF
+
+    def _deliver(self, fmt: Format) -> list[str]:
+        """The first format gets plain names (film.mp4), the others carry theirs (film-9x16.mp4)."""
+        suffix = "" if fmt is self.film.formats[0] else f"-{fmt.slug}"
+        audio = self.root / self.film.audio if self.film.audio else None
+        files = []
+        for i, name in enumerate(self._outputs()):
+            chunks = sorted(self.parts.glob(f"{fmt.slug}-{name}-*.mp4"))
+            stem = "film" if i == 0 else name
+            encode.join(
+                chunks, self.out / f"{stem}{suffix}.mp4", self.timeline.seconds, audio, PRESETS[name].audio
+            )
+            files.append(f"{stem}{suffix}.mp4")
+        shutil.move(self.parts / f"{fmt.slug}-{self.timeline.thumbnail:06d}.png", self.parts / "poster.png")
+        poster = cv2.imread(str(self.parts / "poster.png"))
+        cv2.imwrite(str(self.out / f"poster{suffix}.jpg"), poster, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        cells = [(f, cv2.imread(str(self.parts / f"{fmt.slug}-{f:06d}.jpg"))) for f in self.contact]
+        sheet = contact_sheet(self.film, self.timeline, cells)
+        cv2.imwrite(str(self.out / f"contact{suffix}.jpg"), sheet, [cv2.IMWRITE_JPEG_QUALITY, 88])
+        cuts = [clip.start / self.film.fps for clip in self.timeline.clips[1:]]
+        ranges = encode.highlights(cuts, self.timeline.seconds)
+        preview = self.out / ("film" if self._outputs()[0] == "preview" else "preview")
+        preview = preview.with_name(f"{preview.name}{suffix}.mp4")
+        width = 560 if fmt.aspect >= 1 else 320
+        for kind in ("gif", "webp"):
+            encode.loop(preview, self.out / f"preview{suffix}.{kind}", ranges, width)
+        return [*files, *(f"{n}{suffix}.{e}" for n, e in (("poster", "jpg"), ("contact", "jpg"), ("preview", "gif"), ("preview", "webp")))]
+
+
+# --- the finish step of a render run ----------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RunFrames:
+    """Where the coordinator keeps the frames of a run: `<root>/<render shot>/<frame>.png`."""
+
+    root: Path
+    names: dict[tuple[str, str], str]  # (shot, format) -> name of the render shot
+    shifts: dict[str, int]  # shot -> what a .blend adds to scene frames
+    step: int = 1
+
+    def frame(self, shot: str, format: str, frame: int) -> Path:
+        frame = FIRST_FRAME + (frame - FIRST_FRAME) // self.step * self.step + self.shifts.get(shot, 0)
+        return self.root / self.names[shot, format] / f"{frame:04d}.png"
+
+
+def finish(context) -> dict:
+    """Called by the coordinator (`hf_blender.remote.finish.FinishContext`) when the run starts."""
+    root = context.run_folder / FILM_FOLDER
+    overrides = context.params.get("overrides", {})
+    film = spec.load(root, **overrides)
+    source = RunFrames(
+        root=context._coordinator.local,  # local disk; a frame appears there whole
+        names={(s.id, f): render_name(film, s.id, f) for s in film.shots for f in set(film.sources.values())},
+        shifts={s.id: s.blend_start - FIRST_FRAME for s in film.shots if s.blend},
+        step=context.params.get("step", 1),
+    )
+    # One core stays free for the coordinator, which receives the frames.
+    workers = max((os.cpu_count() or 2) - 1, 1)
+    finisher = Finisher(root, source, context.out, workers, **overrides)
+    seen = 0
+    while finisher.poll():
+        seen = _wait_for_more(context, seen)
+    report = finisher.close()
+    context.log("post", json.dumps(report["post"]))
+    if source.step == 1:  # an animatic repeats frames on purpose
+        report["check"] = _check(film, context.out / report["files"][0], report["frames"])
+    return {"video": report["files"][0], **report}
+
+
+def _check(film: Film, video: Path, frames: int) -> dict:
+    """The delivery check of the render layer, without the black frames that the fades of the film ask for."""
+    check = check_delivery(video, frames, film.fps)
+    first, last = film.fade_in * film.fps, frames - film.fade_out * film.fps
+    check["black_frames"] = [n for n in check["black_frames"] if first < n <= last]
+    if not check["black_frames"]:
+        check["problems"] = [p for p in check["problems"] if "black frames" not in p]
+    return {**check, "ok": not check["problems"]}
+
+
+def _wait_for_more(context, seen: int) -> int:
+    """Blocks until more than `seen` frames are there, whichever they are. Raises when the run failed."""
+    coordinator = context._coordinator
+
+    def count() -> int:
+        total = sum(len(done) for done in coordinator.dispatcher.done.values())
+        return total if total > seen else 0
+
+    return coordinator.wait(count)
+
+
+# --- in the worker processes ------------------------------------------------------------------------------------------
+
+_worker: dict = {}
+
+
+def _start(root: str, source: FrameSource, overrides: dict) -> None:
+    _worker.update(film=spec.load(root, **overrides), source=source, compositors={})
+
+
+def _make_chunk(chunk: Chunk, parts: str, outputs: tuple[str, ...], stills: list[int]) -> dict:
+    film, compositors = _worker["film"], _worker["compositors"]
+    if chunk.format not in compositors:
+        compositors[chunk.format] = Compositor(film, film.format(chunk.format), _worker["source"])
+    compositor = compositors[chunk.format]
+    fmt = compositor.fmt
+    paths = {name: Path(parts) / f"{fmt.slug}-{name}-{chunk.number:05d}.mp4" for name in outputs}
+    writer = encode.ChunkWriter(fmt, film.fps, paths)
+    clock, load_before = time.process_time(), compositor.load_seconds
+    for frame in chunk.frames:
+        picture = compositor.picture(frame)
+        writer.write(picture)
+        if frame in stills:
+            name = Path(parts) / f"{fmt.slug}-{frame:06d}"
+            if frame == compositor.timeline.thumbnail:
+                cv2.imwrite(f"{name}.png", picture)
+            cell = cv2.resize(picture, _cell_size(fmt), interpolation=cv2.INTER_AREA)
+            cv2.imwrite(f"{name}.jpg", cell, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    own = time.process_time() - clock
+    before = os.times()
+    writer.close()
+    after = os.times()  # the CPU time of the ended ffmpeg shows up in the children of this process
+    load = compositor.load_seconds - load_before
+    encoding = after.children_user + after.children_system - before.children_user - before.children_system
+    return {"frames": len(chunk.frames), "load": load, "compose": own - load, "encode": encoding}
+
+
+# --- contact sheet ----------------------------------------------------------------------------------------------------
+
+
+def _cell_size(fmt: Format) -> tuple[int, int]:
+    width = 440 if fmt.aspect >= 1.2 else 300 if fmt.aspect >= 0.8 else 220
+    return width, round(width / fmt.aspect)
+
+
+def contact_frames(timeline: Timeline, cells: int = CONTACT_CELLS) -> list[int]:
+    """Frames that tell the film: the middle of each transition, and frames spread over each shot by its length."""
+    frames = {cut.at for cut in timeline.cuts}
+    room = max(cells - len(frames), len(timeline.clips))
+    for clip in timeline.clips:
+        count = max(round(room * clip.length / timeline.length), 1)
+        frames |= {clip.start + int(clip.length * (i + 0.5) / count) for i in range(count)}
+    return sorted(frames)
+
+
+def contact_sheet(film: Film, timeline: Timeline, cells: list[tuple[int, np.ndarray]]) -> np.ndarray:
+    """A grid of frames with their time and shot, readable at a glance."""
+    height, width = cells[0][1].shape[:2]
+    columns = max(1880 // (width + 16), 1)
+    label = typeset.Face.named("JetBrains Mono", 15, 500)
+    gap, caption = 16, 30
+    rows = -(-len(cells) // columns)
+    sheet = np.full((rows * (height + caption + gap) + gap, columns * (width + gap) + gap, 3), 24, np.uint8)
+    cuts = {cut.at: cut.transition.type for cut in timeline.cuts}
+    for i, (frame, cell) in enumerate(cells):
+        x = gap + i % columns * (width + gap)
+        y = gap + i // columns * (height + caption + gap)
+        sheet[y : y + height, x : x + width] = cell
+        shot = timeline.clips[timeline.clip_at(frame)].shot.id
+        text = f"{frame / film.fps:6.2f}s  {shot}" + (f"  [{cuts[frame]}]" if frame in cuts else "")
+        color = (110, 190, 255) if frame in cuts else (205, 205, 205)
+        typeset.draw(sheet, typeset.word_sprite(text.strip(), label, x, y + height + 20, color))
+    return sheet

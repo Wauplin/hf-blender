@@ -1,0 +1,197 @@
+"""`hf blender film ...`: init, check, preview, estimate, render."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+from ..spec import Settings, UserError, parse_fleet
+from . import spec
+from . import timeline as timeline_module
+from .shots import render_job, render_shots
+
+TEMPLATES = Path(__file__).parent / "templates"
+PREVIEW_FPS = 6  # frames rendered per second of film
+
+
+def add_film_commands(commands, add_goal_arguments) -> None:
+    """Adds `film` to the subparsers of the main CLI. Each command sets `run`, a function of the parsed arguments."""
+    film = commands.add_parser("film", help="Films: several shots, transitions, text, sound (film.toml)")
+    commands = film.add_subparsers(dest="film_command", required=True, metavar="COMMAND")
+
+    def command(name: str, function, help: str, folder: bool = True):
+        sub = commands.add_parser(name, help=help, description=help)
+        sub.set_defaults(run=function)
+        if folder:
+            sub.add_argument("film", nargs="?", default=".", help="folder of the film (default: here)")
+        sub.add_argument("--json", action="store_true", help="machine-readable output")
+        return sub
+
+    sub = command("init", cmd_init, "Create a small film that renders as it is, to adapt", folder=False)
+    sub.add_argument("name", help="folder to create")
+    sub.add_argument("--template", default="totem", choices=sorted(p.name for p in TEMPLATES.iterdir() if p.is_dir()))
+
+    command("check", cmd_check, "Validate film.toml and print the timeline. Free, runs here")
+
+    sub = command("preview", cmd_preview, "Animatic and contact sheet for about a cent, to check timing and framing")
+    sub.add_argument("--fps", type=float, default=PREVIEW_FPS, help="frames rendered per second of film (default 6)")
+    sub.add_argument("--engine", choices=("eevee", "cycles"), default="eevee")
+    sub.add_argument("--resolution", default="360p", choices=("360p", "480p", "540p", "720p"))
+    sub.add_argument("--flavor", default="t4-small")
+    sub.add_argument("--workers", type=int, default=1)
+    sub.add_argument("--out", help="local folder (default: <film>/out/preview)")
+    sub.add_argument("--project", help="folder in your bucket (default: name of the film folder)")
+
+    sub = command("estimate", cmd_estimate, "Measure a few frames of each shot, then print time and cost of every fleet")
+    add_goal_arguments(sub)
+    sub.add_argument("--project")
+    sub.add_argument("--quick", action="store_true", help="rough rule of thumb, no job")
+
+    sub = command("render", cmd_render, "Render what changed and make the film")
+    add_goal_arguments(sub)
+    sub.add_argument("--project")
+    sub.add_argument("--flavor", help="GPU, or a mixed fleet like l4x1:6,t4-small:4 (default: from the estimate)")
+    sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the estimate)")
+    sub.add_argument("--max-usd", type=float, help="refuse to start above this price, stop the run when it is reached")
+    sub.add_argument("--force", action="store_true", help="with --max-usd: accept a film that changed since its estimate")
+    sub.add_argument("--quality", choices=("draft", "social", "standard", "high"), help="instead of film.toml's")
+    sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
+    sub.add_argument("--timeout", default="1h", help="hard limit of each job (default 1h)")
+    sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
+    sub.add_argument("--out", help="local folder (default: <film>/out)")
+
+
+def cmd_init(args) -> None:
+    target = Path(args.name)
+    if target.exists() and any(target.iterdir()):
+        raise UserError(f"{target} exists already. Choose another name.")
+    shutil.copytree(TEMPLATES / args.template, target, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+    _emit(
+        args,
+        {"film": str(target)},
+        f"Created {target}/film.toml and {len(list((target / 'shots').glob('*.py')))} files in {target}/shots\n"
+        f"Next: hf blender film check {target}   (free)\n"
+        f"      hf blender film preview {target} (about a cent)\n"
+        f"      hf blender film render {target}",
+    )
+
+
+def cmd_check(args) -> None:
+    film = spec.load(args.film)
+    timeline = timeline_module.build(film)
+    renders = render_shots(film)
+    fps, rows = film.fps, []
+    for clip in timeline.clips:
+        cut = next((c for c in timeline.cuts if timeline.clips[c.index] is clip), None)
+        rows.append(
+            {
+                "shot": clip.shot.id,
+                "start": round(clip.start / fps, 3),
+                "seconds": round(clip.length / fps, 3),
+                "frames": clip.length,
+                "handles": clip.head + clip.tail,
+                "transition": cut.transition.type if cut else "cut",
+                "transition_seconds": round((cut.end - cut.start) / fps, 3) if cut else 0,
+            }
+        )
+    data = {
+        "title": film.title,
+        "seconds": round(timeline.seconds, 3),
+        "fps": fps,
+        "formats": {f.name: [f.width, f.height, f"cut from {s}" if s != f.name else "rendered"] for f, s in (
+            (f, film.sources[f.name]) for f in film.formats)},  # fmt: skip
+        "frames_to_render": sum(len(shot.only) for shot in renders),
+        "shots": rows,
+        "texts": [
+            {"text": s.text.text, "style": s.text.style, "start": round(s.start / fps, 3), "end": round(s.end / fps, 3)}
+            for s in timeline.texts
+        ],
+    }
+    lines = [f"{film.title}: {timeline.seconds:.2f} s at {fps} fps, {data['frames_to_render']} frames to render", ""]
+    for row in rows:
+        extra = f"  {row['transition']} {row['transition_seconds']:g}s" if row["transition"] != "cut" else ""
+        handles = f" +{row['handles']} handle frames" if row["handles"] else ""
+        lines.append(f"  {row['start']:7.2f}s  {row['shot']:20} {row['seconds']:6.2f}s{handles}{extra}")
+    lines.append("")
+    for text in data["texts"]:
+        lines.append(f"  {text['start']:7.2f}s  {text['style']:12} until {text['end']:.2f}s  {text['text'][:50]!r}")
+    lines += ["", *(f"  {name}: {w}x{h}, {how}" for name, (w, h, how) in data["formats"].items())]
+    _emit(args, data, "\n".join(lines))
+
+
+def cmd_preview(args) -> None:
+    from ..render import render
+
+    overrides = {"resolution": args.resolution, "outputs": ["preview"]}
+    film = spec.load(args.film, **overrides)
+    step = max(round(film.fps / args.fps), 1)
+    settings = Settings(engine=args.engine, samples=16 if args.engine == "eevee" else 24, noise_threshold=0.1)
+    fleet = [(args.flavor, args.workers)]
+    job = render_job(
+        film, _project(args), step, overrides, settings=settings, fleet=fleet, slug="preview", timeout="30m",
+        allow_cpu=args.flavor.startswith("cpu"),
+    )  # fmt: skip
+    _finish(args, render(job, on_progress=_say), Path(args.out or film.root / "out" / "preview"))
+
+
+def cmd_estimate(args) -> None:
+    from ..cli import make_goal, option_table
+    from ..estimate import estimate
+
+    job = render_job(spec.load(args.film), _project(args))
+    result = estimate(job, make_goal(args), quick=args.quick, on_progress=_say)
+    plan = result.plan
+    text = [option_table(plan.options, plan.choice), "", *(f"Note: {note}" for note in plan.notes)]
+    text += [f"Recommended ({plan.goal}): {plan.choice.text}. {plan.why}", result.quote]
+    _emit(args, result.to_dict(), "\n".join(text))
+
+
+def cmd_render(args) -> None:
+    from ..cli import make_goal
+    from ..estimate import check_cap, choose_fleet
+    from ..render import inspect_shots, render
+    from ..store import Store
+
+    overrides = {k: v for k in ("quality", "resolution") if (v := getattr(args, k))}
+    film = spec.load(args.film, **overrides)
+    explicit = args.flavor and (args.workers or ":" in args.flavor)
+    job = render_job(film, _project(args), slug="film", timeout=args.timeout)
+    job.finish.params["overrides"] = overrides
+    job.fleet = parse_fleet(args.flavor, args.workers) if explicit else None
+    store = Store()
+    shots = inspect_shots(job, store)
+    job.fleet, option, message = choose_fleet(job, shots, store, make_goal(args), None if explicit else args.flavor)
+    _say(message)
+    if args.max_usd:
+        check_cap(job, shots, store, args.max_usd, option, args.force)
+    run = render(
+        job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=args.max_usd, on_progress=_say
+    )
+    if args.detach:
+        _emit(args, {"project": run.project, **run.meta}, f"{run.url}\nFollow: hf blender status {run.project} {run.id}")
+        return
+    _finish(args, run, Path(args.out or film.root / "out"))
+
+
+def _finish(args, run, target: Path) -> None:
+    from ..cli import summary
+
+    files = [str(path) for path in run.download(target)]
+    look = "\n".join(files)
+    _emit(args, {**run.meta, "downloaded": files}, f"{summary(run)}\n{look}\nLook at contact.jpg before going on.")
+
+
+def _project(args) -> str:
+    name = args.project or Path(args.film).resolve().name
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def _say(message: str) -> None:
+    print(message, file=sys.stderr, flush=True)
+
+
+def _emit(args, data, text: str) -> None:
+    print(json.dumps(data, indent=1, default=str) if args.json else text)

@@ -1,0 +1,299 @@
+# Every transition, one after the other. All shots share one script and differ by their params.
+
+[film]
+title = "Transitions"
+fps = 30
+resolution = "1080p"
+quality = "social"
+fade_out = 0.4
+thumbnail = 11.1
+
+[palette]
+base = "midnight"
+
+[fonts]
+display = "Space Grotesk"
+
+[grade]
+contrast = 1.05
+vignette = 0.25
+grain = 0.08
+bloom = 0.15
+
+[[shot]]
+id = "s01-orb"
+script = "shots/plate.py"
+duration = 1.5
+transition = "cut"
+params = { shape = "orb", wall = "#F1E4D3", main = "#D4532F", second = "#2E6171" }
+
+[[shot]]
+id = "s02-pebbles"
+script = "shots/plate.py"
+duration = 1.5
+transition = "crossfade"
+params = { shape = "pebbles", wall = "#1D2B3A", main = "#FFB454", second = "#5B8CFF", light = "neon" }
+
+[[shot]]
+id = "s03-coil"
+script = "shots/plate.py"
+duration = 1.5
+transition = { type = "dip", color = "#0E0E10" }
+params = { shape = "coil", wall = "#E9D9CF", main = "#3F6C6A", second = "#E4572E" }
+
+[[shot]]
+id = "s04-blocks"
+script = "shots/plate.py"
+duration = 1.5
+transition = "whip"
+params = { shape = "blocks", wall = "#2A1B2E", main = "#FF5C8A", second = "#28C9BE", light = "neon" }
+
+[[shot]]
+id = "s05-orb"
+script = "shots/plate.py"
+duration = 1.5
+transition = "zoom"
+params = { shape = "orb", wall = "#F1E4D3", main = "#D4532F", second = "#2E6171" }
+
+[[shot]]
+id = "s06-pebbles"
+script = "shots/plate.py"
+duration = 1.5
+transition = { type = "push", direction = "left" }
+params = { shape = "pebbles", wall = "#1D2B3A", main = "#FFB454", second = "#5B8CFF", light = "neon" }
+
+[[shot]]
+id = "s07-coil"
+script = "shots/plate.py"
+duration = 1.5
+transition = { type = "slide", direction = "up" }
+params = { shape = "coil", wall = "#E9D9CF", main = "#3F6C6A", second = "#E4572E" }
+
+[[shot]]
+id = "s08-blocks"
+script = "shots/plate.py"
+duration = 1.5
+transition = { type = "wipe", shape = "circle", softness = 0.01 }
+params = { shape = "blocks", wall = "#2A1B2E", main = "#FF5C8A", second = "#28C9BE", light = "neon" }
+
+[[shot]]
+id = "s09-orb"
+script = "shots/plate.py"
+duration = 1.5
+transition = { type = "wipe", shape = "luma", softness = 0.12, duration = 1.0 }
+params = { shape = "orb", wall = "#F1E4D3", main = "#D4532F", second = "#2E6171" }
+
+[[shot]]
+id = "s10-pebbles"
+script = "shots/plate.py"
+duration = 1.5
+transition = { type = "wipe", shape = "linear", softness = 0.02, color = "#FFB454" }
+params = { shape = "pebbles", wall = "#1D2B3A", main = "#FFB454", second = "#5B8CFF", light = "neon" }
+
+[[shot]]
+id = "s11-coil"
+script = "shots/plate.py"
+duration = 1.5
+transition = { type = "wipe", shape = "blinds", angle = 0.0, softness = 0.05 }
+params = { shape = "coil", wall = "#E9D9CF", main = "#3F6C6A", second = "#E4572E" }
+
+[[shot]]
+id = "s12-blocks"
+script = "shots/plate.py"
+duration = 1.5
+transition = { type = "wipe", shape = "clock", softness = 0.01 }
+params = { shape = "blocks", wall = "#2A1B2E", main = "#FF5C8A", second = "#28C9BE", light = "neon" }
+
+[[shot]]
+id = "s13-orb"
+script = "shots/plate.py"
+duration = 1.5
+transition = "leak"
+params = { shape = "orb", wall = "#F1E4D3", main = "#D4532F", second = "#2E6171" }
+
+[[shot]]
+id = "s14-pebbles"
+script = "shots/plate.py"
+duration = 1.5
+transition = "flash"
+params = { shape = "pebbles", wall = "#1D2B3A", main = "#FFB454", second = "#5B8CFF", light = "neon" }
+
+[[shot]]
+id = "s15-coil"
+script = "shots/plate.py"
+duration = 1.5
+transition = "glitch"
+params = { shape = "coil", wall = "#E9D9CF", main = "#3F6C6A", second = "#E4572E" }
+
+[[shot]]
+id = "s16-blocks"
+script = "shots/plate.py"
+duration = 1.5
+transition = { type = "match", anchor = "core", duration = 0.7 }
+params = { shape = "blocks", wall = "#2A1B2E", main = "#FF5C8A", second = "#28C9BE", light = "neon" }
+
+[[shot]]
+id = "s17-orb"
+script = "shots/plate.py"
+duration = 1.5
+params = { shape = "orb", wall = "#F1E4D3", main = "#D4532F", second = "#2E6171", distance = 5.5, from = -10, to = 14 }
+
+[[text]]
+style = "subtitle"
+text = "Cut"
+position = "bottom"
+at = 0.85
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Crossfade"
+position = "bottom"
+at = 2.35
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Dip to colour"
+position = "bottom"
+at = 3.85
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Whip pan"
+position = "bottom"
+at = 5.35
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Zoom through"
+position = "bottom"
+at = 6.85
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Push"
+position = "bottom"
+at = 8.35
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Slide"
+position = "bottom"
+at = 9.85
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Circle wipe"
+position = "bottom"
+at = 11.35
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Luma wipe"
+position = "bottom"
+at = 12.85
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Linear wipe with a rim"
+position = "bottom"
+at = 14.35
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Blinds"
+position = "bottom"
+at = 15.85
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Clock wipe"
+position = "bottom"
+at = 17.35
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Light leak"
+position = "bottom"
+at = 18.85
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Flash"
+position = "bottom"
+at = 20.35
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Glitch"
+position = "bottom"
+at = 21.85
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8
+
+[[text]]
+style = "subtitle"
+text = "Match cut"
+position = "bottom"
+at = 23.35
+duration = 1.3
+size = 46
+weight = 600
+shade = 0.8

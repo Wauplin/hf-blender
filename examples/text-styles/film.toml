@@ -1,0 +1,108 @@
+# Every text style over the same scene. Words are added after the render: change them, render again, pay a cent.
+
+[film]
+title = "Text styles"
+fps = 30
+resolution = "1080p"
+formats = ["16:9", "9:16", "1:1"]   # 9:16 is rendered, 1:1 is cut out of the 16:9 frames
+quality = "social"
+thumbnail = 2.0
+
+[palette]
+base = "midnight"
+
+[grade]
+contrast = 1.05
+vignette = 0.3
+grain = 0.1
+bloom = 0.25
+
+[[shot]]
+id = "titles"
+script = "shots/field.py"
+duration = 3.6
+transition = "crossfade"
+params = { view = "low" }
+
+[[shot]]
+id = "speech"
+script = "shots/field.py"
+duration = 5.0
+transition = "push"
+params = { view = "side" }
+
+[[shot]]
+id = "numbers"
+script = "shots/field.py"
+duration = 3.2
+transition = "dip"
+params = { view = "top" }
+
+[[shot]]
+id = "point"
+script = "shots/field.py"
+duration = 3.4
+transition = "crossfade"
+params = { view = "side" }
+
+[[shot]]
+id = "end"
+script = "shots/field.py"
+duration = 3.0
+params = { view = "low" }
+
+[[text]]
+style = "title"
+kicker = "Title"
+text = "Words arrive fast and settle slowly"
+detail = "With a kicker above and a detail below"
+shot = "titles"
+at = 0.2
+duration = 3.1
+
+[[text]]
+style = "lower_third"
+text = "Lower third"
+detail = "Name, role, place"
+shot = "speech"
+at = 0.4
+duration = 2.8
+position = "top-left"
+
+[[text]]
+style = "caption"
+text = "Captions show a few words at a time, and light up the one you hear."
+shot = "speech"
+at = 0.4
+duration = 4.3
+
+[[text]]
+style = "counter"
+text = "A number that counts up"
+to = 86400
+shot = "numbers"
+at = 0.4
+duration = 2.6
+
+[[text]]
+style = "callout"
+text = "Callout"
+detail = "Follows a point of the scene"
+anchor = "top"
+shot = "point"
+at = 0.4
+
+[[text]]
+style = "subtitle"
+text = "Subtitle: one quiet line, for a sentence that can wait"
+shot = "point"
+at = 0.4
+position = "bottom"
+
+[[text]]
+style = "end_card"
+text = "End card"
+detail = "hf blender film init my-film"
+shot = "end"
+at = 0.5
+shade = 0.8
