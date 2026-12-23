@@ -28,7 +28,10 @@ One run of two consecutive frames per scene: the first frame includes loading, "
 | `volumetrics` | heterogeneous fog, moving spots, many lamps | 512 | 2.2 M | 2.2 M | 2.7 GB | 95.2 s | 94.5 s |
 
 VRAM is the whole card's use reported by `nvidia-smi`, sampled twice a second: about 2 GB of it is Cycles and the denoiser themselves. None of these scenes needs a big card.
-`forest_or_city` takes 5.4 GB of system RAM.
+`forest_or_city` takes 5.4 GB of system RAM. Persistent data does not help it: 8.8 s of sync per frame without, 8.2 s with.
+
+Flicker, checked on 8 consecutive frames at 960x540 with the default samples (all but `motion_graphics`): only `glass_caustics` boils visibly, in the caustics on the table.
+Give it more samples for a film (the still has 5000).
 
 ## Run
 
