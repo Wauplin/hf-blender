@@ -1,0 +1,208 @@
+# SOLZU: a 14 s vertical ad for a drink that does not exist. 120 bpm at 30 fps: one beat is exactly 15 frames.
+# The same film in two versions:  hf blender film render .                    (EEVEE)
+#                                 hf blender film render . --engine cycles    (Cycles)
+
+[film]
+title = "SOLZU"
+fps = 30
+resolution = "1080p"
+formats = ["9:16", "1:1", "16:9"]
+crop = { "1:1" = "16:9" }       # 9:16 and 16:9 are rendered, the square is cut out of 16:9
+quality = "social"
+engine = "eevee"
+outputs = ["social"]
+thumbnail = 1.2
+seed = 7
+
+[palette]
+bg = "#16A6EE"
+ink = "#FFF6E4"
+muted = "#D8F1FF"
+accent = "#FFD21F"
+accent2 = "#E8371E"
+
+[fonts]
+display = "Anton"
+text = "Space Grotesk"
+
+[grade]
+contrast = 1.12
+saturation = 1.12
+bloom = 0.10
+
+[audio]
+bpm = 120
+file = "audio/solzu.flac"
+
+[[shot]]
+id = "slam"
+transition = { type = "zoom", duration = "9f" }
+focus = [0.42, 0.5]            # in the square, the can stands on the right of the words
+duration = "3b"
+
+[[shot]]
+id = "frost"
+duration = "3b"
+
+[[shot]]
+id = "crack"
+focus = [0.39, 0.5]
+duration = "3b"
+
+[[shot]]
+id = "layers"
+transition = { type = "flash", duration = "6f" }
+duration = "6b"
+
+[[shot]]
+id = "yuzu"
+script = "shots/flavour.py"
+duration = "1b"
+params = { flavour = "yuzu", word = "YUZU", bg = "#FF4B3A", glow = "#FF7A5C", ink = "#FFD21F", side = 1 }
+
+[[shot]]
+id = "lime"
+script = "shots/flavour.py"
+duration = "1b"
+params = { flavour = "lime", word = "LIME", bg = "#FFD400", glow = "#FFE75A", ink = "#19B45A", side = -1 }
+
+[[shot]]
+id = "mandarin"
+script = "shots/flavour.py"
+duration = "1b"
+params = { flavour = "mandarin", word = "MANDARIN", bg = "#6A3DF0", glow = "#9068FF", ink = "#FFB3E0", side = 1 }
+
+[[shot]]
+id = "pomelo"
+script = "shots/flavour.py"
+duration = "1b"
+params = { flavour = "pomelo", word = "POMELO", bg = "#FFB1C6", glow = "#FFD3DE", ink = "#E3214F", side = -1 }
+
+[[shot]]
+id = "swirl"
+transition = { type = "whip", duration = "8f", direction = "up" }
+focus = [0.42, 0.5]
+duration = "3b"
+
+[[shot]]
+id = "family"
+duration = "6b"
+
+# --- words. Base values are for 16:9 and 1:1, `portrait` for 9:16.
+
+[[text]]
+style = "title"
+text = "YOUR WATER IS BORING."
+at = 0.0
+shot = "slam"
+position = "top-left"
+size = 104
+width = 0.27
+shade = 0.0
+plate = 0.0
+leave = 0.0
+color = "ink"
+portrait = { position = "top", size = 134, width = 0.80 }
+
+[[text]]
+style = "title"
+text = "THIS ISN’T."
+shot = "crack"
+at = 0.40
+position = "left"
+size = 104
+width = 0.27
+shade = 0.0
+plate = 0.0
+leave = 0.0
+color = "ink"
+portrait = { position = "top", size = 168, width = 0.80 }
+
+[[text]]
+style = "callout"
+text = "REAL YUZU"
+font = "display"
+anchor = "citrus"
+shot = "layers"
+at = "0.8b"
+duration = "3.8b"
+side = "right"
+size = 58
+reach = 0.8
+shade = 0.0
+plate = 0.0
+leave = 0.0
+color = "ink"
+
+[[text]]
+style = "callout"
+text = "BIG BUBBLES"
+font = "display"
+anchor = "core"
+shot = "layers"
+at = "1.3b"
+duration = "3.3b"
+side = "left"
+size = 58
+reach = 0.8
+shade = 0.0
+plate = 0.0
+leave = 0.0
+color = "ink"
+
+[[text]]
+style = "callout"
+text = "ZERO SUGAR"
+font = "display"
+anchor = "shell"
+shot = "layers"
+at = "1.8b"
+duration = "2.8b"
+side = "right"
+size = 58
+reach = 0.8
+shade = 0.0
+plate = 0.0
+leave = 0.0
+color = "ink"
+
+[[text]]
+style = "title"
+text = "SIP LOUD."
+shot = "swirl"
+at = 0.05
+position = "left"
+size = 132
+width = 0.27
+shade = 0.0
+plate = 0.0
+leave = 0.0
+color = "ink"
+portrait = { position = "top", size = 190, width = 0.80 }
+
+[[text]]
+style = "title"
+text = "SOLZU"
+shot = "family"
+at = 0.45
+position = "top"
+size = 150
+shade = 0.0
+plate = 0.0
+leave = 0.0
+color = "ink"
+portrait = { position = "top", size = 280, width = 0.80 }
+
+[[text]]
+style = "subtitle"
+text = "Sparkling citrus. Four loud flavours."
+shot = "family"
+at = 0.95
+position = "top"
+offset = [0.0, 0.165]
+size = 40
+shade = 0.0
+plate = 0.0
+leave = 0.0
+color = "ink"
+portrait = { offset = [0.0, 0.180], size = 43, width = 0.80 }
