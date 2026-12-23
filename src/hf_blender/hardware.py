@@ -26,9 +26,27 @@ class Flavor:
     supply: float = 8  # how many usually run at the same time; the others stay in the queue
     split: dict = field(default_factory=dict)  # overhead, gpu and cpu of hardware.json, see planner.scaled_seconds
 
+    cores: float = 3.5  # like Coordinator.cores, for the finish step of a run with a single job
+
     @property
     def entry(self) -> dict:
         return {"speed": self.speed, **self.split}
+
+
+@dataclass(frozen=True)
+class Coordinator:
+    """A CPU machine that can run the coordinator, hence the finish step."""
+
+    name: str
+    price: float  # dollars per minute
+    cores: float
+
+
+def coordinators(api) -> list[Coordinator]:
+    """The default one first."""
+    prices = {hardware.name: hardware.unit_cost_usd for hardware in api.list_jobs_hardware()}
+    known = data()["coordinators"]
+    return [Coordinator(name, prices[name], entry["cores"]) for name, entry in known.items() if name in prices]
 
 
 def flavors(api) -> dict[str, Flavor]:
@@ -49,6 +67,7 @@ def flavors(api) -> dict[str, Flavor]:
             source=entry["source"],
             spread=entry["spread"],
             supply=entry["supply"],
+            cores=0.87 * float((hardware.cpu or "4").split()[0]),
             split={key: entry[key] for key in ("overhead", "gpu", "cpu") if key in entry},
         )
     return found

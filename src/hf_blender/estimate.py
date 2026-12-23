@@ -11,7 +11,18 @@ from dataclasses import asdict, dataclass, field, replace
 
 from . import hardware
 from .layout import shot_dir
-from .planner import Option, Plan, ShotWork, duration, evaluate, fixed_share, make_plan
+from .planner import (
+    DEFAULT_TIME_VALUE,
+    Option,
+    Plan,
+    ShotWork,
+    burden,
+    duration,
+    evaluate_all,
+    finish_alone,
+    fixed_share,
+    make_plan,
+)
 from .render import Run, ShotFiles, inspect_shots, render
 from .spec import Finish, RenderJob, UserError
 from .store import Store
@@ -154,6 +165,7 @@ def plan_from(
         if not flavors:
             raise UserError(f"No speed data for {only}: give --workers yourself. Known: hf blender hardware")
     options = {"time_value": goal.time_value} if goal.time_value is not None else {}
+    options |= {"finish": job.finish, "coordinators": hardware.coordinators(store.api)}
     plan = make_plan(work, flavors, goal.max_workers, goal.deadline, goal.budget, **options)
     if quick:
         plan.notes.insert(0, "ROUGH: rules of thumb, nothing was measured; can be wrong by 3 times or more.")
@@ -221,9 +233,12 @@ def choose_fleet(
 ) -> tuple[list[tuple[str, int]], Option | None, str]:
     """The fleet of a render without explicit one, or the expected result of an explicit one.
 
-    Returns (fleet, estimate or None, sentence for humans).
+    Returns (fleet, estimate or None, sentence for humans). Also chooses `job.coordinator`, unless it is set.
     """
+    time_value = DEFAULT_TIME_VALUE if goal.time_value is None else goal.time_value
     if any(shot.missing == [] for shot in shots) and not any(shot.missing for shot in shots):
+        if job.finish.cpu_seconds and not job.coordinator:
+            job.coordinator = finish_alone(job.finish, hardware.coordinators(store.api), time_value).name
         return job.fleet or [(flavor or default_flavor(store), 1)], None, "Every frame is already rendered."
     probed = all(shot.probe and shot.info for shot in shots)
     if job.fleet:
@@ -233,11 +248,15 @@ def choose_fleet(
         if any(name not in known for name, _ in job.fleet):
             return job.fleet, None, "No speed data for this GPU type: no estimate."
         work = [work for shot in shots if (work := _probed_work(shot)).frames]
-        option = evaluate(work, [(known[name], count) for name, count in job.fleet])
+        fleet = [(known[name], count) for name, count in job.fleet]
+        options = evaluate_all(work, fleet, job.finish, hardware.coordinators(store.api))
+        option = min(options, key=lambda o: burden(o, time_value))
+        job.coordinator = job.coordinator or option.coordinator
         return job.fleet, option, _expected(option)
     if probed:
         result = plan_from(shots, job, goal, store, only=flavor)
         choice = result.plan.choice
+        job.coordinator = job.coordinator or choice.coordinator
         return choice.fleet, choice, f"{_expected(choice)} {result.plan.why}"
     if goal.deadline is not None or goal.budget is not None:
         raise UserError("--deadline and --budget need measurements. Run first: hf blender estimate (same arguments)")

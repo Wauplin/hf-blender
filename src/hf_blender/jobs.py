@@ -36,10 +36,10 @@ class Launcher:
         command = ["python3", "-m", "hf_blender.remote.coordinator", PROJECT_MOUNT, self.run, RUN_MOUNT, "--solo"]
         return self._start("solo", flavor, command, writes=True)
 
-    def coordinator(self) -> JobInfo:
+    def coordinator(self, flavor: str = COORDINATOR_FLAVOR) -> JobInfo:
         command = ["python3", "-m", "hf_blender.remote.coordinator", PROJECT_MOUNT, self.run, RUN_MOUNT]
         network = {"network_group": self.group, "network_aliases": ["coordinator"]}
-        return self._start("coordinator", COORDINATOR_FLAVOR, command, writes=True, **network)
+        return self._start("coordinator", flavor, command, writes=True, **network)
 
     def wait_until_running(self, job: JobInfo) -> None:
         """Workers must not start before the coordinator: a name that does not resolve yet is cached for 30 s."""

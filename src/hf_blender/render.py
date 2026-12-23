@@ -107,8 +107,9 @@ def render(
     shots = shots or inspect_shots(job, store)
     known = [shot.missing for shot in shots]
     left = None if None in known or job.on_request else sum(map(len, known))
-    fleet = trim_fleet(job.fleet, left)
-    solo = sum(count for _, count in fleet) == 1
+    lead = job.coordinator or jobs_api.COORDINATOR_FLAVOR
+    fleet = trim_fleet(job.fleet, left, lead)
+    solo = sum(count for _, count in fleet) == 1 and (left == 0 or not job.coordinator)
     check = not solo and any(shot.info is None for shot in shots)
 
     run_id = new_run_id(job.slug)
@@ -120,7 +121,7 @@ def render(
         "on_request": job.on_request,
         "check_scenes": check,
         "start_timeout": parse_duration(job.queue_timeout) + 60,
-        "coordinator_flavor": fleet[0][0] if solo else jobs_api.COORDINATOR_FLAVOR,
+        "coordinator_flavor": fleet[0][0] if solo else lead,
         "prices": prices,
         "max_usd": max_usd,
     }
@@ -162,12 +163,12 @@ def render(
         if solo:
             started = [launcher.solo(fleet[0][0])]
         else:
-            started = [launcher.coordinator()]
+            started = [launcher.coordinator(lead)]
             launcher.wait_until_running(started[0])
             if check:
                 on_progress("checking the scenes on CPU before starting GPUs")
                 left = run._wait_for_check()
-                fleet = trim_fleet(fleet, left)
+                fleet = trim_fleet(fleet, left, lead)
             started += launcher.workers(fleet)
     except BaseException as error:
         run.stop()
@@ -180,12 +181,14 @@ def render(
     return run if detach else run.wait(on_progress)
 
 
-def trim_fleet(fleet: list[tuple[str, int]], frames: int | None) -> list[tuple[str, int]]:
-    """Never more workers than frames. Nothing to render: one cheap CPU job for the finish step."""
+def trim_fleet(
+    fleet: list[tuple[str, int]], frames: int | None, coordinator: str = jobs_api.COORDINATOR_FLAVOR
+) -> list[tuple[str, int]]:
+    """Never more workers than frames. Nothing to render: one CPU job for the finish step."""
     if frames is None:
         return fleet
     if frames == 0:
-        return [(jobs_api.COORDINATOR_FLAVOR, 1)]
+        return [(coordinator, 1)]
     trimmed = []
     for flavor, count in fleet:
         if count := min(count, frames - sum(c for _, c in trimmed)):

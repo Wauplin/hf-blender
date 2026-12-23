@@ -1,48 +1,274 @@
 {
  "date": "2026-12-23",
- "what": "CPU cost of film post-production: 9 s synthetic film (PNG frames), crossfade + zoom, title + caption + counter, full grade (contrast, saturation, vignette, grain, bloom), outputs youtube + preview",
- "flavor": "cpu-upgrade (8 vCPU)",
- "note": "wall_s includes process start, joining, contact sheet, GIF and WebP. Short film: the last figure is pessimistic for longer ones. Chunks were 1 s.",
+ "what": "CPU cost of film post-production: 24 s synthetic film (PNG frames), crossfade + zoom, title + caption + counter, full grade (contrast, saturation, vignette, grain, bloom), outputs youtube + preview",
+ "flavor": "see each result",
+ "note": "All frames exist at the start. delivery_s (joining, contact sheet, GIF, WebP) is far too high here: the GIF encoder is slow on the synthetic noise; real films take a few seconds. chunks_fps = frames / (wall_s - delivery_s) is the rate that matters. cores = chunks rate relative to one core of cpu-upgrade under full load, at 4K; it goes into src/hf_blender/data/hardware.json.",
  "status": "measured",
+ "superseded": [
+  {
+   "what": "first version: 9 s film, chunks of 1 s, grade on whole pictures",
+   "results": [
+    {
+     "resolution": "720p",
+     "cpus": 8,
+     "frames": 270,
+     "wall_s": 24.6,
+     "fps": 11.0,
+     "cpu_ms_per_frame": {
+      "load": 28.8,
+      "compose": 60.4,
+      "encode": 72.8
+     },
+     "mb": 3.2
+    },
+    {
+     "resolution": "1080p",
+     "cpus": 8,
+     "frames": 270,
+     "wall_s": 29.9,
+     "fps": 9.0,
+     "cpu_ms_per_frame": {
+      "load": 60.3,
+      "compose": 103.5,
+      "encode": 141.4
+     },
+     "mb": 8.4
+    },
+    {
+     "resolution": "4k",
+     "cpus": 8,
+     "frames": 270,
+     "wall_s": 67.8,
+     "fps": 4.0,
+     "cpu_ms_per_frame": {
+      "load": 217.5,
+      "compose": 316.4,
+      "encode": 540.9
+     },
+     "mb": 41.6
+    }
+   ]
+  }
+ ],
  "results": [
   {
-   "resolution": "720p",
-   "cpus": 8,
-   "frames": 270,
-   "wall_s": 24.6,
-   "fps": 11.0,
-   "cpu_ms_per_frame": {
-    "load": 28.8,
-    "compose": 60.4,
-    "encode": 72.8
-   },
-   "mb": 3.2
-  },
-  {
+   "version": "grade on whole pictures",
+   "flavor": "cpu-upgrade",
    "resolution": "1080p",
    "cpus": 8,
-   "frames": 270,
-   "wall_s": 29.9,
-   "fps": 9.0,
+   "frames": 720,
+   "wall_s": 81.1,
+   "fps": 8.9,
+   "delivery_s": 40.97,
+   "after_last_s": 80.88,
    "cpu_ms_per_frame": {
-    "load": 60.3,
-    "compose": 103.5,
-    "encode": 141.4
+    "load": 75.6,
+    "compose": 159.7,
+    "encode": 153.1
    },
-   "mb": 8.4
+   "mb": 16.8,
+   "chunks_fps": 17.9
   },
   {
+   "version": "grade on whole pictures",
+   "flavor": "cpu-upgrade",
    "resolution": "4k",
    "cpus": 8,
-   "frames": 270,
-   "wall_s": 67.8,
-   "fps": 4.0,
+   "frames": 720,
+   "wall_s": 186.2,
+   "fps": 3.9,
+   "delivery_s": 43.13,
+   "after_last_s": 184.78,
    "cpu_ms_per_frame": {
-    "load": 217.5,
-    "compose": 316.4,
-    "encode": 540.9
+    "load": 305.5,
+    "compose": 616.6,
+    "encode": 590.0
    },
-   "mb": 41.6
+   "mb": 153.3,
+   "chunks_fps": 5.0
+  },
+  {
+   "version": "grade on whole pictures",
+   "flavor": "cpu-xl",
+   "resolution": "1080p",
+   "cpus": 16,
+   "frames": 720,
+   "wall_s": 67.2,
+   "fps": 10.7,
+   "delivery_s": 36.95,
+   "after_last_s": 66.91,
+   "cpu_ms_per_frame": {
+    "load": 83.3,
+    "compose": 223.0,
+    "encode": 169.7
+   },
+   "mb": 16.8,
+   "chunks_fps": 23.8
+  },
+  {
+   "version": "grade on whole pictures",
+   "flavor": "cpu-xl",
+   "resolution": "4k",
+   "cpus": 16,
+   "frames": 720,
+   "wall_s": 154.3,
+   "fps": 4.7,
+   "delivery_s": 53.97,
+   "after_last_s": 153.75,
+   "cpu_ms_per_frame": {
+    "load": 364.6,
+    "compose": 967.3,
+    "encode": 743.9
+   },
+   "mb": 153.3,
+   "chunks_fps": 7.2
+  },
+  {
+   "version": "grade on whole pictures",
+   "flavor": "cpu-performance",
+   "resolution": "1080p",
+   "cpus": 32,
+   "frames": 720,
+   "wall_s": 33.7,
+   "fps": 21.4,
+   "delivery_s": 19.35,
+   "after_last_s": 33.47,
+   "cpu_ms_per_frame": {
+    "load": 82.5,
+    "compose": 160.7,
+    "encode": 136.0
+   },
+   "mb": 16.8,
+   "chunks_fps": 50.2
+  },
+  {
+   "version": "grade on whole pictures",
+   "flavor": "cpu-performance",
+   "resolution": "4k",
+   "cpus": 32,
+   "frames": 720,
+   "wall_s": 85.5,
+   "fps": 8.4,
+   "delivery_s": 28.33,
+   "after_last_s": 84.85,
+   "cpu_ms_per_frame": {
+    "load": 464.0,
+    "compose": 1018.1,
+    "encode": 692.5
+   },
+   "mb": 153.3,
+   "chunks_fps": 12.6
+  },
+  {
+   "version": "grade in strips of 48 rows (current)",
+   "flavor": "cpu-upgrade",
+   "resolution": "1080p",
+   "cpus": 8,
+   "frames": 720,
+   "wall_s": 55.9,
+   "fps": 12.9,
+   "delivery_s": 28.46,
+   "after_last_s": 55.66,
+   "cpu_ms_per_frame": {
+    "load": 68.7,
+    "compose": 69.6,
+    "encode": 119.3
+   },
+   "mb": 16.8,
+   "chunks_fps": 26.2
+  },
+  {
+   "version": "grade in strips of 48 rows (current)",
+   "flavor": "cpu-upgrade",
+   "resolution": "4k",
+   "cpus": 8,
+   "frames": 720,
+   "wall_s": 162.8,
+   "fps": 4.4,
+   "delivery_s": 46.28,
+   "after_last_s": 162.31,
+   "cpu_ms_per_frame": {
+    "load": 300.9,
+    "compose": 226.7,
+    "encode": 583.8
+   },
+   "mb": 153.3,
+   "chunks_fps": 6.2,
+   "cores": 6.9
+  },
+  {
+   "version": "grade in strips of 48 rows (current)",
+   "flavor": "cpu-xl",
+   "resolution": "1080p",
+   "cpus": 16,
+   "frames": 720,
+   "wall_s": 87.6,
+   "fps": 8.2,
+   "delivery_s": 63.55,
+   "after_last_s": 87.2,
+   "cpu_ms_per_frame": {
+    "load": 81.5,
+    "compose": 97.2,
+    "encode": 174.2
+   },
+   "mb": 16.8,
+   "chunks_fps": 29.9
+  },
+  {
+   "version": "grade in strips of 48 rows (current)",
+   "flavor": "cpu-xl",
+   "resolution": "4k",
+   "cpus": 16,
+   "frames": 720,
+   "wall_s": 143.8,
+   "fps": 5.0,
+   "delivery_s": 72.92,
+   "after_last_s": 142.83,
+   "cpu_ms_per_frame": {
+    "load": 354.0,
+    "compose": 370.5,
+    "encode": 676.5
+   },
+   "mb": 153.3,
+   "chunks_fps": 10.2,
+   "cores": 11.3
+  },
+  {
+   "version": "grade in strips of 48 rows (current)",
+   "flavor": "cpu-performance",
+   "resolution": "1080p",
+   "cpus": 32,
+   "frames": 720,
+   "wall_s": 29.4,
+   "fps": 24.5,
+   "delivery_s": 18.51,
+   "after_last_s": 29.18,
+   "cpu_ms_per_frame": {
+    "load": 71.8,
+    "compose": 74.3,
+    "encode": 117.2
+   },
+   "mb": 16.8,
+   "chunks_fps": 66.1
+  },
+  {
+   "version": "grade in strips of 48 rows (current)",
+   "flavor": "cpu-performance",
+   "resolution": "4k",
+   "cpus": 32,
+   "frames": 720,
+   "wall_s": 69.3,
+   "fps": 10.4,
+   "delivery_s": 28.12,
+   "after_last_s": 68.68,
+   "cpu_ms_per_frame": {
+    "load": 399.2,
+    "compose": 471.9,
+    "encode": 600.3
+   },
+   "mb": 153.3,
+   "chunks_fps": 17.5,
+   "cores": 19.4
   }
  ]
 }

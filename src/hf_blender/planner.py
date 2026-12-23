@@ -12,18 +12,21 @@ was not probed, error of the sampled frames) is drawn at random a few hundred ti
 
 import math
 import random
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from itertools import pairwise
 from statistics import geometric_mean, mean
 
 from .billing import billed_minutes
-from .hardware import Flavor, data
+from .hardware import Coordinator, Flavor, data
+from .spec import Finish
 
 WORKER_COUNTS = (1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 50, 64, 80, 99)
 DRAWS = 150
 UNMEASURED_HANDICAP = 1.2
 SUPPLY_SPREAD = 0.35  # relative uncertainty (1 sigma) of the number of GPUs that we get
 Z90 = 1.2816  # 90th percentile of the normal law
+DEFAULT_CORES = data()["coordinators"]["cpu-upgrade"]["cores"]
 DEFAULT_TIME_VALUE = 0.10  # dollars that one minute of waiting is worth, for the balanced choice
 
 
@@ -53,6 +56,8 @@ class Option:
     cost_p90: float
     measured: bool  # this scene was measured on these GPUs (otherwise scaled from another GPU, or a rule of thumb)
     pareto: bool = False
+    coordinator: str | None = None  # its flavor, when it is not the default one
+    finish_s: float = 0.0  # seconds from the last frame to the video
 
     @property
     def workers(self) -> int:
@@ -60,7 +65,8 @@ class Option:
 
     @property
     def text(self) -> str:
-        return " + ".join(f"{count} x {flavor}" for flavor, count in self.fleet)
+        fleet = " + ".join(f"{count} x {flavor}" for flavor, count in self.fleet)
+        return fleet + (f", coordinator on {self.coordinator}" if self.coordinator else "")
 
 
 @dataclass
@@ -133,8 +139,14 @@ def _pairs(items: list[int]) -> list[tuple[int, int]]:
 # ---- simulation
 
 
-def evaluate(work: list[ShotWork], fleet: list[tuple[Flavor, int]], draws: int = DRAWS) -> Option:
-    """Time and cost of rendering `work` on a fleet."""
+def evaluate(
+    work: list[ShotWork],
+    fleet: list[tuple[Flavor, int]],
+    draws: int = DRAWS,
+    finish: Finish | None = None,
+    coordinator: Coordinator | None = None,
+) -> Option:
+    """Time and cost of rendering `work` on a fleet. Without `coordinator`, a single worker also does the finish step."""
     names = [(flavor.name, count) for flavor, count in fleet]
     rng = random.Random(str(names))  # same question, same answer
     fixed = data()["seconds"]
@@ -143,7 +155,9 @@ def evaluate(work: list[ShotWork], fleet: list[tuple[Flavor, int]], draws: int =
     pixels = sum(shot.frames * shot.megapixels for shot in work)
     longest_frame = max(seconds for shots in speeds.values() for seconds, _ in shots)
     loads_each = max(1.0, len(work) / len(jobs))  # scenes that a worker loads
-    times, costs = [], []
+    solo = len(jobs) == 1 and coordinator is None
+    cores = jobs[0].cores if solo else coordinator.cores if coordinator else DEFAULT_CORES
+    times, costs, tails = [], [], []
     for _ in range(draws):
         errors = [_lognormal(rng, shot.error) for shot in work]
         alone, setup = {}, {}  # per flavor: seconds to render everything alone, seconds before its first frame
@@ -152,18 +166,25 @@ def evaluate(work: list[ShotWork], fleet: list[tuple[Flavor, int]], draws: int =
             alone[name] = total * _lognormal(rng, max(spread for _, spread in shots))
             warm_ups = [s.load + s.first * seconds / _probe_seconds(s) for s, (seconds, _) in zip(work, shots)]
             setup[name] = loads_each * mean(warm_ups) * _lognormal(rng, 0.15)
-        launch = _draw(rng, fixed["launch_solo" if len(jobs) == 1 else "launch_fleet"])
+        launch = _draw(rng, fixed["launch_solo" if solo else "launch_fleet"])
         arrived = _supply(rng, fleet)
         starts = [launch + _draw(rng, fixed["queue"]) for _ in arrived]
         ready = [start + _draw(rng, fixed["boot"]) + setup[job.name] for start, job in zip(starts, arrived)]
         end = _fill(ready, [1 / alone[job.name] for job in arrived]) + (0.5 * longest_frame if len(jobs) > 1 else 0)
-        finish = _draw(rng, fixed["finish"]) + pixels * _draw(rng, fixed["encode_per_megapixel_frame"])
-        times.append(end + finish)
+        if finish and finish.cpu_seconds:  # it works from the first frame on, at best as fast as frames arrive
+            alone_s = finish.cpu_seconds / cores * _lognormal(rng, 0.15)
+            tail = max(0.0, min(ready) + alone_s - end) + finish.last_seconds * _lognormal(rng, 0.3)
+        else:
+            tail = _draw(rng, fixed["finish"]) + pixels * _draw(rng, fixed["encode_per_megapixel_frame"])
+        times.append(end + tail)
+        tails.append(tail)
         clock = rng.uniform(0, 60)  # where in a clock minute the run starts, which billing depends on
-        gpu_end = clock + end + (finish if len(jobs) == 1 else 0) + _draw(rng, fixed["leave"])
+        gpu_end = clock + end + (tail if solo else 0) + _draw(rng, fixed["leave"])
         bills = [
             billed_minutes(clock + start, gpu_end) * job.price for start, job in zip(starts, arrived) if start < end
         ]
+        if coordinator:
+            bills.append(billed_minutes(clock, clock + end + tail) * coordinator.price)
         costs.append(sum(bills))
     times.sort()
     costs.sort()
@@ -174,7 +195,34 @@ def evaluate(work: list[ShotWork], fleet: list[tuple[Flavor, int]], draws: int =
         cost_p50=round(costs[draws // 2], 4),
         cost_p90=round(costs[draws * 9 // 10], 4),
         measured=all(shot.measured and flavor.name in shot.seconds for shot in work for flavor, _ in fleet),
+        coordinator=coordinator.name if coordinator else None,
+        finish_s=round(sorted(tails)[draws // 2], 1),
     )
+
+
+def evaluate_all(
+    work: list[ShotWork],
+    fleet: list[tuple[Flavor, int]],
+    finish: Finish | None = None,
+    coordinators: Sequence[Coordinator] = (),
+) -> list[Option]:
+    """The fleet with the usual coordinator, then with larger ones when the finish step would keep us waiting."""
+    usual = evaluate(work, fleet, finish=finish)
+    if not finish or not finish.cpu_seconds or usual.finish_s < 1.5 * finish.last_seconds:
+        return [usual]
+    single = sum(count for _, count in fleet) == 1  # then even a small separate coordinator frees the GPU earlier
+    others = coordinators if single else coordinators[1:]
+    return [usual, *(evaluate(work, fleet, finish=finish, coordinator=c) for c in others)]
+
+
+def finish_alone(finish: Finish, coordinators: Sequence[Coordinator], time_value: float) -> Coordinator:
+    """The machine that finishes frames which are all rendered, at the least price of machine and waiting together."""
+
+    def burden(machine: Coordinator) -> float:
+        minutes = (finish.cpu_seconds / machine.cores + finish.last_seconds) / 60
+        return (minutes + 1) * machine.price + minutes * time_value  # billing adds about a minute
+
+    return min(coordinators, key=burden)
 
 
 def _supply(rng: random.Random, fleet: list[tuple[Flavor, int]]) -> list[Flavor]:
@@ -257,6 +305,8 @@ def make_plan(
     deadline: float | None = None,
     budget: float | None = None,
     time_value: float = DEFAULT_TIME_VALUE,
+    finish: Finish | None = None,
+    coordinators: Sequence[Coordinator] = (),
 ) -> Plan:
     """Evaluate every flavor and count, mark the Pareto front, choose for the goal (balanced by default)."""
     frames = sum(shot.frames for shot in work)
@@ -265,7 +315,7 @@ def make_plan(
     limit = min(max_workers, frames, 99)
     counts = sorted({c for c in WORKER_COUNTS if c <= limit} | {limit})
     fleets = [[(flavor, count)] for flavor in usable for count in counts] + mixed_fleets(work, usable, counts)
-    options = [evaluate(work, fleet) for fleet in fleets]
+    options = [option for fleet in fleets for option in evaluate_all(work, fleet, finish, coordinators)]
     mark_pareto(options)
     notes = []
     if skipped := [f.name for f in flavors if f.vram_gb < need]:
@@ -274,6 +324,12 @@ def make_plan(
     if not choice.measured and any(f.source != "measured" for f in usable if f.name in dict(choice.fleet)):
         names = ",".join(name for name, _ in choice.fleet)
         notes.append(f"The speed of this choice on this scene is a rough guess. To measure it: --probe {names}")
+    if choice.coordinator:
+        usual = next(o for o in options if o.fleet == choice.fleet and not o.coordinator)
+        notes.append(
+            f"The finish step is slower than these GPUs, so its machine is chosen too: with the usual one, the video would "
+            f"come {duration(usual.finish_s)} after the last frame instead of {duration(choice.finish_s)}."
+        )
     return Plan(options, choice, goal, why, notes)
 
 
@@ -326,14 +382,13 @@ def choose(
         choice = min(options, key=lambda o: o.cost_p90)
         return choice, goal, f"NOT REACHED: no option meets the {goal} at p90. This is the least expensive one."
 
-    def burden(option: Option) -> float:
-        """Dollars, waiting included. A GPU on which this scene was not measured must look clearly better to win."""
-        doubt = 1.0 if option.measured else UNMEASURED_HANDICAP
-        return doubt * (option.cost_p50 + time_value * option.time_p50 / 60)
-
-    choice = min(options, key=burden)
+    choice = min(options, key=lambda option: burden(option, time_value))
     more = [
-        o for o in options if [f for f, _ in o.fleet] == [f for f, _ in choice.fleet] and o.workers > choice.workers
+        o
+        for o in options
+        if [f for f, _ in o.fleet] == [f for f, _ in choice.fleet]
+        and o.workers > choice.workers
+        and o.coordinator == choice.coordinator
     ]
     why = f"Minimizes cost + waiting, one minute of waiting being worth ${time_value:.2f} (--time-value)"
     if more:
@@ -344,6 +399,12 @@ def choose(
         else:
             why += f": {following.workers} workers would not be faster"
     return choice, "balanced", why + "."
+
+
+def burden(option: Option, time_value: float) -> float:
+    """Dollars, waiting included. A GPU on which this scene was not measured must look clearly better to win."""
+    doubt = 1.0 if option.measured else UNMEASURED_HANDICAP
+    return doubt * (option.cost_p50 + time_value * option.time_p50 / 60)
 
 
 def duration(seconds: float) -> str:

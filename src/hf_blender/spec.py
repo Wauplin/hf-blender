@@ -191,6 +191,9 @@ class Finish:
 
     function: str = "hf_blender.remote.finish:video"
     params: dict = field(default_factory=dict)
+    # For the estimate, when the step is heavy: CPU seconds for all frames, spread over the cores while frames arrive...
+    cpu_seconds: float = 0.0
+    last_seconds: float = 0.0  # ... and seconds that it still takes after the last frame, on any machine
 
 
 @dataclass
@@ -202,6 +205,7 @@ class RenderJob:
     settings: Settings = field(default_factory=Settings)
     fleet: list[tuple[str, int]] | None = None  # [(flavor, jobs)]. None: from the estimate, else a default
     finish: Finish = field(default_factory=Finish)
+    coordinator: str | None = None  # its CPU flavor. None: cpu-upgrade, or no separate job when there is one worker
     slug: str = ""  # readable part of the run id
     kind: str = "render"  # "render", "still" or "estimate"
     timeout: str | None = None  # hard limit of every job. None: 3 times the estimate, at least 20 minutes, else 1h

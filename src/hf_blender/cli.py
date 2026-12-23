@@ -245,11 +245,12 @@ def option_table(options: list[Option], choice: Option, rows: int = 12) -> str:
         step = (len(front) - 1) / (rows - 1)
         kept = {round(i * step) for i in range(rows)} | {front.index(choice)}
         front = [option for index, option in enumerate(front) if index in kept]
-    lines = [f"  {'fleet':22}{'time p50':>10}{'p90':>9}{'cost p50':>11}{'p90':>9}   speed"]
+    wide = max(22, *(len(o.text) + 1 for o in front))
+    lines = [f"  {'fleet':{wide}}{'time p50':>10}{'p90':>9}{'cost p50':>11}{'p90':>9}   speed"]
     for o in front:
         mark = "->" if o is choice else "  "
         lines.append(
-            f"{mark}{o.text:22}{duration(o.time_p50):>10}{duration(o.time_p90):>9}{o.cost_p50:>10.3f}${o.cost_p90:>8.3f}$   "
+            f"{mark}{o.text:{wide}}{duration(o.time_p50):>10}{duration(o.time_p90):>9}{o.cost_p50:>10.3f}${o.cost_p90:>8.3f}$   "
             + ("measured" if o.measured else "extrapolated")
         )
     return "\n".join(lines)

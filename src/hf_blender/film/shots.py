@@ -13,6 +13,7 @@ from pathlib import Path
 from ..spec import Finish, RenderJob, Settings
 from ..spec import Shot as RenderShot
 from . import timeline as timeline_module
+from .encode_presets import PRESETS
 from .spec import Film, FilmError, Shot
 from .timeline import FIRST_FRAME, Timeline
 
@@ -20,6 +21,9 @@ FINISH = "hf_blender.film.post.finisher:finish"
 STILLS = "hf_blender.film.post.finisher:stills"
 FILM_FOLDER = "film"  # copy of the film in the folder of the run
 CONTEXT = "hf_blender.film.runtime:context"
+# CPU seconds of post per megapixel: reading a frame and giving it its look, then each encode.
+LOOK_CPU, ENCODE_CPU = 0.065, 0.068
+LAST_SECONDS = 12.0  # the last chunk, joining the chunks, the animated previews
 WIDE = 2 * FIRST_FRAME  # range given to the renderer around the visible frames; only the needed ones are rendered
 
 
@@ -164,9 +168,21 @@ def render_job(
         parts = path.relative_to(film.root).parts
         if path.is_file() and not skipped & set(parts) and not any(p.startswith(".") for p in parts):
             files["/".join((FILM_FOLDER, *parts))] = path
-    finish = Finish(FINISH, {"step": step, "overrides": overrides or {}})
+    finish = Finish(FINISH, {"step": step, "overrides": overrides or {}}, *post_seconds(film))
     shots = render_shots(film, step, preview=preview)
     return RenderJob(project=project, shots=shots, finish=finish, files=files, **options)
+
+
+def post_seconds(film: Film) -> tuple[float, float]:
+    """(CPU seconds of post for the whole film, seconds after the last frame), from benchmarks/data/film_post.json."""
+    per_frame = 0.0
+    for fmt in film.formats:
+        megapixels = fmt.width * fmt.height / 1e6
+        per_frame += LOOK_CPU * megapixels
+        for name in film.outputs:
+            limit = PRESETS[name].max_short_side or 10**6
+            per_frame += ENCODE_CPU * megapixels * min(1.0, limit / min(fmt.width, fmt.height)) ** 2
+    return round(per_frame * timeline_module.build(film).length, 1), LAST_SECONDS
 
 
 def still_job(film: Film, project: str, frames: list[int], formats: list[str] | None, overrides: dict, **options):

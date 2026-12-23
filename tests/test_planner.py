@@ -1,12 +1,15 @@
 import pytest
 
 from hf_blender.billing import billed_minutes
-from hf_blender.hardware import Flavor, data
+from hf_blender.hardware import Coordinator, Flavor, data
 from hf_blender.planner import (
     ShotWork,
     _fill,
+    burden,
     duration,
     evaluate,
+    evaluate_all,
+    finish_alone,
     fixed_share,
     frame_curve,
     make_plan,
@@ -14,6 +17,7 @@ from hf_blender.planner import (
     scaled_seconds,
     worst_gap,
 )
+from hf_blender.spec import Finish
 
 L4 = Flavor("l4x1", 0.8 / 60, "L4", 24, "available", {"cycles": 1.0, "eevee": 1.0}, "measured", 0.05, supply=50)
 T4 = Flavor("t4-small", 0.4 / 60, "T4", 16, "available", {"cycles": 0.35, "eevee": 0.35}, "measured", 0.05)
@@ -121,3 +125,29 @@ def test_scaling_follows_what_a_frame_is_made_of():
         assert scaled_seconds(slow, engine, 2.07, fixed, t4, rtx) == pytest.approx(fast, rel=0.25)
     assert scaled_seconds(3.0, "cycles", 2.07, 0.2, t4, t4) == pytest.approx(3.0)
     assert fixed_share(0.27) == 0 and fixed_share(0.69) == pytest.approx(0.57, abs=0.01)
+
+
+def test_a_heavy_finish_step_gets_a_larger_coordinator():
+    small, large = Coordinator("cpu-upgrade", 0.0005, 7), Coordinator("cpu-performance", 0.0317, 20)
+    options = {"max_workers": 16, "coordinators": [small, large]}
+    light = make_plan(work(), [L4], finish=Finish(cpu_seconds=300, last_seconds=10), **options)
+    assert {option.coordinator for option in light.options} == {None}  # the GPUs are slower
+    heavy = make_plan(work(seconds=1.0), [L4], finish=Finish(cpu_seconds=3000, last_seconds=10), **options)
+    usual = next(o for o in heavy.options if o.fleet == heavy.choice.fleet and not o.coordinator)
+    assert heavy.choice.coordinator == "cpu-performance" and "last frame" in " ".join(heavy.notes)
+    assert heavy.choice.time_p50 < 0.6 * usual.time_p50
+    assert burden(heavy.choice, 0.1) < burden(usual, 0.1)
+
+
+def test_a_separate_coordinator_frees_a_single_gpu_during_the_finish_step():
+    small, finish = Coordinator("cpu-upgrade", 0.0005, 7), Finish(cpu_seconds=3000, last_seconds=10)
+    [alone, helped] = evaluate_all(work(seconds=1.0), [(L4, 1)], finish, [small])
+    assert (alone.coordinator, helped.coordinator) == (None, "cpu-upgrade")
+    assert helped.cost_p50 < alone.cost_p50
+
+
+def test_finishing_cached_frames_weighs_price_against_waiting():
+    machines = [Coordinator("cpu-upgrade", 0.0005, 7), Coordinator("cpu-performance", 0.0317, 20)]
+    assert finish_alone(Finish(cpu_seconds=100, last_seconds=12), machines, 0.1).name == "cpu-upgrade"
+    assert finish_alone(Finish(cpu_seconds=3000, last_seconds=12), machines, 0.1).name == "cpu-performance"
+    assert finish_alone(Finish(cpu_seconds=3000, last_seconds=12), machines, 0.0).name == "cpu-upgrade"
