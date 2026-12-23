@@ -46,6 +46,13 @@ def eevee(samples=48, scene=None, shadows=True):
     scene.eevee.use_shadows = shadows
 
 
+def eevee_quality(name="standard", scene=None):
+    """EEVEE at one of the four presets: samples smooth edges, soft shadows, reflections and depth of field."""
+    samples = {"draft": 16, "social": 48, "standard": 64, "high": 128}[name]
+    eevee(samples, scene)
+    return samples
+
+
 def color(view="AgX", look="Medium High Contrast", exposure=0.0, scene=None):
     """`view`: "AgX" (filmic, soft highlights), "Khronos PBR Neutral" (product colours stay exact) or "Standard" (flat).
 

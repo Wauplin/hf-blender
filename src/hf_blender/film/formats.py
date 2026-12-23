@@ -68,14 +68,17 @@ class Format:
         return width >= self.width - 2 and height >= self.height - 2
 
 
-def plan_sources(formats: list[Format], render: set[str]) -> dict[str, str]:
+def plan_sources(formats: list[Format], render: set[str], crop: dict[str, str] | None = None) -> dict[str, str]:
     """For each format, the name of the format whose frames it uses: itself when it must be rendered.
 
-    `render` names the formats which must have their own frames even when a crop would do.
+    `render` names the formats which must have their own frames even when a crop would do. `crop` names the
+    format to cut another one out of, when several would do: {"1:1": "16:9"}.
     """
+    crop = crop or {}
+    render = render | set(crop.values())
     sources: dict[str, str] = {}
     for fmt in sorted(formats, key=lambda f: -f.width * f.height):
         rendered = [f for f in formats if sources.get(f.name) == f.name]
         parent = next((f for f in rendered if fmt.can_reuse(f)), None) if fmt.name not in render else None
-        sources[fmt.name] = parent.name if parent else fmt.name
+        sources[fmt.name] = crop.get(fmt.name) or (parent.name if parent else fmt.name)
     return {f.name: sources[f.name] for f in formats}

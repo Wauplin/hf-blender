@@ -17,6 +17,7 @@ from .spec import Film, FilmError, Shot
 from .timeline import FIRST_FRAME, Timeline
 
 FINISH = "hf_blender.film.post.finisher:finish"
+STILLS = "hf_blender.film.post.finisher:stills"
 FILM_FOLDER = "film"  # copy of the film in the folder of the run
 CONTEXT = "hf_blender.film.runtime:context"
 WIDE = 2 * FIRST_FRAME  # range given to the renderer around the visible frames; only the needed ones are rendered
@@ -37,6 +38,8 @@ def render_shots(film: Film, step: int = 1, preview: bool = False) -> list[Rende
         for index, clip in enumerate(timeline.clips):
             shot = clip.shot
             settings = Settings(width=fmt.width, height=fmt.height, fps=film.fps)
+            if film.engine != "cycles":  # the default stays out of the hash
+                settings.engine = film.engine
             frames = sorted({FIRST_FRAME + (f - FIRST_FRAME) // step * step for f in clip.scene_frames})
             common = {"name": render_name(film, shot.id, name), "settings": settings}
             if shot.blend:
@@ -148,10 +151,12 @@ def used_assets(root: Path, source: str) -> list[str]:
     return [str(p.relative_to(root)) for p in (files if computed or not named else named)]
 
 
-def render_job(film: Film, project: str, step: int = 1, overrides: dict | None = None, **options) -> RenderJob:
+def render_job(
+    film: Film, project: str, step: int = 1, overrides: dict | None = None, preview: bool = False, **options
+) -> RenderJob:
     """The complete job for the render layer. `options` go to RenderJob (fleet, timeout, slug, settings...).
 
-    `overrides` are the ones that `film` was loaded with; with any, the job is a preview.
+    `overrides` are the ones that `film` was loaded with. `preview` leaves out what only costs time (motion blur).
     """
     skipped = {"runs", "out", "__pycache__"}
     files = {}
@@ -160,5 +165,28 @@ def render_job(film: Film, project: str, step: int = 1, overrides: dict | None =
         if path.is_file() and not skipped & set(parts) and not any(p.startswith(".") for p in parts):
             files["/".join((FILM_FOLDER, *parts))] = path
     finish = Finish(FINISH, {"step": step, "overrides": overrides or {}})
-    shots = render_shots(film, step, preview=bool(overrides))
+    shots = render_shots(film, step, preview=preview)
     return RenderJob(project=project, shots=shots, finish=finish, files=files, **options)
+
+
+def still_job(film: Film, project: str, frames: list[int], formats: list[str] | None, overrides: dict, **options):
+    """A job that renders only what the film frames `frames` need, and finishes these pictures."""
+    timeline, wanted = timeline_module.build(film), {}
+    formats = formats or [f.name for f in film.formats]
+    for frame in frames:
+        needs = timeline.sources(frame)
+        for span in timeline.texts:  # a callout chooses its side on its first frame
+            if span.start < frame < span.end and span.text.options.get("anchor"):
+                index = next(i for i, c in enumerate(timeline.clips) if c.shot.id == span.text.shot)
+                needs.append((index, timeline.clips[index].scene_frame(span.start)))
+        for index, scene_frame in needs:
+            shot = timeline.clips[index].shot
+            shift = shot.blend_start - FIRST_FRAME if shot.blend else 0
+            for source in {film.sources[name] for name in formats}:
+                wanted.setdefault(render_name(film, shot.id, source), set()).add(scene_frame + shift)
+    job = render_job(film, project, overrides=overrides, **options)
+    job.shots = [shot for shot in render_shots(film) if shot.name in wanted]
+    for shot in job.shots:
+        shot.only = sorted(wanted[shot.name])
+    job.finish = Finish(STILLS, {"overrides": overrides, "frames": frames, "formats": formats})
+    return job

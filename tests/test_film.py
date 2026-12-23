@@ -8,8 +8,10 @@ import pytest
 
 from hf_blender import spec as render_spec
 from hf_blender.film import catalog, formats, spec, timeline
-from hf_blender.film.shots import helpers, render_shots
+from hf_blender.film.cli import still_frames
+from hf_blender.film.shots import helpers, render_shots, still_job
 from hf_blender.film.units import BeatGrid, Time
+from hf_blender.spec import UserError
 
 ROOT = Path(__file__).parent.parent
 FILMS = [ROOT / "src/hf_blender/film/templates/totem", ROOT / "examples/transitions", ROOT / "examples/text-styles"]
@@ -197,3 +199,31 @@ def test_catalog_is_consistent():
         assert set(palette) == set(catalog.PALETTE_ROLES)
     fonts = ROOT / "src/hf_blender/film/fonts"
     assert all((fonts / family["file"]).is_file() for family in catalog.FONTS.values())
+
+
+def test_engine_reaches_the_renderer_and_the_default_keeps_old_hashes(film):
+    toml = HEAD + shot("a", 1)
+    assert "engine" not in render_shots(film(toml))[0].settings.explicit()
+    assert render_shots(film(toml, engine="eevee"))[0].settings.engine == "eevee"
+    with pytest.raises(spec.FilmError, match="eevee"):
+        film(toml, engine="evee")
+
+
+def test_crop_chooses_where_a_square_is_cut(film):
+    toml = HEAD + 'formats = ["9:16", "16:9", "1:1"]\n'
+    assert film(toml + shot("a", 1)).sources["1:1"] == "9:16"
+    assert film(toml + 'crop = { "1:1" = "16:9" }\n' + shot("a", 1)).sources["1:1"] == "16:9"
+    with pytest.raises(spec.FilmError, match="larger"):
+        film(toml + 'crop = { "16:9" = "9:16" }\n' + shot("a", 1))
+
+
+def test_still_renders_only_what_its_pictures_need(film):
+    loaded = film(HEAD + shot("a", 1, 'transition = "crossfade"') + shot("b", 1))
+    frames = still_frames(loaded, "0.1,b:0,b:0.5")
+    assert frames == [3, 30, 45]
+    job = still_job(loaded, "p", frames, None, {})
+    assert {s.name: s.only for s in job.shots} == {"a": [104, 131], "b": [101, 116]}
+    full = {s.name: s.remote(s.settings)["key"] for s in render_shots(loaded)}
+    assert all(s.remote(s.settings)["key"] == full[s.name] for s in job.shots)
+    with pytest.raises(UserError, match="no shot"):
+        still_frames(loaded, "z:1")

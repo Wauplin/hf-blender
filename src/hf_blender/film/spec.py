@@ -94,6 +94,7 @@ class Film:
     fps: int
     seed: int
     quality: str
+    engine: str  # cycles, or eevee: faster and cheaper, see ctx.engine
     formats: list[Format]
     sources: dict[str, str]  # format name -> the format whose rendered frames it uses
     palette: dict[str, str]
@@ -272,6 +273,7 @@ def parse(data: dict[str, Any], root: Path, path: Path | None = None) -> Film:
         fps=fps,
         seed=head.take("seed", int, 0),
         quality=head.choice("quality", catalog.QUALITIES, "standard"),
+        engine=head.choice("engine", catalog.ENGINES, "cycles"),
         formats=formats,
         sources=sources,
         palette=palette,
@@ -360,7 +362,18 @@ def _formats(head: _Table, problems: list[str]) -> tuple[list[Format], dict[str,
     for name in render:
         if name not in names:
             head.fail(f"'render_formats' {_unknown(name, names)}")
-    return formats, plan_sources(formats, set(render))
+    crop = head.take("crop", dict, {})
+    sizes = {f.name: f for f in formats}
+    for name, parent in crop.items():
+        if name not in names or parent not in names or name == parent:
+            head.fail(f"'crop' must name two different formats of the film like {{ \"1:1\" = \"16:9\" }}, got {name} = {parent}")
+        elif name in render or parent in crop:
+            head.fail(f"'crop': {name if name in render else parent} cannot be both cut out and rendered")
+        elif not sizes[name].can_reuse(sizes[parent]):
+            head.fail(f"'crop': {name} is larger than what {parent} can give at this resolution")
+    if problems:
+        crop = {}
+    return formats, plan_sources(formats, set(render), crop)
 
 
 def _audio(top: _Table, root: Path, problems: list[str]) -> dict[str, Any]:

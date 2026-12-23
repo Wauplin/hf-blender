@@ -150,4 +150,5 @@ SHOT_GRADE = ("exposure", "contrast", "saturation", "temperature")  # the others
 MOODS = {"ambient": 72, "upbeat": 122, "cinematic": 90, "lofi": 80, "playful": 112, "corporate": 110}
 TRANSITION_SOUNDS = {"whip": "whoosh", "zoom": "whoosh", "push": "whoosh", "slide": "whoosh", "flash": "impact"}
 
+ENGINES = ("cycles", "eevee")
 QUALITIES = ("draft", "social", "standard", "high")

@@ -41,6 +41,7 @@ class FilmContext:
         self.duration = self.frames / self.fps
         self.params = film["params"]
         self.quality = film["quality"]
+        self.engine = "eevee" if base.scene.render.engine == "BLENDER_EEVEE" else "cycles"
         self.seed = film["seed"]
         self.rng = random.Random(f"{film['seed']}-{film['shot']}")
         self.root = base.root
@@ -50,7 +51,7 @@ class FilmContext:
         scene = self.scene
         scene.frame_start, scene.frame_end = self.start, self.end
         scene.render.fps = self.fps
-        kit.render.quality(self.quality, scene)
+        (kit.render.quality if self.engine == "cycles" else kit.render.eevee_quality)(self.quality, scene)
         kit.render.color(scene=scene)
         kit.render.motion_blur(0.0 if film.get("preview") else 0.5, scene)
 

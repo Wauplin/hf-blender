@@ -7,6 +7,7 @@ grade and sound are added after the render, so changing them never renders a sho
 hf blender film init my-film        # a small film that works as it is
 hf blender film check my-film       # free: validates, prints the timeline
 hf blender film preview my-film     # animatic + contact sheet, about a cent
+hf blender film still my-film --at 0.5,detail:1.2   # finished pictures at full quality, to judge the look
 hf blender film estimate my-film    # price and duration of every fleet
 hf blender film render my-film      # only renders what changed
 ```
@@ -23,6 +24,7 @@ fps = 30
 resolution = "1080p"            # short side: 360p 480p 540p 720p 1080p 1440p 4k
 formats = ["16:9", "9:16"]      # the first is the main one
 quality = "social"              # draft, social, standard, high
+engine = "cycles"               # or "eevee": several times cheaper, no true refraction. `--engine` overrides it
 outputs = ["youtube"]           # youtube, social, web; a small preview, poster, contact sheet, GIF and WebP always come along
 fade_in = 0.4                   # seconds, also fade_out, fade_color
 thumbnail = 6.9                 # moment of the poster
@@ -118,7 +120,7 @@ def build(ctx):
     rig.bake()
 ```
 
-`ctx`: `scene fps frames duration start end width height aspect portrait palette params rng seed quality kit root`,
+`ctx`: `scene fps frames duration start end width height aspect portrait palette params rng seed quality engine kit root`,
 `frame(seconds)`, `beats` and `beat(n)` (scene frames), `color(name)` (linear RGB), `font(role)`, `asset(name)`,
 `anchor(name, point or object, radius)`.
 
@@ -132,6 +134,7 @@ def build(ctx):
 Text is laid out again for each format, never cropped. Pictures are cut out of another format's frames when no pixel has to be
 invented: 1:1 and 4:5 come free with 16:9 at the same resolution, and 9:16 at 1080p comes free with 16:9 in **4k**. Otherwise the
 format is rendered: use `ctx.portrait` and `rig.distance_for(width, height)` to frame both. `render_formats = ["1:1"]` forces a render.
+When two formats could give the crop, `crop = { "1:1" = "16:9" }` chooses one (by default the first of `formats` that can).
 `film check` prints what is cut and what is rendered.
 
 ## What post costs

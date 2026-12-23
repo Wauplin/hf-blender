@@ -9,9 +9,9 @@ import sys
 from pathlib import Path
 
 from ..spec import Settings, UserError, parse_fleet
-from . import spec
+from . import catalog, spec
 from . import timeline as timeline_module
-from .shots import render_job, render_shots
+from .shots import render_job, render_shots, still_job
 
 TEMPLATES = Path(__file__).parent / "templates"
 PREVIEW_FPS = 6  # frames rendered per second of film
@@ -45,12 +45,26 @@ def add_film_commands(commands, add_goal_arguments) -> None:
     sub.add_argument("--out", help="local folder (default: <film>/out/preview)")
     sub.add_argument("--project", help="folder in your bucket (default: name of the film folder)")
 
+    sub = command("still", cmd_still, "Finished pictures at a few moments, at full size and quality, to judge the look")
+    sub.add_argument("--at", required=True, help='moments: seconds of the film or of a shot, like "0.5,hero:1.2"')
+    sub.add_argument("--format", action="append", help='only this aspect ratio, like "9:16" (default: all)')
+    sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
+    sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
+    sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
+    sub.add_argument("--flavor", help="GPU of the job (default: the one for stills)")
+    sub.add_argument("--workers", type=int, default=1)
+    sub.add_argument("--out", help="local folder (default: <film>/out/stills)")
+    sub.add_argument("--project")
+
     sub = command(
         "estimate", cmd_estimate, "Measure a few frames of each shot, then print time and cost of every fleet"
     )
     add_goal_arguments(sub)
     sub.add_argument("--project")
     sub.add_argument("--quick", action="store_true", help="rough rule of thumb, no job")
+    sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
+    sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
+    sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
 
     sub = command("render", cmd_render, "Render what changed and make the film")
     add_goal_arguments(sub)
@@ -61,7 +75,8 @@ def add_film_commands(commands, add_goal_arguments) -> None:
     sub.add_argument(
         "--force", action="store_true", help="with --max-usd: accept a film that changed since its estimate"
     )
-    sub.add_argument("--quality", choices=("draft", "social", "standard", "high"), help="instead of film.toml's")
+    sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
+    sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
     sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
     sub.add_argument("--timeout", default="1h", help="hard limit of each job (default 1h)")
     sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
@@ -131,23 +146,63 @@ def cmd_check(args) -> None:
 def cmd_preview(args) -> None:
     from ..render import render
 
-    overrides = {"resolution": args.resolution, "outputs": ["preview"]}
+    overrides = {"resolution": args.resolution, "outputs": ["preview"], "engine": args.engine}
     film = spec.load(args.film, **overrides)
     step = max(round(film.fps / args.fps), 1)
-    settings = Settings(engine=args.engine, samples=16 if args.engine == "eevee" else 24, noise_threshold=0.1)
+    settings = Settings(samples=16 if args.engine == "eevee" else 24, noise_threshold=0.1)
     fleet = [(args.flavor, args.workers)]
     job = render_job(
-        film, _project(args), step, overrides, settings=settings, fleet=fleet, slug="preview", timeout="30m",
+        film, _project(args), step, overrides, preview=True, settings=settings, fleet=fleet, slug="preview", timeout="30m",
         allow_cpu=args.flavor.startswith("cpu"),
     )  # fmt: skip
     _finish(args, render(job, on_progress=_say), Path(args.out or film.root / "out" / "preview"))
+
+
+def cmd_still(args) -> None:
+    """The frames go to the same folders as those of `render`, which reuses them when nothing changed."""
+    from ..estimate import default_flavor
+    from ..render import render
+    from ..store import Store
+
+    overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
+    film = spec.load(args.film, **overrides)
+    unknown = set(args.format or ()) - set(film.sources)
+    if unknown:
+        raise UserError(f"--format {', '.join(sorted(unknown))}: the film has {', '.join(film.sources)}.")
+    moments = still_frames(film, args.at)
+    fleet = [(args.flavor or default_flavor(Store()), args.workers)]
+    job = still_job(film, _project(args), moments, args.format, overrides, fleet=fleet, slug="still", timeout="30m",
+                    kind="still")  # fmt: skip
+    run = render(job, on_progress=_say)
+    target = Path(args.out or film.root / "out" / "stills")
+    images = [str(path) for path in run.download(target)]
+    actual = run.meta["actual"]
+    _emit(args, {"images": images, "run": run.id, **actual}, "\n".join(images) + f"\n${actual['cost_usd']:.3f}")
+
+
+def still_frames(film, moments: str) -> list[int]:
+    """Film frames of "0.5,hero:1.2": seconds from the start of the film, or of a shot."""
+    timeline, frames = timeline_module.build(film), []
+    starts = {clip.shot.id: clip.start for clip in timeline.clips}
+    for moment in moments.split(","):
+        shot, _, seconds = moment.strip().rpartition(":")
+        if shot and shot not in starts:
+            raise UserError(f"--at {moment}: there is no shot {shot!r}. Shots: {', '.join(starts)}.")
+        try:
+            frames.append(starts.get(shot, 0) + round(float(seconds) * film.fps))
+        except ValueError:
+            raise UserError(f"--at {moment}: write seconds, or shot:seconds.") from None
+        if not 0 <= frames[-1] < timeline.length:
+            raise UserError(f"--at {moment} is outside of the film ({timeline.seconds:.2f} s).")
+    return sorted(set(frames))
 
 
 def cmd_estimate(args) -> None:
     from ..cli import make_goal, option_table
     from ..estimate import estimate
 
-    job = render_job(spec.load(args.film), _project(args))
+    overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
+    job = render_job(spec.load(args.film, **overrides), _project(args), overrides=overrides)
     result = estimate(job, make_goal(args), quick=args.quick, on_progress=_say)
     plan = result.plan
     text = [option_table(plan.options, plan.choice), "", *(f"Note: {note}" for note in plan.notes)]
@@ -161,11 +216,10 @@ def cmd_render(args) -> None:
     from ..render import inspect_shots, render
     from ..store import Store
 
-    overrides = {k: v for k in ("quality", "resolution") if (v := getattr(args, k))}
+    overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
     film = spec.load(args.film, **overrides)
     explicit = args.flavor and (args.workers or ":" in args.flavor)
-    job = render_job(film, _project(args), slug="film", timeout=args.timeout)
-    job.finish.params["overrides"] = overrides
+    job = render_job(film, _project(args), overrides=overrides, slug="film", timeout=args.timeout)
     job.fleet = parse_fleet(args.flavor, args.workers) if explicit else None
     store = Store()
     shots = inspect_shots(job, store)

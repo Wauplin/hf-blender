@@ -183,8 +183,7 @@ class RunFrames:
         return self.root / self.names[shot, format] / f"{frame:04d}.png"
 
 
-def finish(context) -> dict:
-    """Called by the coordinator (`hf_blender.remote.finish.FinishContext`) when the run starts."""
+def _open(context) -> tuple[Path, dict, Film, RunFrames]:
     root = context.run_folder / FILM_FOLDER
     overrides = context.params.get("overrides", {})
     film = spec.load(root, **overrides)
@@ -194,6 +193,27 @@ def finish(context) -> dict:
         shifts={s.id: s.blend_start - FIRST_FRAME for s in film.shots if s.blend},
         step=context.params.get("step", 1),
     )
+    return root, overrides, film, source
+
+
+def stills(context) -> dict:
+    """Single frames of the film with transitions, grade and texts, as JPG files."""
+    _, _, film, source = _open(context)
+    timeline, images = timeline_module.build(film), []
+    for frame in context.params["frames"]:
+        for name in context.params["formats"]:
+            compositor = Compositor(film, film.format(name), source)
+            for path in compositor.inputs(frame):
+                context.frame(path.parent.name, int(path.stem))  # waits for it
+            shot = timeline.clips[timeline.clip_at(frame)].shot.id
+            images.append(f"{frame / film.fps:05.2f}s-{shot}-{film.format(name).slug}.jpg")
+            cv2.imwrite(str(context.out / images[-1]), compositor.picture(frame), [cv2.IMWRITE_JPEG_QUALITY, 93])
+    return {"images": images}
+
+
+def finish(context) -> dict:
+    """Called by the coordinator (`hf_blender.remote.finish.FinishContext`) when the run starts."""
+    root, overrides, film, source = _open(context)
     # One core stays free for the coordinator, which receives the frames.
     workers = max((os.cpu_count() or 2) - 1, 1)
     finisher = Finisher(root, source, context.out, workers, **overrides)
