@@ -13,7 +13,7 @@ from hf_blender.planner import (
     worst_gap,
 )
 
-L4 = Flavor("l4x1", 0.8 / 60, "L4", 24, "available", {"cycles": 1.0, "eevee": 1.0}, "measured", 0.05)
+L4 = Flavor("l4x1", 0.8 / 60, "L4", 24, "available", {"cycles": 1.0, "eevee": 1.0}, "measured", 0.05, supply=50)
 T4 = Flavor("t4-small", 0.4 / 60, "T4", 16, "available", {"cycles": 0.35, "eevee": 0.35}, "measured", 0.05)
 
 
@@ -68,6 +68,14 @@ def test_mixed_fleet_is_between():
     assert mixed.time_p50 < alone.time_p50
     assert mixed.text == "4 x l4x1 + 4 x t4-small" and mixed.workers == 8
     assert alone.measured and not mixed.measured
+
+
+def test_supply_caps_a_fleet_and_mixing_helps():
+    scarce = Flavor("l4x1", 0.8 / 60, "L4", 24, "low", {"cycles": 1.0, "eevee": 1.0}, "measured", 0.05, supply=4)
+    few, many = evaluate(work(), [(scarce, 4)]), evaluate(work(), [(scarce, 40)])
+    assert many.time_p50 > 0.6 * few.time_p50 and many.cost_p90 < 2 * few.cost_p90
+    plan = make_plan(work(), [scarce, T4], time_value=5)
+    assert len(plan.choice.fleet) == 2
 
 
 def test_goals():

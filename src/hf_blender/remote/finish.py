@@ -12,6 +12,7 @@ the GPUs are still rendering. What it writes in `context.out` lands in `runs/<ru
 """
 
 import json
+import os
 import subprocess
 import threading
 from collections.abc import Iterator
@@ -140,7 +141,18 @@ def encode(images: Iterator[bytes], target: Path, fps: float, crf: int = 16) -> 
     """Pipe images (PNG or JPG) into an H.264 mp4 that plays everywhere, with correct colors (BT.709)."""
     command = ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps), "-i", "-"]
     command += ["-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"]
-    command += ["-c:v", "libx264", "-crf", str(crf), "-preset", "medium", "-movflags", "+faststart"]
+    command += [
+        "-threads",
+        os.environ.get("CPU_CORES", "0"),
+        "-c:v",
+        "libx264",
+        "-crf",
+        str(crf),
+        "-preset",
+        "medium",
+        "-movflags",
+        "+faststart",
+    ]
     command += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(target)]
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     try:

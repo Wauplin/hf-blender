@@ -7,6 +7,7 @@ A shot is content-addressed: its key is `<name>-<hash8>`, where the hash covers 
 import ast
 import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -179,8 +180,8 @@ class RenderJob:
     finish: Finish = field(default_factory=Finish)
     slug: str = ""  # readable part of the run id
     kind: str = "render"  # "render", "still" or "estimate"
-    timeout: str = "1h"  # hard limit of every job
-    queue_timeout: str = "10m"  # give up on a GPU that is not available after that
+    timeout: str | None = None  # hard limit of every job. None: 3 times the estimate, at least 20 minutes, else 1h
+    queue_timeout: str = "5m"  # give up on a GPU that is not available after that (waiting is free)
     max_attempts: int = 3  # per frame
     allow_cpu: bool = False
     on_request: bool = False  # render only what the finish step asks for (FinishContext.request); see remote/probe.py
@@ -224,6 +225,14 @@ def file_hash(path: Path) -> str:
         while chunk := file.read(1 << 20):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def parse_duration(text: str) -> float:
+    """`90s`, `5m`, `1h` (a bare number is minutes) -> seconds."""
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(s|m|h)?", text.strip())
+    if not match:
+        raise UserError(f"{text!r} is not a duration: use 90s, 5m or 1h.")
+    return float(match[1]) * {"s": 1, "m": 60, "h": 3600, None: 60}[match[2]]
 
 
 def parse_frames(text: str) -> tuple[int, int]:

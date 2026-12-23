@@ -23,7 +23,7 @@ class Flavor:
     speed: dict  # {"cycles": 1.0, "eevee": 1.0}, relative to the reference flavor
     source: str  # "measured" or "placeholder"
     spread: float  # relative uncertainty of the speed
-    queue: dict | None = None  # {"p50", "p90"} seconds to get one, when measured for this flavor
+    supply: float = 8  # how many usually run at the same time; the others stay in the queue
 
 
 def flavors(api) -> dict[str, Flavor]:
@@ -43,7 +43,7 @@ def flavors(api) -> dict[str, Flavor]:
             speed=entry["speed"],
             source=entry["source"],
             spread=entry["spread"],
-            queue=entry.get("queue"),
+            supply=entry["supply"],
         )
     return found
 

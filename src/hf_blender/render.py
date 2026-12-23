@@ -20,7 +20,7 @@ from .hardware import check_flavors
 from .layout import new_run_id, run_dir, shot_dir
 from .planner import Option, duration
 from .projects import update_project_page
-from .spec import RenderJob, UserError
+from .spec import RenderJob, UserError, parse_duration
 from .store import Store
 
 PROGRESS_SECONDS = 15  # one line of progress that often, and at each change of stage
@@ -119,7 +119,7 @@ def render(
         "allow_cpu": job.allow_cpu or all(flavor.startswith("cpu") for flavor, _ in job.fleet),
         "on_request": job.on_request,
         "check_scenes": check,
-        "start_timeout": 900,
+        "start_timeout": parse_duration(job.queue_timeout) + 60,
         "coordinator_flavor": fleet[0][0] if solo else jobs_api.COORDINATOR_FLAVOR,
         "prices": prices,
         "max_usd": max_usd,
@@ -156,12 +156,14 @@ def render(
     store.upload(uploads)
 
     run = Run(store, job.project, run_id, meta, prices)
-    launcher = jobs_api.Launcher(store.api, store.bucket, job.project, run_id, job.timeout, job.queue_timeout)
+    timeout = job.timeout or (f"{max(1200, round(3 * estimate.time_p90))}s" if estimate else "1h")
+    launcher = jobs_api.Launcher(store.api, store.bucket, job.project, run_id, timeout, job.queue_timeout)
     try:
         if solo:
             started = [launcher.solo(fleet[0][0])]
         else:
             started = [launcher.coordinator()]
+            launcher.wait_until_running(started[0])
             if check:
                 on_progress("checking the scenes on CPU before starting GPUs")
                 left = run._wait_for_check()

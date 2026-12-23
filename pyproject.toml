@@ -17,7 +17,7 @@ hf-blender = "hf_blender.cli:main"
 Repository = "https://github.com/Wauplin/hf-blender"
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "pillow", "numpy"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/hf_blender"]

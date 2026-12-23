@@ -15,7 +15,7 @@ from .layout import slugify
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
 from .render import RenderError, Run, inspect_shots, progress_line, render
-from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_fleet, parse_frames
+from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames
 from .store import Store
 
 STARTER = '''"""A scene for hf-blender: build(ctx) creates everything, Blender runs it on every worker."""
@@ -109,17 +109,17 @@ def add_scene_arguments(parser) -> None:
 
 def add_goal_arguments(parser) -> None:
     goal = parser.add_argument_group("goal (default: balanced)")
-    goal.add_argument("--deadline", type=parse_duration, help="done within, like 5m (at p90)")
+    goal.add_argument("--deadline", type=duration_argument, help="done within, like 5m (at p90)")
     goal.add_argument("--budget", type=float, help="cost at most, in dollars (at p90)")
     goal.add_argument("--time-value", type=float, help=f"dollars per minute of waiting (default {DEFAULT_TIME_VALUE})")
     goal.add_argument("--max-workers", type=int, default=50)
 
 
-def parse_duration(text: str) -> float:
-    match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(s|m|h)?", text.strip())
-    if not match:
-        raise argparse.ArgumentTypeError(f"{text!r}: use 90s, 5m or 1h")
-    return float(match[1]) * {"s": 1, "m": 60, "h": 3600, None: 60}[match[2]]
+def duration_argument(text: str) -> float:
+    try:
+        return parse_duration(text)
+    except UserError as error:
+        raise argparse.ArgumentTypeError(str(error)) from None
 
 
 def make_job(args, **options) -> RenderJob:
@@ -512,8 +512,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--out", help="download the results into this folder")
     sub.add_argument("--name", help="readable part of the run id")
     sub.add_argument("--finish", default="video", help="video, none, or your own module:function")
-    sub.add_argument("--timeout", default="1h", help="hard limit of each job (default 1h)")
-    sub.add_argument("--queue-timeout", default="10m", help="give up on a GPU after that time in the queue")
+    sub.add_argument("--timeout", help="hard limit of each job (default: 3 times the estimate, at least 20m; else 1h)")
+    sub.add_argument("--queue-timeout", default="5m", help="give up on a GPU after that time in the queue")
     sub.add_argument("--max-attempts", type=int, default=3, help="per frame")
     sub.add_argument("--allow-cpu", action="store_true", help="accept to render on CPU, much slower")
 

@@ -22,12 +22,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
-from ..billing import TAIL_SECONDS, billed_minutes
+from ..billing import billed_minutes
 from .dispatch import Dispatcher
 from .finish import FinishContext, RunFailed
 from .worker import Blender, BlenderDied
 
-PORT = 8765
+PORT = int(os.environ.get("HFB_PORT", 8765))
+WORK = Path(os.environ.get("HFB_WORK", "/tmp/hfb"))  # local disk
 STATE_SECONDS = 3
 JOB_START_SECONDS = 1  # between the billed start of a worker job and its hello
 
@@ -38,7 +39,7 @@ class Coordinator:
         self.job = json.loads((self.run_folder / "job.json").read_text())
         self.options = self.job["options"]
         self.shots = {shot["name"]: shot for shot in self.job["shots"]}
-        self.local = Path("/tmp/hfb-run")
+        self.local = WORK / "frames"
         self.started = time.time()
         self.stage, self.status, self.error = "waiting for workers", "running", None
         self.times: dict[str, float] = {}
@@ -233,7 +234,7 @@ class Coordinator:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.log(f"run {self.job['run']}: {len(self.shots)} shot(s), {self.reused} frame(s) already in the bucket")
         if solo and not (self.dispatcher.finished and not self.dispatcher.hold):
-            command = [sys.executable, "-m", "hf_blender.remote.worker", f"http://localhost:{PORT}"]
+            command = [sys.executable, "-m", "hf_blender.remote.worker", f"http://localhost:{server.server_address[1]}"]
             subprocess.Popen([*command, str(self.project), self.run])
         if self.options["check_scenes"]:
             self._check_scenes()
@@ -287,8 +288,8 @@ class Coordinator:
 
     def _finish(self) -> None:
         """Run the finish function, then copy what it made. Any error ends the run with a readable reason."""
-        out = Path("/tmp/hfb-out")
-        out.mkdir(exist_ok=True)
+        out = WORK / "out"
+        out.mkdir(parents=True, exist_ok=True)
         try:
             module, _, function = self.job["finish"]["function"].partition(":")
             context = FinishContext(self, self.job["finish"]["params"], out)
@@ -331,7 +332,7 @@ class Coordinator:
         for worker in self.workers.values():
             jobs.setdefault(worker["job"], (worker["flavor"], worker["joined"], worker.get("ended", now)))
         return sum(
-            prices.get(flavor, 0) * billed_minutes(start - JOB_START_SECONDS, end + TAIL_SECONDS)
+            prices.get(flavor, 0) * billed_minutes(start - JOB_START_SECONDS, end)
             for flavor, start, end in jobs.values()
         )
 
@@ -417,9 +418,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         url = urlsplit(self.path)
+        query = dict(parse_qsl(url.query, keep_blank_values=True))
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         try:
-            answer, code = self.server.coordinator.handle(url.path.strip("/"), dict(parse_qsl(url.query)), body), 200
+            answer, code = self.server.coordinator.handle(url.path.strip("/"), query, body), 200
         except Exception:
             traceback.print_exc()
             answer, code = {"error": "see the coordinator log"}, 500

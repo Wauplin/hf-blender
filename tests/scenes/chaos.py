@@ -6,6 +6,8 @@ from pathlib import Path
 
 import bpy
 
+KINDS = set()
+
 
 def once(name):
     """True the first time on this machine: the next Blender process of this worker behaves."""
@@ -14,9 +16,9 @@ def once(name):
 
 
 def accidents(scene, *_):
-    if scene.frame_current == 12 and once("crash"):
+    if "crash" in KINDS and scene.frame_current == 12 and once("crash"):
         os.abort()
-    if scene.frame_current == 30 and once("hang"):
+    if "hang" in KINDS and scene.frame_current == 30 and once("hang"):
         time.sleep(3600)
 
 
@@ -30,5 +32,5 @@ def build(ctx):
     bpy.context.object.data.energy = 4
     bpy.ops.object.camera_add(location=(0, -7, 0), rotation=(1.5708, 0, 0))
     ctx.scene.camera = bpy.context.object
-    if ctx.params.get("chaos", True):
-        bpy.app.handlers.frame_change_pre.append(accidents)
+    KINDS.update(ctx.params.get("accidents", ["crash", "hang"]))
+    bpy.app.handlers.frame_change_pre.append(accidents)

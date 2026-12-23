@@ -1,0 +1,119 @@
+"""A whole run on this machine: the real coordinator and worker over HTTP, a fake Blender, a folder as bucket."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).parent.parent
+OPTIONS = {
+    "workers": 1,
+    "max_attempts": 3,
+    "allow_cpu": True,
+    "on_request": False,
+    "check_scenes": False,
+    "start_timeout": 30,
+    "coordinator_flavor": "local",
+    "prices": {},
+    "max_usd": None,
+}
+
+
+@pytest.fixture
+def run(tmp_path):
+    binaries = tmp_path / "bin"
+    binaries.mkdir()
+    shutil.copy(ROOT / "tests" / "fake_blender.py", binaries / "blender")
+    project = tmp_path / "project"
+
+    def go(
+        run_id="r1", finish="hf_blender.remote.finish:none", finish_params=None, frames=None, options=None, **params
+    ):
+        shot = {"name": "a", "key": "a-00000000", "source": "a.py", "frames": frames, "only": None, "params": params}
+        shot |= {"settings": {}, "defaults": {}, "camera": None, "scene": None, "context": None}
+        source = project / "shots" / shot["key"] / "src" / "a.py"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("")
+        folder = project / "runs" / run_id
+        folder.mkdir(parents=True)
+        job = {"run": run_id, "project": "p", "shots": [shot], "options": {**OPTIONS, **(options or {})}}
+        job["finish"] = {"function": finish, "params": finish_params or {}}
+        (folder / "job.json").write_text(json.dumps(job))
+        env = {**os.environ, "PATH": f"{binaries}:{os.environ['PATH']}", "PYTHONPATH": str(ROOT / "src")}
+        env |= {"HFB_PORT": "0", "HFB_WORK": str(tmp_path / f"work-{run_id}")}
+        command = [sys.executable, "-m", "hf_blender.remote.coordinator", str(project), run_id, str(folder), "--solo"]
+        done = subprocess.run(command, env=env, capture_output=True, text=True, timeout=60)
+        assert (folder / "state.json").exists(), done.stdout + done.stderr
+        state = json.loads((folder / "state.json").read_text())
+        print(done.stdout, done.stderr)  # shown when a test fails
+        assert done.returncode == (0 if state["status"] == "done" else 1), done.stdout + done.stderr
+        return state, project
+
+    return go
+
+
+def test_frames_land_in_the_bucket_and_are_reused(run):
+    state, project = run(frames=[1, 12])
+    assert state["status"] == "done" and state["frames"]["done"] == 12
+    frames = project / "shots" / "a-00000000" / "frames"
+    assert sorted(p.name for p in frames.iterdir()) == [f"{n:04d}.png" for n in range(1, 13)]
+    (frames / "0005.png").write_bytes((frames / "0005.png").read_bytes()[:50])  # a damaged file is not trusted
+    state, _ = run("r2", frames=[1, 14])
+    assert state["frames"] == {"done": 14, "total": 14, "known": True, "reused": 11, "reissued": 0}
+
+
+def test_range_from_the_scene(run):
+    state, project = run(range=[3, 6])
+    assert state["frames"]["done"] == 4
+    assert json.loads((project / "shots" / "a-00000000" / "shot.json").read_text())["info"]["frames"] == [3, 6]
+
+
+def test_blender_crash_is_survived(run):
+    state, project = run(frames=[1, 6], crash_at=4)
+    assert state["status"] == "done"
+    [log] = (project / "runs" / "r1" / "logs").iterdir()
+    assert "Segmentation fault" in log.read_text()
+
+
+def test_failing_frame_ends_with_the_reason(run):
+    state, _ = run(frames=[1, 6], fail_at=2)
+    assert state["status"] == "failed"
+    assert "Frame 2 of a failed 3 times" in state["error"] and "out of memory" in state["error"]
+
+
+@pytest.mark.parametrize("check", [False, True])
+def test_broken_scene_fails_at_once(run, check):
+    state, _ = run(frames=[1, 6], broken=True, options={"check_scenes": check})
+    assert state["status"] == "failed" and "NameError: broken" in state["error"]
+    assert bool(state["workers"]) != check  # the check comes before any worker
+
+
+def test_finish_error_is_reported(run):
+    state, _ = run(frames=[1, 3], finish="hf_blender.remote.finish:nope")
+    assert "rendered frames are safe" in state["error"] and "nope" in state["error"]
+
+
+def test_probe_measures(run):
+    pytest.importorskip("PIL")
+    options = {"on_request": True}
+    state, _ = run(
+        finish="hf_blender.remote.probe:measure", finish_params={"samples": 3}, options=options, range=[1, 9]
+    )
+    result = state["finish"]["shots"]["a"]
+    assert list(result["frames"]) == ["1", "5", "9"] and result["mean_seconds"] == 0.01
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_video(run):
+    pytest.importorskip("PIL")
+    pytest.importorskip("numpy")
+    state, project = run(frames=[1, 24], finish="hf_blender.remote.finish:video")
+    assert state["status"] == "done", state["error"]
+    out = {path.name for path in (project / "runs" / "r1" / "out").iterdir()}
+    assert out == {"video.mp4", "poster.jpg", "contact.jpg", "preview.gif"}
+    check = state["finish"]["check"]
+    assert check["frames"] == 24 and check["fps"] == 24

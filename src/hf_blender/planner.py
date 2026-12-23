@@ -5,7 +5,8 @@ A run of N workers ends at the time T where the useful seconds of all workers ad
     sum over workers of max(0, T - arrival - setup) / (seconds to render everything alone on this GPU) = 1
 
 A worker arrives after its queue and boot, then loads the scene and warms up (setup). A late worker does less, as the
-real dispatcher does. Cost is the billed minutes of every job. Each uncertain quantity (queue, boot, speed of a GPU that
+real dispatcher does. Only part of a large fleet gets a machine (`supply`). Cost is the billed clock minutes of every job,
+so each worker costs about one minute on top of its work. Each uncertain quantity (queue, boot, speed of a GPU that
 was not probed, error of the sampled frames) is drawn at random a few hundred times, which gives p50 and p90.
 """
 
@@ -15,11 +16,12 @@ from dataclasses import asdict, dataclass, field
 from itertools import pairwise
 from statistics import mean
 
-from .billing import TAIL_SECONDS, billed_minutes
+from .billing import billed_minutes
 from .hardware import Flavor, data
 
 WORKER_COUNTS = (1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 50, 64, 80, 99)
 DRAWS = 150
+SUPPLY_SPREAD = 0.35  # relative uncertainty (1 sigma) of the number of GPUs that we get
 Z90 = 1.2816  # 90th percentile of the normal law
 DEFAULT_TIME_VALUE = 0.10  # dollars that one minute of waiting is worth, for the balanced choice
 
@@ -136,7 +138,6 @@ def evaluate(work: list[ShotWork], fleet: list[tuple[Flavor, int]], draws: int =
     fixed = data()["seconds"]
     jobs = [flavor for flavor, count in fleet for _ in range(count)]
     speeds = {flavor.name: [_seconds_on(shot, flavor) for shot in work] for flavor, _ in fleet}
-    default_queue = {False: fixed["queue"], True: fixed["queue_low_availability"]}
     pixels = sum(shot.frames * shot.megapixels for shot in work)
     longest_frame = max(seconds for shots in speeds.values() for seconds, _ in shots)
     loads_each = max(1.0, len(work) / len(jobs))  # scenes that a worker loads
@@ -149,17 +150,19 @@ def evaluate(work: list[ShotWork], fleet: list[tuple[Flavor, int]], draws: int =
             alone[name] = total * _lognormal(rng, max(spread for _, spread in shots))
             warm_ups = [s.load + s.first * seconds / _probe_seconds(s) for s, (seconds, _) in zip(work, shots)]
             setup[name] = loads_each * mean(warm_ups) * _lognormal(rng, 0.15)
-        launch = _draw(rng, fixed["launch"])
-        starts = [launch + _draw(rng, job.queue or default_queue[job.availability == "low"]) for job in jobs]
-        ready = [start + _draw(rng, fixed["boot"]) + setup[job.name] for start, job in zip(starts, jobs)]
-        end = _fill(ready, [1 / alone[job.name] for job in jobs]) + (0.5 * longest_frame if len(jobs) > 1 else 0)
+        launch = _draw(rng, fixed["launch_solo" if len(jobs) == 1 else "launch_fleet"])
+        arrived = _supply(rng, fleet)
+        starts = [launch + _draw(rng, fixed["queue"]) for _ in arrived]
+        ready = [start + _draw(rng, fixed["boot"]) + setup[job.name] for start, job in zip(starts, arrived)]
+        end = _fill(ready, [1 / alone[job.name] for job in arrived]) + (0.5 * longest_frame if len(jobs) > 1 else 0)
         finish = _draw(rng, fixed["finish"]) + pixels * _draw(rng, fixed["encode_per_megapixel_frame"])
         times.append(end + finish)
         clock = rng.uniform(0, 60)  # where in a clock minute the run starts, which billing depends on
-        gpu_end = clock + end + (finish if len(jobs) == 1 else 0) + TAIL_SECONDS
-        costs.append(
-            sum(billed_minutes(clock + start, gpu_end) * job.price for start, job in zip(starts, jobs) if start < end)
-        )
+        gpu_end = clock + end + (finish if len(jobs) == 1 else 0) + _draw(rng, fixed["leave"])
+        bills = [
+            billed_minutes(clock + start, gpu_end) * job.price for start, job in zip(starts, arrived) if start < end
+        ]
+        costs.append(sum(bills))
     times.sort()
     costs.sort()
     return Option(
@@ -170,6 +173,12 @@ def evaluate(work: list[ShotWork], fleet: list[tuple[Flavor, int]], draws: int =
         cost_p90=round(costs[draws * 9 // 10], 4),
         measured=all(shot.measured and flavor.name in shot.seconds for shot in work for flavor, _ in fleet),
     )
+
+
+def _supply(rng: random.Random, fleet: list[tuple[Flavor, int]]) -> list[Flavor]:
+    """The jobs of the fleet that get a machine: GPU supply is limited and changes within minutes. At least one."""
+    got = [(flavor, min(count, round(flavor.supply * _lognormal(rng, SUPPLY_SPREAD)))) for flavor, count in fleet]
+    return [flavor for flavor, count in got for _ in range(count)] or [fleet[0][0]]
 
 
 def _fill(ready: list[float], rates: list[float]) -> float:
@@ -226,7 +235,8 @@ def make_plan(
     usable = [f for f in flavors if f.vram_gb >= need] or flavors
     limit = min(max_workers, frames, 99)
     counts = sorted({c for c in WORKER_COUNTS if c <= limit} | {limit})
-    options = [evaluate(work, [(flavor, count)]) for flavor in usable for count in counts]
+    fleets = [[(flavor, count)] for flavor in usable for count in counts] + mixed_fleets(work, usable, counts)
+    options = [evaluate(work, fleet) for fleet in fleets]
     mark_pareto(options)
     notes = []
     if skipped := [f.name for f in flavors if f.vram_gb < need]:
@@ -235,6 +245,21 @@ def make_plan(
         notes.append("Speeds between GPU types are placeholders, not measurements: probe a flavor before trusting it.")
     choice, goal, why = choose(options, deadline, budget, time_value)
     return Plan(options, choice, goal, why, notes)
+
+
+def mixed_fleets(work: list[ShotWork], flavors: list[Flavor], counts: list[int]) -> list[list[tuple[Flavor, int]]]:
+    """Two GPU types together, for more workers than one type usually supplies: all we can get of the first one,
+    completed by the second."""
+    value = {f.name: f.price * sum(s.frames * _seconds_on(s, f)[0] for s in work) for f in flavors}  # dollars of work
+    best = sorted(flavors, key=lambda f: value[f.name])[:4]
+    fleets = []
+    for first in best:
+        base = round(first.supply)
+        for second in best:
+            if second is not first:
+                extra = [c for c in counts if c <= second.supply and base + c <= counts[-1]]
+                fleets += [[(first, base), (second, count)] for count in extra]
+    return fleets
 
 
 def mark_pareto(options: list[Option]) -> None:

@@ -24,6 +24,7 @@ from pathlib import Path
 
 HEARTBEAT_SECONDS = 5
 COORDINATOR_LOST_SECONDS = 90
+OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # the coordinator is on our own network
 
 
 class CoordinatorGone(Exception):
@@ -50,7 +51,7 @@ class Coordinator:
         while True:
             try:
                 request = urllib.request.Request(address, data=body or b"", method="POST")
-                with urllib.request.urlopen(request, timeout=60) as response:
+                with OPENER.open(request, timeout=60) as response:
                     return json.load(response)
             except (OSError, urllib.error.URLError, json.JSONDecodeError) as error:
                 if time.monotonic() > deadline or self.run_ended():
@@ -83,10 +84,22 @@ class Blender:
         if self.gpu is not None:
             env["CUDA_VISIBLE_DEVICES"] = self.gpu
         host = Path(__file__).with_name("blender_host.py")
+        threads = os.environ.get("CPU_CORES", "0")  # Blender sees the CPUs of the whole machine, not ours
         self.process = subprocess.Popen(
-            ["blender", "-b", "--factory-startup", "--enable-autoexec", "-noaudio", "--python-use-system-env"]
+            [
+                "blender",
+                "-b",
+                "-t",
+                threads,
+                "--factory-startup",
+                "--enable-autoexec",
+                "-noaudio",
+                "--python-use-system-env",
+            ]
             + ["--gpu-backend", "vulkan"]  # EEVEE without a display
-            + ["--disable-crash-handler"]  # it can hang: a crash must end the process, faulthandler prints the traceback
+            + [
+                "--disable-crash-handler"
+            ]  # it can hang: a crash must end the process, faulthandler prints the traceback
             + ["--python", str(host), "--", str(commands_read), str(answers_write)],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
@@ -105,6 +118,9 @@ class Blender:
         for line in stream:
             if not re.match(r"\s*$|Fra:\d+|.*\| (Rendering|Sample|Synchronizing|Updating)", line):
                 self.log.append(line.rstrip())
+                if line.startswith("Fatal Python error"):
+                    # Blender crashed, but the process can take minutes to end (core dump of a GPU program)
+                    threading.Timer(2, self.kill).start()
                 if "Timeout (" in line:
                     log("Blender is stuck or slow, see the traceback:")
                 if line.startswith(("Timeout (", "  File ")):
@@ -121,7 +137,7 @@ class Blender:
             answer = ""
         if not answer:
             code = self.process.wait()
-            raise BlenderDied(f"Blender ended with code {code} during {command['cmd']}.")
+            raise BlenderDied(f"Blender crashed or was stopped (code {code}) during {command['cmd']}.")
         return json.loads(answer)
 
     def kill(self) -> None:
@@ -165,7 +181,7 @@ class Worker:
         self.coordinator = Coordinator(url, name, project / "runs" / run / "state.json")
         self.blender = Blender(gpu)
         self.uploader = Uploader(self.coordinator)
-        self.work = Path("/tmp/hfb") / name
+        self.work = Path(os.environ.get("HFB_WORK", "/tmp/hfb")) / "workers" / name
         self.work.mkdir(parents=True, exist_ok=True)
         self.loaded: str | None = None
         self.warm: set[str] = set()

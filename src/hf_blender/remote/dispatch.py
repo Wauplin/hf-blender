@@ -150,6 +150,7 @@ class Dispatcher:
         """`ok`, `restart` (kill Blender: its frame is hopeless or already done by another worker) or `exit`."""
         worker = self._see(worker_id)
         if self.error or not worker.alive or (self.finished and not self.hold):
+            self.worker_left(worker_id, "the run is over")
             return "exit"
         if worker.current:
             elapsed = self.clock() - worker.since
@@ -186,6 +187,7 @@ class Dispatcher:
         worker = self._see(worker_id)
         worker.spare = False
         if self.error or not worker.alive:
+            self.worker_left(worker_id, "the run failed")
             return {"do": "exit"}
         if self.unknown:
             return self._load_unknown(worker)

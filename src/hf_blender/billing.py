@@ -2,7 +2,7 @@
 that it touches (10 s across a `:00` costs 2 minutes). Standard library only: the coordinator uses it too."""
 
 RULE = "clock_minute"  # or "second", should HF change it
-TAIL_SECONDS = 4  # a job is billed until 2 to 4 s after its command ends
+STATUS_LAG_SECONDS = 2  # the Jobs API says "finished" about 2 s after the end that is billed
 
 
 def billed_minutes(start: float, end: float, rule: str = RULE) -> float:

@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Stands in for Blender in tests: speaks the protocol of blender_host.py and writes tiny PNG files.
+
+Behaviour comes from the params of the shot: `crash_at` (once), `fail_at` (always), `range`.
+"""
+
+import json
+import os
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+
+def png(value: int) -> bytes:
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    rows = b"".join(b"\0" + bytes([value % 256, 80, 160] * 32) for _ in range(18))
+    header = struct.pack(">IIBBBBB", 32, 18, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+commands_fd, answers_fd = map(int, sys.argv[sys.argv.index("--") + 1 :])
+params, folder = {}, None
+with os.fdopen(commands_fd) as commands, os.fdopen(answers_fd, "w") as answers:
+    for line in commands:
+        command = json.loads(line)
+        if command["cmd"] == "load":
+            params, folder = command["shot"]["params"], Path(command["folder"])
+            assert (folder / command["shot"]["source"]).exists()
+            info = {"frames": command["shot"]["frames"] or params["range"], "device": "FAKE", "engine": "CYCLES"}
+            info |= {"width": 32, "height": 18, "fps": 24, "samples": 1}
+            answer = {"ok": True, "seconds": 0.0, "info": info}
+            if params.get("broken"):
+                answer = {"ok": False, "kind": "scene", "error": "NameError: broken"}
+        else:
+            frame = command["frame"]
+            marker = folder / "crashed"
+            if frame == params.get("crash_at") and not marker.exists():
+                marker.touch()
+                print("Segmentation fault, says Blender", flush=True)
+                os._exit(11)
+            answer = {"ok": True, "seconds": 0.01}
+            if frame == params.get("fail_at"):
+                answer = {"ok": False, "kind": "render", "error": "CUDA error: out of memory"}
+            else:
+                Path(command["path"]).write_bytes(png(frame * 7))
+        print(json.dumps(answer), file=answers, flush=True)
