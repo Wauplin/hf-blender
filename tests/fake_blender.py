@@ -3,6 +3,7 @@
 
 Behaviour comes from the params of the shot: `crash_at` (once), `fail_at` (always), `range`, `broken`, `no_gpu`, `delay`,
 `crowded` (so many processes find the memory full),
+`paces`,
 `printed` and `warnings` (what the scene says when it is opened).
 """
 
@@ -61,6 +62,10 @@ with os.fdopen(commands_fd) as commands, os.fdopen(answers_fd, "w") as answers:
                 print("Segmentation fault, says Blender", flush=True)
                 os._exit(11)
             answer = {"ok": True, "seconds": 0.01}
+            if paces := params.get("paces"):  # seconds per frame when 1, 2, 3... processes render
+                (folder / f"pid-{os.getpid()}").touch()
+                others = [Path("/proc", path.name[4:], "cmdline") for path in folder.glob("pid-*")]
+                answer["seconds"] = paces[sum(other.exists() and other.read_text() != "" for other in others) - 1]
             if frame == params.get("fail_at"):
                 answer = {"ok": False, "kind": "render", "error": "CUDA error: out of memory"}
             else:

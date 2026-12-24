@@ -278,14 +278,15 @@ def choose_fleet(
     job.procs = job.procs or goal.procs
     if any(shot.missing == [] for shot in shots) and not any(shot.missing for shot in shots):
         if job.finish.cpu_seconds and not job.coordinator:
-            job.coordinator = finish_alone(job.finish, hardware.coordinators(store.api), time_value).name
+            machines = hardware.coordinators(store.api)
+            job.coordinator = finish_alone(job.finish, machines, goal.time_value, goal.deadline).name
         return job.fleet or [(flavor or default_flavor(store), 1)], None, "Every frame is already rendered."
     shots = [shot for shot in shots if shot.missing != []]
     probed = all(shot.probe and shot.info for shot in shots)
     if job.fleet:
         if not probed:
-            alone = "" if job.procs else " One Blender per GPU: for frames under 2 s, --procs 4 can cost half as much."
-            return job.fleet, None, f"No estimate for this scene and settings.{alone}"
+            ramp = "" if job.procs else " Each GPU starts with one Blender and adds others while they help."
+            return job.fleet, None, f"No estimate for this scene and settings.{ramp}"
         known = hardware.flavors(store.api)
         if any(name not in known for name, _ in job.fleet):
             return job.fleet, None, "No speed data for this GPU type: no estimate."

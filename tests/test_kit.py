@@ -66,3 +66,28 @@ def test_letters_follow_the_spacing_of_the_word():
     bpy.context.view_layer.update()
     edges = [[(o.matrix_world @ __import__("mathutils").Vector(c)).x for c in o.bound_box] for o in letters]
     assert max(edges[-1]) - min(edges[0]) == pytest.approx(kit.text.width("AVA"), rel=0.02)
+
+
+def test_a_camera_from_matrices():
+    from mathutils import Matrix, Vector
+
+    from hf_blender import kit
+
+    def pose(frame):
+        turn = Matrix.Rotation(frame / 10, 4, "Z") @ Matrix.Rotation(1.2, 4, "X")
+        return Matrix.Translation((frame / 10, 0, 2)) @ turn
+
+    scene = bpy.context.scene
+    flights = {
+        "function": kit.camera.from_matrices(pose, lens=lambda frame: frame / 2, focus=4),
+        "list": kit.camera.from_matrices([[list(row) for row in pose(frame)] for frame in range(101, 201)]),
+    }
+    for name, camera in flights.items():
+        for frame in (101, 137, 200) + ((90,) if name == "function" else ()):
+            scene.frame_set(frame)
+            assert (camera.matrix_world.translation - pose(frame).translation).length < 1e-4, name
+            forward = Vector((0, 0, -1))
+            assert (camera.matrix_world.to_3x3() @ forward - pose(frame).to_3x3() @ forward).length < 1e-3, name
+    scene.frame_set(140)
+    assert scene.camera == flights["list"] and flights["function"].data.lens == pytest.approx(70)
+    assert flights["function"].data.dof.use_dof

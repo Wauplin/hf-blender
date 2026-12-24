@@ -25,6 +25,7 @@ from .projects import update_project_page
 from .spec import RenderJob, UserError, parse_duration
 from .store import Store
 
+RAMP_FRAMES = 8  # for each Blender process that a GPU may get without an estimate
 PROGRESS_SECONDS = 15  # one line of progress that often, and at each change of stage
 ENDED = ("done", "failed", "stopped")
 
@@ -134,6 +135,7 @@ def render(
         "coordinator_flavor": fleet[0][0] if solo else lead,
         "prices": prices,
         "max_usd": max_usd,
+        "ramp": 1 if estimate or job.procs else ramp_limit(job, fleet, left),
     }
     remote_job = {
         "run": run_id,
@@ -216,6 +218,15 @@ def procs_per_gpu(job: RenderJob, fleet: list, estimate: Option | None, frames: 
     share = math.ceil(frames / sum(count for _, count in fleet)) if frames else MAX_PROCS
     wanted = {flavor: job.procs or (estimate.procs.get(flavor, 1) if estimate else 1) for flavor, _ in fleet}
     return {flavor: max(1, min(count, share)) for flavor, count in wanted.items()}
+
+
+def ramp_limit(job: RenderJob, fleet: list, frames: int | None) -> int:
+    """Without an estimate, up to how many processes a worker may try on its GPU. Each needs enough frames to pay for
+    its start."""
+    if job.on_request or job.kind != "render" or all(flavor.startswith("cpu") for flavor, _ in fleet):
+        return 1
+    share = frames // max(1, sum(count for _, count in fleet)) if frames is not None else MAX_PROCS * RAMP_FRAMES
+    return max(1, min(MAX_PROCS, share // RAMP_FRAMES))
 
 
 def _package_files() -> dict[str, Path]:
@@ -455,7 +466,11 @@ def quote_actual(meta: dict, state: dict) -> str | None:
     size = f" at {info['width']}x{info['height']}" if info else ""
     worked = Counter({worker["job"]: worker["flavor"] for worker in state["workers"] if worker["frames"]}.values())
     procs = meta.get("procs", {})
+    seen = Counter(worker["job"] for worker in state["workers"] if worker["frames"])
+    ramped = max(seen.values(), default=1) if max(procs.values(), default=1) == 1 else 1
     parts = [f"{count} x {flavor}{procs_note(procs.get(flavor, 1))}" for flavor, count in worked.items()]
+    if ramped > 1:
+        parts[-1] += f" (up to {ramped} Blenders each)"
     fleet = " + ".join(parts) or "no GPU"
     asked = sum(count for _, count in meta["fleet"])
     if worked and sum(worked.values()) < asked:

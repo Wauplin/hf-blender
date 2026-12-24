@@ -1,7 +1,10 @@
 """The bucket: list, upload, download. A thin layer over huggingface_hub so that nothing else knows about its API."""
 
 import json
+import logging
 import os
+import re
+import time
 from functools import cached_property
 from pathlib import Path
 from urllib.parse import quote
@@ -14,6 +17,25 @@ from .layout import DEFAULT_BUCKET_NAME, parse_frame_name, run_dir, shot_dir
 from .spec import UserError
 
 disable_progress_bars()
+
+
+def _in_words(record: logging.LogRecord) -> bool:
+    """huggingface_hub announces each new attempt of a request in technical words, and several requests run at once: say
+    once a minute what happens. The last failure still raises."""
+    text = record.getMessage()
+    limited = re.match(r"Rate limited. Waiting (\d+)", text)
+    if not limited and not text.startswith("Retrying in"):
+        return "thrown while requesting" not in text
+    if time.monotonic() < _in_words.quiet_until:
+        return False
+    _in_words.quiet_until = time.monotonic() + 60
+    why = f"asks us to slow down (too many requests), {limited[1]} s to wait" if limited else "does not answer well"
+    record.msg, record.args = f"The Hub {why}: trying again by itself.", ()
+    return True
+
+
+_in_words.quiet_until = 0.0
+logging.getLogger("huggingface_hub.utils._http").addFilter(_in_words)
 
 
 class Store:

@@ -14,7 +14,7 @@ position and speed, and goes on at its last speed outside of `frames`, so that a
 import math
 
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 HANDLE = 60  # frames baked before and after the shot
 
@@ -243,6 +243,41 @@ class Rig:
         if self._focus:
             _bake(self.object.data, "dof.focus_distance", frames, [(p[3],) for p in poses])
         return self.object
+
+
+def from_matrices(matrices, frames=None, lens=50.0, focus=None, fstop=2.8, scene=None, name="Camera", active=True):
+    """A camera that takes the poses you computed: your own flight, tracked footage, motion data.
+
+    `matrices` gives a 4x4 world matrix per frame (the camera looks along -Z, +Y is up): a function of the frame, or a
+    list that starts at the first of `frames` = (first, last), by default the range of the scene. A function is also asked for
+    the handles, the frames that a transition shows on both sides; a list holds still there, unless it is longer.
+    `lens` (mm) and `focus` (distance) are numbers, or functions of the frame.
+    """
+    scene = scene or bpy.context.scene
+    first, last = frames or (scene.frame_start, scene.frame_end)
+    if callable(matrices):
+        numbers = list(range(max(first - HANDLE, 0), last + HANDLE + 1))
+        poses = [Matrix(matrices(frame)) for frame in numbers]
+    else:
+        poses = [Matrix([list(row) for row in matrix]) for matrix in matrices]
+        numbers = list(range(first, first + len(poses)))
+    data = bpy.data.cameras.new(name)
+    camera = bpy.data.objects.new(name, data)
+    scene.collection.objects.link(camera)
+    if active:
+        scene.camera = camera
+    rotations = [poses[0].to_quaternion()]
+    for pose in poses[1:]:  # q and -q are the same rotation: keep the one that is near
+        rotation = pose.to_quaternion()
+        rotations.append(-rotation if rotation.dot(rotations[-1]) < 0 else rotation)
+    camera.rotation_mode = "QUATERNION"
+    _bake(camera, "location", numbers, [pose.translation for pose in poses])
+    _bake(camera, "rotation_quaternion", numbers, rotations)
+    _bake(data, "lens", numbers, [(lens(frame) if callable(lens) else lens,) for frame in numbers])
+    if focus is not None:
+        data.dof.use_dof, data.dof.aperture_fstop = True, fstop
+        _bake(data, "dof.focus_distance", numbers, [(focus(f) if callable(focus) else focus,) for f in numbers])
+    return camera
 
 
 class _Spline:

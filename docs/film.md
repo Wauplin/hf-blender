@@ -10,6 +10,8 @@ hf blender film preview my-film     # animatic + contact sheet, about a cent for
 hf blender film still my-film --at 0.5,detail:1.2   # finished pictures at full quality, to judge the look
 hf blender film estimate my-film    # price and duration of every fleet; heavy shots: --probe rtx-pro-6000
 hf blender film render my-film      # only renders what changed
+hf blender film render my-film --shot detail --format 9:16   # one shot in one format, with its sound, in out/detail/
+hf blender film narrate my-film     # speaks audio/narration.txt, see Narration
 ```
 
 The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/preview/contact.jpg` before paying for the render. Times and framing are right in the
@@ -97,7 +99,7 @@ never adds up along the film.
 | `whip` | 0.5 s | no | `direction` left right up down |
 | `zoom` | 0.6 s | no | `strength`: how far it flies through the outgoing picture |
 | `push`, `slide` | 0.7, 0.8 s | yes | `direction` |
-| `wipe` | 0.8 s | yes | `shape` circle linear diamond clock blinds luma, `angle`, `softness`, `center`, `color` (rim) |
+| `wipe` | 0.8 s | yes | `shape` circle linear diamond clock blinds luma, `angle`, `softness`, `center` or `anchor` (an object of either shot, see below), `color` (rim) |
 | `leak` | 0.9 s | yes | `color` |
 | `flash`, `glitch` | 0.4 s | no | `color`, `strength` |
 | `match` | 0.5 s | yes | `anchor`: an object that both shots export; the pictures are lined up on it |
@@ -142,6 +144,19 @@ A `mood` is always composed at the right length.
 yours as it is. The hit falls on `at`: the loudest moment of a `whoosh`, the end of a `riser`, the start of a file. `seconds` changes the
 length of a `type`. Moving a sound renders no frame again. With `mood`, the transitions `whip zoom push slide flash` bring their own.
 
+## Narration
+
+```
+# audio/narration.txt: one line per row
+stack:0.5: Everything starts with one stone.
+detail:0.2: Then the light arrives.
+```
+
+`hf blender film narrate` places each line on its shot (`shot:seconds:`, or seconds of the film), speaks them on a CPU job (about a tenth of a cent), and writes
+`audio/narration.flac`, `captions.json` and `captions.srt`. It prints when each line is spoken, and which ones run over their shot or the next line.
+The voice: `[narration]` with `voice = "am_michael"`, `speed = 1.1`, `file`. Then `[captions]` shows the words, `[[sound]]` with `file = "audio/narration.flac"`
+plays them, and `ctx.word("light")` starts an animation on one. Under a music, mix them first with ducking: [audio.md](audio.md#narration-and-word-by-word-captions).
+
 ## Shots
 
 ```python
@@ -159,7 +174,14 @@ def build(ctx):
 
 `ctx`: `scene fps frames duration start end width height aspect portrait palette params rng seed quality engine kit root`,
 `frame(seconds)`, `beats` and `beat(n)` (scene frames), `color(name)` (linear RGB), `font(role)`, `asset(name)`,
-`anchor(name, point or object, radius)`.
+`anchor(name, point or object, radius)`, `shot` (its id).
+
+**The place in the film**: `film_start` (seconds), `film_time(frame)` and `film_beat(frame)` (with its fraction) give one clock for a motion that goes on
+through the cuts. `words` is `[(text, first frame, last frame)]` of the narration during the shot, `word("light")` the frame where a word starts.
+Write them as `ctx.film_beat`, `ctx.word`: a shot gets them only when its file says so, and is then rendered again when it moves or when the voice changes.
+(`ctx.start` stays a scene frame, always 101.)
+
+**Your own camera path**: `kit.camera.from_matrices(lambda frame: matrix, lens=35)` takes a 4x4 matrix per frame, or a list of them.
 
 - The first visible frame is always 101. Let motion run on before `ctx.start` and after `ctx.end`: transitions show those frames.
 - A mesh with new points in each frame (volume to mesh, liquids, remesh) gets streaks from the motion blur of Cycles, on some frames only:
@@ -197,8 +219,8 @@ Measured on 2026-12-23 with transitions, three texts, a full grade and two encod
 | 4K | 1.11 s | 6 frames/s | 10 frames/s | 17 frames/s |
 
 The estimate counts this work. When it would last longer than the render, it also tries the larger machines and takes one if the time
-saved is worth its price (`--time-value`); the fleet then reads `40 x rtx-pro-6000, coordinator on cpu-performance`. A run whose frames are
-all cached is treated the same way.
+saved is worth its price (`--time-value`); the fleet then reads `40 x rtx-pro-6000, coordinator on cpu-performance`. When all frames are
+cached, `cpu-upgrade` does it for a fraction of a cent, unless `--fast`, `--time-value` or a `--deadline` asks for a larger machine.
 
 Each extra format or output adds its own cost. When only film.toml changed (text, grade, transitions of the same length), `render`
 finds every frame in the bucket and runs this step alone, in one CPU job.

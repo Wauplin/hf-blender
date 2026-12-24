@@ -24,6 +24,7 @@ except ModuleNotFoundError:  # Python 3.10
 
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+WORDS_FILE = "audio/captions.json"  # what `film narrate` writes: ctx.words and ctx.word() read it
 _REQUIRED = object()
 
 
@@ -102,6 +103,15 @@ class Sound:
 
 
 @dataclass(frozen=True)
+class Voice:
+    """The `[narration]` table, see film/narrate.py."""
+
+    file: str = "audio/narration.txt"
+    voice: str = "af_heart"
+    speed: float = 1.0
+
+
+@dataclass(frozen=True)
 class Film:
     root: Path
     title: str
@@ -127,6 +137,8 @@ class Film:
     beats: BeatGrid | None
     thumbnail: Time | None
     outputs: list[str]
+    narration: Voice
+    words: list[dict]  # spoken words: text, start and end in seconds of the film
 
     def format(self, name: str) -> Format:
         return next(f for f in self.formats if f.name == name)
@@ -306,6 +318,8 @@ def parse(data: dict[str, Any], root: Path, path: Path | None = None) -> Film:
         ],
         thumbnail=head.time("thumbnail", None),
         outputs=head.take("outputs", list, ["youtube"]),
+        narration=_voice(top, problems),
+        words=_words(root, data),
     )
     for name in film.outputs:
         if name not in PRESETS:
@@ -420,6 +434,26 @@ def _captions(top: _Table, root: Path, problems: list[str]) -> list[dict[str, An
         return texts
     except (ValueError, KeyError, TypeError) as error:
         table.fail(f"{str(file)!r} is not the captions.json of narrate.py: {error!r}")
+        return []
+
+
+def _voice(top: _Table, problems: list[str]) -> Voice:
+    table, usual = _Table(top.take("narration", dict, {}), "[narration]", problems), Voice()
+    voice = Voice(
+        file=table.take("file", str, usual.file),
+        voice=table.take("voice", str, usual.voice),
+        speed=table.number("speed", usual.speed, 0.5, 2),
+    )
+    table.close()
+    return voice
+
+
+def _words(root: Path, data: dict) -> list[dict]:
+    captions = data.get("captions")
+    file = captions.get("file") if isinstance(captions, dict) else None
+    try:
+        return json.loads((root / (file or WORDS_FILE)).read_text())["words"]
+    except (OSError, ValueError, KeyError, TypeError):  # no narration, or [captions] says what is wrong
         return []
 
 

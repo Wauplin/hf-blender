@@ -3,6 +3,7 @@
 import dataclasses
 import shutil
 import struct
+import subprocess
 import zlib
 
 import pytest
@@ -244,3 +245,33 @@ def test_sounds_are_mixed_over_a_music_fitted_to_the_film(small_film, tmp_path, 
     assert change[int(7 * 48000) + 100] == pytest.approx(0.5, abs=0.02)
     loud = np.abs(plain[int(8 * 48000) : int(8.4 * 48000)]).max()
     assert loud < 0.01 if (fit, length) == ("cut", 3) else loud > 0.1
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_a_part_of_the_film_is_finished_alone(small_film, tmp_path):
+    pytest.importorskip("soundfile")
+    root, frames = small_film
+    shutil.rmtree(frames / "a" / "16x9")  # nobody needs it
+    toml = root / "film.toml"
+    text = toml.read_text().split("[[text]]")[0].replace('transition = "crossfade"\n', "")
+    toml.write_text(text + '[[sound]]\ntype = "impact"\nat = 2.0\n')
+    report = Finisher(root, Folder(frames), tmp_path / "out", workers=2, shots=["b"], formats=["1:1"]).close()
+    probe = ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration", "-of", "csv=p=0"]
+    streams = subprocess.check_output([*probe, tmp_path / "out" / "film-1x1.mp4"], text=True).split()
+    assert {line.split(",")[0]: round(float(line.split(",")[1]), 1) for line in streams} == {"video": 1.5, "audio": 1.5}
+    assert report["frames"] == 15 and report["files"][0] == "film-1x1.mp4" and "film.mp4" not in report["files"]
+    assert set(report["formats"]) == {"1:1"}
+
+
+def test_a_wipe_opens_from_an_anchor(small_film):
+    root, frames = small_film
+    toml = root / "film.toml"
+    wipe = 'transition = { type = "wipe", anchor = "ring", duration = 0.6 }'
+    toml.write_text(toml.read_text().split("[[text]]")[0].replace('transition = "crossfade"', wipe))
+    film = spec.load(root)
+    compositor = Compositor(film, film.formats[0], Folder(frames))
+    compositor.anchor = lambda index, name, frame: (0.8, 0.3, 0.0, True) if (index, name) == (1, "ring") else None
+    picture = compositor.picture(timeline.build(film).cuts[0].at - 2)[:, :, 0].astype(int)
+    changed = np.argwhere(picture > 100)
+    y, x = changed.mean(axis=0)
+    assert len(changed) and abs(x / 640 - 0.8) < 0.05 and abs(y / 360 - 0.3) < 0.08

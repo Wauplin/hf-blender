@@ -113,6 +113,7 @@ Frames per second of the whole GPU against one process:
 - With four processes, an `rtx-pro-6000` renders EEVEE motion graphics for about $0.07 per 1000 frames, a T4 with two for $0.05: simple scenes become cheap on every GPU.
 - `hf blender estimate` tries it on the probed GPU when a frame takes less than 2 s, predicts it for the others from their overhead, CPU and memory (17% rms error on this table), and `hf blender render` applies it:
   `--procs auto` by default, `--procs N` to decide yourself. A process that runs out of memory leaves its frames to the others.
+  Without an estimate, each GPU starts with one process and adds others while the frames per second rise by 5% or more.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="img/hardware-processes-dark.png"><img alt="Throughput against the number of Blender processes on one GPU" src="img/hardware-processes-light.png"></picture>
 

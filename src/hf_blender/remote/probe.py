@@ -7,6 +7,7 @@ measured in full. The first one is; the others follow it: a few of their frames 
 import json
 import math
 import time
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from statistics import mean, median
@@ -55,12 +56,35 @@ def measure(context: FinishContext) -> dict:
     return {"shots": shots, "contact": "contact.jpg"}
 
 
-def from_render(timings: dict[int, dict], span: tuple[int, int], samples: int = 12) -> dict | None:
-    """The same measurement out of a normal render, one Blender per GPU: the price of the next one, without a probe."""
-    steady = {frame: timing for frame, timing in timings.items() if not timing["first"]}
+def slowdowns(timings: dict[int, dict]) -> dict[int, float]:
+    """{processes on the GPU: how much longer a frame takes than with one}, when a render tried both."""
+    groups = defaultdict(list)
+    for timing in timings.values():
+        if not timing["first"]:
+            groups[timing.get("procs", 1)].append(timing["seconds"])
+    if len(groups[1]) < 3:
+        return {}
+    return {
+        procs: max(1.0, median(times) / median(groups[1]))
+        for procs, times in groups.items()
+        if procs > 1 and len(times) >= 3
+    }
+
+
+def from_render(
+    timings: dict[int, dict], span: tuple[int, int], samples: int = 12, slower: dict[int, float] | None = None
+) -> dict | None:
+    """The same measurement out of a normal render: the price of the next one, without a probe.
+
+    `slower`: see `slowdowns`, from this shot or another one of the run. Brings shared frames back to one process.
+    """
+    slower = {1: 1.0} | (slower or {})
+    steady = {f: t for f, t in timings.items() if not t["first"] and t.get("procs", 1) in slower}
     if len(steady) < 5:
         return None
-    seconds = {frame: timing["seconds"] for frame, timing in steady.items()}
+    seconds = {frame: timing["seconds"] / slower[timing.get("procs", 1)] for frame, timing in steady.items()}
+    most = max(timing.get("procs", 1) for timing in steady.values())
+    best = max(slower, key=lambda procs: procs / slower[procs])
     average = mean(seconds.values())
     warm_up = [timing["seconds"] - average for timing in timings.values() if timing["first"]]
     kept = sorted(seconds)[:: math.ceil(len(seconds) / samples)]
@@ -68,14 +92,14 @@ def from_render(timings: dict[int, dict], span: tuple[int, int], samples: int = 
         "range": list(span),
         "frames": {str(frame): seconds[frame] for frame in kept},
         "mean_seconds": round(average, 4),
-        "error": 0.03,
+        "error": 0.03 if most == 1 else 0.12,
         "first_overhead": round(max(0.0, median(warm_up)), 3) if warm_up else 0.0,
         "half_size_ratio": 0.5,  # not measured: between a frame made of GPU work and one made of scene update
         "half_samples_ratio": 0.6,
-        "vram_mb": max(timing["vram_mb"] for timing in steady.values()),
+        "vram_mb": round(max(timing["vram_mb"] / timing.get("procs", 1) for timing in steady.values())),
         "ram_mb": max(timing["ram_mb"] for timing in steady.values()),
         "cpu_seconds": round(median(timing["cpu_seconds"] for timing in steady.values()), 2),
-        "trial": None,
+        "trial": {"procs": best, "gain": round(best / slower[best], 2)} if most > 1 else None,
         "from_render": True,
     }
 

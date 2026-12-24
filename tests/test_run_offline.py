@@ -110,6 +110,18 @@ def test_several_processes_share_a_gpu(run):
     assert len(state["workers"]) == 3 and all(worker["frames"] > 5 for worker in state["workers"])
 
 
+def test_processes_are_added_while_they_help(run):
+    """Two give 1.6 times the frames per second, a third one nothing more: it leaves, and no frame is lost."""
+    paces = [0.4, 0.5, 0.78, 0.78]
+    state, project = run(frames=[1, 90], delay=0.05, options={"ramp": 4}, paces=paces)
+    assert state["status"] == "done" and state["frames"]["done"] == 90
+    assert len(state["workers"]) == 3 and state["workers"][2]["note"] == "one process less is faster"
+    kept = json.loads((project / "shots" / "a-00000000" / "probe.json").read_text())["flavors"]["local"]
+    assert kept["mean_seconds"] == pytest.approx(0.4, abs=0.02) and kept["trial"] == {"procs": 2, "gain": 1.6}
+    state, _ = run("r2", frames=[100, 130], delay=0.02, options={"ramp": 4}, paces=[2.5] * 4)
+    assert len(state["workers"]) == 1  # heavy frames keep the GPU busy
+
+
 def test_too_many_processes_for_the_memory(run):
     state, _ = run(frames=[1, 20], delay=0.05, options={"procs": {"local": 4}}, crowded=3)
     assert state["status"] == "done", state["error"]

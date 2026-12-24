@@ -21,6 +21,8 @@ from .render import RenderError, Run, progress_line, render
 from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames, python_tree
 from .store import Store
 
+FAST_TIME_VALUE = 1.0  # dollars per minute of waiting, for --fast
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
@@ -94,6 +96,11 @@ def add_goal_arguments(parser) -> None:
     goal = parser.add_argument_group("goal (default: balanced)")
     goal.add_argument("--deadline", type=duration_argument, help="done within, like 5m (at p90)")
     goal.add_argument("--budget", type=float, help="cost at most, in dollars (at p90)")
+    goal.add_argument(
+        "--fast",
+        action="store_true",
+        help=f"pay more to wait less: a minute is worth ${FAST_TIME_VALUE:g}, also when only the video has to be made again",
+    )
     goal.add_argument("--time-value", type=float, help=f"dollars per minute of waiting (default {DEFAULT_TIME_VALUE})")
     goal.add_argument("--max-workers", type=int, default=50)
     goal.add_argument(
@@ -180,7 +187,8 @@ def make_finish(text: str) -> tuple[Finish, dict]:
 
 
 def make_goal(args) -> Goal:
-    return Goal(args.deadline, args.budget, args.time_value, args.max_workers, args.procs)
+    time_value = FAST_TIME_VALUE if args.fast and args.time_value is None else args.time_value
+    return Goal(args.deadline, args.budget, time_value, args.max_workers, args.procs)
 
 
 # ---- commands

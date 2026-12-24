@@ -151,7 +151,11 @@ def test_finishing_cached_frames_weighs_price_against_waiting():
     machines = [Coordinator("cpu-upgrade", 0.0005, 7), Coordinator("cpu-performance", 0.0317, 20)]
     assert finish_alone(Finish(cpu_seconds=100, last_seconds=12), machines, 0.1).name == "cpu-upgrade"
     assert finish_alone(Finish(cpu_seconds=3000, last_seconds=12), machines, 0.1).name == "cpu-performance"
-    assert finish_alone(Finish(cpu_seconds=3000, last_seconds=12), machines, 0.0).name == "cpu-upgrade"
+    long = Finish(cpu_seconds=3000, last_seconds=12)
+    assert finish_alone(long, machines).name == "cpu-upgrade"  # nobody said that it is urgent
+    assert finish_alone(long, machines, deadline=600).name == "cpu-upgrade"
+    assert finish_alone(long, machines, deadline=240).name == "cpu-performance"
+    assert finish_alone(long, machines, deadline=60).name == "cpu-performance"  # the fastest, when none is in time
 
 
 def test_several_processes_on_light_scenes_only():

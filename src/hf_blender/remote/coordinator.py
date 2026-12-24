@@ -161,7 +161,7 @@ class Coordinator:
                 self.log(f"worker {worker} stops, too many processes for the memory: {report['error']}")
                 self.dispatcher.worker_left(worker, "not enough memory for one more process", blame=False)
             elif path == "leaving":
-                self.dispatcher.worker_left(worker, "its job was cancelled")
+                self.dispatcher.worker_left(worker, query.get("note", "its job was cancelled"))
             elif path == "loaded":
                 self._loaded(worker, shot, json.loads(body))
             elif path == "rendered":
@@ -341,6 +341,8 @@ class Coordinator:
 
     def _keep_times(self) -> None:
         """A shot rendered without an estimate leaves its times for the next one."""
+        slower: dict[str, dict[int, float]] = {}  # by flavor, from the shots whose frames say it
+        todo = []
         for name, shot in self.shots.items():
             path = self.project / "shots" / shot["key"] / "probe.json"
             by_flavor: dict[str, dict] = {}
@@ -350,9 +352,14 @@ class Coordinator:
                 shared = self.options.get("procs", {}).get(flavor, 1) > 1  # these frames waited for each other
                 if shared or flavor in self._read_json(path).get("flavors", {}):
                     continue
-                if measured := probe.from_render(timings, (self.wanted[name][0], self.wanted[name][-1])):
-                    place = {key: self.places[name][key] for key in ("load", "device")}
-                    probe.add(path, flavor, {**measured, **place, "run": self.job["run"]})
+                own = probe.slowdowns(timings)
+                slower[flavor] = {**own, **slower.get(flavor, {})}
+                todo.append((name, path, flavor, timings, own))
+        for name, path, flavor, timings, own in todo:
+            span = (self.wanted[name][0], self.wanted[name][-1])
+            if measured := probe.from_render(timings, span, slower={**slower[flavor], **own}):
+                place = {key: self.places[name][key] for key in ("load", "device")}
+                probe.add(path, flavor, {**measured, **place, "run": self.job["run"]})
 
     def _dismiss_workers(self) -> None:
         """Stay a moment, so that workers hear that they can leave."""

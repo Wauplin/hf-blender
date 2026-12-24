@@ -4,6 +4,7 @@ The render layer calls `context()` before `build(ctx)`.
 """
 
 import random
+import re
 from pathlib import Path
 
 import bpy
@@ -41,6 +42,7 @@ class FilmContext:
         self.duration = self.frames / self.fps
         self.params = film["params"]
         self.quality = film["quality"]
+        self.shot = film["shot"]  # its id in film.toml
         self.engine = "eevee" if base.scene.render.engine == "BLENDER_EEVEE" else "cycles"
         self.seed = film["seed"]
         self.rng = random.Random(f"{film['seed']}-{film['shot']}")
@@ -71,6 +73,39 @@ class FilmContext:
         if not beats:
             raise ValueError("this shot holds no beat: check bpm or beats in [audio] of film.toml")
         return beats[min(number, len(beats) - 1)]
+
+    # --- the place of the shot in the film. A script that uses these is rendered again when its shot moves.
+
+    @property
+    def film_start(self):
+        """Seconds of the film at which this shot starts."""
+        return self._need("film_start") / self.fps
+
+    def film_time(self, frame):
+        """Seconds of the film at a scene frame: one clock for a motion that goes on through the cuts."""
+        return (self._need("film_start") + frame - self.start) / self.fps
+
+    def film_beat(self, frame):
+        """The beat of the film at a scene frame, with its fraction. The first beat of the music is 0."""
+        beats = self._need("film_beats")
+        if not beats:
+            raise ValueError("this film has no beats: give bpm, beats or mood in [audio] of film.toml")
+        first, places = beats["first"], beats["frames"]
+        i = max(0, min(sum(place <= frame for place in places) - 1, len(places) - 2))
+        return first + i + (frame - places[i]) / (places[i + 1] - places[i])
+
+    @property
+    def words(self):
+        """[(text, first scene frame, last scene frame)] of the narration during this shot (audio/captions.json)."""
+        return [tuple(word) for word in self._need("words")]
+
+    def word(self, text, number=1):
+        """Scene frame at which a word of the narration starts. `number`: which one, when it is said several times."""
+        said = [(re.sub(r"[^\w-]", "", word).lower(), frame) for word, frame, _ in self.words]
+        found = [frame for word, frame in said if word == re.sub(r"[^\w-]", "", text).lower()]
+        if len(found) < number:
+            raise ValueError(f"the narration does not say {text!r} during this shot: {' '.join(w for w, _ in said)}")
+        return found[number - 1]
 
     # --- look
 

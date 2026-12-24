@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 from hf_blender import spec as render_spec
-from hf_blender.film import catalog, formats, soundtrack, spec, timeline
+from hf_blender.film import catalog, formats, narrate, soundtrack, spec, timeline
 from hf_blender.film.cli import still_frames
-from hf_blender.film.shots import helpers, render_shots, still_job
+from hf_blender.film.shots import helpers, render_job, render_shots, still_job
 from hf_blender.film.units import BeatGrid, Time
 from hf_blender.spec import UserError
 
@@ -310,3 +310,65 @@ def test_captions_come_from_the_narration(film, tmp_path):
     for wrong, problem in (("sizes = 3", "sizes"), ('text = "x"', "comes from the narration")):
         with pytest.raises(spec.FilmError, match=problem):
             film(head + wrong + "\n" + shot("a", 3))
+
+
+BEATS = "[audio]\nbpm = 60\n"
+
+
+def test_a_shot_knows_its_place_only_when_it_asks(film):
+    script = "def build(ctx):\n    ctx.film_beat(ctx.start)\n"
+    toml = HEAD + BEATS + shot("a", 1.5) + shot("b", 2.0) + shot("c", 1.0)
+    first, second, _ = render_shots(film(toml, {"b": script}))
+    assert "film_start" not in first.params["film"] and second.params["film"]["film_start"] == 45
+    assert second.params["film"]["film_beats"] == {"first": 1, "frames": [86, 116, 146, 176]}  # the cut is on beat 1.5
+    moved = film(toml.replace("duration = 1.5", "duration = 1.0"), {"b": script})
+    keys = [[s.key(s.settings) for s in render_shots(f)] for f in (film(toml, {"b": script}), moved)]
+    assert keys[0][1] != keys[1][1] and keys[0][2] == keys[1][2]
+
+
+def words(*said: tuple[str, float, float]) -> str:
+    return json.dumps({"words": [{"text": t, "start": a, "end": b, "line": 0} for t, a, b in said]})
+
+
+def test_the_words_of_a_shot(film, tmp_path):
+    (tmp_path / "audio").mkdir()
+    (tmp_path / "audio" / "captions.json").write_text(words(("Then", 0.9, 1.1), ("the", 1.2, 1.3), ("light.", 1.4, 2.4)))
+    scripts = {"b": "def build(ctx):\n    ctx.word('light')\n"}
+    first, second = render_shots(film(HEAD + shot("a", 1.0) + shot("b", 2.0), scripts))
+    assert "words" not in first.params["film"]
+    assert second.params["film"]["words"] == [["the", 107, 110], ["light.", 113, 143]]
+
+
+def test_a_part_of_the_film_has_the_frames_of_the_whole(film):
+    toml = '[film]\ntitle = "T"\nfps = 10\nformats = ["16:9", "9:16"]\n'
+    toml += shot("a", 2.0, 'transition = { type = "crossfade", duration = 0.4 }') + shot("b", 2.0) + shot("c", 1.0)
+    loaded = film(toml)
+    whole = {s.name: s for s in render_job(loaded, "p").shots}
+    job = render_job(loaded, "p", only=["b"], formats=["9:16"])
+    assert {s.name: (s.only[0], len(s.only)) for s in job.shots} == {"a-9x16": (121, 2), "b-9x16": (101, 20)}
+    for part in job.shots:
+        full = whole[part.name]
+        assert part.key(part.settings) == full.key(full.settings) and set(part.only) <= set(full.only)
+    assert job.finish.params["shots"] == ["b"] and job.finish.cpu_seconds < render_job(loaded, "p").finish.cpu_seconds / 4
+    animatic = render_job(loaded, "p", step=5, only=["c"])
+    assert [s.only for s in animatic.shots] == [[101, 106]] * 2
+    line = timeline.build(loaded)
+    assert timeline.parts(line, ["a", "b"]) == [range(40)] and timeline.parts(line, ["c", "a"]) == [range(20), range(40, 50)]
+
+
+def test_narration_lines_are_placed_on_shots(film, tmp_path):
+    loaded = film(HEAD + '[narration]\nvoice = "am_michael"\n' + shot("a", 1.5) + shot("b", 2.0))
+    line = timeline.build(loaded)
+    (tmp_path / "audio").mkdir()
+    text = tmp_path / "audio" / "narration.txt"
+    text.write_text("# a comment\na:0.5: Hello: you.\n\nb:0.25: Then the light.\n3: Bye.\nNo time here.\n")
+    assert narrate.placed_lines(loaded, line) == ["0.5: Hello: you.", "1.75: Then the light.", "3: Bye.", "No time here."]
+    text.write_text("ghost:1: Boo.\n9: Late.\n")
+    with pytest.raises(UserError) as error:
+        narrate.placed_lines(loaded, line)
+    assert "no shot 'ghost'" in str(error.value) and "after the end of the film" in str(error.value)
+    spoken = [{"text": "Hello", "asked": 0.5, "start": 0.5, "end": 1.9}]
+    spoken += [{"text": "Then", "asked": 1.75, "start": 1.9, "end": 3.6}]
+    first, second = narrate.check(spoken, line)
+    assert first["shot"] == "a" and "ends 0.40 s after its shot" in first["note"] and "0.15 s too long" in first["note"]
+    assert second["shot"] == "b" and "cut by the end" in second["note"] and "moved by 0.15 s" in second["note"]

@@ -265,14 +265,25 @@ def evaluate_all(
     return [usual, *(evaluate(work, fleet, finish=finish, coordinator=c, procs=procs, second=second) for c in others)]
 
 
-def finish_alone(finish: Finish, coordinators: Sequence[Coordinator], time_value: float) -> Coordinator:
-    """The machine that finishes frames which are all rendered, at the least price of machine and waiting together."""
+def finish_alone(
+    finish: Finish, coordinators: Sequence[Coordinator], time_value: float | None = None, deadline: float | None = None
+) -> Coordinator:
+    """The machine that finishes frames which are all rendered: the least expensive one, unless somebody is in a hurry.
+
+    `time_value` weighs waiting against dollars, `deadline` (seconds) leaves out the machines that are too slow for it.
+    """
+
+    def minutes(machine: Coordinator) -> float:
+        return (finish.cpu_seconds / machine.cores + finish.last_seconds) / 60
 
     def burden(machine: Coordinator) -> float:
-        minutes = (finish.cpu_seconds / machine.cores + finish.last_seconds) / 60
-        return (minutes + 1) * machine.price + minutes * time_value  # billing adds about a minute
+        waiting = minutes(machine)
+        return (waiting + 1) * machine.price + waiting * (time_value or 0)  # billing adds about a minute
 
-    return min(coordinators, key=burden)
+    if time_value is None and deadline is None:
+        return min(coordinators, key=lambda machine: machine.price)
+    in_time = [m for m in coordinators if deadline is None or (minutes(m) + 0.5) * 60 <= deadline]
+    return min(in_time, key=burden) if in_time else min(coordinators, key=minutes)
 
 
 def _arrivals(rng: random.Random, fleet: list[tuple[Flavor, int]]) -> tuple[list[tuple[Flavor, float]], int]:

@@ -60,7 +60,7 @@ TRANSITIONS: dict[str, TransitionType] = {
         "A shape opens on the next picture: " + ", ".join(WIPE_SHAPES) + ".",
         0.8,
         True,
-        {"shape": "circle", "angle": 20.0, "softness": 0.06, "center": [0.5, 0.5], "color": ""},
+        {"shape": "circle", "angle": 20.0, "softness": 0.06, "center": [0.5, 0.5], "anchor": "", "color": ""},
     ),
     "leak": TransitionType("Warm light floods the lens and hides the cut.", 0.9, True, {"color": "#FF9A4A"}),
     "flash": TransitionType("The cut lands in a flash of light.", 0.4, False, {"color": "#FFFFFF"}),

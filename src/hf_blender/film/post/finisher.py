@@ -47,7 +47,8 @@ class Chunk:
 class Finisher:
     """`poll()` starts every chunk whose frames are there and never blocks; `close()` waits and writes the files.
 
-    `overrides` replace keys of the [film] table of film.toml (a lower resolution for previews).
+    `overrides` replace keys of the [film] table of film.toml (a lower resolution for previews). `shots` and `formats`:
+    only these.
     """
 
     def __init__(
@@ -57,6 +58,8 @@ class Finisher:
         out: Path,
         workers: int | None = None,
         ready: Callable[[Path], bool] = Path.exists,
+        shots: list[str] | None = None,
+        formats: list[str] | None = None,
         **overrides,
     ):
         self.root, self.source, self.out, self.ready = Path(root), source, Path(out), ready
@@ -65,17 +68,24 @@ class Finisher:
         self.workers = workers or os.cpu_count() or 2
         self.parts = self.out / ".parts"
         self.parts.mkdir(parents=True, exist_ok=True)
-        length = self.timeline.length
-        pixels = max(f.width * f.height for f in self.film.formats) / 1e6
+        self.formats = [f for f in self.film.formats if not formats or f.name in formats]
+        self.shown = timeline_module.parts(self.timeline, shots)
+        self.length = sum(map(len, self.shown))
+        self.seconds = self.length / self.film.fps
+        frames = [frame for part in self.shown for frame in part]
+        self.thumbnail = self.timeline.thumbnail
+        if self.thumbnail not in frames:
+            self.thumbnail = frames[len(frames) // 2]
+        pixels = max(f.width * f.height for f in self.formats) / 1e6
         size = max(int(min(self.film.fps * CHUNK_SECONDS, CHUNK_MEGAPIXELS / pixels)), 4)
-        ranges = [range(a, min(a + size, length)) for a in range(0, length, size)]
-        self.waiting = [Chunk(f.name, i, r) for i, r in enumerate(ranges) for f in self.film.formats]
-        self.compositors = {f.name: Compositor(self.film, f, source) for f in self.film.formats}
-        self.contact = contact_frames(self.timeline)
+        ranges = [part[a : a + size] for part in self.shown for a in range(0, len(part), size)]
+        self.waiting = [Chunk(f.name, i, r) for i, r in enumerate(ranges) for f in self.formats]
+        self.compositors = {f.name: Compositor(self.film, f, source) for f in self.formats}
+        self.contact = [frame for frame in contact_frames(self.timeline) if frame in frames]
         # Processes are spawned: a fork of the coordinator would inherit its threads and locks.
         self.pool = ProcessPoolExecutor(self.workers, get_context("spawn"), _start, (str(root), source, overrides))
         self.running: list[Future] = []
-        self.sound = self.pool.submit(_make_sound, str(self.parts / "sound.wav"))
+        self.sound = self.pool.submit(_make_sound, str(self.parts / "sound.wav"), self.shown if shots else [])
         self.started = time.monotonic()
         self.last_ready = self.started
 
@@ -87,8 +97,8 @@ class Finisher:
         still = []
         for chunk in self.waiting:
             if all(self.ready(p) for f in chunk.frames for p in self.compositors[chunk.format].inputs(f)):
-                wanted = {f for f in chunk.frames if f in self.contact or f == self.timeline.thumbnail}
-                arguments = (chunk, str(self.parts), tuple(self._outputs()), sorted(wanted))
+                wanted = {f for f in chunk.frames if f in self.contact or f == self.thumbnail}
+                arguments = (chunk, str(self.parts), tuple(self._outputs()), sorted(wanted), self.thumbnail)
                 self.running.append(self.pool.submit(_make_chunk, *arguments))
                 self.last_ready = time.monotonic()
             else:
@@ -107,12 +117,12 @@ class Finisher:
         self.pool.shutdown()
         chunks_done = time.monotonic()
         with ThreadPoolExecutor() as pool:
-            files = [file for made in pool.map(self._deliver, self.film.formats) for file in made]
+            files = [file for made in pool.map(self._deliver, self.formats) for file in made]
         frames = sum(s["frames"] for s in stats)
         report = {
-            "frames": self.timeline.length,
-            "seconds": round(self.timeline.seconds, 3),
-            "formats": {f.name: self.film.sources[f.name] for f in self.film.formats},
+            "frames": self.length,
+            "seconds": round(self.seconds, 3),
+            "formats": {f.name: self.film.sources[f.name] for f in self.formats},
             "files": files,
             "post": {
                 "wall_seconds": round(time.monotonic() - self.started, 2),
@@ -143,16 +153,20 @@ class Finisher:
             chunks = sorted(self.parts.glob(f"{fmt.slug}-{name}-*.mp4"))
             stem = "film" if i == 0 else name
             encode.join(
-                chunks, self.out / f"{stem}{suffix}.mp4", self.timeline.seconds, self.audio, PRESETS[name].audio
+                chunks, self.out / f"{stem}{suffix}.mp4", self.seconds, self.audio, PRESETS[name].audio
             )
             files.append(f"{stem}{suffix}.mp4")
-        poster = cv2.imread(str(self.parts / f"{fmt.slug}-{self.timeline.thumbnail:06d}.png"))
+        poster = cv2.imread(str(self.parts / f"{fmt.slug}-{self.thumbnail:06d}.png"))
         cv2.imwrite(str(self.out / f"poster{suffix}.jpg"), poster, [cv2.IMWRITE_JPEG_QUALITY, 92])
         cells = [(f, cv2.imread(str(self.parts / f"{fmt.slug}-{f:06d}.jpg"))) for f in self.contact]
         sheet = contact_sheet(self.film, self.timeline, cells)
         cv2.imwrite(str(self.out / f"contact{suffix}.jpg"), sheet, [cv2.IMWRITE_JPEG_QUALITY, 88])
-        cuts = [clip.start / self.film.fps for clip in self.timeline.clips[1:]]
-        ranges = encode.highlights(cuts, self.timeline.seconds)
+        starts, before = {clip.start for clip in self.timeline.clips}, 0
+        cuts = []
+        for part in self.shown:
+            cuts += [(before + frame - part.start) / self.film.fps for frame in part if frame in starts]
+            before += len(part)
+        ranges = encode.highlights([cut for cut in cuts if cut], self.seconds)
         preview = self.out / ("film" if self._outputs()[0] == "preview" else "preview")
         preview = preview.with_name(f"{preview.name}{suffix}.mp4")
         width = 560 if fmt.aspect >= 1 else 320
@@ -221,22 +235,25 @@ def finish(context) -> dict:
     root, overrides, film, source = _open(context)
     # One core stays free for the coordinator, which receives the frames.
     workers = max((os.cpu_count() or 2) - 1, 1)
+    chosen = {key: context.params.get(key) for key in ("shots", "formats")}
     if source.step == 1:  # for a length that the laptop could not read; an animatic may come before its music
         soundtrack.check(film, timeline_module.build(film))
-    finisher = Finisher(root, source, context.out, workers, **overrides)
+    finisher = Finisher(root, source, context.out, workers, **chosen, **overrides)
     seen = 0
     while finisher.poll():
         seen = context.wait_for_more(seen)
     report = finisher.close()
     context.log("post", json.dumps(report["post"]))
     if source.step == 1:  # an animatic repeats frames on purpose
-        report["check"] = _check(film, context.out / report["files"][0], report["frames"])
+        report["check"] = _check(film, context.out / report["files"][0], report["frames"], bool(chosen["shots"]))
     return {"video": report["files"][0], **report}
 
 
-def _check(film: Film, video: Path, frames: int) -> dict:
+def _check(film: Film, video: Path, frames: int, partial: bool) -> dict:
     """The delivery check of the render layer, without the dark frames that its fades and dips ask for."""
     check = check_delivery(video, frames, film.fps)
+    if partial:  # its frames have other numbers than those of the film
+        return check
     first, last = film.fade_in * film.fps, frames - film.fade_out * film.fps
     dips = [range(c.start, c.end) for c in timeline_module.build(film).cuts if c.transition.type == "dip"]
     check["black_frames"] = [  # numbered from 1
@@ -256,12 +273,20 @@ def _start(root: str, source: FrameSource, overrides: dict) -> None:
     _worker.update(film=spec.load(root, **overrides), source=source, compositors={})
 
 
-def _make_sound(out: str) -> Path | None:
+def _make_sound(out: str, shown: list[range]) -> Path | None:
+    """`shown`: keeps only the sound of these film frames."""
     film = _worker["film"]
-    return soundtrack.mix(film, timeline_module.build(film), Path(out))
+    sound = soundtrack.mix(film, timeline_module.build(film), Path(out))
+    if sound and shown:
+        import soundfile
+
+        samples, rate = soundfile.read(sound, always_2d=True)
+        pieces = [samples[round(p.start / film.fps * rate) : round(p.stop / film.fps * rate)] for p in shown]
+        soundfile.write(sound, np.concatenate(pieces), rate, subtype="PCM_24")
+    return sound
 
 
-def _make_chunk(chunk: Chunk, parts: str, outputs: tuple[str, ...], stills: list[int]) -> dict:
+def _make_chunk(chunk: Chunk, parts: str, outputs: tuple[str, ...], stills: list[int], thumbnail: int) -> dict:
     film, compositors = _worker["film"], _worker["compositors"]
     if chunk.format not in compositors:
         compositors[chunk.format] = Compositor(film, film.format(chunk.format), _worker["source"])
@@ -275,7 +300,7 @@ def _make_chunk(chunk: Chunk, parts: str, outputs: tuple[str, ...], stills: list
         writer.write(picture)
         if frame in stills:
             name = Path(parts) / f"{fmt.slug}-{frame:06d}"
-            if frame == compositor.timeline.thumbnail:
+            if frame == thumbnail:
                 cv2.imwrite(f"{name}.png", picture)
             cell = cv2.resize(picture, _cell_size(fmt), interpolation=cv2.INTER_AREA)
             cv2.imwrite(f"{name}.jpg", cell, [cv2.IMWRITE_JPEG_QUALITY, 92])

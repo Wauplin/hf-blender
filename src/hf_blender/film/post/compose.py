@@ -151,6 +151,11 @@ class Compositor:
                 (found := self.anchor(i, options["anchor"], timeline.clips[i].scene_frame(frame))) and found[:3]
                 for i in (cut.index, cut.index + 1)
             )
+        elif options.get("anchor"):  # a wipe opens from an object of the next shot, or closes in on one of this shot
+            for i in (cut.index + 1, cut.index):
+                if found := self.anchor(i, options["anchor"], timeline.clips[i].scene_frame(frame)):
+                    context.options = options | {"center": [round(place, 4) for place in found[:2]]}
+                    break
         p = cut.progress(frame)
         a, b = loaded.get(cut.index), loaded.get(cut.index + 1)
         if not cut.transition.overlap:  # on the side of the cut whose shot is visible, whatever the rounding

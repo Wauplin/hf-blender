@@ -17,8 +17,8 @@ hf jobs uv run --flavor cpu-upgrade --timeout 15m -l hf-blender=1 \
   -v hf://buckets/<user>/blender-projects/<project>/audio:/out \
   narrate.py --out /out --duration 20 --line "0.5: Every frame starts as an idea." --line "6: Then the light arrives."
 
-Writes narration.wav (48 kHz mono, each line at its time), captions.json (words with
-start and end), captions.srt, and captions.toml (word-by-word captions for film.toml).
+In a film, `hf blender film narrate` does all of this. Writes narration.wav and .flac (48 kHz mono, each line at its
+time), captions.json (words and lines with start and end), captions.srt, and captions.toml (word-by-word captions for film.toml).
 """
 
 import argparse
@@ -137,11 +137,12 @@ def main() -> None:
 
     pipeline = KPipeline(lang_code=args.voice[0], repo_id="hexgrad/Kokoro-82M")
     loaded = time.time()
-    placed, words, cursor = [], [], 0.0
+    placed, words, spoken, cursor = [], [], [], 0.0
     for index, (at, text) in enumerate(lines):
         if at is not None and at < cursor - 1e-3 and index:
             print(f"warning: line {index + 1} starts at {at}s but the one before ends at {cursor:.2f}s; it is moved")
         start = max(at if at is not None else cursor + (args.gap if index else 0), cursor)
+        began_at = start
         for result in pipeline(text, voice=args.voice, speed=args.speed):
             audio = result.audio.numpy()
             placed.append((start, audio))
@@ -149,6 +150,8 @@ def main() -> None:
                 words += merge_tokens(result.tokens, start, index)
             start += len(audio) / RATE
         cursor = start
+        shown = re.sub(r"\[([^\]]+)\]\(/[^)]*/\)", r"\1", text)  # without the sounds given for a word
+        spoken.append({"text": shown, "asked": at, "start": round(began_at, 3), "end": round(start, 3)})
     total = args.duration or cursor + 0.2
     if cursor > total:
         print(f"warning: the speech ends at {cursor:.2f}s, after the {total}s asked: the end is cut")
@@ -162,8 +165,10 @@ def main() -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     sf.write(out / "narration.wav", track, RATE * 2)
+    sf.write(out / "narration.flac", track, RATE * 2)
     groups = group_words(words)
-    captions = {"voice": args.voice, "model": "hexgrad/Kokoro-82M", "duration": total, "words": words, "groups": groups}
+    captions = {"voice": args.voice, "model": "hexgrad/Kokoro-82M", "duration": total, "lines": spoken, "words": words}
+    captions["groups"] = groups
     (out / "captions.json").write_text(json.dumps(captions, indent=1) + "\n")
     (out / "captions.srt").write_text(to_srt(groups))
     (out / "captions.toml").write_text(to_film_toml(words))

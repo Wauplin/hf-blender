@@ -106,6 +106,8 @@ This is a reading of licences, not legal advice.
 
 ## Narration and word-by-word captions
 
+For a film, `hf blender film narrate` runs this and stores the files: [film.md](film.md#narration). By hand:
+
 ```bash
 hf jobs uv run --flavor cpu-upgrade --timeout 15m -l hf-blender=1 -v hf://buckets/<user>/blender-projects/<project>/audio:/out \
   src/hf_blender/audio/narrate.py --out /out --duration 20 --line "0.5: Every frame starts as an idea." --line "6: Then the light arrives."

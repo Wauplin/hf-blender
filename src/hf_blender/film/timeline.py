@@ -113,6 +113,21 @@ class Timeline:
         return sources
 
 
+def parts(timeline: Timeline, shots: list[str] | None) -> list[range]:
+    """The film frames of some shots, as few ranges as possible. All of them by default."""
+    if not shots:
+        return [range(timeline.length)]
+    found: list[range] = []
+    for clip in timeline.clips:
+        if clip.shot.id not in shots:
+            continue
+        if found and found[-1].stop == clip.start:
+            found[-1] = range(found[-1].start, clip.end)
+        else:
+            found.append(range(clip.start, clip.end))
+    return found
+
+
 def build(film: Film) -> Timeline:
     fps, problems = film.fps, []
 

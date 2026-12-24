@@ -4,7 +4,7 @@
 
 A job with several GPUs runs one worker, hence one Blender, per GPU: that scales better than one frame on all GPUs. On a
 light scene, one Blender keeps a GPU busy for a small part of the time: then several workers share each GPU
-(`options.procs` of the job). Workers of a job are independent: when one crashes, the others go on.
+(`options.procs` of the job, or as many as help, see ramp.py). Workers of a job are independent: when one crashes, the others go on.
 """
 
 import collections
@@ -22,11 +22,14 @@ import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 from statistics import mean
 
 from ..planner import MAX_PROCS, fits_memory
+from .ramp import Ramp
 
 HEARTBEAT_SECONDS = 5
 COORDINATOR_LOST_SECONDS = 90
@@ -88,7 +91,8 @@ class Gpu:
         if several:  # Vulkan, hence EEVEE, ignores CUDA_VISIBLE_DEVICES
             self.environment["BLENDER_USER_CONFIG"] = vulkan_config(index)
         self.vram_mb, self.vram_total_mb = 0, 0  # highest use so far, all processes together
-        self.processes = 0
+        self.processes = 0  # started
+        self.rendering = 0  # those past their first frame
         self.lock = threading.Lock()
 
     def watch(self) -> None:
@@ -101,6 +105,10 @@ class Gpu:
                 return
             self.vram_mb = max(self.vram_mb, used)
             time.sleep(1)
+
+    def count(self, change: int) -> None:
+        with self.lock:
+            self.rendering += change
 
     def give_up_one(self) -> bool:
         """Memory ran out: may the process that asks stop for good? The last one must not."""
@@ -251,6 +259,8 @@ class Worker:
         self.warm: set[str] = set()
         self.stopping = self.dismissed = False
         self.restarted = False
+        self.surplus = False  # set by Ramp: leave after this frame
+        self.steady: list[tuple[str, float, int]] = []  # (shot, seconds, processes on the GPU), without first frames
 
     def run(self) -> None:
         self.blender.start()  # Blender starts while we wait for the coordinator
@@ -263,7 +273,7 @@ class Worker:
         self.following = job["finish"]["params"].get("follow", {})  # see probe.py
         threading.Thread(target=self._heartbeat, daemon=True).start()
         try:
-            while (order := self.coordinator.call("next"))["do"] != "exit":
+            while not self.surplus and (order := self.coordinator.call("next"))["do"] != "exit":
                 if order["do"] == "wait":
                     time.sleep(order["seconds"])
                 elif order["do"] == "load":
@@ -272,8 +282,13 @@ class Worker:
                     self.coordinator.post("trial", self.trial(order["shot"], order["frames"]), shot=order["shot"])
                 else:
                     self.render(order["shot"], order["frame"])
+            if self.surplus:
+                self.uploader.queue.join()
+                self.leave("one process less is faster")
         finally:
             self.stopping = True
+            if self.warm:
+                self.gpu.count(-1)
             self.blender.kill()
 
     def load(self, name: str) -> bool:
@@ -315,6 +330,7 @@ class Worker:
             explored = first and self.options["on_request"] and name not in self.following
             extra = self.explore(frame, path) if explored else {}
             cpu_before, _ = self.blender.usage()
+            sharing = self.gpu.rendering or 1
             answer = {**self.blender.ask(cmd="render", frame=frame, path=str(path)), **extra}
         except BlenderDied as error:
             answer = {"ok": False, "kind": "render", "error": str(error)}
@@ -327,12 +343,17 @@ class Worker:
             log(f"{name} frame {frame} failed: {answer['error']}")
             self.report("frame_failed", name, frame, answer)
             return
+        if not self.warm:
+            self.gpu.count(1)
         self.warm.add(name)
+        if not first:
+            self.steady.append((name, answer["seconds"], sharing))
         log(f"{name} frame {frame}: {answer['seconds']:.2f}s")
         cpu, ram_mb = self.blender.usage()
         timing = {
             "seconds": answer["seconds"],
             "first": int(first),
+            "procs": sharing,
             "vram_mb": self.gpu.vram_mb,
             "ram_mb": round(ram_mb),
         }
@@ -408,11 +429,11 @@ class Worker:
         data = {"kind": answer["kind"], "error": answer["error"], "log": self.blender.tail()}
         self.coordinator.post(what, data, shot=shot, frame="" if frame is None else frame)
 
-    def leave(self) -> None:
+    def leave(self, note: str = "its job was cancelled") -> None:
         """Stop now and give the frames back, without waiting for the coordinator to notice."""
         self.blender.kill()
         try:
-            self.coordinator.call("leaving", patience=0)
+            self.coordinator.call("leaving", patience=0, note=note)
         except CoordinatorGone:
             pass
 
@@ -460,6 +481,8 @@ def main(url: str, project: str, run: str) -> int:
     flavor = os.environ.get("HF_JOB_FLAVOR", "local")
     description = json.loads((Path(project) / "runs" / run / "job.json").read_text())
     procs = description["options"].get("procs", {}).get(flavor, 1)
+    cores = int(os.environ.get("CPU_CORES", 0))
+    limit = min(description["options"].get("ramp", 1), (cores + 1) // 2)  # 3 cores for the 4 vCPU of a t4-small
     log(f"worker {job}: {flavor}, {len(indexes)} GPU, {procs} Blender process(es) on each")
     codes, workers = [], []
 
@@ -473,10 +496,8 @@ def main(url: str, project: str, run: str) -> int:
 
     signal.signal(signal.SIGTERM, cancelled)
 
-    def one(name: str, gpu: Gpu) -> None:
+    def one(worker: Worker) -> None:
         try:
-            worker = Worker(url, Path(project), run, name, gpu)
-            workers.append(worker)
             worker.run()
             codes.append(0)
         except Dismissed:
@@ -489,20 +510,34 @@ def main(url: str, project: str, run: str) -> int:
             traceback.print_exc()
             codes.append(1)
 
+    threads: list[threading.Thread] = []
+
+    def start(name: str, gpu: Gpu) -> tuple[Worker, threading.Thread]:
+        worker = Worker(url, Path(project), run, name, gpu)
+        thread = threading.Thread(target=one, args=(worker,))
+        workers.append(worker)
+        threads.append(thread)
+        thread.start()
+        return worker, thread
+
+    def another(name: str, gpu: Gpu, letters: Iterator[str]) -> tuple[Worker, threading.Thread]:
+        with gpu.lock:
+            gpu.processes += 1
+        return start(f"{name}-{next(letters)}", gpu)
+
     gpus = [Gpu(index, several=len(indexes) > 1) for index in indexes] or [Gpu()]
-    names = []
     for gpu in gpus:
         gpu.processes = procs
         if gpu.index is not None:
             threading.Thread(target=gpu.watch, daemon=True).start()
         for process in range(procs):
             parts = [job] + [gpu.index] * (len(gpus) > 1) + ["abcdefghijklmnop"[process]] * (procs > 1)
-            names.append(("-".join(parts), gpu))
-    threads = [threading.Thread(target=one, args=item) for item in names]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
+            worker, _ = start("-".join(parts), gpu)
+        if procs == 1 and limit > 1:
+            hire = partial(another, worker.name, gpu, iter("bcdefghijklmnop"))
+            threading.Thread(target=Ramp(worker, gpu, limit, machine_ram_mb(), hire, log).run, daemon=True).start()
+    while threads:  # some may start later
+        threads.pop(0).join()
     return max(codes, default=1)
 
 

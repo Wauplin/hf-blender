@@ -1,4 +1,4 @@
-"""`hf blender film ...`: init, check, preview, estimate, render."""
+"""`hf blender film ...`: init, check, narrate, preview, still, estimate, render."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 from ..spec import Settings, UserError, parse_fleet
@@ -36,7 +37,13 @@ def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> Non
 
     command("check", cmd_check, "Validate film.toml and print the timeline. Free, runs here")
 
+    sub = command("narrate", cmd_narrate, "Speak audio/narration.txt on a CPU job, and store voice and word times")
+    sub.add_argument("--voice", help="instead of film.toml's [narration], like am_michael (see VOICES.md of Kokoro-82M)")
+    sub.add_argument("--speed", type=float, help="instead of film.toml's")
+    sub.add_argument("--project")
+
     sub = command("preview", cmd_preview, "Animatic and contact sheet for about a cent, to check timing and framing")
+    add_part_arguments(sub)
     sub.add_argument("--fps", type=float, default=PREVIEW_FPS, help="frames rendered per second of film (default 6)")
     sub.add_argument("--engine", choices=("eevee", "cycles"), default="eevee")
     sub.add_argument("--resolution", default="360p", choices=("360p", "480p", "540p", "720p"))
@@ -60,6 +67,7 @@ def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> Non
         "estimate", cmd_estimate, "Measure a few frames of each shot, then print time and cost of every fleet"
     )
     add_goal_arguments(sub)
+    add_part_arguments(sub)
     sub.add_argument("--project")
     sub.add_argument("--quick", action="store_true", help="rough rule of thumb, no job")
     add_frames_arguments(sub)
@@ -70,6 +78,7 @@ def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> Non
 
     sub = command("render", cmd_render, "Render what changed and make the film")
     add_goal_arguments(sub)
+    add_part_arguments(sub)
     sub.add_argument("--project")
     sub.add_argument("--flavor", help="GPU, or a mixed fleet like l4x1:6,t4-small:4 (default: from the estimate)")
     sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the estimate)")
@@ -84,6 +93,25 @@ def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> Non
     sub.add_argument("--timeout", default="1h", help="hard limit of each job (default 1h)")
     sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
     sub.add_argument("--out", help="local folder (default: <film>/out)")
+
+
+def add_part_arguments(sub) -> None:
+    sub.add_argument("--shot", action="append", help="only this shot, with its sound; repeat it for several")
+    sub.add_argument("--format", action="append", help='only this aspect ratio, like "9:16"; repeat it for several')
+
+
+def _part(args, film) -> dict:
+    """The options of `render_job` for --shot and --format."""
+    ids, formats = [shot.id for shot in film.shots], [fmt.name for fmt in film.formats]
+    for flag, given, known in (("--shot", args.shot, ids), ("--format", args.format, formats)):
+        if unknown := [name for name in given or () if name not in known]:
+            raise UserError(f"{flag} {', '.join(unknown)}: the film has {', '.join(known)}.")
+    return {"only": args.shot, "formats": args.format}
+
+
+def _part_folder(args) -> str:
+    """A part of a film does not replace the files of the whole one."""
+    return "-".join(args.shot) if args.shot else ""
 
 
 def cmd_init(args) -> None:
@@ -150,6 +178,25 @@ def cmd_check(args) -> None:
     _emit(args, data, "\n".join(lines))
 
 
+def cmd_narrate(args) -> None:
+    from ..store import Store
+    from .narrate import narrate
+
+    film = spec.load(args.film)
+    chosen = {key: value for key in ("voice", "speed") if (value := getattr(args, key))}
+    film = replace(film, narration=replace(film.narration, **chosen))
+    result = narrate(film, timeline_module.build(film), _project(args), Store(), _say)
+    lines = [
+        f"{line['start']:7.2f} to {line['end']:6.2f}s  {line['shot']:16} {line['text'][:60]}"
+        + (f"  <- {line['note']}" if line["note"] else "")
+        for line in result.lines
+    ]
+    lines += ["", *map(str, result.files), f"${result.cost_usd:.4f}"]
+    lines += ['Hear it: [[sound]] with file = "audio/narration.flac" (over a music: docs/audio.md, "mix --duck")']
+    lines += ['See it: [captions] with file = "audio/captions.json". In a shot: ctx.words, ctx.word("light")']
+    _emit(args, result.to_dict(), "\n".join(lines))
+
+
 def cmd_preview(args) -> None:
     from ..render import render
 
@@ -160,9 +207,9 @@ def cmd_preview(args) -> None:
     fleet = [(args.flavor, args.workers)]
     job = render_job(
         film, _project(args), step, overrides, preview=True, settings=settings, fleet=fleet, slug="preview", timeout="30m",
-        allow_cpu=args.flavor.startswith("cpu"),
+        allow_cpu=args.flavor.startswith("cpu"), **_part(args, film),
     )  # fmt: skip
-    _finish(args, render(job, on_progress=_say), Path(args.out or film.root / "out" / "preview"))
+    _finish(args, render(job, on_progress=_say), Path(args.out or film.root / "out" / "preview" / _part_folder(args)))
 
 
 def cmd_still(args) -> None:
@@ -211,7 +258,7 @@ def cmd_estimate(args) -> None:
     overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
     film = spec.load(args.film, **overrides)
     _say(f"Music: {soundtrack.check(film, timeline_module.build(film))}")
-    job = render_job(film, _project(args), overrides=overrides)
+    job = render_job(film, _project(args), overrides=overrides, **_part(args, film))
     flavors = args.probe.split(",") if args.probe else None
     options = {"quick": args.quick, "keep_frames": args.keep_frames, "on_progress": _say}
     result = estimate(job, make_goal(args), flavors=flavors, **options)
@@ -231,7 +278,7 @@ def cmd_render(args) -> None:
     film = spec.load(args.film, **overrides)
     _say(f"Music: {soundtrack.check(film, timeline_module.build(film))}")
     explicit = args.flavor and (args.workers or ":" in args.flavor)
-    job = render_job(film, _project(args), overrides=overrides, slug="film", timeout=args.timeout)
+    job = render_job(film, _project(args), overrides=overrides, slug="film", timeout=args.timeout, **_part(args, film))
     job.fleet = parse_fleet(args.flavor, args.workers) if explicit else None
     store = Store()
     options = {"max_usd": args.max_usd, "force": args.force, "keep_frames": args.keep_frames, "on_progress": _say}
@@ -244,7 +291,7 @@ def cmd_render(args) -> None:
             args, {"project": run.project, **run.meta}, f"{run.url}\nFollow: hf blender status {run.project} {run.id}"
         )
         return
-    _finish(args, run, Path(args.out or film.root / "out"))
+    _finish(args, run, Path(args.out or film.root / "out" / _part_folder(args)))
 
 
 def _finish(args, run, target: Path) -> None:
