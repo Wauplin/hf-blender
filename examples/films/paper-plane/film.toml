@@ -63,7 +63,7 @@ params = { world = "reef" }
 [[shot]]
 id = "aurora"
 duration = "8b"
-transition = { type = "crossfade", duration = "20f" }
+transition = { type = "crossfade", duration = "14f" }
 params = { world = "aurora" }
 
 [[shot]]
@@ -75,8 +75,8 @@ params = { world = "home" }
 style = "title"
 text = "One sheet of paper."
 shot = "desk"
-at = "1b"
-duration = "5b"
+at = "2.8b"
+duration = "4b"
 position = "top-left"
 size = 74
 shade = 0.5
@@ -85,8 +85,8 @@ shade = 0.5
 style = "title"
 text = "No engine."
 shot = "city"
-at = "1b"
-duration = "5b"
+at = "0.8b"
+duration = "3.4b"
 position = "top-left"
 size = 74
 shade = 0.5

@@ -254,7 +254,7 @@ def prints():
     n = Nodes(tree)
     n.put(shader.inputs["Base Color"], n.attribute("tint")[0])
     art.build("Print art", paint, tag="tint")
-    lamp = craft.light("AREA", "Bookcase lamp", (LEFT_X + 7, -11, 10), 420, "#FFD6AC", (LEFT_X + 1, -10, 1), size=3)
+    lamp = craft.light("AREA", "Bookcase lamp", (LEFT_X + 7, -11, 10), 650, "#FFD6AC", (LEFT_X + 1, -10, 1), size=3)
     lamp.visible_camera = lamp.visible_glossy = False
 
 
