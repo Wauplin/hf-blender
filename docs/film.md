@@ -15,7 +15,17 @@ hf blender film render my-film      # only renders what changed
 The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/preview/contact.jpg` before paying for the render. Times and framing are right in the
 animatic; light and materials are close (EEVEE instead of Cycles).
 
-@@EST@@
+`estimate` shares the shots between up to 6 inexpensive GPUs, one job per 3 minutes of work (6 on dear GPUs), and keeps the frames it renders.
+Shots that resemble each other cost little: the same script with other `params`, or the same shot in another format, is measured with
+2 or 3 frames and compared with the shot that was measured in full. The 20 shots of `examples/films/social-ad`, against the times of its real renders:
+
+| | `estimate` took | cost | error on all frames | worst shot |
+|---|---|---|---|---|
+| EEVEE, 3 x t4-small | 4m56s | $0.09 | +3% | 13% |
+| Cycles, 3 x rtx-pro-6000 (`--probe`) | 3m55s | $0.41 | -1% | 11% |
+| Cycles, one rtx-pro-6000, as it was before | 16 min | $0.73 | | |
+
+The measurements are written from the job, shot by shot: closing the laptop does not lose them. A finished render leaves its times too.
 
 ## film.toml
 
