@@ -284,7 +284,8 @@ def choose_fleet(
     probed = all(shot.probe and shot.info for shot in shots)
     if job.fleet:
         if not probed:
-            return job.fleet, None, "No estimate for this scene and settings."
+            alone = "" if job.procs else " One Blender per GPU: for frames under 2 s, --procs 4 can cost half as much."
+            return job.fleet, None, f"No estimate for this scene and settings.{alone}"
         known = hardware.flavors(store.api)
         if any(name not in known for name, _ in job.fleet):
             return job.fleet, None, "No speed data for this GPU type: no estimate."
