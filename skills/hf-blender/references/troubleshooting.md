@@ -11,6 +11,8 @@ Read the message first: errors of `hf blender` say what to do. Then `hf blender 
 | `No module named` a file of yours | scene: send it with `--assets`; film: keep it in `shots/` |
 | error in `build` | it comes with the Python traceback. Find it on one still, not on a render |
 | `Not launched: ... above --max-usd` | intended. Ask the user, or make it cheaper; do not just raise the cap |
+| `... is in the id of 2 active runs` | `stop` cancels one run at a time: give the whole id. Nothing was stopped |
+| `NOT REACHED` | no fleet meets `--budget` or `--deadline`; `render` refuses a budget that cannot hold. Give more, or make it cheaper |
 | `Stopped at $...: one more minute could cross the cap` | its frames are saved. The same command renders the rest, with a new full cap: add what was already spent before you tell the user the price |
 | `Not launched` after an update of hf-blender | finished frames are of the old version. `--keep-frames` goes on with them, `--new-frames` pays for new ones |
 | `waiting for a machine` for minutes | no GPU of that type is free. Another one: `--flavor l4x1`, or a mix `l4x1:4,t4-small:6`. The queue is free |

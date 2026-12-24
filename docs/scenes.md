@@ -37,6 +37,10 @@ A `.blend` that names a texture by a relative path (`//textures/wood.png`) still
 A scene that imports a file next to it needs it in `--assets` too. Physics: [simulation.md](simulation.md). `examples/loops` has five complete scenes.
 (Inside a film, `ctx` has more: [film.md](film.md).)
 
+## A new `.blend`
+
+It is opened on a CPU first, before any GPU starts: missing files and a missing camera cost a fraction of a cent. The command then says what it renders (frames, size, engine, samples, camera).
+
 ## Size of the picture
 
 A `.blend` renders at its own size, **`resolution_percentage` included**: 1920x1080 at 50% gives a video of 960x540. `--size 1920x1080` sets the size and puts the percentage back to 100.

@@ -20,7 +20,7 @@ At 24 fps, count 20% less.
 - Fog at `standard` costs about a quarter of `high`, an interior at `high` about four times more: these scenes need samples to stop flickering
   ([presets](optimization.md#presets)).
 - A vertical 1080 x 1920 costs the same as 1920 x 1080. 1:1 cut out of 16:9 is free ([formats](film.md#several-aspect-ratios)).
-- The balance values one minute of your time at $0.10 (`--time-value`). `--budget` finds the fastest fleet under a price, `--deadline` the cheapest under a time. A `--budget` that nothing meets is not launched.
+- The balance values one minute of your time at $0.10 (`--time-value`). `--budget` finds the fastest fleet under a price, `--deadline` the cheapest under a time. `render` refuses a `--budget` that no fleet meets.
 
 The fleets behind the middle column. `estimate` lists all the others, down to one small GPU:
 
@@ -83,6 +83,9 @@ It is the limit of **one `render` command**, not of the project:
 - Not counted: earlier `estimate`, `still` and `preview` commands, and earlier renders. `hf blender costs <project>` adds everything up.
 - The run stops before the clock minute that could cross the cap, and keeps the price of the post-production in reserve. So it can stop well below. Finished frames are saved.
 - After a stop (by the cap or `hf blender stop`), the same command renders only the frames that are missing, **with a new full cap**: twice `--max-usd 1` can cost $2.
+
+Measured on 2026-12-24: 4 RTX PRO 6000 with a cap of $0.80 were billed $0.735, 10 T4 with a cap of $0.30 $0.291.
+**It is not absolute**: a GPU that arrives just before the end of a clock minute can cost one minute more than counted ($0.046 for an RTX PRO 6000).
 
 Tried on a T4 with a scene that was too heavy: `--max-usd 0.02` stopped at $0.007 with 6 frames of 240 saved, and $0.007 was billed. The same command again was refused: the
 rest was now known to cost up to $0.16. The dollars come from the clock and the price list: the Jobs API has the final word.

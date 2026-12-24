@@ -20,4 +20,4 @@ hf buckets sync hf://buckets/<user>/blender-projects/my-film/runs/<run>/out ./ou
 - **Come back to a project**: the folder on disk is the master copy. If it is gone, `runs/<run>/source/` has the exact files of that run.
 - **Reuse is by content**: put a shot back as it was and its frames are found again, free.
 - **Clean up** only when the user asks: old `shots/` are the large part (a 1080p frame is 2 to 3 MB). List them, say what goes, then `hf buckets rm`.
-- **Private by default.** To publish, copy only `out/` to a public bucket or repo that the user names.
+- **Private by default.** A bucket that is already public is only warned about (`init`, `doctor`), not refused: stop and tell the user. To publish, copy only `out/` to a public bucket or repo that the user names.

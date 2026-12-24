@@ -17,6 +17,7 @@ from hf_blender import jobs
 
 DATA = Path(__file__).parent / "data"
 # files with one line per run, for the bills quoted in the documents
+# jobs without the label `agent` are named after their project: the tests by new users, test-*
 DETAILS = {
     "spend_social_ad.json": ("social",),
     "spend_loops.json": ("loops",),
@@ -63,7 +64,7 @@ def main() -> None:
             {
                 "id": job.id,
                 "labels": labels,
-                "agent": labels.get("agent", "(no agent label)"),
+                "agent": labels.get("agent") or f"(no agent) {labels.get('project', '?')}",
                 "flavor": str(job.flavor),
                 "active": jobs.is_active(job),
                 "created": job.created_at,
