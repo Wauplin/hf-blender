@@ -43,7 +43,7 @@ def measure(context: FinishContext) -> dict:
         [key] = [entry["key"] for entry in context.job["shots"] if entry["name"] == shot]
         path = context.project_folder / "shots" / key / "probe.json"
         flavor = place.pop("flavor")
-        _add(path, flavor, {**shots[shot], **place, "run": context.job["run"]})
+        add(path, flavor, {**shots[shot], **place, "run": context.job["run"]})
 
     with ThreadPoolExecutor(
         context.job["options"]["workers"]
@@ -55,7 +55,32 @@ def measure(context: FinishContext) -> dict:
     return {"shots": shots, "contact": "contact.jpg"}
 
 
-def _add(path: Path, flavor: str, measured: dict) -> None:
+def from_render(timings: dict[int, dict], span: tuple[int, int], samples: int = 12) -> dict | None:
+    """The same measurement out of a normal render, one Blender per GPU: the price of the next one, without a probe."""
+    steady = {frame: timing for frame, timing in timings.items() if not timing["first"]}
+    if len(steady) < 5:
+        return None
+    seconds = {frame: timing["seconds"] for frame, timing in steady.items()}
+    average = mean(seconds.values())
+    warm_up = [timing["seconds"] - average for timing in timings.values() if timing["first"]]
+    kept = sorted(seconds)[:: math.ceil(len(seconds) / samples)]
+    return {
+        "range": list(span),
+        "frames": {str(frame): seconds[frame] for frame in kept},
+        "mean_seconds": round(average, 4),
+        "error": 0.03,
+        "first_overhead": round(max(0.0, median(warm_up)), 3) if warm_up else 0.0,
+        "half_size_ratio": 0.5,  # not measured: between a frame made of GPU work and one made of scene update
+        "half_samples_ratio": 0.6,
+        "vram_mb": max(timing["vram_mb"] for timing in steady.values()),
+        "ram_mb": max(timing["ram_mb"] for timing in steady.values()),
+        "cpu_seconds": round(median(timing["cpu_seconds"] for timing in steady.values()), 2),
+        "trial": None,
+        "from_render": True,
+    }
+
+
+def add(path: Path, flavor: str, measured: dict) -> None:
     try:
         known = json.loads(path.read_text())
     except (OSError, ValueError):

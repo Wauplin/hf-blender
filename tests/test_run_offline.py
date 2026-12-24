@@ -72,6 +72,17 @@ def test_frames_land_in_the_bucket_and_are_reused(run):
     assert state["frames"] == {"done": 14, "total": 14, "known": True, "reused": 11, "reissued": 0}
 
 
+def test_a_render_leaves_its_times_for_the_next_price(run):
+    pytest.importorskip("PIL")
+    _, project = run("few", frames=[1, 4])
+    path = project / "shots" / "a-00000000" / "probe.json"
+    assert not path.exists()
+    run("more", frames=[1, 30])
+    measured = json.loads(path.read_text())["flavors"]["local"]
+    assert measured["mean_seconds"] == 0.01 and measured["range"] == [1, 30] and 5 <= len(measured["frames"]) <= 12
+    assert {"load", "device", "vram_mb", "cpu_seconds", "error"} <= set(measured)
+
+
 def test_what_the_scene_says(run):
     state, project = run(frames=[1, 2], printed=["12 petals"], warnings=["cloth without a bake: skirt"])
     shot = state["shots"]["a"]

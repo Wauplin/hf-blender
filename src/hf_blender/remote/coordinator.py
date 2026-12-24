@@ -23,6 +23,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
 from ..billing import billed_minutes
+from . import probe
 from .dispatch import Dispatcher
 from .finish import FinishContext, RunFailed
 from .worker import Blender, BlenderDied, Gpu
@@ -274,6 +275,11 @@ class Coordinator:
             if time.monotonic() - written > STATE_SECONDS:
                 self.write_state()
                 written = time.monotonic()
+        if not self.options["on_request"]:
+            try:
+                self._keep_times()
+            except Exception:  # a convenience must not fail a finished run
+                self.log(traceback.format_exc())
         self.status = "failed" if self.error else "done"
         self.stage = self.status
         self.times["ended"] = time.time()
@@ -332,6 +338,21 @@ class Coordinator:
                 self.dispatcher.hold = False
                 if self.error:
                     self.dispatcher.fail(self.error)
+
+    def _keep_times(self) -> None:
+        """A shot rendered without an estimate leaves its times for the next one."""
+        for name, shot in self.shots.items():
+            path = self.project / "shots" / shot["key"] / "probe.json"
+            by_flavor: dict[str, dict] = {}
+            for frame, timing in list(self.timings[name].items()):
+                by_flavor.setdefault(self.workers[timing["worker"]]["flavor"], {})[frame] = timing
+            for flavor, timings in by_flavor.items():
+                shared = self.options.get("procs", {}).get(flavor, 1) > 1  # these frames waited for each other
+                if shared or flavor in self._read_json(path).get("flavors", {}):
+                    continue
+                if measured := probe.from_render(timings, (self.wanted[name][0], self.wanted[name][-1])):
+                    place = {key: self.places[name][key] for key in ("load", "device")}
+                    probe.add(path, flavor, {**measured, **place, "run": self.job["run"]})
 
     def _dismiss_workers(self) -> None:
         """Stay a moment, so that workers hear that they can leave."""
