@@ -22,21 +22,29 @@ DEFAULT_IMAGE = (
 IMAGE = os.environ.get("HF_BLENDER_IMAGE") or DEFAULT_IMAGE
 COORDINATOR_FLAVOR = "cpu-upgrade"
 LABEL = {"hf-blender": "1"}  # every job we start has it, and we never touch a job without it
+OURS = ("hf-blender", "group", "project", "run", "role", "launch")  # labels that HF_BLENDER_LABELS cannot change
 ACTIVE = ("RUNNING", "SCHEDULING")
 LATE_SECONDS = 15  # how long a job whose creation got no reply may take to appear in the list
 
 
 def extra_labels() -> dict[str, str]:
-    """`HF_BLENDER_LABELS="agent=core,team=x"` adds labels to every job."""
-    pairs = os.environ.get("HF_BLENDER_LABELS", "").split(",")
-    return dict(pair.split("=", 1) for pair in pairs if "=" in pair)
+    """`HF_BLENDER_LABELS="agent=core,team=x"` adds labels to every job. It never replaces ours."""
+    pairs = (pair.strip().split("=", 1) for pair in os.environ.get("HF_BLENDER_LABELS", "").split(",") if "=" in pair)
+    return {name: value for name, value in pairs if name not in OURS}
+
+
+def job_labels(project: str = "", **own: str) -> dict[str, str]:
+    """The labels of every job: `group` is the project, so that all jobs of a film are found together. Launch.start adds
+    them, nothing else may create a job."""
+    ours = {"project": project} if project else {}
+    return {**extra_labels(), **own, **ours, **LABEL, "group": project or "hf-blender"}
 
 
 class Launch:
     """Creates jobs, and cancels them all when the block ends with an error:
 
         with Launch(api) as launch:
-            job = launch.start(api.run_job, image=..., labels=...)
+            job = launch.start(api.run_job, project="my-film", labels={"role": ...}, image=...)
 
     A creation may fail for us and not for the Hub, when only its reply is lost. So each job has a label of this launch,
     and we look for it.
@@ -47,9 +55,12 @@ class Launch:
         self.started: set[str] = set()  # ids
         self.unsure = False  # a creation failed, and maybe not for the Hub
 
-    def start(self, create: Callable[..., JobInfo], *args, labels: dict[str, str], **options) -> JobInfo:
+    def start(
+        self, create: Callable[..., JobInfo], *args, project: str = "", labels: dict[str, str], **options
+    ) -> JobInfo:
+        """`create` is run_job or run_uv_job. The labels of `job_labels` come by themselves."""
         try:
-            job = create(*args, labels={**labels, "launch": self.name}, **options)
+            job = create(*args, labels=job_labels(project, **{**labels, "launch": self.name}), **options)
         except BaseException as error:
             response = getattr(error, "response", None) if isinstance(error, HfHubHTTPError) else None
             refused = response is not None and 400 <= response.status_code < 500
@@ -128,15 +139,11 @@ class Launcher:
         self.launch, self.api, self.bucket, self.project, self.run = launch, launch.api, bucket, project, run
         self.timeout, self.queue_timeout = round(timeout), round(queue_timeout)  # seconds
 
-    def solo(self, flavor: str) -> JobInfo:
-        """Coordinator and worker in a single job: no network, one bill."""
-        command = ["python3", "-m", "hf_blender.remote.coordinator", PROJECT_MOUNT, self.run, RUN_MOUNT, "--solo"]
-        return self._start("solo", flavor, command, writes=True)
-
-    def coordinator(self, flavor: str = COORDINATOR_FLAVOR) -> JobInfo:
+    def coordinator(self, flavor: str = COORDINATOR_FLAVOR, volumes: Iterable[Volume] = ()) -> JobInfo:
+        """The CPU job that shares the frames out and makes the video. No GPU job ever does it. `volumes`: more folders."""
         command = ["python3", "-m", "hf_blender.remote.coordinator", PROJECT_MOUNT, self.run, RUN_MOUNT]
         network = {"network_group": self.group, "network_aliases": ["coordinator"]}
-        return self._start("coordinator", flavor, command, writes=True, **network)
+        return self._start("coordinator", flavor, command, writes=True, more=volumes, **network)
 
     def wait_until_running(self, job: JobInfo) -> None:
         """Workers must not start before the coordinator: a name that does not resolve yet is cached for 30 s."""
@@ -158,10 +165,12 @@ class Launcher:
     def group(self) -> str:
         return f"hfb-{self.run[-40:]}".strip("-")
 
-    def _start(self, role: str, flavor: str, command: list[str], writes: bool, **network) -> JobInfo:
+    def _start(
+        self, role: str, flavor: str, command: list[str], writes: bool, more: Iterable[Volume] = (), **network
+    ) -> JobInfo:
         code = f"{PROJECT_MOUNT}/runs/{self.run}/code"
         project = {"type": "bucket", "source": self.bucket, "path": self.project, "mount_path": PROJECT_MOUNT}
-        volumes = [Volume(**project, read_only=not writes)]
+        volumes = [Volume(**project, read_only=not writes), *more]
         if writes:
             # A mount uploads its files after 2 quiet seconds, or every 30 s while files keep coming. With its own mount,
             # state.json does not wait behind the frames.
@@ -175,7 +184,8 @@ class Launcher:
             flavor=flavor,
             timeout=self.timeout,
             scheduling_timeout=self.queue_timeout,
-            labels={**LABEL, "project": self.project, "run": self.run, "role": role, **extra_labels()},
+            project=self.project,
+            labels={"run": self.run, "role": role},
             volumes=volumes,
             **network,
         )

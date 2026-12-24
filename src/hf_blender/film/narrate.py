@@ -79,7 +79,8 @@ def narrate(film: Film, timeline: Timeline, project: str, store: Store, on_progr
                 script_args=arguments,
                 flavor="cpu-upgrade",
                 timeout="15m",
-                labels={**jobs.LABEL, "project": project, "run": "narrate", "role": "narrate", **jobs.extra_labels()},
+                project=project,
+                labels={"run": "narrate", "role": "narrate"},
                 volumes=[Volume(type="bucket", source=store.bucket, path=project, mount_path="/project")],
             )
         on_progress(f"speaking {len(lines)} line(s), voice {voice.voice}: {job.url}")

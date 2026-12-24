@@ -114,13 +114,8 @@ def _run(shot, remote, project, folder, store, flavor, timeout, on_progress) -> 
             env={"PYTHONPATH": f"{here}/code", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"},
             flavor=flavor,
             timeout=round(parse_duration(timeout)),
-            labels={
-                **jobs_api.LABEL,
-                "project": project,
-                "run": f"bake-{remote['key']}",
-                "role": "bake",
-                **jobs_api.extra_labels(),
-            },
+            project=project,
+            labels={"run": f"bake-{remote['key']}", "role": "bake"},
             volumes=[Volume(type="bucket", source=store.bucket, path=project, mount_path=PROJECT_MOUNT)],
         )
         on_progress(f"baking {remote['key']} on {flavor}: {job.url}")
