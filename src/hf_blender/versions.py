@@ -12,7 +12,7 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from .layout import parse_frame_name, shot_dir
+from .layout import shot_dir
 from .planner import resize_times
 from .render import ShotFiles, listed
 from .spec import UNNAMED, changes, file_hash
@@ -81,7 +81,7 @@ def _version(shot: ShotFiles, key: str, project: str, store: Store) -> Version |
         key=key,
         folder=folder,
         stored=stored,
-        frames={n for path, size in stored.items() if size and (n := parse_frame_name(path)) is not None},
+        frames=store.frames(project, key, stored),
         description=description,
         probe=store.read_json(f"{folder}/probe.json"),
         changed=changed,

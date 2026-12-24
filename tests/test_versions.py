@@ -245,3 +245,13 @@ def test_a_probe_that_no_plan_can_use_is_refused_before_paying(world, monkeypatc
     monkeypatch.setattr(estimate, "measure", lambda *_: pytest.fail("a job was started"))
     with pytest.raises(UserError, match="No speed data for cpu-upgrade.*--flavor cpu-upgrade --workers N"):
         estimate.estimate(world.job(), flavors=["t4-small", "cpu-upgrade"], store=world.store)
+
+
+def test_numbered_source_images_do_not_count_as_finished_frames(world):
+    world.render()
+    folder = next((world.store.root / "p/shots").glob("hero-*"))
+    (folder / "frames/0001.png").unlink()
+    world.store.upload({f"p/shots/{folder.name}/src/textures/0001.png": b"texture"})
+    world.kit.write_text("POWER = 2\n")
+    shots, *_ = world.prepare(world.job(), keep_frames=True)
+    assert shots[0].missing == [1]
