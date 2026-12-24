@@ -356,7 +356,7 @@ class Worker:
             procs -= 1
         if procs < 2:
             return {"procs": 1}
-        shot, together = self.shots[name], threading.Barrier(procs)
+        shot, together, alone_mb = self.shots[name], threading.Barrier(procs), self.gpu.vram_mb
 
         def one(index: int) -> list[float]:
             blender = Blender(self.gpu) if index else self.blender
@@ -383,6 +383,9 @@ class Worker:
         except Exception as error:  # for example not enough memory: then one process it is
             log(f"trial with {procs} processes failed: {error!r}")
             return {"procs": 1, "error": repr(error)[:300]}
+        finally:  # what the scenes measured after this one need, is what one process uses
+            time.sleep(1.5)  # one more look at the memory by Gpu.watch, now that the others have left
+            self.gpu.vram_mb = alone_mb
         log(f"{procs} processes at the same time: {mean(seconds):.2f}s per frame each")
         return {"procs": procs, "seconds": mean(seconds)}
 

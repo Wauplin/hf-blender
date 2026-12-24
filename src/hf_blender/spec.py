@@ -142,8 +142,8 @@ class Shot:
             code += "\n" + python_code(PACKAGE / found[0])
         return sorted(found + [f"kit/{name}.py" for name in kit_modules(code)])
 
-    def key(self, settings: Settings) -> str:
-        """`<name>-<hash8>`, see the module docstring."""
+    def identity(self, settings: Settings) -> dict:
+        """Everything that can change a pixel, as JSON."""
         identity = {
             "files": {path: file_hash(file) for path, file in sorted(self.files().items())},
             "source": self.source.name,
@@ -157,7 +157,11 @@ class Shot:
         }
         if code := self.package_code():
             identity["package"] = {path: file_hash(PACKAGE / path) for path in code}
-        digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+        return json.loads(json.dumps(identity))
+
+    def key(self, settings: Settings) -> str:
+        """`<name>-<hash8>`, see the module docstring."""
+        digest = hashlib.sha256(json.dumps(self.identity(settings), sort_keys=True).encode()).hexdigest()
         return f"{self.name}-{digest[:8]}"
 
     def remote(self, settings: Settings) -> dict:
@@ -258,6 +262,26 @@ def kit_modules(code: str) -> set[str]:
     aliases = re.findall(r"(\w+)\s*=\s*(?:\w+\.)*kit\b(?!\s*\.)", code) + re.findall(r"\bkit\s+as\s+(\w+)", code)
     hidden = set(aliases) - {"kit"} or re.search(r"getattr\([^)]*\bkit\b", code)
     return known if hidden or not names & known else names & known
+
+
+def changes(before: dict, now: dict) -> list[str]:
+    """What differs between two identities of a shot, in words: files, settings, parameters."""
+    names = {
+        "files": "{}",
+        "package": "hf_blender/{} (new version of hf-blender)",
+        "settings": "{}",
+        "params": "params.{}",
+    }
+    found = []
+    for part in sorted(before.keys() | now.keys()):
+        old, new = before.get(part) or {}, now.get(part) or {}
+        if part in names:
+            found += [
+                names[part].format(name) for name in sorted(old.keys() | new.keys()) if old.get(name) != new.get(name)
+            ]
+        elif old != new:
+            found.append(part)
+    return found
 
 
 def file_hash(path: Path) -> str:

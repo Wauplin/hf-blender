@@ -23,10 +23,11 @@ from .planner import (
     fixed_share,
     make_plan,
 )
-from .render import Run, ShotFiles, inspect_shots, render, scene_warnings
+from .render import Run, ShotFiles, explain_changes, inspect_shots, listed, render, scene_warnings
 from .spec import Finish, RenderJob, UserError
 from .store import Store
 
+BORROWED_ERROR = 0.3  # relative error on the time of a frame when the scene was edited since: a guess
 DEFAULT_FLAVORS = ("t4-small", "a10g-small", "l4x1")  # the first one available; T4: low price, good supply
 
 
@@ -85,6 +86,8 @@ def estimate(
     job.validate()
     store, goal = store or Store(), goal or Goal()
     shots = inspect_shots(job, store)
+    for line in explain_changes(shots):
+        on_progress(line)
     if quick:
         return plan_from(shots, job, goal, store, quick=True)
     flavors = flavors or [_known_flavor(shots) or default_flavor(store)]
@@ -180,26 +183,42 @@ def plan_from(
     if quick:
         plan.notes.insert(0, "ROUGH: rules of thumb, nothing was measured; can be wrong by 3 times or more.")
         return Estimate(plan, work, "a rule of thumb, nothing was measured")
-    probed = sorted({flavor for shot in shots for flavor in shot.probe["flavors"]})
-    count = sum(len(next(iter(shot.probe["flavors"].values()))["frames"]) for shot in shots)
-    details = {shot.remote["name"]: shot.probe["flavors"] for shot in shots}
-    return Estimate(plan, work, f"from {count} frames measured on {', '.join(probed)}", details=details)
+    probes = {shot.remote["name"]: measurements(shot)[0]["flavors"] for shot in shots}
+    probed = sorted({flavor for flavors in probes.values() for flavor in flavors})
+    count = sum(len(next(iter(flavors.values()))["frames"]) for flavors in probes.values())
+    return Estimate(plan, work, f"from {count} frames measured on {', '.join(probed)}", details=probes)
+
+
+def measurements(shot: ShotFiles) -> tuple[dict, dict] | None:
+    """(probe, info) of a shot. When only its content was edited since they were made, those of its last version."""
+    if shot.probe and shot.info:
+        return shot.probe, shot.info
+    before = shot.before
+    comparable = before and before.probe and before.info and before.same_settings
+    return (before.probe, before.info) if comparable else None
+
+
+def _borrowed(shots: list[ShotFiles]) -> str:
+    names = [shot.remote["name"] for shot in shots if shot.missing != [] and not shot.probe]
+    return f" Measured before your last changes: {listed(names)}." if names else ""
 
 
 def _probed_work(shot: ShotFiles) -> ShotWork:
-    if not shot.probe:
+    if not (measured := measurements(shot)):
         raise UserError(f"{shot.remote['name']} was never measured with these settings. Run: hf blender estimate ...")
-    flavors, info = shot.probe["flavors"], shot.info
+    probe, info = measured
+    flavors, first_last = probe["flavors"], info["frames"]
+    frames = first_last[1] - first_last[0] + 1 if shot.missing is None else len(shot.missing)
     main = flavors[next(iter(flavors))]
     return ShotWork(
         name=shot.remote["name"],
-        frames=len(shot.missing),
+        frames=frames,
         engine="cycles" if info["engine"] == "CYCLES" else "eevee",
         megapixels=info["width"] * info["height"] / 1e6,
         seconds={flavor: data["mean_seconds"] for flavor, data in flavors.items()},
         load=main["load"],
         first=main["first_overhead"],
-        error=main["error"],
+        error=main["error"] if shot.probe else max(main["error"], BORROWED_ERROR),
         vram_gb=main["vram_mb"] / 1024,
         fixed=fixed_share(main["half_size_ratio"]),
         cpu_seconds=main.get("cpu_seconds", 0.0),  # absent from probes made before 0.2
@@ -255,28 +274,30 @@ def choose_fleet(
         if job.finish.cpu_seconds and not job.coordinator:
             job.coordinator = finish_alone(job.finish, hardware.coordinators(store.api), time_value).name
         return job.fleet or [(flavor or default_flavor(store), 1)], None, "Every frame is already rendered."
-    probed = all(shot.probe and shot.info for shot in shots)
+    probed = all(measurements(shot) for shot in shots)
+    why_again = "".join(f"{line}\n" for line in explain_changes(shots))
     if job.fleet:
         if not probed:
-            return job.fleet, None, "No estimate for this scene and settings."
+            return job.fleet, None, f"{why_again}No estimate for this scene and settings."
         known = hardware.flavors(store.api)
         if any(name not in known for name, _ in job.fleet):
-            return job.fleet, None, "No speed data for this GPU type: no estimate."
+            return job.fleet, None, f"{why_again}No speed data for this GPU type: no estimate."
         work = [work for shot in shots if (work := _probed_work(shot)).frames]
         fleet = [(known[name], count) for name, count in job.fleet]
         options = evaluate_all(work, fleet, job.finish, hardware.coordinators(store.api), job.procs, time.time() % 60)
         option = min(options, key=lambda o: burden(o, time_value))
         job.coordinator = job.coordinator or option.coordinator
-        return job.fleet, option, _expected(option)
+        return job.fleet, option, f"{why_again}{_expected(option)}{_borrowed(shots)}"
     if probed:
         result = plan_from(shots, job, goal, store, only=flavor, second=time.time() % 60)
         choice = result.plan.choice
         job.coordinator = job.coordinator or choice.coordinator
-        return choice.fleet, choice, f"{_expected(choice)} {result.plan.why}"
+        return choice.fleet, choice, f"{why_again}{_expected(choice)}{_borrowed(shots)} {result.plan.why}"
     if goal.deadline is not None or goal.budget is not None:
         raise UserError("--deadline and --budget need measurements. Run first: hf blender estimate (same arguments)")
     fleet = [(flavor or default_flavor(store), 4)]
-    return fleet, None, "No estimate for this scene and settings: using 4 workers. hf blender estimate chooses better."
+    unknown = "No estimate for this scene and settings: using 4 workers. hf blender estimate chooses better."
+    return fleet, None, why_again + unknown
 
 
 def _expected(option: Option) -> str:
