@@ -1,6 +1,7 @@
 """Where everything lives in the bucket. Pure functions, no network.
 
     <project>/PROJECT.md
+    <project>/assets/<scene file>.json   what --assets was, see assets.py
     <project>/shots/<shot>-<hash8>/   src/  frames/0001.png  shot.json  probe.json
     <project>/bakes/<name>-<hash8>/   src/  out/  bake.json  log.txt
     <project>/runs/<run>/             run.json  job.json  state.json  code/  source/  out/  logs/
@@ -32,6 +33,10 @@ def new_run_id(slug: str, now: datetime | None = None) -> str:
 
 def shot_dir(project: str, key: str) -> str:
     return f"{project}/shots/{key}"
+
+
+def assets_path(project: str, scene: str) -> str:
+    return f"{project}/assets/{slugify(scene)}.json"
 
 
 def bake_dir(project: str, key: str) -> str:

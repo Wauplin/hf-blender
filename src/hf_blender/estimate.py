@@ -23,7 +23,7 @@ from .planner import (
     fixed_share,
     make_plan,
 )
-from .render import Run, ShotFiles, inspect_shots, render
+from .render import Run, ShotFiles, inspect_shots, render, scene_warnings
 from .spec import Finish, RenderJob, UserError
 from .store import Store
 
@@ -176,6 +176,7 @@ def plan_from(
     options |= {"finish": job.finish, "coordinators": hardware.coordinators(store.api), "procs": goal.procs}
     options["second"] = second
     plan = make_plan(work, flavors, goal.max_workers, goal.deadline, goal.budget, **options)
+    plan.notes += [text for shot in shots for text in scene_warnings(shot.remote["name"], shot.info)]
     if quick:
         plan.notes.insert(0, "ROUGH: rules of thumb, nothing was measured; can be wrong by 3 times or more.")
         return Estimate(plan, work, "a rule of thumb, nothing was measured")

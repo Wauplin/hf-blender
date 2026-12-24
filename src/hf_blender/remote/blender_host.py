@@ -1,4 +1,4 @@
-"""Runs inside Blender (`blender -b --python blender_host.py -- <in fd> <out fd>`), the only file that imports bpy.
+"""Runs inside Blender (`blender -b --python blender_host.py -- <in fd> <out fd>`).
 
 Reads one JSON command per line and answers with one JSON line, so that a single Blender process renders many frames:
     {"cmd": "load", "shot": {...}, "folder": ".../src", "allow_cpu": false}  -> {"ok": true, "info": {...}}
@@ -7,6 +7,7 @@ Errors come back as {"ok": false, "kind": "...", "error": "..."}. Kind `scene` (
 useless), `gpu` (this machine is wrong) or `render` (this frame failed).
 """
 
+import contextlib
 import faulthandler
 import importlib
 import importlib.util
@@ -21,7 +22,10 @@ from pathlib import Path
 
 import bpy
 
+from hf_blender.remote import physics
+
 STUCK_SECONDS = 60
+PRINTED_LINES = 100  # of build(ctx), kept for whoever launched the job
 ENGINES = {"cycles": "CYCLES", "eevee": "BLENDER_EEVEE"}
 
 
@@ -31,6 +35,23 @@ class SceneError(Exception):
 
 class GpuError(Exception):
     """No usable GPU on this machine."""
+
+
+class Tee:
+    """Sends what a script prints to the log, and keeps it for whoever launched the job."""
+
+    def __init__(self, stream):
+        self.stream, self.kept = stream, []
+
+    def write(self, text: str) -> int:
+        self.kept.append(text)
+        return self.stream.write(text)
+
+    def flush(self) -> None:
+        self.stream.flush()
+
+    def lines(self, last: int) -> list[str]:
+        return [line for line in "".join(self.kept).splitlines() if line.strip()][-last:]
 
 
 class Context:
@@ -60,6 +81,7 @@ class Context:
 
 
 def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
+    printed = []
     if shot["source"].endswith(".blend"):
         bpy.ops.wm.open_mainfile(filepath=str(folder / shot["source"]), load_ui=False)
         if shot["scene"]:
@@ -70,7 +92,9 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         apply_settings(bpy.context.scene, shot["defaults"])
         apply_settings(bpy.context.scene, shot["settings"])
-        run_script(shot, folder)
+        with contextlib.redirect_stdout(Tee(sys.stdout)) as tee:
+            run_script(shot, folder)
+        printed = tee.lines(PRINTED_LINES)
     scene = bpy.context.scene
     apply_settings(scene, shot["settings"])
     if shot["frames"]:
@@ -87,6 +111,8 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
         "height": scene.render.resolution_y * scene.render.resolution_percentage // 100,
         "fps": round(scene.render.fps / scene.render.fps_base, 3),
         "samples": scene.cycles.samples if scene.render.engine == "CYCLES" else scene.eevee.taa_render_samples,
+        "warnings": physics.unbaked(scene),
+        "printed": printed,
     }
 
 

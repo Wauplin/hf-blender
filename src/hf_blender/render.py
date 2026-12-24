@@ -162,6 +162,7 @@ def render(
     store.upload(uploads)
 
     run = Run(store, job.project, run_id, meta, prices)
+    run.tell({shot.remote["name"]: {"info": shot.info} for shot in shots}, on_progress)
     timeout = job.timeout or (f"{max(1200, round(3 * estimate.time_p90))}s" if estimate else "1h")
     launcher = jobs_api.Launcher(store.api, store.bucket, job.project, run_id, timeout, job.queue_timeout)
     try:
@@ -172,7 +173,7 @@ def render(
             launcher.wait_until_running(started[0])
             if check:
                 on_progress("checking the scenes on CPU before starting GPUs")
-                left = run._wait_for_check()
+                left = run._wait_for_check(on_progress)
                 fleet = trim_fleet(fleet, left, lead)
             started += launcher.workers(fleet)
     except BaseException as error:
@@ -234,6 +235,7 @@ class Run:
     id: str
     meta: dict
     _prices: dict[str, float] = field(default_factory=dict, repr=False)
+    _told: set[str] = field(default_factory=set, repr=False)
 
     @classmethod
     def open(cls, store: Store, project: str, run: str | None = None) -> "Run":
@@ -275,11 +277,22 @@ class Run:
         """Cancel every job of the run. Rendered frames stay: rendering again continues from them."""
         return len(jobs_api.cancel(self.store.api, self.jobs()))
 
-    def _wait_for_check(self) -> int:
+    def tell(self, shots: dict, on_progress: Callable[[str], None]) -> None:
+        """What the scenes printed while they were built, and what is wrong with them. Each line once."""
+        for name, shot in shots.items():
+            lines = [f"{name} | {line}" for line in shot.get("printed", [])]
+            lines += [f"WARNING: {text}" for text in scene_warnings(name, shot["info"])]
+            for line in lines:
+                if line not in self._told:
+                    self._told.add(line)
+                    on_progress(line)
+
+    def _wait_for_check(self, on_progress: Callable[[str], None]) -> int:
         """Wait for the scenes to be opened on CPU. Returns the number of frames to render."""
         while True:
             state = self.state()
             if state and state["checked"] and not state["error"]:
+                self.tell(state["shots"], on_progress)
                 return state["frames"]["total"] - state["frames"]["reused"]
             if state and state["status"] in ENDED or not state and not self._coordinator_active():
                 self._raise(self.state() or {})
@@ -294,6 +307,8 @@ class Run:
         stage, shown, polls = "", 0.0, 0
         while True:
             state, polls = self.state(), polls + 1
+            if state:
+                self.tell(state["shots"], on_progress)
             if state and state["status"] in ENDED:
                 break
             if polls % 10 == 0 and not self._coordinator_active():
@@ -379,6 +394,15 @@ class Run:
 
     def download(self, target: str | Path) -> list[Path]:
         return self.store.download(f"{self.folder}/out", Path(target))
+
+
+def scene_warnings(name: str, info: dict | None) -> list[str]:
+    """What Blender said of a scene, with what to do about it."""
+    return [
+        f"{name} has {warning}. Each GPU jumps to its frames, where physics has not run: expect objects at rest or wrong. "
+        "Bake it once with `hf blender bake`, see docs/simulation.md."
+        for warning in (info or {}).get("warnings", [])
+    ]
 
 
 def progress_line(state: dict | None, meta: dict) -> str:

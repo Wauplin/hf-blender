@@ -66,6 +66,14 @@ def test_frames_land_in_the_bucket_and_are_reused(run):
     assert state["frames"] == {"done": 14, "total": 14, "known": True, "reused": 11, "reissued": 0}
 
 
+def test_what_the_scene_says(run):
+    state, project = run(frames=[1, 2], printed=["12 petals"], warnings=["cloth without a bake: skirt"])
+    shot = state["shots"]["a"]
+    assert shot["printed"] == ["12 petals"] and shot["info"]["warnings"] == ["cloth without a bake: skirt"]
+    kept = json.loads((project / "shots" / "a-00000000" / "shot.json").read_text())["info"]
+    assert "warnings" in kept and "printed" not in kept
+
+
 def test_range_from_the_scene(run):
     state, project = run(range=[3, 6])
     assert state["frames"]["done"] == 4

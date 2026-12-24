@@ -2,7 +2,7 @@
 
 **Bake once on a CPU job, then render the result.** A worker opens the scene and jumps straight to frame 87: it never
 played frames 1 to 86, so a rigid body, a cloth or a soft body has not moved yet. Blender does not complain: you get a cube still
-hanging in the air (`tests/test_bake.py` shows it). Simulating again on each GPU would work, and cost a simulation per worker.
+hanging in the air (`tests/test_bake.py` shows it). `still`, `estimate` and `render` warn when they open such a scene. Simulating again on each GPU would work, and cost a simulation per worker.
 
 ```bash
 hf blender bake   cloth_sim.py                                   # bake(ctx) on a CPU job, result in bakes/cloth-sim/

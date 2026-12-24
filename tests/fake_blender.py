@@ -2,7 +2,8 @@
 """Stands in for Blender in tests: speaks the protocol of blender_host.py and writes tiny PNG files.
 
 Behaviour comes from the params of the shot: `crash_at` (once), `fail_at` (always), `range`, `broken`, `no_gpu`, `delay`,
-`crowded` (so many processes find the memory full).
+`crowded` (so many processes find the memory full),
+`printed` and `warnings` (what the scene says when it is opened).
 """
 
 import json
@@ -42,6 +43,7 @@ with os.fdopen(commands_fd) as commands, os.fdopen(answers_fd, "w") as answers:
             assert (folder / command["shot"]["source"]).exists()
             info = {"frames": command["shot"]["frames"] or params["range"], "device": "FAKE", "engine": "CYCLES"}
             info |= {"width": 32, "height": 18, "fps": 24, "samples": 1}
+            info |= {"warnings": params.get("warnings", []), "printed": params.get("printed", [])}
             answer = {"ok": True, "seconds": 0.0, "info": info}
             full = [folder / f"full-{n}" for n in range(params.get("crowded", 0))]
             if place := next((path for path in full if take(path)), None):

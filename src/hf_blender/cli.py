@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import __version__, hardware
 from . import jobs as jobs_api
+from .assets import recall_assets
 from .bake import bake
 from .estimate import DEFAULT_FLAVORS, Goal, check_cap, choose_fleet, default_flavor, estimate
 from .film.cli import add_film_commands
@@ -17,7 +18,7 @@ from .layout import slugify
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
 from .render import RenderError, Run, inspect_shots, progress_line, render
-from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames
+from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames, python_tree
 from .store import Store
 
 
@@ -53,7 +54,12 @@ def add_scene_arguments(parser) -> None:
     )
     parser.add_argument("--project", help="folder in your bucket (default: name of the scene)")
     parser.add_argument("--frames", help="range, like 1-240 (default: the range of the scene)")
-    parser.add_argument("--assets", nargs="+", default=[], help="files or folders that the scene needs")
+    parser.add_argument(
+        "--assets",
+        nargs="+",
+        default=[],
+        help="files or folders that the scene needs, remembered for the next commands (none: forget them)",
+    )
     parser.add_argument("--camera", help="name of the camera to use")
     parser.add_argument("--scene", help="scene name in the .blend")
     parser.add_argument("--params", default="{}", help="JSON object, available as ctx.params")
@@ -126,14 +132,38 @@ def make_job(args, **options) -> RenderJob:
         Shot(
             source=scene,
             frames=parse_frames(args.frames) if args.frames else None,
-            assets=args.assets,
             camera=args.camera,
             scene=args.scene,
             params=params,
         )
         for scene in args.scenes
     ]
-    return RenderJob(project=args.project or shots[0].name, shots=shots, settings=settings, **options)
+    job = RenderJob(project=args.project or shots[0].name, shots=shots, settings=settings, **options)
+    store = Store()
+    for shot in shots:
+        shot.validate()
+        if message := recall_assets(shot, args.assets, job.project, store):
+            say(message)
+    return job
+
+
+def make_finish(text: str) -> tuple[Finish, dict]:
+    """--finish, and the file to send with it when the step is yours: `my_step.py:function`."""
+    known = {"video": Finish.function, "none": "hf_blender.remote.finish:none", "loop": "hf_blender.remote.loop:loop"}
+    path, _, function = text.rpartition(":")
+    if not path.endswith(".py"):
+        if text not in known and not path:
+            raise UserError(f"--finish {text}: use {', '.join(known)}, FILE.py:FUNCTION or MODULE:FUNCTION.")
+        return Finish(known.get(text, text)), {}
+    file = Path(path).expanduser()
+    if not file.is_file():
+        raise UserError(f"--finish: {path} does not exist.")
+    if not file.stem.isidentifier():
+        raise UserError(f"--finish: rename {file.name}, Python cannot import a file with that name.")
+    tree = python_tree(file)
+    if not tree or function not in [getattr(node, "name", None) for node in tree.body]:
+        raise UserError(f"--finish: {path} is not valid Python or has no function {function}.")
+    return Finish(f"own_finish.{file.stem}:{function}"), {f"code/own_finish/{file.name}": file}
 
 
 def make_goal(args) -> Goal:
@@ -257,13 +287,13 @@ def cmd_bake(args) -> None:
     [scene] = args.scenes if len(args.scenes) == 1 else [None]
     if not scene:
         raise UserError("Give one file: a .py with bake(ctx), or a .blend with physics.")
-    shot = make_job(args).shots[0]
-    settings = make_job(args).settings
+    job = make_job(args)
+    shot = job.shots[0]
     result = bake(
         shot,
         args.project or shot.name,
         out=args.out,
-        settings=settings,
+        settings=job.settings,
         flavor=args.flavor,
         timeout=args.timeout,
         force=args.force,
@@ -300,13 +330,7 @@ def option_table(options: list[Option], choice: Option, rows: int = 12) -> str:
 
 def cmd_render(args) -> None:
     store = Store()
-    finish = Finish()
-    if args.finish == "none":
-        finish = Finish("hf_blender.remote.finish:none")
-    elif args.finish == "loop":
-        finish = Finish("hf_blender.remote.loop:loop")
-    elif args.finish != "video":
-        finish = Finish(args.finish)
+    finish, files = make_finish(args.finish)
     if args.workers and not args.flavor:
         args.flavor = default_flavor(store)
     explicit = args.flavor and (args.workers or ":" in args.flavor)
@@ -314,6 +338,7 @@ def cmd_render(args) -> None:
         args,
         fleet=parse_fleet(args.flavor, args.workers) if explicit else None,
         finish=finish,
+        files=files,
         slug=args.name or "",
         timeout=args.timeout,
         queue_timeout=args.queue_timeout,
@@ -333,8 +358,8 @@ def cmd_render(args) -> None:
         text = f"{run.url}\nFollow: hf blender status {run.project} {run.id}\nStop:   hf blender stop {run.id}"
         emit(args, {"project": run.project, **run.meta}, text)
         return
-    files = [str(path) for path in run.download(args.out)] if args.out else []
-    emit(args, {**run.meta, "outputs": run.outputs(), "downloaded": files}, summary(run))
+    downloaded = [str(path) for path in run.download(args.out)] if args.out else []
+    emit(args, {**run.meta, "outputs": run.outputs(), "downloaded": downloaded}, summary(run))
 
 
 def summary(run: Run) -> str:
@@ -509,7 +534,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--project", help="folder in your bucket (default: name of the file)")
     sub.add_argument("--frames", help="range, like 1-240, available as ctx.frame_start and ctx.frame_end")
     sub.add_argument("--fps", type=int)
-    sub.add_argument("--assets", nargs="+", default=[], help="files or folders that the file needs")
+    sub.add_argument(
+        "--assets", nargs="+", default=[], help="files or folders that the file needs, remembered (none: forget them)"
+    )
     sub.add_argument("--params", default="{}", help="JSON object, available as ctx.params")
     sub.add_argument("--flavor", default="cpu-upgrade", help="CPU job to use (default: cpu-upgrade)")
     sub.add_argument("--timeout", default="1h", help="hard limit of the job")
@@ -541,7 +568,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--out", help="download the results into this folder")
     sub.add_argument("--name", help="readable part of the run id")
     sub.add_argument(
-        "--finish", default="video", help="video, loop (checks the seam, adds a WebP), none, or module:function"
+        "--finish",
+        default="video",
+        help="video, loop (checks the seam, adds a WebP), none, or your own: FILE.py:FUNCTION",
     )
     sub.add_argument("--timeout", help="hard limit of each job (default: 3 times the estimate, at least 20m; else 1h)")
     sub.add_argument("--queue-timeout", default="5m", help="give up on a GPU after that time in the queue")

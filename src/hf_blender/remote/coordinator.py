@@ -44,6 +44,7 @@ class Coordinator:
         self.stage, self.status, self.error = "waiting for workers", "running", None
         self.times: dict[str, float] = {}
         self.info: dict[str, dict] = {}
+        self.printed: dict[str, list[str]] = {}  # what build(ctx) printed
         self.timings: dict[str, dict[int, dict]] = {name: {} for name in self.shots}
         self.wanted: dict[str, list[int]] = {name: [] for name in self.shots}
         self.reused = 0
@@ -192,6 +193,7 @@ class Coordinator:
 
     def _learn(self, shot: str, info: dict) -> None:
         """The scene was opened for the first time: keep what it says, for this run and the next ones."""
+        self.printed.setdefault(shot, info.pop("printed", []))
         if shot not in self.info:
             self.log(f"{shot}: {info}")
             self.info[shot] = info
@@ -389,7 +391,14 @@ class Coordinator:
                 "spend_usd": round(self.spend(), 5),
                 "times": {"started": self.started, "updated": time.time(), **self.times},
                 "workers": workers,
-                "shots": {n: {"info": self.info.get(n), "timings": self.timings[n]} for n in self.shots},
+                "shots": {
+                    name: {
+                        "info": self.info.get(name),
+                        "timings": self.timings[name],
+                        "printed": self.printed.get(name, []),
+                    }
+                    for name in self.shots
+                },
                 "finish": self.result,
             }
             text = json.dumps(state)

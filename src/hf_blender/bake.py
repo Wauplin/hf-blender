@@ -18,7 +18,7 @@ from huggingface_hub import Volume
 
 from . import jobs as jobs_api
 from .layout import PROJECT_MOUNT, bake_dir, slugify
-from .render import RenderError, _package_files
+from .render import PROGRESS_SECONDS, RenderError, _package_files
 from .spec import Settings, Shot, UserError
 from .store import Store
 
@@ -88,6 +88,15 @@ def _written_before(out: Path) -> list[str]:
         return []
 
 
+def _last_line(store: Store, job_id: str) -> str | None:
+    """The latest line of the log of a job. kit.bake prints its pace there."""
+    try:
+        lines = [line.strip() for line in store.api.fetch_job_logs(job_id=job_id, tail=5)]
+    except Exception:  # progress is nice to have, the bake goes on
+        return None
+    return next((line for line in reversed(lines) if line), None)
+
+
 def _run(shot, remote, project, folder, store, flavor, timeout, on_progress) -> dict:
     launched = time.time()
     uploads: dict = {f"{folder}/src/{path}": file for path, file in shot.files().items()}
@@ -114,8 +123,14 @@ def _run(shot, remote, project, folder, store, flavor, timeout, on_progress) -> 
     )
     on_progress(f"baking {remote['key']} on {flavor}: {job.url}")
     try:
+        shown, line = time.monotonic(), None
         while jobs_api.is_active(now := store.api.inspect_job(job_id=job.id)):
             time.sleep(2)
+            if time.monotonic() - shown > PROGRESS_SECONDS and now.status.stage == "RUNNING":
+                before, line = line, _last_line(store, job.id)
+                if line and line != before:
+                    on_progress(f"| {line}")
+                shown = time.monotonic()
     except BaseException:
         store.api.cancel_job(job_id=job.id)
         raise
