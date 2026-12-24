@@ -135,7 +135,7 @@ export function analyse({ project, files, runs = {}, states = {}, bakes = {}, ac
     const video = run.video && outputs.get(`${prefix}runs/${run.id}/out/${run.video}`);
     run.film = FILMS.has(run.kind) && !run.preview && run.status === "done" && Boolean(video);
     run.test = TESTS.has(run.kind) || run.preview;
-    run.result = !run.film && !run.test && (run.kind !== "render" || run.status === "done"); // frames only, or a kind we do not know
+    run.result = !run.film && !run.test && (!FILMS.has(run.kind) || run.status === "done"); // frames only, or a kind we do not know
   }
   if (unreadable.length) notes.push({ code: "unreadable", text: `${unreadable.length} run(s) without a readable run.json: no frame is proposed, one of them may need it.` });
 
@@ -163,7 +163,7 @@ export function analyse({ project, files, runs = {}, states = {}, bakes = {}, ac
     if (unreadable.length || !refs.length) return "frames_unsure";
     if (refs.some((run) => run.current)) return "frames_current";
     if (refs.some((run) => !run.film && !run.settled)) return "frames_unfinished";
-    return refs.some((run) => run.kind === "render" && !run.preview) ? "frames_old" : "frames_tests";
+    return refs.some((run) => FILMS.has(run.kind) && !run.preview) ? "frames_old" : "frames_tests";
   };
   const kinds = new Map();
   const out = (run) => {

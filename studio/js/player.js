@@ -68,7 +68,7 @@ export function player(source, project) {
     const { box } = film(source, video, run, { controls: true });
     const file = project.byPath.get(video.path);
     fill(root, h("div.stage", { class: run.draft ? "is-draft" : "" }, box, run.draft && h("span.badge.draft", {}, "Draft")),
-      run.draft && h("p.draft-note", {}, h("b", {}, `Draft, ${ago(run.launched)}.`), " Judge the order, the rhythm, the words, the music and the framing. It is small and rough on purpose: light, reflections and textures come with the film."),
+      run.draft && h("p.draft-note", {}, h("b", {}, `Draft, ${ago(run.launched)}.`), " Judge the order, the rhythm, the words, the music and the framing. It is small and rough on purpose: fine light, fog, blur and sharpness come with the film."),
       h("div.player-tools", {}, modes(),
         versions.length > 1 && choice(run, "Version", (one) => { run = one; video = one.videos.find((other) => other.label === video.label) ?? one.videos[0]; single(); }),
         run.videos.length > 1 && segmented("Format", run.videos.map((one, index) => [index, one.label]), run.videos.indexOf(video), (index) => { video = run.videos[index]; single(); }),

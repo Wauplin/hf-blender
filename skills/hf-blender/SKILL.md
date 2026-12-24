@@ -54,9 +54,9 @@ hf blender film still my-film --at stack:2,garden:1.5             # shot:seconds
 hf blender film draft my-film                                     # prints the link to send
 ```
 
-Open its contact sheet and motion sheet: no empty shot, no black frame, words long enough to be read twice. Then **send the link at once**, with:
+10 to 90 s of film: 4 to 11 cents, under 2 minutes ([measured](https://github.com/Wauplin/hf-blender/blob/main/docs/draft.md)). Open `out/draft/contact.jpg` and `motion-01.jpg`: no empty shot, no black frame, words long enough to be read twice. Then **send the link at once**, with:
 
-- what is missing on purpose: light, shadows, fog, reflections, liquids, fine materials, sharpness;
+- what is missing on purpose: fog, smoke, beams and bounces of light, caustics, reflections, liquids, blur, sharpness. If one of them is the subject, add a still;
 - questions that can be answered by number: 1. Is the order of the shots right? 2. Too fast or too slow, where? 3. Are the words right? 4. Does the music fit? (you could not listen to it) 5. Is each subject well framed?
 - what a change costs: **only the shots that change are paid again; words, music and grade cost about a cent.** So small remarks are welcome, now and after the final.
 
@@ -64,7 +64,7 @@ Open its contact sheet and motion sheet: no empty shot, no black frame, words lo
 shot has one still that you would publish. Judge light and materials here, never in the draft; EEVEE and Cycles do not give the same light ([which one](references/choices.md)).
 When a remark arrives, change that shot. After big changes (order, timing, a new shot), send a second draft.
 
-**7. Motion.** You cannot watch a video: look at the motion sheet of the draft, then at stills a few hundredths of a second apart where something moves fast.
+**7. Motion.** You cannot watch a video: look at `motion-01.jpg` of the draft, then at stills a few hundredths of a second apart where something moves fast.
 Look for jumps, things that pop or pass through each other, a camera that starts or stops dead, a subject that leaves the frame.
 
 ```bash
