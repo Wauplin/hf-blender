@@ -103,6 +103,16 @@ def test_an_update_never_makes_frames_obsolete_silently(world, forget):
     assert [len(shot.missing) for shot in shots] == [10, 0] and option.measured
 
 
+def test_a_few_obsolete_stills_are_told_but_stop_nothing(world):
+    world.render()
+    for frame in range(2, 11):
+        for path in world.store.root.glob(f"p/shots/*/frames/{frame:04d}.png"):
+            path.unlink()
+    world.kit.write_text("POWER = 2\n")
+    shots, _ = world.prepare(world.job())
+    assert len(shots[0].missing) == 10 and any("hero: 1 frames (kit/light.py changed)" in line for line in world.said)
+
+
 def test_your_own_changes_need_no_question_and_keep_a_price(world):
     world.render()
     world.kit.write_text("POWER = 2\n")

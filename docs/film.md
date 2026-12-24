@@ -15,8 +15,7 @@ hf blender film render my-film      # only renders what changed
 The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/preview/contact.jpg` before paying for the render. Times and framing are right in the
 animatic; light and materials are close (EEVEE instead of Cycles).
 
-`estimate` measures every shot of every rendered format on one inexpensive GPU, one after the other. For a film in Cycles with many
-shots this can take more than half an hour; `--probe rtx-pro-6000` is faster and dearer (20 shots: 16 minutes, $0.73).
+@@EST@@
 
 ## film.toml
 
@@ -163,6 +162,16 @@ invented: 1:1 and 4:5 come free with 16:9 at the same resolution, and 9:16 at 10
 format is rendered: use `ctx.portrait` and `rig.distance_for(width, height)` to frame both. `render_formats = ["1:1"]` forces a render.
 When two formats could give the crop, `crop = { "1:1" = "16:9" }` chooses one (by default the first of `formats` that can).
 `film check` prints what is cut and what is rendered.
+
+## When something changed
+
+- **You changed a shot.** `render` renders that shot only. `--max-usd` still works at once: the shot takes the times of its last version
+  (same engine and samples, corrected for the size, with a larger error), and the cap stops the run if that was wrong. A shot
+  with no such version, new or with other samples, is measured first, alone; `--force` skips that. `estimate` measures only what changed.
+- **An update of hf-blender changed a shot**, for example a kit module that it uses. Finished frames are never thrown away silently: `render` stops
+  and says which shots, which file, and the price of rendering them again. Then choose:
+  `--keep-frames` goes on with the finished ones, `--new-frames` renders them again. A shot kept with some frames missing gets
+  those from the new version: look at it. When they are few (stills, frames of an estimate), it says so and goes on. `estimate` prints the same message, and takes `--keep-frames` too.
 
 ## What post costs
 

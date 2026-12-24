@@ -31,6 +31,7 @@ from .versions import Outdated, borrowed, outdated
 from .versions import find as find_versions
 
 EVERY_FRAME = "Every frame is already rendered: hf blender render only has to make the video, almost free."
+WORTH_ASKING = 0.1  # share of the frames to render from which obsolete ones stop a render
 DEFAULT_FLAVORS = ("t4-small", "a10g-small", "l4x1")  # the first one available; T4: low price, good supply
 
 
@@ -351,7 +352,9 @@ def prepare(
     shots = inspect_shots(job, store)
     versions = find_versions(shots, job.project, store)
     if old := outdated(shots, versions):
-        if keep_frames is None:
+        left = sum(len(shot.missing) for shot in shots if shot.missing)
+        few = sum(len(found.frames) for found in old) < WORTH_ASKING * left  # stills and probes of a film to render
+        if keep_frames is None and not few:
             raise UserError(f"Not launched. {_outdated_text(old, job, store, goal)}")
         if keep_frames:
             kept = {found.shot.remote["name"]: found.kept() for found in old}
