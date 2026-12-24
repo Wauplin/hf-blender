@@ -288,11 +288,11 @@ def option_table(options: list[Option], choice: Option, rows: int = 12) -> str:
         kept = {round(i * step) for i in range(rows)} | {front.index(choice)}
         front = [option for index, option in enumerate(front) if index in kept]
     wide = max(22, *(len(o.text) + 1 for o in front))
-    lines = [f"  {'fleet':{wide}}{'time p50':>10}{'p90':>9}{'cost p50':>11}{'p90':>9}   speed"]
+    lines = [f"  {'fleet':{wide}}{'time p50':>10}{'p90':>9}{'price':>11}{'p90':>9}   speed"]
     for o in front:
         mark = "->" if o is choice else "  "
         lines.append(
-            f"{mark}{o.text:{wide}}{duration(o.time_p50):>10}{duration(o.time_p90):>9}{o.cost_p50:>10.3f}${o.cost_p90:>8.3f}$   "
+            f"{mark}{o.text:{wide}}{duration(o.time_p50):>10}{duration(o.time_p90):>9}{o.price:>10.3f}${o.cost_p90:>8.3f}$   "
             + ("measured" if o.measured else "extrapolated")
         )
     return "\n".join(lines)
@@ -361,7 +361,7 @@ def summary(run: Run) -> str:
     if planned := run.meta.get("estimate"):
         lines.append(
             f"Estimate was {duration(planned['time_p50'])} (p90 {duration(planned['time_p90'])}), "
-            f"${planned['cost_p50']:.3f} (p90 ${planned['cost_p90']:.3f}); actual {duration(actual['time_s'])}, "
+            f"${max(planned['cost_p50'], planned.get('cost_mean', 0)):.3f} (p90 ${planned['cost_p90']:.3f}); actual {duration(actual['time_s'])}, "
             f"${actual['cost_usd']:.3f}"
         )
     return "\n".join(lines)
@@ -444,12 +444,12 @@ def cmd_hardware(args) -> None:
     found = hardware.flavors(Store().api)
     rows = [{**vars(f), "price_per_hour": round(f.price * 60, 2)} for f in found.values()]
     lines = [
-        f"{'flavor':15}{'GPU':20}{'VRAM':>6}{'$/hour':>8}{'cycles':>8}{'eevee':>7}  speed is     {'usual wait':16}availability"
+        f"{'flavor':15}{'GPU':20}{'VRAM':>6}{'$/hour':>8}{'cycles':>8}{'eevee':>7}  speed is     {'start at once':16}availability"
     ]
     for f in found.values():
         lines.append(
             f"{f.name:15}{f.gpu:20}{f.vram_gb:>4.0f}GB{f.price * 60:>8.2f}{f.speed['cycles']:>8.2f}{f.speed['eevee']:>7.2f}"
-            f"  {f.source:13}{duration(f.queue['p50']) + ' to ' + duration(f.queue['p90']):16}{f.availability}"
+            f"  {f.source:13}{f'about {f.supply:g}':16}{f.availability}"
         )
     lines.append(f"Speeds are relative to {hardware.data()['reference']}, data of {hardware.data()['updated']}.")
     emit(args, rows, "\n".join(lines))

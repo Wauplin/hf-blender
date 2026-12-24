@@ -53,9 +53,9 @@ class Estimate:
         choice, frames = self.plan.choice, sum(shot.frames for shot in self.work)
         tag = "measured on this GPU type, extrapolated to all frames" if choice.measured else "extrapolated"
         return (
-            f"Rendering {frames} frames should take about {duration(choice.time_p50)} and cost about "
-            f"${choice.cost_p50:.2f} (90% chance under {duration(choice.time_p90)} and ${choice.cost_p90:.2f}) "
-            f"on {choice.text} ({tag}; {self.source})."
+            f"Rendering {frames} frames should cost {price_range(choice)} and take about {duration(choice.time_p50)} "
+            f"(up to {duration(choice.time_p90)}) on {choice.text}{starting(choice)} ({tag}; {self.source}). "
+            "The upper figures hold in 9 runs out of 10."
         )
 
     def to_dict(self) -> dict:
@@ -280,9 +280,21 @@ def choose_fleet(
 
 def _expected(option: Option) -> str:
     return (
-        f"Expected with {option.text}: {duration(option.time_p50)}, ${option.cost_p50:.3f} "
-        f"(p90 {duration(option.time_p90)}, ${option.cost_p90:.3f})."
+        f"Expected with {option.text}: {price_range(option)}, in about {duration(option.time_p50)} "
+        f"(up to {duration(option.time_p90)}){starting(option)}."
     )
+
+
+def price_range(option: Option) -> str:
+    return f"about ${option.price:.3f}, at most ${option.cost_p90:.3f}"
+
+
+def starting(option: Option) -> str:
+    """Says when a fleet will probably not be complete from the beginning."""
+    at_once = round(option.availability * option.workers)
+    if at_once == option.workers:
+        return ""
+    return f", counting on {at_once} of {option.workers} GPUs at once and the others later or never"
 
 
 def check_cap(

@@ -1,119 +1,143 @@
 {
- "about": "Seconds between the creation and the start of a job. `never`: ended after 30 s or more in the queue.",
+ "about": "supply: median and spread (lognormal sigma) of the number of jobs of a run that start at once. queue: seconds that the others waited, among those that started.",
  "from": "2026-12-23 22:10 UTC",
- "to": "2026-12-23 23:42 UTC",
+ "to": "2026-12-24 00:50 UTC",
  "flavors": {
-  "a100-large": {
-   "jobs": 14,
-   "p50": 14.9,
-   "p90": 48.1,
-   "longest": 126.8,
-   "never": 0
-  },
-  "a10g-large": {
-   "jobs": 10,
-   "p50": 116.4,
-   "p90": 221.1,
-   "longest": 221.1,
-   "never": 0
-  },
   "a10g-largex2": {
+   "runs": 1,
    "jobs": 1,
-   "p50": 9.7,
-   "p90": 9.7,
-   "longest": 9.7,
-   "never": 0
-  },
-  "a10g-largex4": {
-   "jobs": 1,
-   "p50": 384.0,
-   "p90": 384.0,
-   "longest": 384.0,
-   "never": 0
+   "supply": {
+    "p50": 10,
+    "spread": 0.9
+   },
+   "quick": {
+    "p50": 4.3,
+    "p90": 4.3
+   },
+   "queue": {
+    "p50": null,
+    "p90": null,
+    "jobs": 0
+   }
   },
   "a10g-small": {
-   "jobs": 175,
-   "p50": 10.9,
-   "p90": 102.5,
-   "longest": 264.5,
-   "never": 17
-  },
-  "cpu-basic": {
-   "jobs": 403,
-   "p50": 3.1,
-   "p90": 6.6,
-   "longest": 21.1,
-   "never": 0
+   "runs": 18,
+   "jobs": 108,
+   "supply": {
+    "p50": 8,
+    "spread": 1.6
+   },
+   "quick": {
+    "p50": 5.1,
+    "p90": 13.7
+   },
+   "queue": {
+    "p50": 102.6,
+    "p90": 263.9,
+    "jobs": 33
+   }
   },
   "cpu-performance": {
-   "jobs": 10,
-   "p50": 70.1,
-   "p90": 75.5,
-   "longest": 75.5,
-   "never": 0
+   "runs": 1,
+   "jobs": 1,
+   "supply": {
+    "p50": 10,
+    "spread": 0.9
+   },
+   "quick": {
+    "p50": 11.3,
+    "p90": 11.3
+   },
+   "queue": {
+    "p50": null,
+    "p90": null,
+    "jobs": 0
+   }
   },
   "cpu-upgrade": {
-   "jobs": 378,
-   "p50": 4.9,
-   "p90": 14.2,
-   "longest": 64.0,
-   "never": 0
-  },
-  "cpu-xl": {
-   "jobs": 7,
-   "p50": 5.5,
-   "p90": 13.9,
-   "longest": 13.9,
-   "never": 0
-  },
-  "h200": {
-   "jobs": 12,
-   "p50": 11.5,
-   "p90": 14.4,
-   "longest": 21.5,
-   "never": 0
+   "runs": 8,
+   "jobs": 8,
+   "supply": {
+    "p50": 12,
+    "spread": 0.9
+   },
+   "quick": {
+    "p50": 10.0,
+    "p90": 11.1
+   },
+   "queue": {
+    "p50": null,
+    "p90": null,
+    "jobs": 0
+   }
   },
   "l40sx1": {
-   "jobs": 64,
-   "p50": 36.2,
-   "p90": 166.9,
-   "longest": 894.3,
-   "never": 38
+   "runs": 3,
+   "jobs": 11,
+   "supply": {
+    "p50": 3,
+    "spread": 0.5
+   },
+   "quick": {
+    "p50": 4.9,
+    "p90": 6.0
+   },
+   "queue": {
+    "p50": 114.9,
+    "p90": 114.9,
+    "jobs": 1
+   }
   },
   "l4x1": {
-   "jobs": 102,
-   "p50": 10.6,
-   "p90": 89.7,
-   "longest": 248.8,
-   "never": 36
+   "runs": 21,
+   "jobs": 73,
+   "supply": {
+    "p50": 4,
+    "spread": 1.1
+   },
+   "quick": {
+    "p50": 5.2,
+    "p90": 12.4
+   },
+   "queue": {
+    "p50": 140.7,
+    "p90": 248.8,
+    "jobs": 12
+   }
   },
   "rtx-pro-6000": {
-   "jobs": 357,
-   "p50": 6.2,
-   "p90": 88.0,
-   "longest": 203.2,
-   "never": 0
-  },
-  "rtx-pro-6000x2": {
-   "jobs": 2,
-   "p50": 115.2,
-   "p90": 115.2,
-   "longest": 115.2,
-   "never": 0
-  },
-  "t4-medium": {
-   "jobs": 1,
-   "p50": 17.5,
-   "p90": 17.5,
-   "longest": 17.5,
-   "never": 0
+   "runs": 78,
+   "jobs": 225,
+   "supply": {
+    "p50": 40,
+    "spread": 0.7
+   },
+   "quick": {
+    "p50": 5.6,
+    "p90": 6.7
+   },
+   "queue": {
+    "p50": null,
+    "p90": null,
+    "jobs": 0
+   }
   },
   "t4-small": {
-   "jobs": 322,
-   "p50": 5.2,
-   "p90": 125.6,
-   "longest": 257.6,
-   "never": 0
+   "runs": 103,
+   "jobs": 333,
+   "supply": {
+    "p50": 15,
+    "spread": 1.6
+   },
+   "quick": {
+    "p50": 4.8,
+    "p90": 15.3
+   },
+   "queue": {
+    "p50": 99.9,
+    "p90": 237.4,
+    "jobs": 65
+   }
   }
  }
 }

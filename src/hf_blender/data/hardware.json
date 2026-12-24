@@ -5,9 +5,8 @@
     "speed: frames per second relative to `reference` (l4x1 = 1), per engine, geometric mean of the scenes. For people; the planner uses the three below.",
     "overhead: seconds per 1080p frame that no GPU shortens. gpu: speed of the GPU work alone. cpu: speed of the scene update (48,000 instances).",
     "source: measured, or two scenes (a100-large, h200). spread: relative error of a frame time predicted from another GPU, on scenes left out of the fit.",
-    "supply: how many we usually got at the same time on 2026-12-23 (docs/platform.md, docs/hardware.md; t4-medium, a100-large, h200: a guess).",
+    "supply: how many jobs of a run start at once, on idle machines (median; supply_spread: sigma of a lognormal law). The others wait for seconds.queue_late. Fitted on our runs of 2026-12-23 by benchmarks/queue_times.py; l40sx1 and a10g-large from the jobs of docs/hardware.md; t4-medium, a100-large, h200: a guess.",
     "coordinators: CPU machines for the coordinator, the first one by default. cores: how many times faster than one core (one of cpu-upgrade under full load) they finish film frames, measured at 4K (benchmarks/data/film_post.json).",
-    "queue: seconds in the queue of all our jobs on 2026-12-23 (benchmarks/queue_times.py; t4-medium: a guess).",
     "processes: see planner.throughput_gain, fitted on the several-Blenders-per-GPU runs of docs/hardware.md.",
     "seconds: fixed times of a run, as p50 and p90.",
     "Only single-GPU flavors are planned: a multi-GPU flavor costs at least as much as the same number of single GPUs, and is rarely free."
@@ -15,15 +14,15 @@
   "updated": "2026-12-23",
   "reference": "l4x1",
   "flavors": {
-    "t4-small": {"speed": {"cycles": 0.42, "eevee": 0.53}, "source": "measured", "spread": 0.29, "supply": 20, "overhead": {"cycles": 0.3, "eevee": 0.31}, "gpu": {"cycles": 0.4, "eevee": 0.49}, "cpu": 0.49, "queue": {"p50": 5, "p90": 126}},
-    "t4-medium": {"speed": {"cycles": 0.42, "eevee": 0.53}, "source": "measured", "spread": 0.29, "supply": 8, "overhead": {"cycles": 0.3, "eevee": 0.31}, "gpu": {"cycles": 0.4, "eevee": 0.49}, "cpu": 0.67, "queue": {"p50": 8, "p90": 60}},
-    "l4x1": {"speed": {"cycles": 1.0, "eevee": 1.0}, "source": "measured", "spread": 0.17, "supply": 8, "overhead": {"cycles": 0.24, "eevee": 0.24}, "gpu": {"cycles": 1.0, "eevee": 1.0}, "cpu": 1.0, "queue": {"p50": 11, "p90": 90}},
-    "a10g-small": {"speed": {"cycles": 1.02, "eevee": 1.07}, "source": "measured", "spread": 0.2, "supply": 10, "overhead": {"cycles": 0.37, "eevee": 0.39}, "gpu": {"cycles": 1.13, "eevee": 1.35}, "cpu": 0.55, "queue": {"p50": 11, "p90": 102}},
-    "a10g-large": {"speed": {"cycles": 1.08, "eevee": 1.13}, "source": "measured", "spread": 0.19, "supply": 5, "overhead": {"cycles": 0.36, "eevee": 0.38}, "gpu": {"cycles": 1.14, "eevee": 1.44}, "cpu": 1.24, "queue": {"p50": 116, "p90": 221}},
-    "l40sx1": {"speed": {"cycles": 2.27, "eevee": 1.62}, "source": "measured", "spread": 0.23, "supply": 4, "overhead": {"cycles": 0.3, "eevee": 0.28}, "gpu": {"cycles": 2.89, "eevee": 2.1}, "cpu": 1.0, "queue": {"p50": 36, "p90": 167}},
-    "a100-large": {"speed": {"cycles": 0.84, "eevee": 0.75}, "source": "two scenes", "spread": 0.4, "supply": 3, "overhead": {"cycles": 0.35, "eevee": 0.4}, "gpu": {"cycles": 0.85, "eevee": 0.7}, "cpu": 1.0, "queue": {"p50": 15, "p90": 48}},
-    "h200": {"speed": {"cycles": 1.24, "eevee": 0.3}, "source": "two scenes", "spread": 0.4, "supply": 5, "overhead": {"cycles": 0.35, "eevee": 0.4}, "gpu": {"cycles": 1.3, "eevee": 0.25}, "cpu": 1.0, "queue": {"p50": 12, "p90": 14}},
-    "rtx-pro-6000": {"speed": {"cycles": 3.07, "eevee": 2.1}, "source": "measured", "spread": 0.18, "supply": 36, "overhead": {"cycles": 0.27, "eevee": 0.29}, "gpu": {"cycles": 3.96, "eevee": 3.36}, "cpu": 1.89, "queue": {"p50": 6, "p90": 88}}
+    "t4-small": {"speed": {"cycles": 0.42, "eevee": 0.53}, "source": "measured", "spread": 0.29, "supply": 12, "supply_spread": 1.6, "overhead": {"cycles": 0.3, "eevee": 0.31}, "gpu": {"cycles": 0.4, "eevee": 0.49}, "cpu": 0.49},
+    "t4-medium": {"speed": {"cycles": 0.42, "eevee": 0.53}, "source": "measured", "spread": 0.29, "supply": 8, "supply_spread": 1.3, "overhead": {"cycles": 0.3, "eevee": 0.31}, "gpu": {"cycles": 0.4, "eevee": 0.49}, "cpu": 0.67},
+    "l4x1": {"speed": {"cycles": 1.0, "eevee": 1.0}, "source": "measured", "spread": 0.17, "supply": 4, "supply_spread": 1.3, "overhead": {"cycles": 0.24, "eevee": 0.24}, "gpu": {"cycles": 1.0, "eevee": 1.0}, "cpu": 1.0},
+    "a10g-small": {"speed": {"cycles": 1.02, "eevee": 1.07}, "source": "measured", "spread": 0.2, "supply": 10, "supply_spread": 1.6, "overhead": {"cycles": 0.37, "eevee": 0.39}, "gpu": {"cycles": 1.13, "eevee": 1.35}, "cpu": 0.55},
+    "a10g-large": {"speed": {"cycles": 1.08, "eevee": 1.13}, "source": "measured", "spread": 0.19, "supply": 1, "supply_spread": 1.3, "overhead": {"cycles": 0.36, "eevee": 0.38}, "gpu": {"cycles": 1.14, "eevee": 1.44}, "cpu": 1.24},
+    "l40sx1": {"speed": {"cycles": 2.27, "eevee": 1.62}, "source": "measured", "spread": 0.23, "supply": 2, "supply_spread": 1.3, "overhead": {"cycles": 0.3, "eevee": 0.28}, "gpu": {"cycles": 2.89, "eevee": 2.1}, "cpu": 1.0},
+    "a100-large": {"speed": {"cycles": 0.84, "eevee": 0.75}, "source": "two scenes", "spread": 0.4, "supply": 3, "supply_spread": 1.3, "overhead": {"cycles": 0.35, "eevee": 0.4}, "gpu": {"cycles": 0.85, "eevee": 0.7}, "cpu": 1.0},
+    "h200": {"speed": {"cycles": 1.24, "eevee": 0.3}, "source": "two scenes", "spread": 0.4, "supply": 5, "supply_spread": 1.3, "overhead": {"cycles": 0.35, "eevee": 0.4}, "gpu": {"cycles": 1.3, "eevee": 0.25}, "cpu": 1.0},
+    "rtx-pro-6000": {"speed": {"cycles": 3.07, "eevee": 2.1}, "source": "measured", "spread": 0.18, "supply": 40, "supply_spread": 0.7, "overhead": {"cycles": 0.27, "eevee": 0.29}, "gpu": {"cycles": 3.96, "eevee": 3.36}, "cpu": 1.89}
   },
   "coordinators": {
     "cpu-upgrade": {"cores": 6.9},
@@ -31,6 +30,8 @@
     "cpu-performance": {"cores": 19.5}
   },
   "seconds": {
+    "queue_quick": {"p50": 5, "p90": 12, "source": "measured"},
+    "queue_late": {"p50": 100, "p90": 245, "source": "measured"},
     "launch_solo": {"p50": 3, "p90": 5, "source": "measured"},
     "launch_fleet": {"p50": 11, "p90": 18, "source": "measured"},
     "boot": {"p50": 0.8, "p90": 2, "source": "measured"},

@@ -82,8 +82,7 @@ def test_supply_caps_a_fleet_and_mixing_helps():
     scarce = Flavor("l4x1", 0.8 / 60, "L4", 24, "low", {"cycles": 1.0, "eevee": 1.0}, "measured", 0.05, supply=4)
     few, many = evaluate(work(), [(scarce, 4)]), evaluate(work(), [(scarce, 40)])
     assert many.time_p50 > 0.6 * few.time_p50 and many.cost_p90 < 2 * few.cost_p90
-    plan = make_plan(work(), [scarce, T4], time_value=5)
-    assert len(plan.choice.fleet) == 2
+    assert evaluate(work(), [(scarce, 4), (T4, 8)]).time_p90 < evaluate(work(), [(scarce, 12)]).time_p90
 
 
 def test_goals():
@@ -176,13 +175,19 @@ def test_several_processes_on_light_scenes_only():
 
 
 def test_prefers_what_starts():
-    late = Flavor(**{**vars(L4), "name": "late", "queue": {"p50": 100, "p90": 200}})
+    late = Flavor(**{**vars(L4), "name": "late", "supply": 0.5})
     both = {"l4x1": 5.0, "late": 5.0}
     assert evaluate([ShotWork(**{**vars(work()[0]), "seconds": both})], [(late, 4)]).availability < 0.4
-    plan = make_plan([ShotWork(**{**vars(work()[0]), "seconds": both})], [late, L4])
-    assert dict(plan.choice.fleet).keys() == {"l4x1"} and plan.choice.availability > 0.9
+    shot = [ShotWork(**{**vars(work()[0]), "seconds": both})]
+    assert burden(evaluate(shot, [(late, 4)]), 0.1) > burden(evaluate(shot, [(L4, 4)]), 0.1)
 
 
 def test_the_launch_second_decides_how_many_minutes_short_jobs_pay():
     early, late = (evaluate(work(frames=20, seconds=1.0), [(L4, 1)], second=second) for second in (2, 45))
     assert late.cost_p50 == pytest.approx(2 * early.cost_p50, abs=1e-3)
+
+
+def test_the_announced_price_is_not_the_lucky_one():
+    """20 s of work pay one clock minute or two: the price says how often."""
+    option = evaluate(work(frames=12, seconds=1.0), [(L4, 1)])
+    assert option.cost_p50 < option.price < option.cost_p90

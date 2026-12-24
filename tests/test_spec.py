@@ -31,7 +31,7 @@ def test_key_changes_with_what_changes_pixels(folder):
         Shot(folder / "scene.py", frames=(1, 10), assets=[folder / "textures"]).key(base),
         Shot(folder / "scene.py", frames=(1, 10), camera="Top").key(base),
     }
-    (folder / "scene.py").write_text(SCENE + "# changed\n")
+    (folder / "scene.py").write_text(SCENE + "CHANGED = 1\n")
     others.add(Shot(folder / "scene.py", frames=(1, 10)).key(base))
     assert key not in others and len(others) == 6
 
@@ -41,6 +41,35 @@ def test_key_ignores_what_does_not(folder):
     assert full == Shot(folder / "scene.py", frames=(1, 10), only=[3]).key(Settings())  # stills share frames
     blend = Shot(folder / "scene.blend", frames=(1, 10)).key(Settings())
     assert blend == Shot(folder / "scene.blend", frames=(1, 20)).key(Settings())  # a longer range reuses frames
+
+
+def test_key_ignores_comments_docstrings_and_formatting(folder):
+    scene, helper = folder / "scene.py", folder / "helper.py"
+
+    def key(code: str, helped: str = "SIZE = 2") -> str:
+        scene.write_text(code)
+        helper.write_text(helped)
+        return Shot(scene, frames=(1, 10), assets=[helper]).key(Settings())
+
+    code = 'import helper\n\ndef build(ctx):\n    label = "a # b"\n    size = (1, 2.0)\n    return f"{size}"\n'
+    same = """# the first scene
+    \"\"\"A docstring that mentions kit.light\"\"\"
+import helper  # and kit.scatter
+def build( ctx ):
+    'Another docstring.'
+    label = 'a # b'
+    size = (
+        1, 2.0,
+    )
+
+    return f'{size}'
+""".replace("    \"\"\"A", "\"\"\"A")
+    assert key(code) == key(same) == key(code, "# the size\nSIZE  =  2\n")
+    changes = [("2.0", "2"), ("a # b", "a  # b"), ("return ", "return not "), ("size}", "size!r}")]
+    keys = {key(code.replace(before, after)) for before, after in changes} | {key(code, "SIZE = 3")}
+    assert len(keys) == 5 and key(code) not in keys
+    reads_its_docstring = '"""a"""\ndef build(ctx):\n    ctx.title(__doc__)\n'
+    assert key(reads_its_docstring) != key(reads_its_docstring.replace('"a"', '"b"'))
 
 
 def test_assets_keep_their_place(folder, tmp_path_factory):

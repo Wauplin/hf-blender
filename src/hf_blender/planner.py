@@ -5,7 +5,8 @@ A run of N workers ends at the time T where the useful seconds of all workers ad
     sum over workers of max(0, T - arrival - setup) / (seconds to render everything alone on this GPU) = 1
 
 A worker arrives after its queue and boot, then loads the scene and warms up (setup). A late worker does less, as the
-real dispatcher does. Only part of a large fleet gets a machine (`supply`). Cost is the billed clock minutes of every job,
+real dispatcher does. Only the jobs that find an idle machine start at once
+(`supply`), the others come minutes later or never. Cost is the billed clock minutes of every job,
 so each worker costs about one minute on top of its work. A light scene leaves the GPU idle most of the time, so several
 Blender processes may share it, see `best_procs`. Each uncertain quantity (queue, boot, speed of a GPU that was not probed,
 error of the sampled frames) is drawn at random a few hundred times, which gives p50 and p90.
@@ -25,11 +26,13 @@ from .spec import Finish
 WORKER_COUNTS = (1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 50, 64, 80, 99)
 DRAWS = 150
 UNMEASURED_HANDICAP = 1.2
-SUPPLY_SPREAD = 0.35  # relative uncertainty (1 sigma) of the number of GPUs that we get
+RUN_SPREAD = 0.08  # how much the speed of a whole run differs from its prediction, beyond the errors that we know
 Z90 = 1.2816  # 90th percentile of the normal law
 DEFAULT_CORES = data()["coordinators"]["cpu-upgrade"]["cores"]
-QUICK_START = 60  # a GPU that is not there after this many seconds of queue came late, see Option.availability
-LATE_HANDICAP = 0.5  # how much worse a fleet looks when none of its GPUs starts quickly
+QUEUE_TIMEOUT = 300  # seconds after which a queued job gives up (RenderJob.queue_timeout)
+LEAD_SECONDS = 3  # the coordinator job is created this long after the launch, and ends this long after the video
+COORDINATOR_PRICE = 0.0005  # dollars per minute of cpu-upgrade, the usual coordinator
+LATE_HANDICAP = 0.5  # how much worse a fleet looks when none of its GPUs starts at once
 MAX_PROCS = 4  # Blender processes on one GPU: more was not measured
 WORTH_A_PROCESS = 1.25  # expected throughput gain below which one process is enough
 FINISH_LAG = 20.0  # seconds from the first frame to the first complete series of frames (measured on one 4K film)
@@ -64,15 +67,21 @@ class Option:
     cost_p50: float
     cost_p90: float
     measured: bool  # this scene was measured on these GPUs (otherwise scaled from another GPU, or a rule of thumb)
+    cost_mean: float = 0.0  # what the same render costs on average: the price to announce, see `price`
     pareto: bool = False
     coordinator: str | None = None  # its flavor, when it is not the default one
     finish_s: float = 0.0  # seconds from the last frame to the video
     procs: dict[str, int] = field(default_factory=dict)  # {flavor: Blender processes on each GPU}
-    availability: float = 1.0  # expected share of the GPUs that start within QUICK_START seconds
+    availability: float = 1.0  # expected share of the GPUs that start at once
 
     @property
     def workers(self) -> int:
         return sum(count for _, count in self.fleet)
+
+    @property
+    def price(self) -> float:
+        """The dollars to announce. Short jobs pay one clock minute or two, a coin flip that the median hides."""
+        return max(self.cost_mean, self.cost_p50)
 
     @property
     def text(self) -> str:
@@ -189,7 +198,8 @@ def evaluate(
     cores = jobs[0].cores if solo else coordinator.cores if coordinator else DEFAULT_CORES
     times, costs, tails, quick = [], [], [], 0
     for _ in range(draws):
-        errors = [_lognormal(rng, shot.error) for shot in work]
+        whole = _lognormal(rng, RUN_SPREAD)
+        errors = [whole * _lognormal(rng, shot.error) for shot in work]
         alone, setup = {}, {}  # per flavor: seconds to render everything alone, seconds before its first frame
         for name, shots in speeds.items():
             total = sum(shot.frames * seconds * error for shot, (seconds, _), error in zip(work, shots, errors))
@@ -197,10 +207,10 @@ def evaluate(
             warm_ups = [s.load + s.first * seconds / _probe_seconds(s) for s, (seconds, _) in zip(work, single[name])]
             setup[name] = loads_each * mean(warm_ups) * _lognormal(rng, 0.15)
         launch = _draw(rng, fixed["launch_solo" if solo else "launch_fleet"])
-        arrived = _supply(rng, fleet)
-        waits = _queue(rng, arrived)
-        quick += sum(wait <= QUICK_START for wait in waits)
-        starts = [launch + wait for wait in waits]
+        arrivals, at_once = _arrivals(rng, fleet)
+        quick += at_once
+        arrived = [flavor for flavor, _ in arrivals]
+        starts = [launch + wait for _, wait in arrivals]
         ready = [start + _draw(rng, fixed["boot"]) + setup[job.name] for start, job in zip(starts, arrived)]
         end = _fill(ready, [1 / alone[job.name] for job in arrived]) + (0.5 * longest_frame if len(jobs) > 1 else 0)
         if finish and finish.cpu_seconds:  # it works while frames arrive
@@ -217,8 +227,9 @@ def evaluate(
         bills = [
             billed_minutes(clock + start, gpu_end) * job.price for start, job in zip(starts, arrived) if start < end
         ]
-        if coordinator:
-            bills.append(billed_minutes(clock, clock + end + tail) * coordinator.price)
+        if not solo:
+            price = coordinator.price if coordinator else COORDINATOR_PRICE
+            bills.append(billed_minutes(clock + LEAD_SECONDS, clock + end + tail + LEAD_SECONDS) * price)
         costs.append(sum(bills))
     times.sort()
     costs.sort()
@@ -228,6 +239,7 @@ def evaluate(
         time_p90=round(times[draws * 9 // 10], 1),
         cost_p50=round(costs[draws // 2], 4),
         cost_p90=round(costs[draws * 9 // 10], 4),
+        cost_mean=round(mean(costs), 4),
         measured=all(shot.measured and flavor.name in shot.seconds for shot in work for flavor, _ in fleet),
         coordinator=coordinator.name if coordinator else None,
         finish_s=round(sorted(tails)[draws // 2], 1),
@@ -263,14 +275,24 @@ def finish_alone(finish: Finish, coordinators: Sequence[Coordinator], time_value
     return min(coordinators, key=burden)
 
 
-def _queue(rng: random.Random, arrived: list[Flavor]) -> list[float]:
-    """Seconds in the queue of each job. Half of the luck is shared: when a GPU type is busy, all its jobs wait."""
-    shared = {flavor.name: rng.gauss(0, 1) for flavor in arrived}
-    waits = []
-    for flavor in arrived:
-        luck = (shared[flavor.name] + rng.gauss(0, 1)) / math.sqrt(2)
-        waits.append(min(300, flavor.queue["p50"] * math.exp(_sigma(flavor.queue) * luck)))
-    return waits
+def _arrivals(rng: random.Random, fleet: list[tuple[Flavor, int]]) -> tuple[list[tuple[Flavor, float]], int]:
+    """([(flavor, seconds in the queue)] of the jobs that get a machine, how many of them at once).
+
+    As many jobs as there are idle machines start within seconds. About as many again start minutes later, mostly
+    together: half of their luck is shared. The others give up. At least one job starts.
+    """
+    seconds, jobs, at_once = data()["seconds"], [], 0
+    for flavor, count in fleet:
+        idle = min(count, int(flavor.supply * _lognormal(rng, flavor.supply_spread)))
+        at_once += idle
+        jobs += [(flavor, _draw(rng, seconds["queue_quick"])) for _ in range(idle)]
+        late, shared = seconds["queue_late"], rng.gauss(0, 1)
+        freed = max(1, int(flavor.supply * _lognormal(rng, flavor.supply_spread)))
+        for _ in range(min(count - idle, freed)):
+            luck = (shared + rng.gauss(0, 1)) / math.sqrt(2)
+            jobs.append((flavor, late["p50"] * math.exp(_sigma(late) * luck)))
+    in_time = [job for job in jobs if job[1] < QUEUE_TIMEOUT]
+    return in_time or [min(jobs, key=lambda job: job[1])], at_once
 
 
 # ---- several Blender processes on one GPU
@@ -317,12 +339,6 @@ def best_procs(work: list[ShotWork], flavor: Flavor) -> int:
 def fits_memory(procs: int, vram: float, vram_total: float, ram: float, ram_total: float) -> bool:
     """Whether several processes fit, each using `vram` and `ram`, with a margin."""
     return procs * vram <= 0.85 * vram_total and procs * ram <= 0.75 * ram_total
-
-
-def _supply(rng: random.Random, fleet: list[tuple[Flavor, int]]) -> list[Flavor]:
-    """The jobs of the fleet that get a machine: GPU supply is limited and changes within minutes. At least one."""
-    got = [(flavor, min(count, round(flavor.supply * _lognormal(rng, SUPPLY_SPREAD)))) for flavor, count in fleet]
-    return [flavor for flavor, count in got for _ in range(count)] or [fleet[0][0]]
 
 
 def _fill(ready: list[float], rates: list[float]) -> float:
@@ -455,9 +471,9 @@ def mixed_fleets(work: list[ShotWork], flavors: list[Flavor], counts: list[int])
 def mark_pareto(options: list[Option]) -> None:
     """Pareto = no other option is both faster and cheaper."""
     best = math.inf
-    for option in sorted(options, key=lambda o: (o.time_p50, o.cost_p50)):
-        option.pareto = option.cost_p50 < best
-        best = min(best, option.cost_p50)
+    for option in sorted(options, key=lambda o: (o.time_p50, o.price)):
+        option.pareto = option.price < best
+        best = min(best, option.price)
 
 
 def choose(
@@ -475,10 +491,10 @@ def choose(
             if (deadline is None or o.time_p90 <= deadline) and (budget is None or o.cost_p90 <= budget)
         ]
         if good and deadline is not None:
-            choice = min(good, key=lambda o: (o.cost_p50, o.time_p50))
+            choice = min(good, key=lambda o: (o.price, o.time_p50))
             return choice, goal, f"The least expensive option whose p90 time is within {duration(deadline)}."
         if good:
-            choice = min(good, key=lambda o: (o.time_p50, o.cost_p50))
+            choice = min(good, key=lambda o: (o.time_p50, o.price))
             return choice, goal, f"The fastest option whose p90 cost is within ${budget:.2f}."
         if deadline is not None:
             choice = min(options, key=lambda o: o.time_p90)
@@ -497,7 +513,7 @@ def choose(
     why = f"Minimizes cost + waiting, one minute of waiting being worth ${time_value:.2f} (--time-value)"
     if more:
         following = min(more, key=lambda o: o.workers)
-        saved, extra = choice.time_p50 - following.time_p50, following.cost_p50 - choice.cost_p50
+        saved, extra = choice.time_p50 - following.time_p50, following.price - choice.price
         if saved > 0:
             why += f": {following.workers} workers would save {duration(saved)} for ${max(extra, 0):.3f} more"
         else:
@@ -510,7 +526,7 @@ def burden(option: Option, time_value: float) -> float:
     better to win."""
     doubt = 1.0 if option.measured else UNMEASURED_HANDICAP
     doubt *= 1 + LATE_HANDICAP * (1 - option.availability)
-    return doubt * (option.cost_p50 + time_value * option.time_p50 / 60)
+    return doubt * (option.price + time_value * option.time_p50 / 60)
 
 
 def duration(seconds: float) -> str:

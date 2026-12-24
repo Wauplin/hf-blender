@@ -25,9 +25,9 @@ class Flavor:
     speed: dict  # {"cycles": 1.0, "eevee": 1.0}, relative to the reference flavor, for a typical scene
     source: str  # "measured" or "placeholder"
     spread: float  # relative uncertainty of the speed
-    supply: float = 8  # how many usually run at the same time; the others stay in the queue
+    supply: float = 8  # how many jobs usually start at once, on idle machines; the others wait for minutes
     split: dict = field(default_factory=dict)  # overhead, gpu and cpu of hardware.json, see planner.scaled_seconds
-    queue: dict = field(default_factory=lambda: {"p50": 6, "p90": 16})  # seconds before a job starts
+    supply_spread: float = 1.0  # its uncertainty: sigma of a lognormal law
     cpus: float = 0  # vCPU of the machine, 0 when unknown
     ram_gb: float = 0
 
@@ -77,7 +77,7 @@ def flavors(api) -> dict[str, Flavor]:
             source=entry["source"],
             spread=entry["spread"],
             supply=entry["supply"] * (LOW_SUPPLY if hardware.availability == "low" else 1),
-            queue=entry["queue"],
+            supply_spread=entry["supply_spread"],
             cpus=_number(hardware.cpu),
             ram_gb=_number(hardware.ram),
             cores=0.87 * (_number(hardware.cpu) or 4),

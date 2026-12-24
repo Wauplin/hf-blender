@@ -1,7 +1,8 @@
 """What to render: `Settings`, `Shot`, `Finish`, `RenderJob`. Pure data, validation and hashing, no network.
 
 A shot is content-addressed: its key is `<name>-<hash8>`, where the hash covers everything that can change a pixel
-(source file, assets, the kit modules it uses, settings, context, params). Same key = same frames, so finished frames are never paid twice.
+(source file, assets, the kit modules it uses, settings, context, params). Python counts for what it does: comments,
+docstrings and formatting are ignored. Same key = same frames, so finished frames are never paid twice.
 """
 
 import ast
@@ -134,11 +135,11 @@ class Shot:
         """
         if not self.is_python:
             return []
-        code = "\n".join(p.read_text(errors="replace") for p in self.files().values() if p.suffix == ".py")
+        code = "\n".join(python_code(p) for p in self.files().values() if p.suffix == ".py")
         found = []
         if self.context and self.context.startswith("hf_blender."):
             found.append(self.context.partition(":")[0].partition(".")[2].replace(".", "/") + ".py")
-            code += "\n" + (PACKAGE / found[0]).read_text()
+            code += "\n" + python_code(PACKAGE / found[0])
         return sorted(found + [f"kit/{name}.py" for name in kit_modules(code)])
 
     def key(self, settings: Settings) -> str:
@@ -260,11 +261,45 @@ def kit_modules(code: str) -> set[str]:
 
 
 def file_hash(path: Path) -> str:
+    """Hash of the content. Of its syntax tree for Python."""
+    if path.suffix == ".py" and (tree := python_tree(path)):
+        return hashlib.sha256(json.dumps(_plain(tree)).encode()).hexdigest()
     with open(path, "rb") as file:
         digest = hashlib.sha256()
         while chunk := file.read(1 << 20):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def python_tree(path: Path) -> ast.Module | None:
+    """The syntax tree without docstrings. None when the file is not valid Python."""
+    try:
+        tree = ast.parse(path.read_bytes())
+    except (SyntaxError, ValueError):
+        return None
+    if any(isinstance(node, ast.Name) and node.id == "__doc__" for node in ast.walk(tree)):
+        return tree  # this script reads its docstring
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if node.body and ast.get_docstring(node, clean=False) is not None:
+                del node.body[0]
+    return tree
+
+
+def python_code(path: Path) -> str:
+    """The code of a Python file without its comments and docstrings."""
+    tree = python_tree(path)
+    return ast.unparse(tree) if tree else path.read_text(errors="replace")
+
+
+def _plain(node) -> object:
+    """A syntax tree as JSON. Unlike ast.dump, empty fields are left out: Python versions do not have the same ones."""
+    if isinstance(node, ast.AST):
+        fields = {name: _plain(value) for name, value in ast.iter_fields(node) if value not in (None, [])}
+        return [type(node).__name__, dict(sorted(fields.items()))]
+    if isinstance(node, list):
+        return [_plain(item) for item in node]
+    return repr(node)
 
 
 def parse_duration(text: str) -> float:

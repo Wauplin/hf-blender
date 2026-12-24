@@ -145,10 +145,13 @@ def test_a_new_version_of_a_kit_module_renders_the_shots_that_use_it(film, tmp_p
     script.write_text("def build(ctx):\n    ctx.kit.light.studio()\n")
     before = key()
     with open(package / "kit" / "scatter.py", "a") as file:
-        file.write("# a module that this shot does not use\n")
+        file.write("CHANGED = 1  # a module that this shot does not use\n")
     assert key() == before
     with open(package / "kit" / "light.py", "a") as file:
-        file.write("# changed\n")
+        file.write("# a comment\n")
+    assert key() == before
+    with open(package / "kit" / "light.py", "a") as file:
+        file.write("CHANGED = 1\n")
     assert key() != before
 
 
