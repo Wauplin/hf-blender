@@ -19,6 +19,10 @@ hf_oauth_scopes:
 
 **[Open the studio](https://wauplin-hf-blender-studio.static.hf.space)**: every project of your [hf-blender](https://github.com/Wauplin/hf-blender) bucket on one page. Watch and compare versions, see the price and the time of each run and shot, follow live renders, and delete what a finished film no longer needs. Signed out, it shows a demo.
 
+## Two prices
+
+**Film** is the film as it is now: each of its frames once, whichever run made it, and the run that finished it. **With all tests** is everything the project spent: earlier versions, stills, estimates, failed runs. When a run left no price, the film says "not known".
+
 ## What it can reach
 
 It is a static page: no server, no analytics. Your browser talks to huggingface.co, and to nobody else.

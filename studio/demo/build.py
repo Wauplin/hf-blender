@@ -202,18 +202,31 @@ def how_it_works():
         "change": 144,
         "loop": 198,
     }  # its film.toml
-    version = 0
+    # what each run rendered: the README of the film, and the counts of its records
+    made = {
+        "2d0a": {"write": 162, "price": 162, "fleet": 123, "film": 55, "bill": 198, "loop": 198},
+        "bdd6": {"fleet": 39, "film": 89, "change": 144},
+        "b23e": frames,
+        "5328": {"change": 144},
+        "e8ff": {"write": 162, "price": 162, "loop": 198},
+        "1394": {},
+    }
+    kept = {}
     for row in load("how_it_works_runs.json")["runs"]:
         name, kind, slug = row["run"], row["kind"], row["run"][14:-5]
         at = epoch(name)
         film = kind == "render" and slug == "film"
-        version += film
         some = list(frames)[: min(7, row["frames_rendered"])] or list(frames)
-        digit = version if film and version < 5 else 4 if film else 0x99
-        shots = {
-            shot: f"{shot}-{digit if film else (0x99 if slug == 'preview' else 0x55 if kind == 'estimate' else 0x66):08x}"
-            for shot in (frames if kind != "still" else some)
-        }
+        if film:
+            rendered = made[name[-4:]]
+            new = 1 if name[-4:] in ("2d0a", "bdd6") else 2 if name[-4:] == "b23e" else 3
+            for shot in rendered:
+                kept[shot] = f"{shot}-{new:08x}"
+            kept.setdefault("change", f"change-{1:08x}")
+            shots = {shot: kept[shot] for shot in frames}
+        else:
+            digit = 0x99 if slug == "preview" else 0x55 if kind == "estimate" else 0x66
+            shots = {shot: f"{shot}-{digit:08x}" for shot in (frames if kind != "still" else some)}
         out, extra = [], {}
         if kind == "still":
             out = [
@@ -227,7 +240,7 @@ def how_it_works():
             extra = {"video": "film.mp4", "seconds": 39.0, **({} if film else {"size": (854, 480)})}
         if film and row["frames_rendered"]:
             mean = round(row["time_s"] / row["frames_rendered"], 3) if row["time_s"] else 0.4
-            extra["timings"] = {shot: [count, mean] for shot, count in frames.items()}
+            extra["timings"] = {shot: [count, mean] for shot, count in rendered.items()}
         estimate = row["estimate_s"] and {
             "time_p50": row["estimate_s"],
             "time_p90": None,
@@ -235,9 +248,12 @@ def how_it_works():
             "cost_p90": row["estimate_p90_usd"],
         }
         p.run(name, kind, shots, row["billed_usd"], row["time_s"], [tuple(f) for f in row["fleet"]], out, rendered=row["frames_rendered"], reused=row["frames_reused"], estimate=estimate, status=row["status"], **extra)  # fmt: skip
-        if film and version <= 4:
-            for shot, count in frames.items():
-                p.frames(shots[shot], count, at, thumb=f"how-it-works-{shot}")
+        if film and name[-4:] != "2d0a":  # its frames were finished by the next run
+            for shot in rendered:
+                p.frames(shots[shot], frames[shot], at, thumb=f"how-it-works-{shot}")
+            if name[-4:] == "bdd6":
+                for shot in ("write", "price", "bill", "loop"):
+                    p.frames(shots[shot], frames[shot], at, thumb=f"how-it-works-{shot}")
     for shot in frames:
         p.frames(f"{shot}-{0x99:08x}", 34, epoch("20261224-0129-x"), "480p")
     p.text("runs/20261224-0200-film-1394/film/film.toml", "examples/films/how-it-works/film.toml")
@@ -378,8 +394,15 @@ def loops():
     return p
 
 
-def museum_live(p):
+def museum_live():
     """A 4K render in progress. Its estimate and its final price are measured (docs/costs.md), its progress is simulated."""
+    p = Project(
+        "space-museum-4k", "Space museum in 4K", "The same film in 4K, after the yes.", size=(3840, 2160), fps=30
+    )
+    p.last = epoch("20261224-0330-x")
+    p.rows[0][3] = p.last
+    for shot in ("arrival", "hall", "helmet", "orrery"):
+        p.media[f"shots/{shot}-{4:08x}/frames/"] = f"./demo/shots/space-museum-{shot}.webp"
     p.live = {"slug": "film-4k", "frames": 450, "seconds": 494, "usd": 2.94, "stage_s": 60, "fleet": [["rtx-pro-6000", 8]], "shots": {shot: f"{shot}-{4:08x}" for shot in ("arrival", "hall", "helmet", "orrery")},
               "estimate": {"time_p50": 422, "time_p90": 500, "cost_p50": 2.80, "cost_p90": 3.21}}  # fmt: skip
     return p
@@ -436,7 +459,7 @@ def main():
                   {"stack": 95, "detail": 92, "garden": 138}, 0.37, 110, None, 0.39, True, 30, 10.2, [("rtx-pro-6000", 4)], at="20261224-0220")  # fmt: skip
     moves = small("transitions", "Every transition", "Twelve ways to go from one shot to the next.", ("film/v2/transitions.mp4", 18_871_762, "film/v2/transitions-poster.jpg", "film/v2/transitions-preview.webp"),
                   {"a": 270, "b": 270, "c": 270}, 0.92, 281, None, 0.92, False, 30, 25.5, [("rtx-pro-6000", 4)], at="20261224-0030")  # fmt: skip
-    projects = [paper_plane(), how_it_works(), social_ad(), museum_live(museum), first, moves, loops()]
+    projects = [paper_plane(), how_it_works(), social_ad(), museum, museum_live(), first, moves, loops()]
     data = [{**p.dump(), "live": getattr(p, "live", None)} for p in projects]
     (HERE / "data.json").write_text(
         json.dumps({"about": __doc__.split("\n\n")[-1].strip(), "projects": data}, separators=(",", ":"))

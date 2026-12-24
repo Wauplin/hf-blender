@@ -37,7 +37,6 @@ export function badge(project) {
   if (!project.ready) return null;
   if (project.live.length) return h("span.badge.live", {}, h("i.dot"), project.live[0].progress.total ? `Live, ${Math.floor((100 * project.live[0].progress.done) / project.live[0].progress.total)}%` : "Live");
   if (!project.files.length) return h("span.badge", {}, "Empty");
-  if (!project.films.length) return h("span.badge", {}, "No film yet");
   return null;
 }
 
@@ -109,3 +108,14 @@ export function segmented(label, options, value, onPick) {
 }
 
 export const money = (project) => (project.unpriced ? `${usd(project.cost)}+` : usd(project.cost));
+
+/** Two prices that must not be taken for one another: the film as it is now, and all that the project spent. */
+export const FILM_COST = "The film as it is now: each of its frames once, whichever run made it, and the run that finished it";
+export const ALL_COST = "Everything the project spent: earlier versions, stills, animatics, estimates, failed runs";
+export const filmName = (project) => (project.films.length > 1 ? `${project.films.length} films` : "Film");
+export const filmMoney = (project) => (!project.films.length ? "–" : project.filmCost === null ? "not known" : usd(project.filmCost));
+export function costs(project) {
+  return h("div.card-numbers", {},
+    h("p.film-cost", { "data-tip": project.films.length ? FILM_COST : undefined }, project.films.length ? [h("span", {}, filmName(project)), " ", h("b", {}, filmMoney(project))] : h("span", {}, "No film yet")),
+    h("p", { "data-tip": ALL_COST }, `${money(project)} ${project.films.length ? "with all tests" : project.live.length ? "so far" : "in tests"}`));
+}

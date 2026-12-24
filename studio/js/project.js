@@ -3,7 +3,7 @@ import { path } from "./app.js";
 import { ago, bytes, command, count, dialog, duration, fill, h, icon, toast, usd, when } from "./dom.js";
 import { code, markdown } from "./markdown.js";
 import { height, isPicture, isVideo, PARTS } from "./model.js";
-import { lazy, legend, money, picture, reelBar, spendBar } from "./parts.js";
+import { filmMoney, lazy, legend, money, picture, reelBar, spendBar } from "./parts.js";
 import { download, player } from "./player.js";
 
 const quote = (text) => (/^[\w./:-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`);
@@ -58,7 +58,8 @@ export function projectView({ library }, name) {
     const row = (name, value, note) => value && h("div", {}, h("dt", {}, name), h("dd", {}, value, note && h("small", {}, note)));
     const cycles = run && [run.engineName, run.samples && `${run.samples} samples`].filter(Boolean).join(", ");
     return h("aside.facts", {},
-      h("div.price", {}, h("b", {}, money(project)), h("span", {}, `for the whole project, in ${count(project.runs.length, "run")}`)),
+      h("div.price", {}, project.films.length > 0 && [h("b", {}, filmMoney(project)), h("span", {}, project.films.length > 1 ? `for the ${project.films.length} films as they are now` : "for the film as it is now"), h("small", {}, project.filmCost === null ? "Some of its runs left no price" : "Each frame once, whichever run made it, and the finishing")],
+        h("p", {}, h("strong", {}, money(project)), ` with all tests and versions, ${count(project.runs.length, "run")}`)),
       spendBar(project.spend),
       h("dl", {},
         row("Film", run?.seconds && `${duration(run.seconds)}, ${[height(run), run.fps && `${run.fps} fps`].filter(Boolean).join(", ")}`),

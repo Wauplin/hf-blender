@@ -2,7 +2,7 @@
 import { path, signInButton } from "./app.js";
 import { ago, bytes, count, duration, fill, h, icon, usd } from "./dom.js";
 import { addReels, PARTS, SPEND } from "./model.js";
-import { badge, calm, facts, legend, money, picture, reelBar, segmented, spendBar } from "./parts.js";
+import { ALL_COST, badge, calm, costs, facts, FILM_COST, filmMoney, legend, money, picture, reelBar, segmented, spendBar } from "./parts.js";
 
 const kept = { sort: "recent", filter: "all", layout: "grid", search: "" }; // while you walk around
 const picked = new Set(); // names, for a cleanup of several projects
@@ -11,7 +11,8 @@ const SORTS = {
   recent: ["Latest first", (a, b) => (b.last ?? b.uploaded) - (a.last ?? a.uploaded)],
   size: ["Largest first", (a, b) => (b.size ?? 0) - (a.size ?? 0)],
   free: ["Most to free", (a, b) => (b.freeable ?? 0) - (a.freeable ?? 0)],
-  cost: ["Most expensive", (a, b) => (b.cost ?? 0) - (a.cost ?? 0)],
+  film: ["Most expensive film", (a, b) => (b.filmCost ?? 0) - (a.filmCost ?? 0)],
+  cost: ["Most spent", (a, b) => (b.cost ?? 0) - (a.cost ?? 0)],
   name: ["By name", (a, b) => (a.name < b.name ? -1 : 1)],
 };
 const FILTERS = {
@@ -53,7 +54,7 @@ export function homeView({ library }, { hero }) {
     const known = cards.get(project.name);
     if (known && known.version === project.runs) return known.node;
     const run = project.lead, ready = project.ready, link = path(bucket, project.name);
-    const screen = h("div.screen", {}, ready ? (project.poster ? picture(library.source, project.poster) : h("div.picture.blank", {}, h("span", {}, project.error ? "Could not be read" : project.runs.length ? "No picture" : "Nothing rendered yet"))) : h("div.picture.skeleton"),
+    const screen = h("div.screen", {}, ready ? (project.poster ? picture(library.source, project.poster, "", { shrink: project.poster.includes("/frames/") }) : h("div.picture.blank", {}, h("span", {}, project.error ? "Could not be read" : project.runs.length ? "No picture" : "Nothing rendered yet"))) : h("div.picture.skeleton"),
       badge(project), run?.seconds > 0 && h("span.length", {}, duration(Math.round(run.seconds))));
     const node = h("article.card", { class: ready ? "" : "loading", "aria-busy": ready ? null : "true" },
       h("a.cover", { href: link, "aria-label": project.name }, screen),
@@ -61,8 +62,8 @@ export function homeView({ library }, { hero }) {
       h("div.card-text", {},
         h("h3", {}, h("a", { href: link }, project.name)),
         h("p", {}, h("span", {}, ready ? facts(project).slice(1).join(", ") || count(project.runs.length, "run") : "\u00a0"), h("time", {}, ago(project.last || project.uploaded))),
-        h("div.card-numbers", {}, h("b", {}, ready ? money(project) : "\u00a0"), h("b", {}, ready ? bytes(project.size) : "\u00a0")),
-        ready ? reelBar(project.reel) : h("div.reel"),
+        ready ? costs(project) : h("div.card-numbers", {}, h("p", {}, "\u00a0"), h("p", {}, "\u00a0")),
+        h("div.card-size", {}, ready ? reelBar(project.reel) : h("div.reel"), h("span", {}, ready ? bytes(project.size) : "\u00a0")),
         ready && h("dl.card-more", {}, [["Films", project.films.length], ["Runs", project.runs.length], ["Rendering", duration(project.time)], ["Can be freed", bytes(project.freeable)]].map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, String(value)))))));
     if (ready) preview(node, screen, library.source, run);
     cards.set(project.name, { node, version: project.runs });
@@ -76,7 +77,7 @@ export function homeView({ library }, { hero }) {
       h("td", {}, h("input", { type: "checkbox", checked: picked.has(project.name), "aria-label": `Select ${project.name}`, onchange: (event) => select(project.name, event.target.checked) })),
       h("th", { scope: "row" }, h("a", { href: path(bucket, project.name) }, project.name), badge(project)),
       h("td", {}, facts(project).join(", ")), h("td.number", {}, project.ready ? String(project.films.length) : ""), h("td.number", {}, project.ready ? String(project.runs.length) : ""),
-      h("td.number", {}, project.ready ? money(project) : "", share(project.cost ?? 0, most.cost)), h("td.number", {}, project.ready ? bytes(project.size) : "", share(project.size ?? 0, most.size)),
+      h("td.number", {}, project.ready ? h("b", {}, filmMoney(project)) : "", share(project.filmCost ?? 0, most.cost)), h("td.number", {}, project.ready ? money(project) : "", share(project.cost ?? 0, most.cost)), h("td.number", {}, project.ready ? bytes(project.size) : "", share(project.size ?? 0, most.size)),
       h("td.number", {}, project.ready && project.freeable ? bytes(project.freeable) : ""), h("td.number", {}, ago(project.last || project.uploaded)));
   }
 
@@ -89,7 +90,7 @@ export function homeView({ library }, { hero }) {
     grid.className = list ? "scroll" : `grid${!words && kept.filter === "all" && shown.length > 5 && (!shown[0].ready || shown[0].poster) ? " featured" : ""}`;
     if (list) {
       const most = { cost: Math.max(...shown.map((project) => project.cost ?? 0)), size: Math.max(...shown.map((project) => project.size ?? 0)) };
-      fill(grid, h("table.projects", {}, h("thead", {}, h("tr", {}, ["", "Project", "Film", "Films", "Runs", "Spent", "Stored", "Can be freed", "Last activity"].map((name, index) => h("th", { scope: "col", class: index > 2 ? "number" : "" }, name)))), h("tbody", {}, shown.map((project) => row(project, most)))));
+      fill(grid, h("table.projects", {}, h("thead", {}, h("tr", {}, ["", "Project", "Film", "Films", "Runs", "Film cost", "With all tests", "Stored", "Can be freed", "Last activity"].map((name, index) => h("th", { scope: "col", "data-tip": index === 5 ? FILM_COST : index === 6 ? ALL_COST : undefined, class: index > 2 ? "number" : "" }, name)))), h("tbody", {}, shown.map((project) => row(project, most)))));
     } else {
       const nodes = shown.map(card);
       if (nodes.length !== grid.children.length || nodes.some((node, index) => grid.children[index] !== node)) grid.replaceChildren(...nodes);
@@ -106,11 +107,13 @@ export function homeView({ library }, { hero }) {
     const spend = Object.fromEntries(SPEND.map(([id]) => [id, ready.reduce((all, project) => all + project.spend[id], 0)]));
     const parts = addReels(ready.map((project) => project.reel));
     const figure = (value, name, note) => h("div.figure", { class: done ? "" : "counting" }, h("b", {}, ready.length || done ? value : "–"), h("span", {}, name), h("small", {}, note));
+    const plane = library.projects.get("paper-plane"), price = document.querySelector(".hero-price");
+    if (price && plane?.ready) price.textContent = usd(plane.filmCost);
     summary.hidden = tools.hidden = library.state === "error" && !library.list.length;
     fill(summary,
       h("div.figures", {},
         figure(String(films), films === 1 ? "film" : "films", `in ${count(library.list.length, "project")}`),
-        figure(usd(sum("cost")), "spent", ready.some((project) => project.unpriced) ? "as recorded by the runs, some did not" : "as recorded by the runs"),
+        figure(usd(sum("cost")), "spent", `${usd(sum("filmCost"))} for the films as they are${ready.some((project) => project.films.length && project.filmCost === null) ? ", some not known" : ""}`),
         figure(bytes(known), "in projects", done || !library.listed ? `${ready.reduce((all, project) => all + project.files.length, 0).toLocaleString("en-US")} files` : `${library.listed.toLocaleString("en-US")} files listed so far`),
         h("a.figure.free", { href: path(bucket, "~clean") }, h("b", {}, ready.length || done ? bytes(sum("freeable")) : "–"), h("span", {}, "can be freed"), h("small", {}, "and every film stays", icon("arrow")))),
       reelBar(parts, { big: true, label: "Storage of all projects" }),
@@ -158,7 +161,7 @@ function heroText() {
       h("p.row", {}, signInButton(), h("a.button.quiet", { href: "https://github.com/Wauplin/hf-blender" }, "What is hf-blender?")),
       h("p.fine", {}, "It asks to read only, and asks again before it may delete. Nothing leaves your browser, except to huggingface.co.")),
     h("a.hero-film", { href: path("~demo", "paper-plane") }, h("span.screen", {}, h("img", { src: "./demo/shots/paper-plane-poster.webp", alt: "", width: 1280, height: 720 }), film),
-      h("span.hero-caption", {}, h("b", {}, "Paper Plane"), h("span", {}, "40 s, Cycles, 1080p"), h("b", {}, "$6.20"))));
+      h("span.hero-caption", {}, h("b", {}, "Paper Plane"), h("span", {}, "40 s, Cycles, 1080p"), h("b.hero-price", { "data-tip": FILM_COST }, "\u00a0"))));
 }
 
 /** The film plays under the pointer, or under the focus of the keyboard. */

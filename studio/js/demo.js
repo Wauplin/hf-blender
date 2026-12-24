@@ -46,7 +46,9 @@ export class Demo {
     const live = this.live(name);
     if (!live) return this.trees.get(name);
     const run = `${name}/runs/${live.id}`;
-    return [...this.trees.get(name), ...["run.json", "state.json"].map((file) => ({ path: `${run}/${file}`, size: 3000, hash: null, uploaded: null }))];
+    const done = live.state.frames.done;
+    const frames = Object.values(live.meta.shots).flatMap((key, index) => Array.from({ length: Math.max(0, Math.min(112, done - index * 112)) }, (_, n) => ({ path: `${name}/shots/${key}/frames/${String(n + 1).padStart(4, "0")}.png`, size: 9_400_000, hash: null, uploaded: Date.now() / 1000 })));
+    return [...this.trees.get(name), ...frames, ...["run.json", "state.json"].map((file) => ({ path: `${run}/${file}`, size: 3000, hash: null, uploaded: null }))];
   }
 
   /** The run in progress: real estimate and price, simulated progress. */

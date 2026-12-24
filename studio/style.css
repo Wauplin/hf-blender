@@ -184,8 +184,10 @@ td .badge, th .badge { position: static; margin-left: 10px; }
 .card-text p { display: flex; gap: 10px; grid-column: 1; font-size: 13px; color: var(--soft); white-space: nowrap; overflow: hidden; }
 .card-text time::before { content: ""; }
 .card-numbers { grid-column: 2; grid-row: 1 / span 2; display: grid; text-align: right; font-variant-numeric: tabular-nums; }
-.card-numbers b { font-weight: 650; line-height: 25px; }
-.card-numbers b + b { font-weight: 450; font-size: 13px; color: var(--soft); line-height: 22px; }
+.card-text .card-numbers p { display: block; line-height: 22px; }
+.card-text .film-cost { font-size: 15px; line-height: 25px; color: var(--ink); } .film-cost b { font-weight: 700; font-size: 17px; }
+.card-size { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-top: 6px; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.card-text .card-size .reel { grid-column: auto; margin: 0; }
 .card-text .reel { grid-column: 1 / -1; }
 .card-more { display: none; grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
 .card-more dt { font-size: 13px; color: var(--soft); } .card-more dd { font-weight: 650; font-size: 17px; }
@@ -263,7 +265,7 @@ td small, th small { display: block; font-weight: 450; }
 .facts { display: grid; gap: 18px; }
 .price { display: grid; }
 .price b { font-size: 46px; }
-.price span { color: var(--soft); }
+.price span { font-weight: 600; } .price p { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .facts .reel { margin: 0; }
 .facts .legend { font-size: 13.5px; }
 .facts dl { display: grid; border-top: 1px solid var(--line); }

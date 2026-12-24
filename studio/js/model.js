@@ -16,7 +16,8 @@ export const partOf = (category) => PART_OF.get(category) ?? "rest";
 
 /** What the money went to: [id, name, colour slot], the same colours as the storage of the same frames */
 export const SPEND = [
-  ["film", "Frames that are in a film", 1],
+  ["film", "The film as it is now", 1],
+  ["renders", "In progress, or records missing", 1],
   ["earlier", "Earlier versions of films", 2],
   ["tests", "Stills and animatics", 3],
   ["estimates", "Estimates", 4],
@@ -84,6 +85,7 @@ export class Project {
     const chosen = new Set(select(this.analysis, this.analysis.hasFilm ? "films" : "tidy"));
     this.freeable = [...chosen].reduce((sum, item) => sum + item.size, 0);
     this.reel = reel(this.analysis.items, chosen);
+    this.filmCost = this.priceOfFilms();
     this.spend = this.spending();
     this.cost = Object.values(this.spend).reduce((a, b) => a + b, 0);
     this.unpriced = this.runs.filter((run) => run.cost === null && !run.live).length;
@@ -92,24 +94,56 @@ export class Project {
     this.ready = true;
   }
 
+  /**
+   * What the current films cost as they are now: each of their frames once, whichever run made it, and the run that finished
+   * them. null when a record is missing: a part is not a price.
+   */
+  priceOfFilms() {
+    if (!this.films.length) return null;
+    const frames = new Map();
+    let sum = 0;
+    for (const run of this.films) {
+      if (run.cost === null) return null;
+      if (run.rendered > 0 && run.reused === 0) { sum += run.cost; continue; } // it made all of the film
+      const measured = Object.keys(run.shots).some((name) => Object.keys(plain(plain(plain(plain(this.states[run.id]).shots)[name]).timings)).length);
+      if (!measured) sum += run.cost; // else its price is already spread over the frames it rendered
+      const shots = this.shots(run);
+      if (!shots.length) return null;
+      for (const shot of shots) {
+        if (shot.usd === null || !shot.frames) return null;
+        frames.set(shot.key, shot.usd);
+      }
+    }
+    return [...frames.values()].reduce((a, b) => a + b, sum);
+  }
+
   spending() {
     const spend = Object.fromEntries(SPEND.map(([id]) => [id, 0]));
     for (const run of this.runs) {
-      const id = run.film ? (run.current ? "film" : "earlier") : run.status === "failed" || run.status === "stopped" ? "failed"
+      const id = run.live && !run.test && run.kind === "render" ? "renders" : run.film ? (run.current ? "film" : "earlier") : run.status === "failed" || run.status === "stopped" ? "failed"
         : run.kind === "estimate" ? "estimates" : run.test ? "tests" : "earlier";
       spend[id] += run.cost ?? 0;
     }
-    // a film is often finished by a run that renders nothing: count what its frames cost, whichever run made them
-    const keys = new Map(this.films.flatMap((run) => this.shots(run).map((shot) => [shot.key, shot.usd ?? 0])));
     const renders = spend.film + spend.earlier;
-    spend.film = Math.min(renders, Math.max(spend.film, [...keys.values()].reduce((a, b) => a + b, 0)));
-    spend.earlier = Math.max(0, renders - spend.film);
+    if (this.filmCost === null) {
+      spend[this.films.length ? "renders" : "earlier"] += this.films.length ? renders : spend.film;
+      spend.film = 0;
+      if (this.films.length) spend.earlier = 0;
+    } else {
+      spend.film = this.filmCost;
+      // a film may use frames of a run that failed, or that measured: take them there, the total stays what the runs recorded
+      let more = renders - this.filmCost;
+      spend.earlier = Math.max(0, more);
+      for (const id of ["failed", "estimates", "tests"]) if (more < 0) { const taken = Math.min(spend[id], -more); spend[id] -= taken; more += taken; }
+      spend.film += Math.min(0, more);
+    }
     for (const bake of Object.values(this.bakes)) spend.bakes += finite(plain(bake).cost_usd) ?? 0;
     return spend;
   }
 
   picture() {
     for (const run of [...this.films, ...this.runs]) if (run.poster) return run.poster;
+    for (const run of this.runs) for (const shot of this.shots(run)) if (shot.picture) return shot.picture;
     return null;
   }
 
@@ -128,8 +162,9 @@ export class Project {
       const info = { ...plain(plain(this.shotFiles[key]).info), ...plain(state.info) };
       const span = Array.isArray(info.frames) ? info.frames.map(finite) : [];
       const stored = frames.get(key) ?? 0;
-      const planned = stored || (finite(span[1] - span[0] + 1) ?? 0);
       const price = this.prices[key] ?? null;
+      // once the frames are deleted, their records count them. The range of the scene is a last resort: a film cuts in it
+      const planned = stored || (price?.frames ?? finite(span[1] - span[0] + 1) ?? 0);
       const paths = (example.get(key) ?? []).sort();
       return {
         name, key, stored, frames: planned, bytes: sizes.get(key) ?? 0, seconds: price?.seconds ?? null, usd: price ? price.usd * planned : null,
