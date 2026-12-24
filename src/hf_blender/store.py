@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 from huggingface_hub import HfApi
 from huggingface_hub.errors import HfHubHTTPError
-from huggingface_hub.utils import disable_progress_bars, get_session, hf_raise_for_status
+from huggingface_hub.utils import disable_progress_bars, hf_raise_for_status, http_backoff
 
 from .layout import DEFAULT_BUCKET_NAME, parse_frame_name, run_dir, shot_dir
 from .spec import UserError
@@ -80,9 +80,12 @@ class Store:
         self.upload({path: json.dumps(data, indent=1).encode()})
 
     def read(self, path: str) -> bytes | None:
-        """A small file. One plain request: 5 times faster than download_bucket_files, which matters when polling."""
+        """A small file. One plain request: 5 times faster than download_bucket_files, which matters when polling.
+
+        A dropped connection or a busy server is tried again: it must not end the client of a run that goes on.
+        """
         url = f"{self.api.endpoint}/buckets/{self.bucket}/resolve/{quote(path)}"
-        response = get_session().get(url, headers=self.api._build_hf_headers(), follow_redirects=True, timeout=30)
+        response = http_backoff("GET", url, headers=self.api._build_hf_headers(), follow_redirects=True, timeout=30)
         if response.status_code == 404:
             return None
         hf_raise_for_status(response)
