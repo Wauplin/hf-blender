@@ -89,6 +89,18 @@ class Text:
 
 
 @dataclass(frozen=True)
+class Sound:
+    """A sound effect: made by hf_blender.audio (`type`), or a file of the film."""
+
+    type: str | None
+    file: Path | None
+    shot: str | None  # `at` counts from the start of this shot, or of the film
+    at: Time  # the hit of an effect: the loudest moment of a whoosh, the end of a riser; the start of a file
+    gain: float  # dB
+    seconds: float | None  # length of an effect
+
+
+@dataclass(frozen=True)
 class Film:
     root: Path
     title: str
@@ -107,6 +119,8 @@ class Film:
     fade_out: float
     fade_color: str
     audio: Path | None
+    audio_fit: str | None  # what to do when `audio` is not as long as the film: bars, cut, or refuse
+    sounds: list[Sound]
     mood: str | None  # composes an original soundtrack instead of reading `audio`
     bpm: float | None
     beats: BeatGrid | None
@@ -286,6 +300,9 @@ def parse(data: dict[str, Any], root: Path, path: Path | None = None) -> Film:
         fade_out=head.number("fade_out", 0.0, 0, 10),
         fade_color=_color(head, "fade_color", "#000000", palette),
         **sound,
+        sounds=[
+            _sound(_Table(raw, f"[[sound]] {i}", problems), ids, root) for i, raw in enumerate(top.take("sound", list, []), 1)
+        ],
         thumbnail=head.time("thumbnail", None),
         outputs=head.take("outputs", list, ["youtube"]),
     )
@@ -383,9 +400,10 @@ def _audio(top: _Table, root: Path, problems: list[str]) -> dict[str, Any]:
     bpm = table.take("bpm", float, None)
     offset = table.take("offset", float, 0.0)
     mood = table.choice("mood", catalog.MOODS, None)
+    fit = table.choice("fit", ("bars", "cut"), None)
     table.close()
-    if mood and (audio or beats_file or offset):
-        table.fail("'mood' composes the music and its beats: leave out file, beats and offset")
+    if mood and (audio or beats_file or offset or fit):
+        table.fail("'mood' composes the music and its beats: leave out file, beats, offset and fit")
     if mood:
         bpm = bpm or catalog.MOODS[mood]
     if bpm is not None and not 40 <= bpm <= 200:
@@ -399,7 +417,22 @@ def _audio(top: _Table, root: Path, problems: list[str]) -> dict[str, Any]:
             table.fail(f"'beats': {error}")
     elif bpm:
         beats = BeatGrid.constant(bpm, offset)
-    return {"audio": audio, "mood": mood, "bpm": bpm, "beats": beats}
+    return {"audio": audio, "audio_fit": fit, "mood": mood, "bpm": bpm, "beats": beats}
+
+
+def _sound(table: _Table, shots: list[str], root: Path) -> Sound:
+    kind, file = table.choice("type", catalog.SOUNDS, None), table.file("file", root)
+    if ("type" in table.data) == ("file" in table.data):
+        table.fail(f"a sound needs either type = one of {', '.join(catalog.SOUNDS)}, or file = \"audio/<name>.wav\"")
+    shot = table.take("shot", str, None)
+    if shot is not None and shot not in shots:
+        table.fail(f"'shot' {_unknown(shot, shots)}")
+    seconds = table.number("seconds", 1.0, 0.05, 20) if "seconds" in table.data else table.take("seconds", float, None)
+    if seconds and "file" in table.data:
+        table.fail("'seconds' is for a 'type'; a file is played whole")
+    sound = Sound(kind, file, shot, table.time("at", 0.0) or Time(0), table.number("gain", 0.0, -60, 24), seconds)
+    table.close()
+    return sound
 
 
 def _shot(table: _Table, root: Path, palette: dict[str, str]) -> Shot:
@@ -536,4 +569,5 @@ def _uses_beats(film: Film) -> bool:
     times = [film.thumbnail]
     times += [t for s in film.shots for t in (s.duration, s.transition.duration)]
     times += [t for text in film.texts for t in (text.at, text.duration)]
+    times += [sound.at for sound in film.sounds]
     return any(t is not None and t.unit == "b" for t in times)

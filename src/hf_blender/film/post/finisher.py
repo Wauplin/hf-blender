@@ -21,7 +21,7 @@ import cv2
 import numpy as np
 
 from ...remote.finish import check_delivery
-from .. import catalog, spec
+from .. import soundtrack, spec
 from .. import timeline as timeline_module
 from ..encode_presets import PRESETS
 from ..formats import Format
@@ -75,7 +75,7 @@ class Finisher:
         # Processes are spawned: a fork of the coordinator would inherit its threads and locks.
         self.pool = ProcessPoolExecutor(self.workers, get_context("spawn"), _start, (str(root), source, overrides))
         self.running: list[Future] = []
-        self.music = self.pool.submit(_compose_music, str(self.parts / "music.wav")) if self.film.mood else None
+        self.sound = self.pool.submit(_make_sound, str(self.parts / "sound.wav"))
         self.started = time.monotonic()
         self.last_ready = self.started
 
@@ -103,7 +103,7 @@ class Finisher:
             self.pool.shutdown(cancel_futures=True)
             raise RuntimeError(f"{len(missing)} rendered frames are missing, first: {missing[0]}")
         stats = [future.result() for future in self.running]
-        self.audio = self.root / self.film.audio if self.film.audio else self.music and Path(self.music.result())
+        self.audio = self.sound.result()
         self.pool.shutdown()
         chunks_done = time.monotonic()
         with ThreadPoolExecutor() as pool:
@@ -221,6 +221,8 @@ def finish(context) -> dict:
     root, overrides, film, source = _open(context)
     # One core stays free for the coordinator, which receives the frames.
     workers = max((os.cpu_count() or 2) - 1, 1)
+    if source.step == 1:  # for a length that the laptop could not read; an animatic may come before its music
+        soundtrack.check(film, timeline_module.build(film))
     finisher = Finisher(root, source, context.out, workers, **overrides)
     seen = 0
     while finisher.poll():
@@ -254,27 +256,9 @@ def _start(root: str, source: FrameSource, overrides: dict) -> None:
     _worker.update(film=spec.load(root, **overrides), source=source, compositors={})
 
 
-def _compose_music(out: str) -> str:
-    """An original soundtrack of the length of the film: sections follow the shots, sounds land on the transitions."""
-    from ...audio import make_soundtrack
-
+def _make_sound(out: str) -> Path | None:
     film = _worker["film"]
-    timeline = timeline_module.build(film)
-    sections = None
-    if any(shot.energy is not None for shot in film.shots):
-        sections = [
-            {"name": clip.shot.id, "start": clip.start / film.fps}
-            | ({} if clip.shot.energy is None else {"energy": clip.shot.energy})
-            for clip in timeline.clips
-        ]
-    sounds = catalog.TRANSITION_SOUNDS
-    events = [
-        {"type": sounds[cut.transition.type], "t": cut.at / film.fps, "gain_db": -4}
-        for cut in timeline.cuts
-        if cut.transition.type in sounds
-    ]
-    make_soundtrack(film.mood, film.bpm, timeline.seconds, sections, events, film.seed, out=out)
-    return out
+    return soundtrack.mix(film, timeline_module.build(film), Path(out))
 
 
 def _make_chunk(chunk: Chunk, parts: str, outputs: tuple[str, ...], stills: list[int]) -> dict:

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from ..spec import Settings, UserError, parse_fleet
-from . import catalog, spec
+from . import catalog, soundtrack, spec
 from . import timeline as timeline_module
 from .shots import render_job, render_shots, still_job
 
@@ -102,6 +102,7 @@ def cmd_init(args) -> None:
 def cmd_check(args) -> None:
     film = spec.load(args.film)
     timeline = timeline_module.build(film)
+    music = soundtrack.check(film, timeline)
     renders = render_shots(film)
     fps, rows = film.fps, []
     for clip in timeline.clips:
@@ -131,6 +132,8 @@ def cmd_check(args) -> None:
             {"text": s.text.text, "style": s.text.style, "start": round(s.start / fps, 3), "end": round(s.end / fps, 3)}
             for s in timeline.texts
         ],
+        "music": music,
+        "sounds": [{"sound": s.type or str(s.file), "at": round(at, 3), "gain": s.gain} for s, at in timeline.sounds],
     }
     lines = [f"{film.title}: {timeline.seconds:.2f} s at {fps} fps, {data['frames_to_render']} frames to render", ""]
     for row in rows:
@@ -140,7 +143,8 @@ def cmd_check(args) -> None:
     lines.append("")
     for text in data["texts"]:
         lines.append(f"  {text['start']:7.2f}s  {text['style']:12} until {text['end']:.2f}s  {text['text'][:50]!r}")
-    lines += ["", *(f"  {name}: {w}x{h}, {how}" for name, (w, h, how) in data["formats"].items())]
+    lines += [f"  {s['at']:7.2f}s  sound        {s['sound']} ({s['gain']:+g} dB)" for s in data["sounds"]]
+    lines += ["", f"  music: {music}", *(f"  {name}: {w}x{h}, {how}" for name, (w, h, how) in data["formats"].items())]
     _emit(args, data, "\n".join(lines))
 
 
@@ -203,7 +207,9 @@ def cmd_estimate(args) -> None:
     from ..estimate import estimate
 
     overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
-    job = render_job(spec.load(args.film, **overrides), _project(args), overrides=overrides)
+    film = spec.load(args.film, **overrides)
+    _say(f"Music: {soundtrack.check(film, timeline_module.build(film))}")
+    job = render_job(film, _project(args), overrides=overrides)
     flavors = args.probe.split(",") if args.probe else None
     result = estimate(job, make_goal(args), flavors=flavors, quick=args.quick, on_progress=_say)
     plan = result.plan
@@ -220,6 +226,7 @@ def cmd_render(args) -> None:
 
     overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
     film = spec.load(args.film, **overrides)
+    _say(f"Music: {soundtrack.check(film, timeline_module.build(film))}")
     explicit = args.flavor and (args.workers or ":" in args.flavor)
     job = render_job(film, _project(args), overrides=overrides, slug="film", timeout=args.timeout)
     job.fleet = parse_fleet(args.flavor, args.workers) if explicit else None

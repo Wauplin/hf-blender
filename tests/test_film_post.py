@@ -11,7 +11,7 @@ np = pytest.importorskip("numpy")
 cv2 = pytest.importorskip("cv2")
 pytest.importorskip("PIL")
 
-from hf_blender.film import catalog, spec, timeline  # noqa: E402
+from hf_blender.film import catalog, soundtrack, spec, timeline  # noqa: E402
 from hf_blender.film.post import anchors, encode  # noqa: E402
 from hf_blender.film.post.compose import Compositor, Folder  # noqa: E402
 from hf_blender.film.post.finisher import Finisher  # noqa: E402
@@ -29,7 +29,7 @@ def test_moods_are_the_ones_of_the_audio_layer():
     from hf_blender.audio import MOODS, SFX
 
     assert catalog.MOODS == {name: mood.bpm for name, mood in MOODS.items()}
-    assert set(catalog.TRANSITION_SOUNDS.values()) <= set(SFX)
+    assert set(catalog.TRANSITION_SOUNDS.values()) <= set(catalog.SOUNDS) == set(SFX)
     assert set(catalog.TRANSITION_SOUNDS) <= set(catalog.TRANSITIONS)
 
 
@@ -188,3 +188,33 @@ def test_highlights_fit_the_limit():
     assert encode.highlights([], 4.0) == [(0.0, 4.0)]
     ranges = encode.highlights([5, 10, 15], 20.0)
     assert len(ranges) == 4 and sum(b - a for a, b in ranges) == pytest.approx(6.0)
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+@pytest.mark.parametrize("fit", ["bars", "cut"])
+@pytest.mark.parametrize("length", [3, 20])
+def test_sounds_are_mixed_over_a_music_fitted_to_the_film(small_film, tmp_path, fit, length):
+    pytest.importorskip("scipy")
+    sf = pytest.importorskip("soundfile")
+    root, _ = small_film
+    (root / "audio").mkdir()
+    t = np.arange(int(length * 48000)) / 48000
+    beats = np.sin(2 * np.pi * 220 * t) * np.exp(-(t % 0.5) * 12) * 0.2
+    sf.write(root / "audio" / "m.wav", beats, 48000)
+    sf.write(root / "audio" / "tick.wav", np.full(480, 0.5), 48000)
+    text = (root / "film.toml").read_text().replace("duration = 1.5", "duration = 6")
+    text += f'[audio]\nfile = "audio/m.wav"\nbpm = 120\nfit = "{fit}"\n'
+    (root / "film.toml").write_text(text)
+    film = spec.load(root)
+    plain, _ = sf.read(soundtrack.mix(film, timeline.build(film), tmp_path / "plain.wav"))
+    (root / "film.toml").write_text(
+        text + '[[sound]]\ntype = "impact"\nat = 5\n[[sound]]\nfile = "audio/tick.wav"\nshot = "b"\nat = 1\n'
+    )
+    film = spec.load(root)
+    mixed, _ = sf.read(soundtrack.mix(film, timeline.build(film), tmp_path / "mixed.wav"))
+    assert plain.shape == mixed.shape == (12 * 48000, 2)
+    change = np.abs(mixed - plain).max(axis=1)
+    assert change[: int(4.98 * 48000)].max() < 0.01 < 0.1 < change[int(5 * 48000) : int(5.1 * 48000)].max()
+    assert change[int(7 * 48000) + 100] == pytest.approx(0.5, abs=0.02)
+    loud = np.abs(plain[int(8 * 48000) : int(8.4 * 48000)]).max()
+    assert loud < 0.01 if (fit, length) == ("cut", 3) else loud > 0.1

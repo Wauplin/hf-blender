@@ -48,6 +48,13 @@ mood = "playful"                # ambient upbeat cinematic lofi playful corporat
 bpm = 112
 # file = "audio/mix.wav"        # ...or bring yours
 # beats = "audio/beats.json"    # {"beats": [seconds, ...]}, or bpm = 120 and offset = 0.1
+# fit = "bars"                  # when it is not as long as the film, see Sound
+
+[[sound]]                       # as many as you want, over the music
+type = "impact"                 # whoosh impact riser click shimmer sub_drop; or file = "audio/crack.wav"
+shot = "stack"                  # `at` counts from the start of the shot (without it: of the film)
+at = "4b"
+gain = -3                       # dB
 
 [[shot]]
 id = "stack"                    # shots/stack.py; or script = "shots/other.py"; or blend = "assets/x.blend", camera = "Cam", blend_start = 1
@@ -111,6 +118,17 @@ leaves the zones where social apps draw their buttons.
 
 A **callout that follows the scene**: in the shot `ctx.anchor("ring", ring_object)`, in film.toml `anchor = "ring"`. The position is
 written into each rendered PNG, so it is exact and needs no extra step.
+
+## Sound
+
+**The music must be as long as the film**: `film check`, `estimate` and `render` refuse a difference of more than 0.25 s, before any GPU
+works. Make a track of the right length, or choose `fit = "bars"` (whole bars are cut or repeated on the beat, the real ending is kept;
+give `bpm` or `beats`, or the tempo is guessed) or `fit = "cut"` (fades out at the end of the film, or leaves silence).
+A `mood` is always composed at the right length.
+
+**`[[sound]]`** adds effects at a precise moment: `type` makes one, in the key of the music, which steps back under it; `file` plays
+yours as it is. The hit falls on `at`: the loudest moment of a `whoosh`, the end of a `riser`, the start of a file. `seconds` changes the
+length of a `type`. Moving a sound renders no frame again. With `mood`, the transitions `whip zoom push slide flash` bring their own.
 
 ## Shots
 

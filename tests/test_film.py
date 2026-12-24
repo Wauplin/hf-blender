@@ -2,12 +2,13 @@
 
 import shutil
 import textwrap
+import wave
 from pathlib import Path
 
 import pytest
 
 from hf_blender import spec as render_spec
-from hf_blender.film import catalog, formats, spec, timeline
+from hf_blender.film import catalog, formats, soundtrack, spec, timeline
 from hf_blender.film.cli import still_frames
 from hf_blender.film.shots import helpers, render_shots, still_job
 from hf_blender.film.units import BeatGrid, Time
@@ -242,3 +243,49 @@ def test_leave_is_read_and_checked(film):
     assert film(HEAD + shot("a", 1) + words + "leave = 0\n").texts[0].leave == 0
     with pytest.raises(spec.FilmError, match="leave"):
         film(HEAD + shot("a", 1) + words + "leave = -1\n")
+
+
+def music(path, seconds):
+    path.parent.mkdir(exist_ok=True)
+    with wave.open(str(path), "wb") as file:
+        file.setparams((1, 2, 8000, 0, "NONE", ""))
+        file.writeframes(b"\0\0" * round(8000 * seconds))
+
+
+def test_a_music_of_the_wrong_length_is_refused_until_the_film_says_what_to_do(film, tmp_path):
+    music(tmp_path / "audio" / "m.wav", 2)
+
+    def check(seconds, extra=""):
+        made = film(HEAD + f'[audio]\nfile = "audio/m.wav"\n{extra}\n' + shot("a", seconds))
+        return soundtrack.check(made, timeline.build(made))
+
+    assert "2.00 s" in check(2.1)
+    for seconds, problem in ((3, "the last 1.00 s would be silent"), (1, "stop in the middle")):
+        with pytest.raises(spec.FilmError, match=problem):
+            check(seconds)
+        assert "whole bars" in check(seconds, 'fit = "bars"')
+    assert "silence" in check(3, 'fit = "cut"') and "fade" in check(1, 'fit = "cut"')
+
+
+@pytest.mark.parametrize("path", sorted((ROOT / "examples/films").glob("*/audio/*.*")), ids=lambda p: p.name)
+def test_compressed_music_is_measured_without_any_tool(path, monkeypatch):
+    if path.suffix in (".flac", ".ogg"):
+        monkeypatch.setattr(soundtrack.shutil, "which", lambda name: None)
+        assert soundtrack.seconds_of(path) == pytest.approx({"solzu": 14, "flight": 40}[path.stem], abs=0.01)
+
+
+def test_sounds_follow_their_shot_and_change_no_frame(film, tmp_path):
+    music(tmp_path / "audio" / "crack.wav", 0.5)
+    shots = shot("a", "4b") + shot("b", 2)
+    audio = "[audio]\nbpm = 120\n"
+    before = [s.key(s.settings) for s in render_shots(film(HEAD + audio + shots))]
+    sounds = '[[sound]]\ntype = "impact"\nshot = "b"\nat = "1b"\ngain = -3\n[[sound]]\nfile = "audio/crack.wav"\nat = 0.2\n'
+    made = film(HEAD + audio + shots + sounds)
+    built = timeline.build(made)
+    assert [round(at, 3) for _, at in built.sounds] == [2.5, 0.2]
+    assert soundtrack.built_in_events(built) == [{"type": "impact", "t": 2.5, "gain_db": -3.0}]
+    assert [s.key(s.settings) for s in render_shots(made)] == before
+    with pytest.raises(spec.FilmError, match="outside of the film"):
+        timeline.build(film(HEAD + shots.replace('"4b"', "2") + '[[sound]]\ntype = "click"\nat = 9\n'))
+    with pytest.raises(spec.FilmError, match='did you mean "whoosh"'):
+        film(HEAD + shot("a", 1) + '[[sound]]\ntype = "woosh"\n')

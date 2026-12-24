@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from . import catalog
-from .spec import Film, FilmError, Shot, Text, Transition
+from .spec import Film, FilmError, Shot, Sound, Text, Transition
 
 FIRST_FRAME = 101
 
@@ -85,6 +85,7 @@ class Timeline:
     cuts: list[Cut]
     texts: list[TextSpan]
     thumbnail: int
+    sounds: list[tuple[Sound, float]]  # with their second in the film
 
     @property
     def length(self) -> int:
@@ -173,7 +174,15 @@ def build(film: Film) -> Timeline:
             problems.append(f"[[text]] {number} {text.text[:30]!r} starts after its end ({start:.2f} s to {end:.2f} s)")
         spans.append(TextSpan(text, first, last))
 
+    sounds = []
+    for number, sound in enumerate(film.sounds, 1):
+        index = next((i for i, s in enumerate(film.shots) if s.id == sound.shot), None)
+        at = advance(0.0 if index is None else edges[index], sound.at)
+        if not 0 <= at < edges[-1]:
+            problems.append(f"[[sound]] {number} is at {at:.2f} s, outside of the film ({edges[-1]:.2f} s)")
+        sounds.append((sound, at))
+
     if problems:
         raise FilmError(film.root / "film.toml", problems)
     thumb = bounds[-1] // 3 if film.thumbnail is None else round(advance(0.0, film.thumbnail) * fps)
-    return Timeline(fps, clips, cuts, spans, min(max(thumb, 0), bounds[-1] - 1))
+    return Timeline(fps, clips, cuts, spans, min(max(thumb, 0), bounds[-1] - 1), sounds)

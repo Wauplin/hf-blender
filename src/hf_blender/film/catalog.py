@@ -148,6 +148,7 @@ SHOT_GRADE = ("exposure", "contrast", "saturation", "temperature")  # the others
 
 # Moods of the soundtracks that hf_blender.audio composes, with their usual tempo.
 MOODS = {"ambient": 72, "upbeat": 122, "cinematic": 90, "lofi": 80, "playful": 112, "corporate": 110}
+SOUNDS = ("whoosh", "impact", "riser", "click", "shimmer", "sub_drop")  # hf_blender.audio.SFX, which needs numpy
 TRANSITION_SOUNDS = {"whip": "whoosh", "zoom": "whoosh", "push": "whoosh", "slide": "whoosh", "flash": "impact"}
 
 ENGINES = ("cycles", "eevee")
