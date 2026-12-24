@@ -120,6 +120,7 @@ def test_your_own_changes_need_no_question_and_keep_a_price(world):
     shots, option = world.prepare(world.job(), max_usd=1)
     assert option and [len(shot.missing) for shot in shots] == [10, 0]
     assert shots[0].info is None and not shots[0].probe  # the scene is still checked before any GPU starts
+    assert "hero: new frames, since this changed: hero.py, kit/light.py. 10 older frame(s)" in world.said[0]
     assert "hero (hero.py)" in world.said[-1]
     with pytest.raises(UserError, match="above --max-usd"):
         world.prepare(world.job(), max_usd=0.001)

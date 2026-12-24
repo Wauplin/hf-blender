@@ -27,8 +27,9 @@ def build(ctx):                         # called once per worker, in an empty Bl
 
 Quality given on the command line wins over what `build` sets. Everything else is plain `bpy`: motion blur, colour management, bounces.
 What `build` prints comes back to your terminal. Comments, docstrings and formatting are not part of the hash: editing them renders nothing again.
-After an edit, `render` names what changed and plans from the measurements made before it, with wider margins; after a change of size or samples,
-run `estimate` again.
+After an edit, `render` names what changed and plans from the measurements made before it, with wider margins (also at another size; after a
+change of engine or samples, run `estimate` again). When an update of hf-blender is the only change, it stops, says what the new frames would cost, and
+asks for `--keep-frames` or `--new-frames`.
 `--assets` is remembered per project and scene file: give it once, `--assets none` drops it.
 Your own last step: `hf blender render scene.py --finish my_step.py:function` sends that file; `function(context)` gets a `FinishContext`
 (`src/hf_blender/remote/finish.py`).

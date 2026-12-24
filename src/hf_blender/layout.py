@@ -4,7 +4,6 @@
     <project>/assets/<scene file>.json   what --assets was, see assets.py
     <project>/shots/<shot>-<hash8>/   src/  frames/0001.png  shot.json  probe.json
     <project>/bakes/<name>-<hash8>/   src/  out/  bake.json  log.txt
-    <project>/latest/<shot>.json      what went into its last render, to say what changed since
     <project>/runs/<run>/             run.json  job.json  state.json  code/  source/  out/  logs/
 
 `run.json` is written by the launcher (settings, plan, job ids, actual cost), `job.json` is what the jobs execute,
@@ -38,10 +37,6 @@ def shot_dir(project: str, key: str) -> str:
 
 def assets_path(project: str, scene: str) -> str:
     return f"{project}/assets/{slugify(scene)}.json"
-
-
-def latest_path(project: str, shot: str) -> str:
-    return f"{project}/latest/{shot}.json"
 
 
 def bake_dir(project: str, key: str) -> str:

@@ -14,8 +14,8 @@ from pathlib import Path
 
 from .layout import parse_frame_name, shot_dir
 from .planner import fixed_share
-from .render import ShotFiles
-from .spec import file_hash
+from .render import ShotFiles, listed
+from .spec import changes, file_hash
 from .store import Store
 
 SAME_CODE = 50e6  # bytes; larger files of versions made before hashes were recorded are compared by size
@@ -68,7 +68,8 @@ def _version(shot: ShotFiles, key: str, project: str, store: Store) -> Version |
     if not description:
         return None
     stored = store.files(f"{folder}/")
-    changed = _changed(shot.remote, description) + _changed_files(shot, description, folder, stored, store)
+    files = _files(shot, description, folder, stored, store)
+    changed = changes(_identity(description, files), _identity(shot.remote, shot.remote["files"]))
     old, new = description.get("package"), shot.remote["package"]
     if old is None:
         framework = ["hf-blender"]  # from a time when it was not recorded
@@ -86,27 +87,22 @@ def _version(shot: ShotFiles, key: str, project: str, store: Store) -> Version |
     )
 
 
-def _changed(new: dict, old: dict) -> list[str]:
-    changed = []
-    settings = {**old["settings"]}, {**new["settings"]}
-    for name in sorted({*settings[0], *settings[1]}):
-        before, after = (side.get(name, "default") for side in settings)
-        if before != after:
-            changed.append(f"{name} {before} -> {after}")
-    names = ["source", "camera", "scene", "context", "params"] + ["frames"] * new["source"].endswith(".py")
-    return changed + [name for name in names if old.get(name) != new[name]]
+def _identity(remote: dict, files: dict) -> dict:
+    parts = ["source", "settings", "camera", "scene", "context", "params"]
+    parts += ["frames"] * remote["source"].endswith(".py")  # a .blend does not depend on its range
+    return {part: remote[part] for part in parts} | {"files": files}
 
 
-def _changed_files(shot: ShotFiles, old: dict, folder: str, stored: dict, store: Store) -> list[str]:
-    before = old.get("files")
-    if before is None:  # hash what it was rendered from
-        before = {}
-        for path, size in stored.items():
-            if path.startswith(f"{folder}/src/"):
-                name = path[len(f"{folder}/src/") :]
-                before[name] = _stored_hash(path, size, shot.files.get(name), shot.remote["files"].get(name), store)
-    after = shot.remote["files"]
-    return [name for name in sorted({*before, *after}) if before.get(name) != after.get(name)]
+def _files(shot: ShotFiles, old: dict, folder: str, stored: dict, store: Store) -> dict[str, str | None]:
+    """{file: hash} of an earlier version."""
+    if "files" in old:
+        return old["files"]
+    before, source = {}, f"{folder}/src/"
+    for path, size in stored.items():  # what it was rendered from is still there
+        if path.startswith(source):
+            name = path[len(source) :]
+            before[name] = _stored_hash(path, size, shot.files.get(name), shot.remote["files"].get(name), store)
+    return before
 
 
 def _stored_hash(path: str, size: int, local: Path | None, digest: str | None, store: Store) -> str | None:
@@ -157,6 +153,21 @@ def outdated(shots: list[ShotFiles], versions: dict[str, list[Version]]) -> list
         if best and (frames := best.covers(shot)):
             found.append(Outdated(shot, best, frames))
     return found
+
+
+def explain(shots: list[ShotFiles], versions: dict[str, list[Version]]) -> list[str]:
+    """Why shots that you changed are rendered again. Those with the same reasons share a line."""
+    groups: dict[tuple, list[tuple[str, int]]] = {}
+    for shot in shots:
+        older = [version for version in versions[shot.remote["name"]] if version.covers(shot)]
+        if older and older[0].changed:
+            group = groups.setdefault(tuple(older[0].changed + older[0].framework), [])
+            group.append((shot.remote["name"], len(older[0].covers(shot))))
+    return [
+        f"{listed([name for name, _ in group])}: new frames, since this changed: {listed(list(reasons), 6)}. "
+        f"{sum(count for _, count in group)} older frame(s) are not used."
+        for reasons, group in groups.items()
+    ]
 
 
 # ---- times borrowed from an earlier version

@@ -278,13 +278,22 @@ def changes(before: dict, now: dict) -> list[str]:
         "settings": "{}",
         "params": "params.{}",
     }
+
+    def flat(values: dict) -> dict:  # the params of a film shot are all under "film"
+        nested = {
+            f"{key}.{name}": x for key, inner in values.items() if isinstance(inner, dict) for name, x in inner.items()
+        }
+        return {key: value for key, value in values.items() if not isinstance(value, dict)} | nested
+
     found = []
     for part in sorted(before.keys() | now.keys()):
         old, new = before.get(part) or {}, now.get(part) or {}
         if part in names:
-            found += [
-                names[part].format(name) for name in sorted(old.keys() | new.keys()) if old.get(name) != new.get(name)
-            ]
+            old, new = flat(old), flat(new)
+            for name in sorted(old.keys() | new.keys()):
+                if old.get(name) != new.get(name):
+                    values = f" {old.get(name, 'default')} -> {new.get(name, 'default')}" if part == "settings" else ""
+                    found.append(names[part].format(name) + values)
         elif old != new:
             found.append(part)
     return found

@@ -27,7 +27,7 @@ from .planner import (
 from .render import Run, ShotFiles, inspect_shots, scene_warnings
 from .spec import RenderJob, UserError
 from .store import Store
-from .versions import Outdated, borrowed, outdated
+from .versions import Outdated, borrowed, explain, outdated
 from .versions import find as find_versions
 
 EVERY_FRAME = "Every frame is already rendered: hf blender render only has to make the video, almost free."
@@ -96,6 +96,8 @@ def estimate(
     shots = [shot for shot in shots if shot.missing != []] or shots
     versions = find_versions(shots, job.project, store)
     old = outdated(shots, versions)
+    for line in explain(shots, versions):
+        on_progress(line)
     if old and keep_frames:
         kept = {found.shot.remote["name"]: found.kept() for found in old}
         shots = [kept.get(shot.remote["name"], shot) for shot in shots]
@@ -351,6 +353,8 @@ def prepare(
     """
     shots = inspect_shots(job, store)
     versions = find_versions(shots, job.project, store)
+    for line in explain(shots, versions):
+        on_progress(line)
     if old := outdated(shots, versions):
         left = sum(len(shot.missing) for shot in shots if shot.missing)
         few = sum(len(found.frames) for found in old) < WORTH_ASKING * left  # stills and probes of a film to render
@@ -382,8 +386,8 @@ def prepare(
     on_progress(message)
     guessed = {shot.remote["name"]: shot.probe["borrowed"] for shot in timed if "borrowed" in (shot.probe or {})}
     if option and guessed:
-        listed = "; ".join(f"{name} ({', '.join(why)})" for name, why in guessed.items())
-        on_progress(f"Changed since their estimate, so this price counts on their last times: {listed}")
+        names = "; ".join(f"{name} ({', '.join(why)})" for name, why in guessed.items())
+        on_progress(f"Changed since their estimate, so this price counts on their last times: {names}")
     if max_usd:
         check_cap(max_usd, option)
     return shots, option

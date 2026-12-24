@@ -19,10 +19,10 @@ from statistics import median
 
 from . import jobs as jobs_api
 from .hardware import check_flavors
-from .layout import latest_path, new_run_id, run_dir, shot_dir
+from .layout import new_run_id, run_dir, shot_dir
 from .planner import MAX_PROCS, Option, duration, procs_note
 from .projects import update_project_page
-from .spec import RenderJob, UserError, changes, parse_duration
+from .spec import RenderJob, UserError, parse_duration
 from .store import Store
 
 PROGRESS_SECONDS = 15  # one line of progress that often, and at each change of stage
@@ -38,18 +38,6 @@ class RenderError(Exception):
 
 
 @dataclass
-class Before:
-    """The version of a shot that was rendered or measured last."""
-
-    changes: list[str]  # since then
-    frames: int  # that it has
-    probe_key: str | None
-    probe: dict | None
-    info: dict | None
-    same_settings: bool
-
-
-@dataclass
 class ShotFiles:
     """A shot of the job, and what the bucket already has for it."""
 
@@ -60,13 +48,6 @@ class ShotFiles:
     frames: set[int]  # already rendered
     info: dict | None  # what Blender said of the scene, when it was opened before
     probe: dict | None
-    identity: dict = field(default_factory=dict)  # Shot.identity()
-    before: "Before | None" = None  # the version that was rendered last, when this one is new
-
-    @property
-    def probe_key(self) -> str | None:
-        """The version of this shot whose measurements are the best ones we have."""
-        return self.remote["key"] if self.probe else self.before.probe_key if self.before else None
 
     @property
     def missing(self) -> list[int] | None:
@@ -90,50 +71,18 @@ def inspect_shots(job: RenderJob, store: Store) -> list[ShotFiles]:
         stored = store.files(f"{folder}/")
         # read, whatever the listing says: right after an estimate it can miss the files that were just written
         description = store.read_json(f"{folder}/shot.json")
-        info, probe = (description or {}).get("info"), store.read_json(f"{folder}/probe.json")
-        identity = shot.identity(job.settings_of(shot))
         return ShotFiles(
             remote=remote,
             folder=folder,
             files=shot.files(),
             stored=stored,
             frames=store.frames(job.project, remote["key"], stored),
-            info=info,
-            probe=probe,
-            identity=identity,
-            before=None if info or probe else _before(job.project, shot.name, identity, store),
+            info=(description or {}).get("info"),
+            probe=store.read_json(f"{folder}/probe.json"),
         )
 
     with ThreadPoolExecutor(8) as pool:
         return list(pool.map(one, job.shots))
-
-
-def _before(project: str, name: str, identity: dict, store: Store) -> Before | None:
-    latest = store.read_json(latest_path(project, name))
-    if not latest:
-        return None
-    probed = latest["probe_key"] and shot_dir(project, latest["probe_key"])
-    return Before(
-        changes=changes(latest["identity"], identity),
-        frames=len(store.frames(project, latest["key"])),
-        probe_key=latest["probe_key"],
-        probe=store.read_json(f"{probed}/probe.json") if probed else None,
-        info=(store.read_json(f"{probed}/shot.json") or {}).get("info") if probed else None,
-        same_settings=all(latest["identity"][part] == identity[part] for part in ("settings", "camera", "scene")),
-    )
-
-
-def explain_changes(shots: list[ShotFiles]) -> list[str]:
-    """Why frames that exist are rendered again. Shots with the same reasons share a line."""
-    groups: dict[tuple, list[ShotFiles]] = {}
-    for shot in shots:
-        if shot.before and shot.before.frames and shot.before.changes:
-            groups.setdefault(tuple(shot.before.changes), []).append(shot)
-    return [
-        f"{listed([shot.remote['name'] for shot in group])}: new frames, since this changed after the last render: "
-        f"{listed(list(reasons), 6)}. {sum(shot.before.frames for shot in group)} older frame(s) are not used."
-        for reasons, group in groups.items()
-    ]
 
 
 def listed(names: list[str], limit: int = 4) -> str:
@@ -216,9 +165,6 @@ def render(
                 uploads[f"{shot.folder}/src/{path}"] = file
         if f"{shot.folder}/shot.json" not in shot.stored:
             uploads[f"{shot.folder}/shot.json"] = _encode(shot.remote)
-        if job.kind != "still":  # stills often have other settings
-            latest = {"key": shot.remote["key"], "probe_key": shot.probe_key, "identity": shot.identity}
-            uploads[latest_path(job.project, shot.remote["name"])] = _encode(latest)
     store.upload(uploads)
 
     run = Run(store, job.project, run_id, meta, prices)
