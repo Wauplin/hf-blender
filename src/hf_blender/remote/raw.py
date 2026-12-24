@@ -15,6 +15,7 @@ For blender_host.py:
   with the graphics device like EEVEE: `select_device` already treats every engine but Cycles that way. It has no samples: report
   `report["samples"]` instead of reading them from the scene, and do not probe it with fewer samples;
 - on a CPU job, `select_device` needs `allow_cpu=True` for every look (Cycles, or EEVEE and Workbench on Mesa's llvmpipe);
+- `report["look"]` and `report["engine"]` may differ from the look asked: a toon scene stays in EEVEE, whatever was asked;
 - `report["notes"]` says in words what was hidden: worth showing, a film about smoke has a draft without its subject.
 """
 
@@ -26,6 +27,7 @@ LOOKS = {
     "eevee": {"engine": "BLENDER_EEVEE", "samples": 8, "shadows": True},
     "eevee-flat": {"engine": "BLENDER_EEVEE", "samples": 8, "shadows": False},
     "cycles": {"engine": "CYCLES", "samples": 4, "denoise": True},
+    "cycles-fast": {"engine": "CYCLES", "samples": 2, "denoise": True},  # for CPU jobs, up to twice as fast there
     "cycles-noisy": {"engine": "CYCLES", "samples": 16, "denoise": False},
 }
 DEFAULT = "cycles"
@@ -39,9 +41,12 @@ COSTLY_INPUTS = ("Subsurface Weight", "Coat Weight", "Sheen Weight", "Thin Film 
 
 def make_raw(scene, look: str | None = None, samples: int | None = None) -> dict:
     look = look or DEFAULT
+    notes: list[str] = []
+    if LOOKS[look]["engine"] == "CYCLES" and any(_only_eevee(m.node_tree) for m in bpy.data.materials):
+        look, samples = "eevee", None
+        notes.append("look eevee: a material uses Shader to RGB, which Cycles draws black")
     settings = LOOKS[look]
     engine, samples = settings["engine"], samples or settings["samples"]
-    notes: list[str] = []
 
     def attempt(step, *args):
         """A scene can hold anything: a part that resists stays as it is."""
@@ -156,6 +161,15 @@ def _hide_or_lighten(item, fogs: set, glass: set) -> bool:
 
 
 # ---- materials
+
+
+def _only_eevee(tree, depth: int = 0) -> bool:
+    """Toon materials: a node of EEVEE that Cycles does not have, node groups included."""
+    return any(
+        node.bl_idname == "ShaderNodeShaderToRGB"
+        or (node.type == "GROUP" and depth < 5 and _only_eevee(node.node_tree, depth + 1))
+        for node in (tree.nodes if tree else ())
+    )
 
 
 def _is_glass(material) -> bool:
