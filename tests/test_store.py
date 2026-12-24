@@ -55,3 +55,24 @@ def test_new_attempts_are_announced_once_in_plain_words(monkeypatch):
         logger.warning("Rate limited. Waiting 12.0s before retry [Retry 1/5].")
     logger.removeHandler(handler)
     assert seen == ["The Hub asks us to slow down (too many requests), 12 s to wait: trying again by itself."]
+
+
+def test_download_only_takes_files_inside_the_requested_folder(tmp_path, monkeypatch):
+    bucket = Store(bucket="me/projects")
+    listed = {"p/out/sub/film.mp4": 42, "p/out-old/film.mp4": 10}
+    monkeypatch.setattr(bucket, "files", lambda prefix: listed)
+    monkeypatch.setattr(bucket, "fetch", lambda files: list(files.values()))
+    assert bucket.download("p/out", tmp_path) == [tmp_path / "sub/film.mp4"]
+    assert bucket.download("p/out/", tmp_path) == [tmp_path / "sub/film.mp4"]
+
+
+@pytest.mark.parametrize("name", ["../film.mp4", "/film.mp4", "link/film.mp4"])
+def test_download_rejects_paths_outside_the_target_before_fetching(tmp_path, monkeypatch, name):
+    bucket = Store(bucket="me/projects")
+    target = tmp_path / "out"
+    target.mkdir()
+    (target / "link").symlink_to(tmp_path, target_is_directory=True)
+    monkeypatch.setattr(bucket, "files", lambda prefix: {"p/out/ok.jpg": 10, f"p/out/{name}": 42})
+    monkeypatch.setattr(bucket, "fetch", lambda files: pytest.fail("download started"))
+    with pytest.raises(store.UserError, match="outside"):
+        bucket.download("p/out", target)

@@ -135,7 +135,17 @@ class Store:
 
     def download(self, folder: str, target: Path) -> list[Path]:
         """Everything under a bucket folder, into a local folder."""
-        files = {path: target / path[len(folder) :].lstrip("/") for path in self.files(folder)}
+        prefix = f"{folder.rstrip('/')}/" if folder else ""
+        root = target.resolve()
+        files = {}
+        for path in self.files(prefix):
+            if not path.startswith(prefix):
+                continue
+            relative = Path(path[len(prefix) :])
+            local = target / relative
+            if relative.anchor or ".." in relative.parts or not local.resolve().is_relative_to(root):
+                raise UserError(f"Refusing to download {path!r} outside {target}.")
+            files[path] = local
         return self.fetch(files)
 
     def fetch(self, files: dict[str, Path]) -> list[Path]:
