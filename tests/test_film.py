@@ -267,11 +267,18 @@ def test_a_music_of_the_wrong_length_is_refused_until_the_film_says_what_to_do(f
     assert "silence" in check(3, 'fit = "cut"') and "fade" in check(1, 'fit = "cut"')
 
 
-@pytest.mark.parametrize("path", sorted((ROOT / "examples/films").glob("*/audio/*.*")), ids=lambda p: p.name)
+AUDIO_SECONDS = {"solzu": 14, "flight": 40}  # other films may come and go
+
+
+@pytest.mark.parametrize(
+    "path",
+    sorted(p for p in (ROOT / "examples/films").glob("*/audio/*.*") if p.stem in AUDIO_SECONDS),
+    ids=lambda p: p.name,
+)
 def test_compressed_music_is_measured_without_any_tool(path, monkeypatch):
     if path.suffix in (".flac", ".ogg"):
         monkeypatch.setattr(soundtrack.shutil, "which", lambda name: None)
-        assert soundtrack.seconds_of(path) == pytest.approx({"solzu": 14, "flight": 40}[path.stem], abs=0.01)
+        assert soundtrack.seconds_of(path) == pytest.approx(AUDIO_SECONDS[path.stem], abs=0.01)
 
 
 def test_sounds_follow_their_shot_and_change_no_frame(film, tmp_path):
