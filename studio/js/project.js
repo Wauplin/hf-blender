@@ -104,7 +104,7 @@ export function projectView({ library }, name) {
     };
     const important = project.runs.filter((run) => run.film || run.live || run.kind === "estimate" || run.draft || run.status === "failed"), all = project.runs;
     const body = h("tbody", {}, (all.length > 12 && important.length ? important : all).map(row));
-    const more = all.length > 12 && important.length && important.length < all.length ? h("button.button.quiet", { type: "button", onclick: () => { fill(body, all.map(row)); more.remove(); } }, `Show the ${all.length - important.length} others, stills, animatics and other tests`) : null;
+    const more = all.length > 12 && important.length && important.length < all.length ? h("button.button.quiet", { type: "button", onclick: () => { fill(body, all.map(row)); more.remove(); } }, `Show the ${all.length - important.length} others, stills and animatics`) : null;
     return h("section", { id: "runs" }, h("h2", {}, "Runs"), h("p.lead", {}, `${count(all.length, "run")} in ${duration(project.time)} of waiting. The bar is the real price, the line is what was announced before.`),
       h("div.scroll", { tabindex: "0", role: "region", "aria-label": "Runs" }, h("table.runs", {}, h("thead", {}, h("tr", {}, ["Run", "Machines", "Look", "Time", "Price", "", ""].map((text, index) => h("th", { scope: "col", class: index === 3 || index === 4 ? "number" : "" }, text)))), body)), more);
   }
