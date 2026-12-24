@@ -22,7 +22,7 @@ STILLS = "hf_blender.film.post.finisher:stills"
 FILM_FOLDER = "film"  # copy of the film in the folder of the run
 CONTEXT = "hf_blender.film.runtime:context"
 # CPU seconds of post per megapixel: reading a frame and giving it its look, then each encode.
-LOOK_CPU, ENCODE_CPU = 0.065, 0.068
+LOOK_CPU, ENCODE_CPU = 0.06, 0.08
 LAST_SECONDS = 12.0  # the last chunk, joining the chunks, the animated previews
 WIDE = 2 * FIRST_FRAME  # range given to the renderer around the visible frames; only the needed ones are rendered
 
@@ -174,7 +174,7 @@ def render_job(
 
 
 def post_seconds(film: Film) -> tuple[float, float]:
-    """(CPU seconds of post for the whole film, seconds after the last frame), from benchmarks/data/film_post.json."""
+    """(CPU seconds of post for the whole film, seconds after the last frame), from benchmarks/data/film_post.json and real films."""
     per_frame = 0.0
     for fmt in film.formats:
         megapixels = fmt.width * fmt.height / 1e6

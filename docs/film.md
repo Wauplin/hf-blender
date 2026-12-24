@@ -12,7 +12,7 @@ hf blender film estimate my-film    # price and duration of every fleet
 hf blender film render my-film      # only renders what changed
 ```
 
-The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/balance-9x16.mp4). Work in that order, and look at `out/preview/contact.jpg` before paying for the render. Times and framing are right in the
+The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/preview/contact.jpg` before paying for the render. Times and framing are right in the
 animatic; light and materials are close (EEVEE instead of Cycles).
 
 ## film.toml
@@ -76,7 +76,7 @@ never adds up along the film.
 | `crossfade` | 0.6 s | yes | |
 | `dip` | 0.7 s | no | `color` |
 | `whip` | 0.5 s | no | `direction` left right up down |
-| `zoom` | 0.6 s | no | `strength` |
+| `zoom` | 0.6 s | no | `strength`: how far it flies through the outgoing picture |
 | `push`, `slide` | 0.7, 0.8 s | yes | `direction` |
 | `wipe` | 0.8 s | yes | `shape` circle linear diamond clock blinds luma, `angle`, `softness`, `center`, `color` (rim) |
 | `leak` | 0.9 s | yes | `color` |
@@ -87,19 +87,22 @@ Write `transition = "whip"` or `transition = { type = "whip", duration = 0.4, di
 the cut and does not shorten the film. "Extra frames": both shots are visible at once, so each renders *handle* frames
 outside of its visible part. A longer transition later adds only those frames.
 
-Use one or two kinds in a film, and plain cuts for the rest. `examples/transitions` shows them all ([video](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/transitions.mp4)).
+Use one or two kinds in a film, and plain cuts for the rest. `examples/transitions` shows them all ([video](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions.mp4)).
 
 ## Text
 
 `title` (`kicker`, `detail`), `subtitle`, `lower_third` (`detail`), `caption` (`words = [["Hello", 0.0], ["there", 0.4]]`,
 `max_words`, `highlight`), `counter` (`from`, `to`, `decimals`, `prefix`, `suffix`, `count` seconds), `callout` (`anchor` or
 `point = [x, y]`, `detail`, `side`, `reach`), `end_card` (`detail`). `examples/text-styles` shows them all
-([16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/text-styles.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/text-styles-9x16.mp4), [1:1](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/text-styles-1x1.mp4)).
+([16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/text-styles.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/text-styles-9x16.mp4), [1:1](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/text-styles-1x1.mp4)).
 
 Common keys: `position` (`top-left` ... `center` ... `bottom-right`), `offset`, `size` (thousandths of the short side), `width`
-(widest line, 0..1), `font`, `weight`, `color`, `align`, `shade` (soft halo that keeps words readable), `only = ["9:16"]`,
+(widest line, 0..1), `font`, `weight`, `color`, `align`, `shade` (soft halo that keeps words readable), `plate` (0..1, a frosted panel behind them), `only = ["9:16"]`,
 `leave` (seconds of the exit, 0.35; 0 keeps the words until a hard cut, for fast films),
 `portrait = { position = "top", width = 0.8 }` (other values for vertical formats).
+**Words stay readable by themselves.** `color = "auto"` (the default) is `ink`, or `bg` where the picture behind is too close to `ink`.
+A `subtitle`, `lower_third` or `callout` also gets a plate over a bright or busy picture. Both are decided once per text, from its first
+1.5 seconds; give `color` or `plate = 0` to decide yourself.
 Lines are balanced, long titles shrink to fit, and text stays inside the safe area; in vertical films this
 leaves the zones where social apps draw their buttons.
 
@@ -127,7 +130,7 @@ def build(ctx):
 
 - The first visible frame is always 101. Let motion run on before `ctx.start` and after `ctx.end`: transitions show those frames.
 - Use `ctx.rng`, never unseeded randomness: each worker builds the scene for itself.
-- A file of `shots/` may import its neighbours (`import totem`). A shot is rendered again when its file, those files, its assets,
+- A file of `shots/` may import its neighbours (`import totem`). A shot is rendered again when its file, those files, its assets, the kit modules it uses,
   its duration, or the parts of film.toml it mentions (`palette`, `font`, `beats`) change.
 
 ## Several aspect ratios
@@ -140,15 +143,17 @@ When two formats could give the crop, `crop = { "1:1" = "16:9" }` chooses one (b
 
 ## What post costs
 
-Post runs in the coordinator (`cpu-upgrade`, 8 vCPU) while frames arrive, one chunk of a second per core, so memory does not grow
-with the length. Measured on 2026-12-23 with transitions, three texts, a full grade and two encodes
-(`benchmarks/data/film_post.json`):
+Post runs in the coordinator while frames arrive, in chunks of at most a second, one per core, so memory does not grow with the length.
+Measured on 2026-12-23 with transitions, three texts, a full grade and two encodes (`benchmarks/data/film_post.json`):
 
-| | reading | composing | encoding | CPU per frame | 8 vCPU can follow, at most |
-|---|---|---|---|---|---|
-| 720p | 29 ms | 60 ms | 73 ms | 0.16 s | 49 frames/s (computed) |
-| 1080p | 60 ms | 104 ms | 141 ms | 0.31 s | 26 frames/s (computed) |
-| 4K | 218 ms | 316 ms | 541 ms | 1.07 s | 7 frames/s (computed) |
+| | CPU per frame | `cpu-upgrade` 8 vCPU, $0.03/h | `cpu-xl` 16 vCPU, $1/h | `cpu-performance` 32 vCPU, $1.90/h |
+|---|---|---|---|---|
+| 1080p | 0.26 s | 26 frames/s | 30 frames/s | 66 frames/s |
+| 4K | 1.11 s | 6 frames/s | 10 frames/s | 17 frames/s |
+
+The estimate counts this work. When it would last longer than the render, it also tries the larger machines and takes one if the time
+saved is worth its price (`--time-value`); the fleet then reads `40 x rtx-pro-6000, coordinator on cpu-performance`. A run whose frames are
+all cached is treated the same way.
 
 Each extra format or output adds its own cost. When only film.toml changed (text, grade, transitions of the same length), `render`
 finds every frame in the bucket and runs this step alone, in one CPU job.

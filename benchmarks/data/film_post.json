@@ -270,5 +270,49 @@
    "chunks_fps": 17.5,
    "cores": 19.4
   }
+ ],
+ "real_films": [
+  {
+   "wall_seconds": 93.82,
+   "seconds_after_last_frame": 29.97,
+   "delivery_seconds": 5.01,
+   "workers": 7,
+   "cpu_ms_per_frame": {
+    "load": 234.6,
+    "compose": 209.4,
+    "encode": 795.9
+   },
+   "film": "template 4K youtube, 24 x rtx-pro-6000",
+   "frames": 305,
+   "flavor": "cpu-upgrade"
+  },
+  {
+   "wall_seconds": 254.85,
+   "seconds_after_last_frame": 13.96,
+   "delivery_seconds": 5.14,
+   "workers": 7,
+   "cpu_ms_per_frame": {
+    "load": 71.2,
+    "compose": 43.5,
+    "encode": 155.9
+   },
+   "film": "transitions 1080p",
+   "frames": 765,
+   "flavor": "cpu-upgrade"
+  },
+  {
+   "wall_seconds": 231.49,
+   "seconds_after_last_frame": 11.76,
+   "delivery_seconds": 3.93,
+   "workers": 7,
+   "cpu_ms_per_frame": {
+    "load": 53.5,
+    "compose": 47.3,
+    "encode": 177.2
+   },
+   "film": "template 1080p in 16:9 and 9:16",
+   "frames": 305,
+   "flavor": "cpu-upgrade"
+  }
  ]
 }

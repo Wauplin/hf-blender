@@ -4,7 +4,7 @@ import pytest
 
 from hf_blender.layout import frame_name, new_run_id, parse_frame_name, slugify
 from hf_blender.render import trim_fleet
-from hf_blender.spec import RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames
+from hf_blender.spec import RenderJob, Settings, Shot, UserError, kit_modules, parse_duration, parse_fleet, parse_frames
 
 SCENE = "def build(ctx):\n    pass\n"
 
@@ -96,3 +96,11 @@ def test_layout():
     assert new_run_id("First try", datetime(2027, 1, 31, 9, 15)).startswith("20270131-0915-first-try-")
     assert parse_frame_name("p/frames/" + frame_name(12)) == 12
     assert parse_frame_name("p/shot.json") is None
+
+
+def test_kit_modules_in_use():
+    assert kit_modules("rig.bake()  # no light here") == set()
+    assert kit_modules("kit = ctx.kit\nkit.light.studio()\nrig.bake()") == {"light"}
+    assert kit_modules("from hf_blender.kit import (camera,\n  light as l)") == {"camera", "light"}
+    assert kit_modules("color = ctx.kit.rgb('#fff')") == {"material"}
+    assert {"camera", "text"} <= kit_modules("k = ctx.kit\nk.light.studio()")  # hidden behind a name: all of them

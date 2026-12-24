@@ -32,6 +32,7 @@ QUICK_START = 60  # a GPU that is not there after this many seconds of queue cam
 LATE_HANDICAP = 0.5  # how much worse a fleet looks when none of its GPUs starts quickly
 MAX_PROCS = 4  # Blender processes on one GPU: more was not measured
 WORTH_A_PROCESS = 1.25  # expected throughput gain below which one process is enough
+FINISH_LAG = 20.0  # seconds from the first frame to the first complete series of frames (measured on one 4K film)
 DEFAULT_TIME_VALUE = 0.10  # dollars that one minute of waiting is worth, for the balanced choice
 
 
@@ -202,9 +203,9 @@ def evaluate(
         starts = [launch + wait for wait in waits]
         ready = [start + _draw(rng, fixed["boot"]) + setup[job.name] for start, job in zip(starts, arrived)]
         end = _fill(ready, [1 / alone[job.name] for job in arrived]) + (0.5 * longest_frame if len(jobs) > 1 else 0)
-        if finish and finish.cpu_seconds:  # it works from the first frame on, at best as fast as frames arrive
+        if finish and finish.cpu_seconds:  # it works while frames arrive
             alone_s = finish.cpu_seconds / cores * _lognormal(rng, 0.15)
-            tail = max(0.0, min(ready) + alone_s - end) + finish.last_seconds * _lognormal(rng, 0.3)
+            tail = max(0.0, min(ready) + FINISH_LAG + alone_s - end) + finish.last_seconds * _lognormal(rng, 0.3)
         else:
             # frames are encoded in order: while they render, only those of the first process are ready
             encoding = pixels * _draw(rng, fixed["encode_per_megapixel_frame"]) * DEFAULT_CORES / cores

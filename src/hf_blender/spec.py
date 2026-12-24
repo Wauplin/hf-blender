@@ -130,8 +130,7 @@ class Shot:
     def package_code(self) -> list[str]:
         """The files of this package that take part in building the scene: a new version of them means new frames.
 
-        These are the module of `context` and the kit modules that the script, its helpers or that module mention.
-        Mentioning a word is enough: rendering again for nothing costs less than keeping a wrong frame.
+        These are the module of `context`, and the kit modules that the script, its helpers or that module use.
         """
         if not self.is_python:
             return []
@@ -139,13 +138,8 @@ class Shot:
         found = []
         if self.context and self.context.startswith("hf_blender."):
             found.append(self.context.partition(":")[0].partition(".")[2].replace(".", "/") + ".py")
-            code += "\n" + "\n".join(re.findall(r"\bkit\.\w+", (PACKAGE / found[0]).read_text()))
-        words = set(re.findall(r"[a-zA-Z_]\w*", code))
-        if "kit" in words:
-            modules = {path.stem: f"kit/{path.name}" for path in (PACKAGE / "kit").glob("[a-z]*.py")}
-            named = [path for name, path in modules.items() if name in words or name == "material" and "rgb" in words]
-            found += named or modules.values()
-        return sorted(found)
+            code += "\n" + (PACKAGE / found[0]).read_text()
+        return sorted(found + [f"kit/{name}.py" for name in kit_modules(code)])
 
     def key(self, settings: Settings) -> str:
         """`<name>-<hash8>`, see the module docstring."""
@@ -248,6 +242,21 @@ class RenderJob:
             settings.validate()
             if settings.format == "exr" and self.finish.function == Finish.function:
                 raise UserError("EXR frames cannot be encoded directly: use --finish none, or your own finish step.")
+
+
+def kit_modules(code: str) -> set[str]:
+    """The modules of hf_blender.kit that some Python code uses: all of them when it hides which ones."""
+    known = {path.stem for path in (PACKAGE / "kit").glob("[a-z]*.py")}
+    if not re.search(r"\bkit\b", code):
+        return set()
+    names = set(re.findall(r"\bkit\.(\w+)", code))
+    for imported in re.findall(r"from\s+hf_blender\.kit\s+import\s+(\([^)]*\)|[^\n]*)", code):
+        names |= set(re.findall(r"\w+", imported)) or known
+    if "rgb" in names:
+        names.add("material")
+    aliases = re.findall(r"(\w+)\s*=\s*(?:\w+\.)*kit\b(?!\s*\.)", code) + re.findall(r"\bkit\s+as\s+(\w+)", code)
+    hidden = set(aliases) - {"kit"} or re.search(r"getattr\([^)]*\bkit\b", code)
+    return known if hidden or not names & known else names & known
 
 
 def file_hash(path: Path) -> str:
