@@ -12,12 +12,12 @@ from . import __version__, hardware
 from . import jobs as jobs_api
 from .assets import recall_assets
 from .bake import bake
-from .estimate import DEFAULT_FLAVORS, Goal, check_cap, choose_fleet, default_flavor, estimate
+from .estimate import DEFAULT_FLAVORS, Goal, default_flavor, estimate, prepare
 from .film.cli import add_film_commands
 from .layout import slugify
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
-from .render import RenderError, Run, inspect_shots, progress_line, render
+from .render import RenderError, Run, progress_line, render
 from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames, python_tree
 from .store import Store
 
@@ -75,6 +75,19 @@ def add_scene_arguments(parser) -> None:
     look.add_argument("--format", choices=Settings.FORMATS, help="format of the frames (default png)")
     look.add_argument("--color-depth", type=int, choices=(8, 16))
     parser.add_argument("--json", action="store_true", help="machine-readable output")
+
+
+def add_frames_arguments(parser) -> None:
+    frames = parser.add_mutually_exclusive_group()
+    frames.add_argument(
+        "--keep-frames",
+        action="store_true",
+        default=None,
+        help="go on with finished frames that only an update of hf-blender made obsolete",
+    )
+    frames.add_argument(
+        "--new-frames", action="store_false", dest="keep_frames", help="render them again with the new version"
+    )
 
 
 def add_goal_arguments(parser) -> None:
@@ -257,7 +270,13 @@ def cmd_estimate(args) -> None:
     job = make_job(args)
     flavors = args.probe.split(",") if args.probe else None
     result = estimate(
-        job, make_goal(args), flavors=flavors, samples=args.samples_per_shot, quick=args.quick, on_progress=say
+        job,
+        make_goal(args),
+        flavors=flavors,
+        samples=args.samples_per_shot,
+        quick=args.quick,
+        keep_frames=args.keep_frames,
+        on_progress=say,
     )
     data = result.to_dict()
     if args.json:
@@ -346,11 +365,8 @@ def cmd_render(args) -> None:
         allow_cpu=args.allow_cpu,
     )
     job.validate()
-    shots = inspect_shots(job, store)
-    job.fleet, option, message = choose_fleet(job, shots, store, make_goal(args), None if explicit else args.flavor)
-    say(message)
-    if args.max_usd:
-        check_cap(job, shots, store, args.max_usd, option, args.force)
+    options = {"max_usd": args.max_usd, "force": args.force, "keep_frames": args.keep_frames, "on_progress": say}
+    shots, option = prepare(job, store, make_goal(args), flavor=None if explicit else args.flavor, **options)
     run = render(
         job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=args.max_usd, on_progress=say
     )
@@ -554,6 +570,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--probe", help="GPU(s) to measure on, like l4x1,a10g-small (default: one inexpensive GPU)")
     sub.add_argument("--samples-per-shot", type=int, default=5, help="frames to measure in each scene")
     sub.add_argument("--quick", action="store_true", help="rough rule of thumb, no job")
+    add_frames_arguments(sub)
 
     sub = command("render", cmd_render, "Render all frames and make the video")
     add_scene_arguments(sub)
@@ -562,8 +579,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the estimate)")
     sub.add_argument("--max-usd", type=float, help="refuse to start above this price, stop the run when it is reached")
     sub.add_argument(
-        "--force", action="store_true", help="with --max-usd: accept a scene that changed since its estimate"
+        "--force", action="store_true", help="with --max-usd: do not measure first what changed since the estimate"
     )
+    add_frames_arguments(sub)
     sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
     sub.add_argument("--out", help="download the results into this folder")
     sub.add_argument("--name", help="readable part of the run id")
@@ -577,7 +595,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--max-attempts", type=int, default=3, help="per frame")
     sub.add_argument("--allow-cpu", action="store_true", help="accept to render on CPU, much slower")
 
-    add_film_commands(commands, add_goal_arguments)
+    add_film_commands(commands, add_goal_arguments, add_frames_arguments)
 
     sub = command(
         "status", cmd_status, "Progress of a run (default: the latest of the project; no project: active jobs)"

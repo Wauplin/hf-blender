@@ -5,12 +5,13 @@ stored with the shot (`probe.json`): they are found again as long as the scene a
 """
 
 import time
+from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field, replace
 
 from . import hardware
-from .layout import shot_dir
+from .measure import measure
 from .planner import (
     DEFAULT_TIME_VALUE,
     Option,
@@ -23,11 +24,13 @@ from .planner import (
     fixed_share,
     make_plan,
 )
-from .render import Run, ShotFiles, explain_changes, inspect_shots, listed, render, scene_warnings
-from .spec import Finish, RenderJob, UserError
+from .render import Run, ShotFiles, inspect_shots, scene_warnings
+from .spec import RenderJob, UserError
 from .store import Store
+from .versions import Outdated, borrowed, outdated
+from .versions import find as find_versions
 
-BORROWED_ERROR = 0.3  # relative error on the time of a frame when the scene was edited since: a guess
+EVERY_FRAME = "Every frame is already rendered: hf blender render only has to make the video, almost free."
 DEFAULT_FLAVORS = ("t4-small", "a10g-small", "l4x1")  # the first one available; T4: low price, good supply
 
 
@@ -79,25 +82,39 @@ def estimate(
     flavors: list[str] | None = None,
     samples: int = 5,
     quick: bool = False,
+    keep_frames: bool = False,
     store: Store | None = None,
     on_progress: Callable[[str], None] = lambda message: None,
 ) -> Estimate:
-    """Probe what was not measured yet, then plan. `flavors`: where to probe (one job each, in parallel)."""
+    """Probe what was not measured yet, then plan. `flavors`: where to probe. `keep_frames`: see `prepare`."""
     job.validate()
     store, goal = store or Store(), goal or Goal()
     shots = inspect_shots(job, store)
-    for line in explain_changes(shots):
-        on_progress(line)
     if quick:
         return plan_from(shots, job, goal, store, quick=True)
+    shots = [shot for shot in shots if shot.missing != []] or shots
+    versions = find_versions(shots, job.project, store)
+    old = outdated(shots, versions)
+    if old and keep_frames:
+        kept = {found.shot.remote["name"]: found.kept() for found in old}
+        shots = [kept.get(shot.remote["name"], shot) for shot in shots]
+        on_progress(f"Keeping frames made before an update of hf-blender. {_listed(old)}")
+    if not flavors:  # only this package changed: the times of the frames that it made obsolete are still true
+        framework = {found.shot.remote["name"] for found in old}
+        shots = [
+            borrowed(shot, versions[name]) or shot
+            if (name := shot.remote["name"]) in framework and not shot.probe
+            else shot
+            for shot in shots
+        ]
     flavors = flavors or [_known_flavor(shots) or default_flavor(store)]
-    missing = {f: [s for s in shots if f not in (s.probe or {}).get("flavors", {})] for f in flavors}
-    todo = {flavor: left for flavor, left in missing.items() if left}
-    with ThreadPoolExecutor(max(1, len(todo))) as pool:
-        probes = list(pool.map(lambda item: probe(job, item[1], item[0], samples, store, on_progress), todo.items()))
-    for flavor, run in zip(todo, probes):
-        _save_probe(run, flavor, todo[flavor], store)
-    result = plan_from(inspect_shots(job, store) if probes else shots, job, goal, store)
+    probes = _measure(job, shots, flavors, samples, store, on_progress)
+    shots = _refreshed(job, shots, probes, store)
+    if not any(shot.missing for shot in shots):
+        raise UserError(EVERY_FRAME)
+    result = plan_from([shot for shot in shots if shot.missing != []], job, goal, store)
+    if old and not keep_frames:
+        result.plan.notes.append(_outdated_text(old, job, store, goal))
     result.probes = probes
     for run in probes:
         run.meta["estimate_result"] = result.to_dict()
@@ -105,46 +122,44 @@ def estimate(
     return result
 
 
-def probe(job: RenderJob, shots: list[ShotFiles], flavor: str, samples: int, store: Store, on_progress) -> Run:
-    """One run on one GPU that measures the shots."""
-    names = {shot.remote["name"] for shot in shots}
-    if samples < 2:
-        raise UserError("--samples must be at least 2 (5 is a good default).")
-    probe_job = replace(
-        job,
-        shots=[shot for shot in job.shots if shot.name in names],
-        fleet=[(flavor, 1)],
-        finish=Finish("hf_blender.remote.probe:measure", {"samples": samples}),
-        kind="estimate",
-        slug=f"estimate-{flavor}",
-        on_request=True,
-        files={},
-    )
-    return render(probe_job, store=store, on_progress=lambda message: on_progress(f"probe on {flavor}: {message}"))
+def _measure(job, shots, flavors, samples, store, on_progress) -> list[Run]:
+    """Measure what was not, on each flavor. Returns the runs."""
+    missing = {f: [s for s in shots if f not in (s.probe or {}).get("flavors", {})] for f in flavors}
+    todo = [(flavor, left) for flavor, left in missing.items() if left]
+
+    def one(item) -> list[Run]:
+        return measure(job, shots, item[1], item[0], samples, store, on_progress, _rough_seconds)
+
+    with ThreadPoolExecutor(max(1, len(todo))) as pool:
+        return [run for runs in pool.map(one, todo) for run in runs]
 
 
-def _save_probe(run: Run, flavor: str, shots: list[ShotFiles], store: Store) -> None:
-    """Add the measurements of one flavor to the probe.json of each shot."""
-    measured = run.meta["actual"]["result"]["shots"]
-    state = run.state()
-    worker = state["workers"][0]
+def _refreshed(job: RenderJob, shots: list[ShotFiles], runs: list[Run], store: Store) -> list[ShotFiles]:
+    """The shots, with what these probes wrote in the bucket."""
+    names = {name for run in runs for name in run.meta["shots"]}
+    if not names:
+        return shots
+    part = replace(job, shots=[shot for shot in job.shots if shot.name in names])
+    fresh = {shot.remote["name"]: shot for shot in inspect_shots(part, store)}
+    result = []
     for shot in shots:
-        path = f"{shot.folder}/probe.json"
-        known = store.read_json(path) or {"flavors": {}}
-        known["flavors"][flavor] = {
-            **measured[shot.remote["name"]],
-            "load": worker["load_seconds"],
-            "device": worker["device"],
-            "date": time.strftime("%Y-%m-%d"),
-            "run": run.id,
-        }
-        store.write_json(path, known)
+        new = fresh.get(shot.remote["name"], shot)
+        if new.folder != shot.folder:  # it goes on with the frames of an earlier version
+            new = replace(shot, probe=new.probe, info=shot.info or new.info)
+        result.append(new)
+    return result
 
 
 def _known_flavor(shots: list[ShotFiles]) -> str | None:
-    """A flavor on which every shot was already probed."""
-    common = set.intersection(*(set((shot.probe or {}).get("flavors", {})) for shot in shots))
-    return min(common) if common else None
+    """The flavor on which most shots were already measured: only the others are left to do."""
+    counts = Counter(flavor for shot in shots for flavor in (shot.probe or {}).get("flavors", {}))
+    return max(sorted(counts), key=counts.get) if counts else None
+
+
+def _rough_seconds(shot: ShotFiles) -> float:
+    if shot.missing is None:
+        return 3.0
+    return min(60.0, *_quick_work(shot).seconds.values())
 
 
 def default_flavor(store: Store) -> str:
@@ -169,7 +184,7 @@ def plan_from(
     work = [_quick_work(shot) if quick else _probed_work(shot) for shot in shots]
     work = [shot for shot in work if shot.frames]
     if not work:
-        raise UserError("Every frame is already rendered: hf blender render only has to make the video, almost free.")
+        raise UserError(EVERY_FRAME)
     flavors = list(hardware.flavors(store.api).values())
     if only:
         flavors = [flavor for flavor in flavors if flavor.name == only]
@@ -183,42 +198,30 @@ def plan_from(
     if quick:
         plan.notes.insert(0, "ROUGH: rules of thumb, nothing was measured; can be wrong by 3 times or more.")
         return Estimate(plan, work, "a rule of thumb, nothing was measured")
-    probes = {shot.remote["name"]: measurements(shot)[0]["flavors"] for shot in shots}
-    probed = sorted({flavor for flavors in probes.values() for flavor in flavors})
-    count = sum(len(next(iter(flavors.values()))["frames"]) for flavors in probes.values())
-    return Estimate(plan, work, f"from {count} frames measured on {', '.join(probed)}", details=probes)
-
-
-def measurements(shot: ShotFiles) -> tuple[dict, dict] | None:
-    """(probe, info) of a shot. When only its content was edited since they were made, those of its last version."""
-    if shot.probe and shot.info:
-        return shot.probe, shot.info
-    before = shot.before
-    comparable = before and before.probe and before.info and before.same_settings
-    return (before.probe, before.info) if comparable else None
-
-
-def _borrowed(shots: list[ShotFiles]) -> str:
-    names = [shot.remote["name"] for shot in shots if shot.missing != [] and not shot.probe]
-    return f" Measured before your last changes: {listed(names)}." if names else ""
+    probed = sorted({flavor for shot in shots for flavor in shot.probe["flavors"]})
+    count = sum(len(next(iter(shot.probe["flavors"].values()))["frames"]) for shot in shots)
+    old = [shot.remote["name"] for shot in shots if "borrowed" in shot.probe]
+    details = {shot.remote["name"]: shot.probe["flavors"] for shot in shots}
+    source = f"from {count} frames measured on {', '.join(probed)}"
+    if old:
+        source += f", {len(old)} of {len(shots)} shots with the times of an earlier version of them"
+    return Estimate(plan, work, source, details=details)
 
 
 def _probed_work(shot: ShotFiles) -> ShotWork:
-    if not (measured := measurements(shot)):
+    if not shot.probe:
         raise UserError(f"{shot.remote['name']} was never measured with these settings. Run: hf blender estimate ...")
-    probe, info = measured
-    flavors, first_last = probe["flavors"], info["frames"]
-    frames = first_last[1] - first_last[0] + 1 if shot.missing is None else len(shot.missing)
+    flavors, info = shot.probe["flavors"], shot.info
     main = flavors[next(iter(flavors))]
     return ShotWork(
         name=shot.remote["name"],
-        frames=frames,
+        frames=len(shot.missing),
         engine="cycles" if info["engine"] == "CYCLES" else "eevee",
         megapixels=info["width"] * info["height"] / 1e6,
         seconds={flavor: data["mean_seconds"] for flavor, data in flavors.items()},
         load=main["load"],
         first=main["first_overhead"],
-        error=main["error"] if shot.probe else max(main["error"], BORROWED_ERROR),
+        error=main["error"],
         vram_gb=main["vram_mb"] / 1024,
         fixed=fixed_share(main["half_size_ratio"]),
         cpu_seconds=main.get("cpu_seconds", 0.0),  # absent from probes made before 0.2
@@ -274,30 +277,29 @@ def choose_fleet(
         if job.finish.cpu_seconds and not job.coordinator:
             job.coordinator = finish_alone(job.finish, hardware.coordinators(store.api), time_value).name
         return job.fleet or [(flavor or default_flavor(store), 1)], None, "Every frame is already rendered."
-    probed = all(measurements(shot) for shot in shots)
-    why_again = "".join(f"{line}\n" for line in explain_changes(shots))
+    shots = [shot for shot in shots if shot.missing != []]
+    probed = all(shot.probe and shot.info for shot in shots)
     if job.fleet:
         if not probed:
-            return job.fleet, None, f"{why_again}No estimate for this scene and settings."
+            return job.fleet, None, "No estimate for this scene and settings."
         known = hardware.flavors(store.api)
         if any(name not in known for name, _ in job.fleet):
-            return job.fleet, None, f"{why_again}No speed data for this GPU type: no estimate."
+            return job.fleet, None, "No speed data for this GPU type: no estimate."
         work = [work for shot in shots if (work := _probed_work(shot)).frames]
         fleet = [(known[name], count) for name, count in job.fleet]
         options = evaluate_all(work, fleet, job.finish, hardware.coordinators(store.api), job.procs, time.time() % 60)
         option = min(options, key=lambda o: burden(o, time_value))
         job.coordinator = job.coordinator or option.coordinator
-        return job.fleet, option, f"{why_again}{_expected(option)}{_borrowed(shots)}"
+        return job.fleet, option, _expected(option)
     if probed:
         result = plan_from(shots, job, goal, store, only=flavor, second=time.time() % 60)
         choice = result.plan.choice
         job.coordinator = job.coordinator or choice.coordinator
-        return choice.fleet, choice, f"{why_again}{_expected(choice)}{_borrowed(shots)} {result.plan.why}"
+        return choice.fleet, choice, f"{_expected(choice)} {result.plan.why}"
     if goal.deadline is not None or goal.budget is not None:
         raise UserError("--deadline and --budget need measurements. Run first: hf blender estimate (same arguments)")
     fleet = [(flavor or default_flavor(store), 4)]
-    unknown = "No estimate for this scene and settings: using 4 workers. hf blender estimate chooses better."
-    return fleet, None, why_again + unknown
+    return fleet, None, "No estimate for this scene and settings: using 4 workers. hf blender estimate chooses better."
 
 
 def _expected(option: Option) -> str:
@@ -320,22 +322,89 @@ def starting(option: Option) -> str:
     return f", counting on {at_once} of {option.workers} GPUs at once and the others later or never"
 
 
-def check_cap(
-    job: RenderJob, shots: list[ShotFiles], store: Store, max_usd: float, option: Option | None, force: bool
-) -> None:
-    """Refuse a run that will probably cost more than its cap, or whose price is unknown since the scene changed."""
+def check_cap(max_usd: float, option: Option | None) -> None:
+    """Refuse a run that will probably cost more than its cap."""
     if option and option.cost_p90 > max_usd:
         raise UserError(
             f"Not launched: {option.text} may cost ${option.cost_p90:.3f} (p90), above --max-usd {max_usd:.2f}. "
             "Use fewer workers, --budget, or lower settings (samples, size)."
         )
-    if option or force:
-        return
-    folders = store.folders(f"{job.project}/shots")
-    for shot in shots:
-        before = [f for f in folders if f.rsplit("-", 1)[0] == shot.remote["name"] and f != shot.remote["key"]]
-        if not shot.probe and any(store.read_json(f"{shot_dir(job.project, f)}/probe.json") for f in before):
-            raise UserError(
-                f"Not launched: {shot.remote['name']} or its settings changed since its estimate. Run hf blender "
-                "estimate again (same arguments), or --force to rely on the live cap alone."
-            )
+
+
+def prepare(
+    job: RenderJob,
+    store: Store,
+    goal: Goal,
+    *,
+    flavor: str | None = None,
+    max_usd: float | None = None,
+    force: bool = False,
+    keep_frames: bool | None = None,
+    on_progress: Callable[[str], None] = lambda message: None,
+) -> tuple[list[ShotFiles], Option | None]:
+    """Everything between a job and its launch: which frames exist, the fleet (`job.fleet`), the expected price.
+
+    Frames that only an update of this package made obsolete are never rendered again silently: `keep_frames` goes on with
+    them (True) or replaces them (False); None refuses, with the price. Shots that changed since their estimate take the
+    times of their last version. With `max_usd`, those that have none are measured first, unless `force`.
+    """
+    shots = inspect_shots(job, store)
+    versions = find_versions(shots, job.project, store)
+    if old := outdated(shots, versions):
+        if keep_frames is None:
+            raise UserError(f"Not launched. {_outdated_text(old, job, store, goal)}")
+        if keep_frames:
+            kept = {found.shot.remote["name"]: found.kept() for found in old}
+            shots = [kept.get(shot.remote["name"], shot) for shot in shots]
+        on_progress(f"{'Keeping' if keep_frames else 'Rendering again'} frames of an older hf-blender. {_listed(old)}")
+
+    def with_times(shots: list[ShotFiles]) -> list[ShotFiles]:
+        return [
+            shot if shot.probe or shot.missing == [] else borrowed(shot, versions[shot.remote["name"]]) or shot
+            for shot in shots
+        ]
+
+    timed = with_times(shots)
+    unknown = [shot for shot in timed if shot.missing != [] and not (shot.probe and shot.info)]
+    seen = any(shot.probe for shot in timed) or any(v.probe for found in versions.values() for v in found)
+    if max_usd and unknown and seen and not force:
+        names = ", ".join(shot.remote["name"] for shot in unknown)
+        on_progress(f"--max-usd: measuring what changed since the estimate: {names}")
+        runs = _measure(job, timed, [_known_flavor(timed) or default_flavor(store)], 3, store, on_progress)
+        spent = sum(run.meta["actual"]["cost_usd"] for run in runs)
+        on_progress(f"measured for ${spent:.3f}, its frames are kept")
+        shots = _refreshed(job, shots, runs, store)
+        timed = with_times(shots)
+    job.fleet, option, message = choose_fleet(job, timed, store, goal, flavor)
+    on_progress(message)
+    guessed = {shot.remote["name"]: shot.probe["borrowed"] for shot in timed if "borrowed" in (shot.probe or {})}
+    if option and guessed:
+        listed = "; ".join(f"{name} ({', '.join(why)})" for name, why in guessed.items())
+        on_progress(f"Changed since their estimate, so this price counts on their last times: {listed}")
+    if max_usd:
+        check_cap(max_usd, option)
+    return shots, option
+
+
+def _listed(old: list[Outdated]) -> str:
+    return "; ".join(found.text for found in old)
+
+
+def _outdated_text(old: list[Outdated], job: RenderJob, store: Store, goal: Goal) -> str:
+    """Which finished frames an update of this package made obsolete, and what they would cost."""
+    count = sum(len(found.frames) for found in old)
+    timed = [borrowed(_only_obsolete(found), [found.version]) for found in old]
+    price = "at an unknown price: they were never measured"
+    if all(timed):
+        choice = plan_from(timed, replace(job, fleet=None), Goal(time_value=goal.time_value), store).plan.choice
+        price = f"for {price_range(choice)}"
+    return (
+        f"You did not change these shots, an update of hf-blender did: {_listed(old)}. Rendering the {count} frames again,"
+        f" {price}, gives them the new version. --keep-frames goes on with the finished ones (what is missing is rendered "
+        "by the new version, look at such shots), --new-frames renders them again."
+    )
+
+
+def _only_obsolete(found: Outdated) -> ShotFiles:
+    """The shot, as if only its obsolete frames were wanted."""
+    return replace(found.shot, remote={**found.shot.remote, "only": sorted(found.frames)}, probe=None)

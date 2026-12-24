@@ -260,6 +260,7 @@ class Worker:
         if job.get("do") == "exit":
             return log("nothing left to do")
         self.options, self.shots = job["options"], {shot["name"]: shot for shot in job["shots"]}
+        self.following = job["finish"]["params"].get("follow", {})  # see probe.py
         threading.Thread(target=self._heartbeat, daemon=True).start()
         try:
             while (order := self.coordinator.call("next"))["do"] != "exit":
@@ -296,6 +297,8 @@ class Worker:
             self.report("load_failed", name, None, answer)
             return False
         self.loaded = name
+        if self.options["on_request"]:  # a probe opens shot after shot: each has its own peak
+            self.gpu.vram_mb = 0
         info = answer["info"]
         log(f"{name}: loaded in {copied:.1f}s copy + {answer['seconds']:.1f}s, {info['device']}, {info}")
         seconds = time.monotonic() - started
@@ -309,7 +312,8 @@ class Worker:
         path = self.work / f"{name}-{frame}.{shot['settings'].get('format', 'png')}"
         first = name not in self.warm
         try:
-            extra = self.explore(frame, path) if first and self.options["on_request"] else {}
+            explored = first and self.options["on_request"] and name not in self.following
+            extra = self.explore(frame, path) if explored else {}
             cpu_before, _ = self.blender.usage()
             answer = {**self.blender.ask(cmd="render", frame=frame, path=str(path)), **extra}
         except BlenderDied as error:

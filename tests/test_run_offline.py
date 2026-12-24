@@ -31,7 +31,13 @@ def run(tmp_path):
     project = tmp_path / "project"
 
     def go(
-        run_id="r1", finish="hf_blender.remote.finish:none", finish_params=None, frames=None, options=None, only=None, **params
+        run_id="r1",
+        finish="hf_blender.remote.finish:none",
+        finish_params=None,
+        frames=None,
+        options=None,
+        only=None,
+        **params,
     ):
         shot = {"name": "a", "key": "a-00000000", "source": "a.py", "frames": frames, "only": only, "params": params}
         shot |= {"settings": {}, "defaults": {}, "camera": None, "scene": None, "context": None}
@@ -168,3 +174,23 @@ def test_video(run):
     assert out == {"video.mp4", "poster.jpg", "contact.jpg", "preview.gif"}
     check = state["finish"]["check"]
     assert check["frames"] == 24 and check["fps"] == 24
+
+
+def test_probe_measures_shots_that_resemble_another_with_a_few_frames(run):
+    pytest.importorskip("PIL")
+    known = {"range": [1, 100], "frames": {"1": 0.01, "50": 0.02, "100": 0.01}, "mean_seconds": 0.015, "error": 0.05}
+    known |= {"first_overhead": 1.5, "half_size_ratio": 0.4, "half_samples_ratio": 0.6, "trial": None, "vram_mb": 900}
+    params = {"samples": 3, "follow": {"a": {"kind": "relative", "known": known}}}
+    options = {"on_request": True}
+    state, project = run("r1", "hf_blender.remote.probe:measure", params, options=options, range=[1, 21])
+    result = state["finish"]["shots"]["a"]
+    assert list(result["frames"]) == ["9", "17"] and result["follows"] and result["first_overhead"] == 1.5
+    assert result["mean_seconds"] == pytest.approx(0.015 * (0.01 / 0.0181 + 0.01 / 0.014) / 2, rel=0.02)
+    saved = json.loads((project / "shots" / "a-00000000" / "probe.json").read_text())["flavors"]["local"]
+    assert saved["mean_seconds"] == result["mean_seconds"] and saved["device"] == "FAKE" and saved["run"] == "r1"
+
+    known["frames"]["1"], known["frames"]["100"] = 0.001, 0.1  # another curve: the comparison means nothing
+    result = run("r2", "hf_blender.remote.probe:measure", params, options=options, range=[1, 21])[0]["finish"]["shots"][
+        "a"
+    ]
+    assert result["mean_seconds"] == 0.01 and result["half_size_ratio"] == 0.4 and "follows" not in result

@@ -49,6 +49,7 @@ class Coordinator:
         self.wanted: dict[str, list[int]] = {name: [] for name in self.shots}
         self.reused = 0
         self.workers: dict[str, dict] = {}  # what the dispatcher does not need: job id, device, times
+        self.places: dict[str, dict] = {}  # shot -> flavor, device, seconds to load it on its latest worker
         self.trials: dict[str, dict | None] = {}  # shot -> result of Worker.trial, None while it is wanted
         self.trial_order: dict | None = None
         self.result: dict | None = None
@@ -188,6 +189,8 @@ class Coordinator:
         info = report["info"]
         load_seconds = round(report["seconds"], 2)
         self.workers[worker].update(device=info.pop("device"), load_seconds=load_seconds)
+        place = self.workers[worker]
+        self.places[shot] = {"flavor": place["flavor"], "device": place["device"], "load": load_seconds}
         self.dispatcher.loaded(worker, shot, report["seconds"])
         self._learn(shot, info)
 
@@ -394,6 +397,7 @@ class Coordinator:
                 "shots": {
                     name: {
                         "info": self.info.get(name),
+                        "place": self.places.get(name),
                         "timings": self.timings[name],
                         "printed": self.printed.get(name, []),
                     }

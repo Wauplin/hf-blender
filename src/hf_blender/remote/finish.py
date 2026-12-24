@@ -81,6 +81,11 @@ class FinishContext:
         """`{frame: {"seconds", "first", "first_seconds"?, "vram_mb", "worker"}}` of the frames rendered in this run."""
         return dict(self._coordinator.timings[shot])
 
+    def place(self, shot: str) -> dict:
+        """`{"flavor", "device", "load"}`: where a shot was rendered in this run, and how long opening it took."""
+        with self._coordinator.changed:
+            return dict(self._coordinator.places[shot])
+
     def log(self, *parts) -> None:
         self._coordinator.log("finish:", *parts)
 

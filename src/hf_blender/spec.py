@@ -161,14 +161,20 @@ class Shot:
 
     def key(self, settings: Settings) -> str:
         """`<name>-<hash8>`, see the module docstring."""
-        digest = hashlib.sha256(json.dumps(self.identity(settings), sort_keys=True).encode()).hexdigest()
+        return self._key(self.identity(settings))
+
+    def _key(self, identity: dict) -> str:
+        digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
         return f"{self.name}-{digest[:8]}"
 
     def remote(self, settings: Settings) -> dict:
-        """The description of this shot that the jobs read."""
+        """The description of this shot that the jobs read. `files` and `package` (hashes) tell later why it changed."""
+        identity = self.identity(settings)
         return {
             "name": self.name,
-            "key": self.key(settings),
+            "key": self._key(identity),
+            "files": identity["files"],
+            "package": identity.get("package", {}),
             "source": self.source.name,
             "frames": list(self.frames) if self.frames else None,
             "only": sorted(set(self.only)) if self.only else None,

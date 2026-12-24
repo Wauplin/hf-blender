@@ -17,7 +17,7 @@ TEMPLATES = Path(__file__).parent / "templates"
 PREVIEW_FPS = 6  # frames rendered per second of film
 
 
-def add_film_commands(commands, add_goal_arguments) -> None:
+def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> None:
     """Adds `film` to the subparsers of the main CLI. Each command sets `run`, a function of the parsed arguments."""
     film = commands.add_parser("film", help="Films: several shots, transitions, text, sound (film.toml)")
     commands = film.add_subparsers(dest="film_command", required=True, metavar="COMMAND")
@@ -62,6 +62,7 @@ def add_film_commands(commands, add_goal_arguments) -> None:
     add_goal_arguments(sub)
     sub.add_argument("--project")
     sub.add_argument("--quick", action="store_true", help="rough rule of thumb, no job")
+    add_frames_arguments(sub)
     sub.add_argument("--probe", help="GPU to measure on, or several like t4-small,rtx-pro-6000 (one job each)")
     sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
     sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
@@ -74,8 +75,9 @@ def add_film_commands(commands, add_goal_arguments) -> None:
     sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the estimate)")
     sub.add_argument("--max-usd", type=float, help="refuse to start above this price, stop the run when it is reached")
     sub.add_argument(
-        "--force", action="store_true", help="with --max-usd: accept a film that changed since its estimate"
+        "--force", action="store_true", help="with --max-usd: do not measure first what changed since the estimate"
     )
+    add_frames_arguments(sub)
     sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
     sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
     sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
@@ -211,7 +213,8 @@ def cmd_estimate(args) -> None:
     _say(f"Music: {soundtrack.check(film, timeline_module.build(film))}")
     job = render_job(film, _project(args), overrides=overrides)
     flavors = args.probe.split(",") if args.probe else None
-    result = estimate(job, make_goal(args), flavors=flavors, quick=args.quick, on_progress=_say)
+    options = {"quick": args.quick, "keep_frames": args.keep_frames, "on_progress": _say}
+    result = estimate(job, make_goal(args), flavors=flavors, **options)
     plan = result.plan
     text = [option_table(plan.options, plan.choice), "", *(f"Note: {note}" for note in plan.notes)]
     text += [f"Recommended ({plan.goal}): {plan.choice.text}. {plan.why}", result.quote]
@@ -220,8 +223,8 @@ def cmd_estimate(args) -> None:
 
 def cmd_render(args) -> None:
     from ..cli import make_goal
-    from ..estimate import check_cap, choose_fleet
-    from ..render import inspect_shots, render
+    from ..estimate import prepare
+    from ..render import render
     from ..store import Store
 
     overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
@@ -231,11 +234,8 @@ def cmd_render(args) -> None:
     job = render_job(film, _project(args), overrides=overrides, slug="film", timeout=args.timeout)
     job.fleet = parse_fleet(args.flavor, args.workers) if explicit else None
     store = Store()
-    shots = inspect_shots(job, store)
-    job.fleet, option, message = choose_fleet(job, shots, store, make_goal(args), None if explicit else args.flavor)
-    _say(message)
-    if args.max_usd:
-        check_cap(job, shots, store, args.max_usd, option, args.force)
+    options = {"max_usd": args.max_usd, "force": args.force, "keep_frames": args.keep_frames, "on_progress": _say}
+    shots, option = prepare(job, store, make_goal(args), flavor=None if explicit else args.flavor, **options)
     run = render(
         job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=args.max_usd, on_progress=_say
     )
