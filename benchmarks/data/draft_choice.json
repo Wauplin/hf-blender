@@ -1,0 +1,21 @@
+{
+ "about": "The measured choice for a draft: docs/draft.md. seconds: of one 480p frame in one of these Blenders, as seen in fleets. load and first: opening a scene, and its first frame.",
+ "look": "cycles",
+ "look_on_cpu": "cycles-fast",
+ "resolution": "480p",
+ "fps": 24,
+ "fps_note": "Every frame of a 24 fps film: half of them saved nothing on 90 s with GPUs (2184 frames $0.108, 1096 frames $0.121). Never under 12.",
+ "fleet": [
+  {"when": "default: every scene whose frame is under 2 s on an L4", "flavor": "l4x1", "frames_per_job": 250, "min_jobs": 1, "max_jobs": 8, "blenders": 3, "seconds": 0.15, "seconds_heavy": 0.5, "first": 2.5, "load": 1.5},
+  {"when": "no L4 came after 60 s", "flavor": "t4-small", "frames_per_job": 110, "min_jobs": 2, "max_jobs": 10, "blenders": 2, "seconds": 0.25, "first": 2.5, "load": 1.5},
+  {"when": "no GPU came, or the price matters more than one more minute", "flavor": "cpu-upgrade", "look": "cycles-fast", "frames_per_job": 20, "min_jobs": 8, "max_jobs": 98, "blenders": 1, "seconds": 1.5, "seconds_heavy": 8.5, "first": 3, "load": 3},
+  {"when": "a frame takes over 2 s on a GPU: thousands of instances, the CPU of the machine is the limit", "flavor": "cpu-upgrade", "look": "cycles-fast", "frames_per_job": 3, "min_jobs": 20, "max_jobs": 90, "blenders": 1, "seconds": 18, "first": 20, "load": 4}
+ ],
+ "never": ["cpu-xl", "cpu-performance", "cpu-basic", "t4-medium", "a10g-large", "a100-large", "h200"],
+ "assembly": {
+  "flavor": "cpu-upgrade",
+  "seconds": {"30 s of 480p, all frames there": 22, "90 s": 45},
+  "after_last_frame": [8.6, 19.9],
+  "note": "cpu-basic 24 and 59 s, cpu-xl 26 and 41 s. The composed music is one process: more cores do not shorten it. Start this job first: it assembles while frames arrive."
+ }
+}

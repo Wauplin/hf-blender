@@ -1,0 +1,545 @@
+plan,flavor,scene,look,samples,procs,device,killed,exit,start_s,raw_s,first_s,ram_mb,cpu_cores,gpu_util,vram_mb
+cpu_samples,cpu-upgrade,motion_graphics,cycles,2,1,CPU,False,0,3.75,0.03,0.874,838,5.16,,
+cpu_samples,cpu-upgrade,glass_caustics,cycles,2,1,CPU,False,0,3.77,0.01,0.673,641,7.38,,
+cpu_samples,cpu-upgrade,isometric_room,cycles,4,1,CPU,False,0,2.2,0.01,0.606,702,7.05,,
+cpu_samples,cpu-upgrade,isometric_room,cycles,2,1,CPU,False,0,1.95,0.01,0.461,706,6.83,,
+cpu_samples,cpu-upgrade,product,cycles,4,1,CPU,False,0,2.61,0.0,1.131,647,7.2,,
+cpu_samples,cpu-upgrade,product,cycles,1,1,CPU,False,0,2.23,0.0,0.552,669,6.71,,
+cpu_samples,cpu-upgrade,volumetrics,cycles,2,1,CPU,False,0,2.01,0.0,2.564,1317,5.96,,
+cpu_samples,cpu-upgrade,volumetrics,cycles,4,1,CPU,False,0,2.24,0.0,2.959,1310,6.33,,
+cpu_samples,cpu-upgrade,isometric_room,cycles,1,1,CPU,False,0,2.23,0.01,0.435,687,5.88,,
+cpu_samples,cpu-upgrade,product,cycles,2,1,CPU,False,0,2.38,0.0,0.652,670,7.11,,
+cpu_samples,cpu-upgrade,glass_caustics,cycles,4,1,CPU,False,0,2.12,0.01,0.853,632,7.44,,
+cpu_samples,cpu-upgrade,glass_caustics,cycles,1,1,CPU,False,0,2.23,0.0,0.414,631,6.24,,
+cpu_samples,cpu-upgrade,motion_graphics,cycles,4,1,CPU,False,0,2.39,0.01,0.61,809,5.48,,
+cpu_samples,cpu-upgrade,volumetrics,cycles,1,1,CPU,False,0,2.4,0.01,2.517,1315,5.58,,
+cpu_samples,cpu-upgrade,interior,cycles,1,1,CPU,False,0,2.4,0.01,1.976,741,7.7,,
+cpu_samples,cpu-upgrade,motion_graphics,cycles,1,1,CPU,False,0,2.03,0.01,0.494,807,4.83,,
+cpu_samples,cpu-upgrade,interior,cycles,2,1,CPU,False,0,3.6,0.02,3.292,799,7.79,,
+cpu_samples,cpu-upgrade,interior,cycles,4,1,CPU,False,0,2.16,0.01,5.369,807,7.92,,
+cpu_samples,cpu-upgrade,forest_or_city,cycles,4,1,CPU,False,0,2.97,0.01,10.916,5683,5.97,,
+cpu_samples,cpu-upgrade,forest_or_city,cycles,1,1,CPU,False,0,3.35,0.02,12.303,5722,4.37,,
+cpu_samples,cpu-upgrade,forest_or_city,cycles,2,1,CPU,False,0,4.2,0.02,15.936,5768,5.01,,
+first_look,l4x1,motion_graphics,cycles,,1,,False,0,2.16,0.16,1.421,1145,,0,1405
+first_look,l4x1,isometric_room,cycles,,1,,False,0,1.36,0.14,0.68,950,,3,1421
+first_look,l4x1,product,cycles,,1,,False,0,1.33,0.14,0.662,912,,0,1419
+first_look,l4x1,glass_caustics,cycles,,1,,False,0,1.15,0.08,0.614,888,,36,1407
+first_look,l4x1,interior,cycles,,1,,False,0,1.44,0.14,1.049,998,1.49,50,1479
+first_look,l4x1,volumetrics,cycles,,1,,False,0,1.22,0.14,1.323,1416,3.48,13,1589
+first_look,l4x1,forest_or_city,cycles,,1,,False,0,2.15,0.15,9.418,5542,5.46,4,2851
+first_look,l4x1,motion_graphics,eevee-flat,,1,NVIDIA L4,False,0,2.44,0.01,1.375,1128,,0,744
+first_look,l4x1,isometric_room,eevee-flat,,1,NVIDIA L4,False,0,1.39,0.01,2.647,1210,,0,744
+first_look,l4x1,product,eevee-flat,,1,NVIDIA L4,False,0,1.54,0.0,2.259,1099,,12,745
+first_look,l4x1,glass_caustics,eevee-flat,,1,NVIDIA L4,False,0,1.44,0.02,2.501,982,,20,744
+first_look,l4x1,interior,eevee-flat,,1,NVIDIA L4,False,0,1.71,0.01,4.332,1305,,39,745
+first_look,l4x1,volumetrics,eevee-flat,,1,NVIDIA L4,False,0,1.41,0.0,2.77,1443,3.72,0,843
+first_look,l4x1,forest_or_city,eevee-flat,,1,NVIDIA L4,False,0,3.06,0.01,12.373,1919,0.16,94,1555
+first_look,l4x1,motion_graphics,eevee,,1,NVIDIA L4,False,0,2.53,0.01,1.515,1139,2.26,0,1256
+first_look,l4x1,isometric_room,eevee,,1,NVIDIA L4,False,0,1.65,0.01,2.865,1198,,24,1256
+first_look,l4x1,product,eevee,,1,NVIDIA L4,False,0,1.59,0.0,2.622,1082,,46,1257
+first_look,l4x1,glass_caustics,eevee,,1,NVIDIA L4,False,0,1.44,0.01,2.587,962,,45,1256
+first_look,l4x1,interior,eevee,,1,NVIDIA L4,False,0,1.69,0.01,4.949,1303,,56,1257
+first_look,l4x1,volumetrics,eevee,,1,NVIDIA L4,False,0,1.51,0.0,3.114,1326,3.83,0,1355
+first_look,l4x1,forest_or_city,eevee,,1,NVIDIA L4,False,0,2.26,0.01,14.439,2050,0.42,89,1969
+first_look,l4x1,motion_graphics,workbench,,1,NVIDIA L4,False,0,3.23,0.01,0.966,1053,2.01,0,249
+first_look,l4x1,isometric_room,workbench,,1,NVIDIA L4,False,0,1.63,0.01,0.187,816,,8,241
+first_look,l4x1,product,workbench,,1,NVIDIA L4,False,0,1.61,0.0,0.554,873,,6,249
+first_look,l4x1,glass_caustics,workbench,,1,NVIDIA L4,False,0,1.6,0.02,0.153,746,,11,97
+first_look,l4x1,interior,workbench,,1,NVIDIA L4,False,0,1.65,0.01,0.191,799,,9,241
+first_look,l4x1,volumetrics,workbench,,1,NVIDIA L4,False,0,1.45,0.0,0.501,1140,3.73,0,305
+first_look,l4x1,forest_or_city,workbench,,1,NVIDIA L4,False,0,2.26,0.01,2.049,1358,0.22,90,749
+first_look,l4x1,motion_graphics,cycles-noisy,,1,,False,0,2.87,0.36,1.712,1113,,1,1303
+first_look,l4x1,isometric_room,cycles-noisy,,1,,False,0,1.39,0.16,0.694,914,,1,1319
+first_look,l4x1,product,cycles-noisy,,1,,False,0,1.29,0.09,0.687,896,1.57,43,1307
+first_look,l4x1,glass_caustics,cycles-noisy,,1,,False,0,1.45,0.16,0.661,857,,98,1305
+first_look,l4x1,interior,cycles-noisy,,1,,False,0,1.44,0.15,1.2,962,1.19,76,1377
+first_look,l4x1,volumetrics,cycles-noisy,,1,,False,0,1.22,0.15,1.351,1383,3.44,3,1487
+first_look,l4x1,forest_or_city,cycles-noisy,,1,,False,0,1.91,0.15,9.649,5468,5.28,4,2749
+last_look,l4x1,motion_graphics,eevee,,1,NVIDIA L4,False,0,2.4,0.01,1.35,1134,,0,1260
+last_look,l4x1,isometric_room,eevee,,1,NVIDIA L4,False,0,1.59,0.01,2.566,1173,,0,1256
+last_look,l4x1,product,eevee,,1,NVIDIA L4,False,0,2.22,0.0,2.534,1040,,24,940
+last_look,l4x1,glass_caustics,eevee,,1,NVIDIA L4,False,0,1.47,0.01,2.302,948,,0,1256
+last_look,l4x1,interior,eevee,,1,NVIDIA L4,False,0,1.61,0.01,4.126,1242,,0,1250
+matrix_cpu,cpu-upgrade,glass_caustics,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.0,0.01,3.575,737,5.53,,
+matrix_cpu,cpu-upgrade,isometric_room,cycles,,1,CPU,False,0,2.12,0.01,0.551,705,7.43,,
+matrix_cpu,cpu-upgrade,motion_graphics,cycles,,1,CPU,False,0,1.97,0.01,0.54,837,6.11,,
+matrix_cpu,cpu-upgrade,glass_caustics,cycles,,1,CPU,False,0,2.15,0.0,0.821,629,7.64,,
+matrix_cpu,cpu-upgrade,motion_graphics,cycles-noisy,,1,CPU,False,0,1.95,0.01,0.691,668,6.73,,
+matrix_cpu,cpu-basic,glass_caustics,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,3.75,0.01,2.88,706,2.0,,
+matrix_cpu,cpu-upgrade,volumetrics,cycles,,1,CPU,False,0,1.94,0.0,2.37,1329,6.55,,
+matrix_cpu,cpu-upgrade,interior,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.1,0.01,3.627,797,4.07,,
+matrix_cpu,cpu-upgrade,product,cycles,,1,CPU,False,0,1.99,0.0,0.815,652,7.69,,
+matrix_cpu,cpu-upgrade,product,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.25,0.01,4.116,763,4.82,,
+matrix_cpu,cpu-upgrade,isometric_room,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.05,0.01,4.112,838,3.34,,
+matrix_cpu,cpu-basic,isometric_room,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,4.25,0.01,3.695,800,1.93,,
+matrix_cpu,cpu-basic,interior,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,4.33,0.01,3.882,766,1.97,,
+matrix_cpu,cpu-basic,motion_graphics,cycles,,1,CPU,False,0,3.93,0.01,1.147,815,1.9,,
+matrix_cpu,cpu-basic,product,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,3.88,0.0,3.193,722,1.98,,
+matrix_cpu,cpu-upgrade,isometric_room,cycles-noisy,,1,CPU,False,0,1.94,0.01,1.025,530,7.83,,
+matrix_cpu,cpu-upgrade,motion_graphics,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.28,0.01,5.267,943,4.49,,
+matrix_cpu,cpu-basic,motion_graphics,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,4.05,0.01,4.544,907,1.91,,
+matrix_cpu,cpu-basic,isometric_room,cycles,,1,CPU,False,0,4.34,0.01,1.593,675,1.97,,
+matrix_cpu,cpu-upgrade,glass_caustics,cycles-noisy,,1,CPU,False,0,1.98,0.0,1.97,469,7.9,,
+matrix_cpu,cpu-upgrade,volumetrics,cycles-noisy,,1,CPU,False,0,2.18,0.01,3.87,1315,7.37,,
+matrix_cpu,cpu-upgrade,volumetrics,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.3,0.0,7.019,1331,2.08,,
+matrix_cpu,cpu-xl,motion_graphics,cycles,,1,CPU,False,0,1.89,0.01,0.391,858,10.48,,
+matrix_cpu,cpu-xl,isometric_room,cycles,,1,CPU,False,0,0.89,0.01,0.368,718,13.82,,
+matrix_cpu,cpu-xl,interior,cycles,,1,CPU,False,0,1.17,0.01,2.751,817,15.81,,
+matrix_cpu,cpu-xl,forest_or_city,cycles,,1,CPU,False,0,1.58,0.01,7.403,5677,9.21,,
+matrix_cpu,cpu-upgrade,product,cycles-noisy,,1,CPU,False,0,2.02,0.0,2.364,500,7.93,,
+matrix_cpu,cpu-upgrade,motion_graphics,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.05,0.01,20.302,1732,7.07,,
+matrix_cpu,cpu-basic,motion_graphics,cycles-noisy,,1,CPU,False,0,4.72,0.02,2.889,640,1.92,,
+matrix_cpu,cpu-upgrade,isometric_room,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.15,0.01,26.308,1828,6.09,,
+matrix_cpu,cpu-basic,volumetrics,cycles,,1,CPU,False,0,4.36,0.01,8.824,1310,1.92,,
+matrix_cpu,cpu-basic,volumetrics,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,3.67,0.01,7.589,1292,1.56,,
+matrix_cpu,cpu-basic,glass_caustics,cycles,,1,CPU,False,0,4.31,0.01,3.034,611,1.94,,
+matrix_cpu,cpu-upgrade,product,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.33,0.0,27.483,1807,7.21,,
+matrix_cpu,cpu-upgrade,glass_caustics,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,1.99,0.01,26.229,1686,7.68,,
+matrix_cpu,cpu-basic,product,cycles,,1,CPU,False,0,5.33,0.01,4.707,628,1.84,,
+matrix_cpu,cpu-xl,motion_graphics,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,1.93,0.01,4.252,962,5.65,,
+matrix_cpu,cpu-xl,isometric_room,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,1.08,0.01,0.727,779,3.79,,
+matrix_cpu,cpu-xl,interior,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,1.11,0.01,0.627,724,4.67,,
+matrix_cpu,cpu-xl,forest_or_city,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",True,-9,1.6,0.01,,1607,,,
+matrix_cpu,cpu-upgrade,interior,cycles,,1,CPU,False,0,2.24,0.01,5.044,748,7.94,,
+matrix_cpu,cpu-upgrade,interior,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.22,0.01,38.477,2027,6.97,,
+matrix_cpu,cpu-basic,isometric_room,cycles-noisy,,1,CPU,False,0,4.49,0.02,5.017,512,1.88,,
+matrix_cpu,cpu-xl,motion_graphics,cycles-noisy,,1,CPU,False,0,1.86,0.01,0.496,690,12.25,,
+matrix_cpu,cpu-xl,isometric_room,cycles-noisy,,1,CPU,False,0,1.01,0.01,0.603,550,15.22,,
+matrix_cpu,cpu-xl,interior,cycles-noisy,,1,CPU,False,0,1.05,0.01,8.962,575,15.93,,
+matrix_cpu,cpu-xl,forest_or_city,cycles-noisy,,1,CPU,False,0,1.66,0.01,9.702,5491,12.16,,
+matrix_cpu,cpu-basic,motion_graphics,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,4.71,0.01,26.884,1647,1.97,,
+matrix_cpu,cpu-upgrade,forest_or_city,cycles-noisy,,1,CPU,False,0,2.57,0.01,17.165,5509,6.69,,
+matrix_cpu,cpu-upgrade,forest_or_city,cycles,,1,CPU,False,0,2.52,0.01,11.176,5683,5.88,,
+matrix_cpu,cpu-upgrade,interior,cycles-noisy,,1,CPU,False,0,2.46,0.01,18.725,582,7.98,,
+matrix_cpu,cpu-basic,forest_or_city,cycles,,1,CPU,False,0,3.24,0.01,32.09,5542,1.93,,
+matrix_cpu,cpu-basic,interior,cycles,,1,CPU,False,0,3.7,0.01,21.382,793,1.99,,
+matrix_cpu,cpu-basic,product,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,4.22,0.0,37.467,1624,1.98,,
+matrix_cpu,cpu-basic,isometric_room,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,5.37,0.01,41.522,1644,1.79,,
+matrix_cpu,cpu-basic,product,cycles-noisy,,1,CPU,False,0,2.27,0.01,11.32,462,1.99,,
+matrix_cpu,cpu-basic,glass_caustics,cycles-noisy,,1,CPU,False,0,4.95,0.02,9.8,403,1.88,,
+matrix_cpu,cpu-basic,volumetrics,cycles-noisy,,1,CPU,False,0,3.66,0.0,13.399,1274,1.97,,
+matrix_cpu,cpu-basic,interior,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,4.46,0.01,52.405,1973,1.95,,
+matrix_cpu,cpu-xl,motion_graphics,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.02,0.01,18.585,1719,10.44,,
+matrix_cpu,cpu-xl,isometric_room,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,1.15,0.01,8.786,1726,7.48,,
+matrix_cpu,cpu-xl,interior,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,1.21,0.01,16.564,1853,10.76,,
+matrix_cpu,cpu-xl,forest_or_city,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",True,-9,1.86,0.01,,2539,,,
+matrix_cpu,cpu-basic,glass_caustics,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,4.1,0.01,36.327,1545,1.99,,
+matrix_cpu,cpu-upgrade,volumetrics,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,2.13,0.0,63.602,2297,1.64,,
+matrix_cpu,cpu-basic,volumetrics,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,3.56,0.0,60.882,2125,1.4,,
+matrix_cpu,cpu-basic,forest_or_city,cycles-noisy,,1,CPU,False,0,5.23,0.02,62.018,5363,1.94,,
+matrix_cpu,cpu-upgrade,forest_or_city,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",True,-9,2.87,0.01,,1711,,,
+matrix_cpu,cpu-basic,forest_or_city,workbench,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",True,-9,5.82,0.01,,1693,,,
+matrix_cpu,cpu-basic,forest_or_city,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",True,-9,6.32,0.01,,2536,,,
+matrix_cpu,cpu-basic,interior,cycles-noisy,,1,CPU,True,-9,4.06,0.01,90.919,792,1.99,,
+matrix_cpu,cpu-upgrade,forest_or_city,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",True,-9,2.72,0.01,,2654,,,
+matrix_cpu,cpu-performance,motion_graphics,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,1.95,0.01,17.854,1799,11.7,,
+matrix_cpu,cpu-performance,isometric_room,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,1.15,0.01,8.526,1798,7.72,,
+matrix_cpu,cpu-performance,interior,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",False,0,1.59,0.01,15.281,1986,12.28,,
+matrix_cpu,cpu-performance,forest_or_city,eevee,,1,"llvmpipe (LLVM 19.1.7, 256 bits)",True,-9,1.72,0.01,,2684,,,
+matrix_cpu,cpu-performance,motion_graphics,cycles-noisy,,1,CPU,False,0,1.94,0.01,0.438,743,23.84,,
+matrix_cpu,cpu-performance,isometric_room,cycles-noisy,,1,CPU,False,0,1.12,0.01,0.53,591,29.23,,
+matrix_cpu,cpu-performance,interior,cycles-noisy,,1,CPU,False,0,1.19,0.01,5.403,845,31.47,,
+matrix_cpu,cpu-performance,forest_or_city,cycles-noisy,,1,CPU,False,0,2.02,0.01,7.664,5547,20.38,,
+matrix_gpu,rtx-pro-6000,motion_graphics,workbench,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,2.52,0.01,0.594,1097,6.71,1,257
+matrix_gpu,rtx-pro-6000,isometric_room,workbench,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.34,0.01,0.162,848,9.27,2,257
+matrix_gpu,rtx-pro-6000,product,workbench,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.33,0.0,0.133,822,8.18,2,249
+matrix_gpu,rtx-pro-6000,glass_caustics,workbench,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.13,0.01,0.125,782,,3,257
+matrix_gpu,rtx-pro-6000,interior,workbench,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.23,0.01,0.162,817,7.23,2,257
+matrix_gpu,rtx-pro-6000,volumetrics,workbench,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.6,0.0,0.459,1162,5.75,0,295
+matrix_gpu,rtx-pro-6000,forest_or_city,workbench,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,2.7,0.01,0.871,1360,1.01,70,757
+matrix_gpu,l4x1,motion_graphics,workbench,,1,NVIDIA L4,False,0,2.31,0.01,0.611,1072,2.48,1,241
+matrix_gpu,l4x1,isometric_room,workbench,,1,NVIDIA L4,False,0,1.48,0.01,0.169,824,3.53,7,241
+matrix_gpu,l4x1,product,workbench,,1,NVIDIA L4,False,0,1.39,0.0,0.14,791,3.78,6,241
+matrix_gpu,l4x1,glass_caustics,workbench,,1,NVIDIA L4,False,0,1.32,0.01,0.13,771,2.7,6,221
+matrix_gpu,l4x1,interior,workbench,,1,NVIDIA L4,False,0,1.62,0.01,0.167,809,3.19,8,241
+matrix_gpu,l4x1,volumetrics,workbench,,1,NVIDIA L4,False,0,1.38,0.0,0.472,1149,4.54,7,361
+matrix_gpu,l4x1,forest_or_city,workbench,,1,NVIDIA L4,False,0,2.67,0.01,2.018,1435,0.24,88,741
+matrix_gpu,l40sx1,motion_graphics,workbench,,1,NVIDIA L40S,False,0,3.12,0.01,0.932,1071,2.45,3,265
+matrix_gpu,l40sx1,isometric_room,workbench,,1,NVIDIA L40S,False,0,1.42,0.01,0.174,817,,7,137
+matrix_gpu,l40sx1,product,workbench,,1,NVIDIA L40S,False,0,1.5,0.0,0.148,792,,11,265
+matrix_gpu,l40sx1,glass_caustics,workbench,,1,NVIDIA L40S,False,0,1.33,0.01,0.132,765,,3,245
+matrix_gpu,l40sx1,interior,workbench,,1,NVIDIA L40S,False,0,1.53,0.01,0.172,809,3.11,4,265
+matrix_gpu,l40sx1,volumetrics,workbench,,1,NVIDIA L40S,False,0,1.32,0.0,0.457,1153,4.45,4,392
+matrix_gpu,l40sx1,forest_or_city,workbench,,1,NVIDIA L40S,False,0,2.0,0.01,1.385,1361,0.35,77,765
+matrix_gpu,t4-small,motion_graphics,workbench,,1,Tesla T4,False,0,3.05,0.01,0.852,926,1.51,7,196
+matrix_gpu,t4-small,isometric_room,workbench,,1,Tesla T4,False,0,1.15,0.01,0.249,685,1.91,11,196
+matrix_gpu,t4-small,product,workbench,,1,Tesla T4,False,0,1.22,0.01,0.212,656,1.98,12,204
+matrix_gpu,t4-small,glass_caustics,workbench,,1,Tesla T4,False,0,1.03,0.01,0.192,638,1.56,18,196
+matrix_gpu,t4-small,interior,workbench,,1,Tesla T4,False,0,1.11,0.01,0.239,678,1.86,12,204
+matrix_gpu,t4-small,volumetrics,workbench,,1,Tesla T4,False,0,1.41,0.01,0.818,986,1.83,7,338
+matrix_gpu,t4-small,forest_or_city,workbench,,1,Tesla T4,False,0,2.19,0.01,3.872,1367,0.12,94,634
+matrix_gpu,a10g-small,motion_graphics,workbench,,1,NVIDIA A10G,False,0,3.13,0.01,1.106,923,1.46,2,243
+matrix_gpu,a10g-small,isometric_room,workbench,,1,NVIDIA A10G,False,0,1.26,0.01,0.231,681,1.97,5,243
+matrix_gpu,a10g-small,product,workbench,,1,NVIDIA A10G,False,0,1.43,0.01,0.19,648,1.9,10,247
+matrix_gpu,a10g-small,glass_caustics,workbench,,1,NVIDIA A10G,False,0,1.21,0.01,0.166,632,1.64,8,243
+matrix_gpu,a10g-small,interior,workbench,,1,NVIDIA A10G,False,0,1.3,0.01,0.202,664,1.94,6,243
+matrix_gpu,a10g-small,volumetrics,workbench,,1,NVIDIA A10G,False,0,1.34,0.01,0.798,970,1.98,1,280
+matrix_gpu,a10g-small,forest_or_city,workbench,,1,NVIDIA A10G,False,0,2.0,0.02,1.987,1229,0.18,85,747
+matrix_gpu,rtx-pro-6000,motion_graphics,cycles,,1,,False,0,2.23,0.19,1.488,1241,7.85,6,3997
+matrix_gpu,rtx-pro-6000,isometric_room,cycles,,1,,False,0,1.04,0.1,0.782,1002,4.9,14,4007
+matrix_gpu,rtx-pro-6000,product,cycles,,1,,False,0,0.98,0.08,0.713,980,4.07,22,3995
+matrix_gpu,rtx-pro-6000,glass_caustics,cycles,,1,,False,0,0.94,0.08,0.693,940,3.77,22,3995
+matrix_gpu,rtx-pro-6000,interior,cycles,,1,,False,0,1.07,0.12,1.013,1049,4.35,20,4067
+matrix_gpu,rtx-pro-6000,volumetrics,cycles,,1,,False,0,1.29,0.13,1.348,1475,4.91,7,4171
+matrix_gpu,rtx-pro-6000,forest_or_city,cycles,,1,,False,0,2.39,0.14,5.38,5552,8.03,1,5421
+matrix_gpu,rtx-pro-6000,motion_graphics,eevee-flat,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,2.7,0.01,1.008,1216,6.84,3,772
+matrix_gpu,rtx-pro-6000,isometric_room,eevee-flat,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.39,0.01,2.05,1249,10.18,5,772
+matrix_gpu,rtx-pro-6000,product,eevee-flat,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.29,0.0,1.803,1114,8.92,8,459
+matrix_gpu,rtx-pro-6000,glass_caustics,eevee-flat,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.24,0.01,0.925,1004,,13,772
+matrix_gpu,rtx-pro-6000,interior,eevee-flat,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.28,0.01,3.494,1320,,9,773
+matrix_gpu,rtx-pro-6000,volumetrics,eevee-flat,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.55,0.0,2.441,1516,5.85,2,1031
+matrix_gpu,rtx-pro-6000,forest_or_city,eevee-flat,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,2.47,0.01,7.748,2053,0.85,90,1580
+matrix_gpu,rtx-pro-6000,motion_graphics,eevee,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,2.53,0.01,1.017,1208,7.0,5,1285
+matrix_gpu,rtx-pro-6000,isometric_room,eevee,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.23,0.01,1.996,1256,8.8,10,1285
+matrix_gpu,rtx-pro-6000,product,eevee,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.39,0.0,1.961,1093,7.22,15,1285
+matrix_gpu,rtx-pro-6000,glass_caustics,eevee,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.23,0.0,0.948,1011,,22,1285
+matrix_gpu,rtx-pro-6000,interior,eevee,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.24,0.01,3.378,1336,7.07,1,1286
+matrix_gpu,rtx-pro-6000,volumetrics,eevee,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,1.53,0.0,2.467,1506,5.45,4,1391
+matrix_gpu,rtx-pro-6000,forest_or_city,eevee,,1,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0,2.53,0.01,7.891,2028,0.94,97,1996
+matrix_gpu,rtx-pro-6000,motion_graphics,cycles-noisy,,1,,False,0,2.36,0.2,1.468,1202,7.68,9,3857
+matrix_gpu,rtx-pro-6000,isometric_room,cycles-noisy,,1,,False,0,1.13,0.15,0.779,974,4.49,17,3871
+matrix_gpu,rtx-pro-6000,product,cycles-noisy,,1,,False,0,1.04,0.08,0.721,934,3.35,41,3861
+matrix_gpu,rtx-pro-6000,glass_caustics,cycles-noisy,,1,,False,0,0.91,0.08,0.696,903,2.82,38,3857
+matrix_gpu,rtx-pro-6000,interior,cycles-noisy,,1,,False,0,0.96,0.08,1.023,1104,2.96,43,3929
+matrix_gpu,rtx-pro-6000,volumetrics,cycles-noisy,,1,,False,0,1.12,0.08,1.327,1443,4.91,5,4031
+matrix_gpu,rtx-pro-6000,forest_or_city,cycles-noisy,,1,,False,0,2.3,0.14,5.335,5536,8.14,3,5283
+matrix_gpu,l4x1,motion_graphics,cycles,,1,,False,0,2.14,0.16,1.345,1174,3.31,10,1409
+matrix_gpu,l4x1,isometric_room,cycles,,1,,False,0,1.16,0.08,0.626,980,2.67,26,1421
+matrix_gpu,l4x1,product,cycles,,1,,False,0,1.13,0.08,0.569,948,2.15,21,1409
+matrix_gpu,l4x1,glass_caustics,cycles,,1,,False,0,1.06,0.08,0.54,914,2.2,40,1405
+matrix_gpu,l4x1,interior,cycles,,1,,False,0,1.53,0.15,0.908,1216,2.04,66,1479
+matrix_gpu,l4x1,volumetrics,cycles,,1,,False,0,1.22,0.15,1.259,1461,3.84,10,1589
+matrix_gpu,l4x1,forest_or_city,cycles,,1,,False,0,1.93,0.16,9.108,5501,5.58,1,2853
+matrix_gpu,l4x1,motion_graphics,eevee-flat,,1,NVIDIA L4,False,0,2.43,0.01,1.382,1142,2.37,11,740
+matrix_gpu,l4x1,isometric_room,eevee-flat,,1,NVIDIA L4,False,0,1.45,0.01,2.649,1206,3.97,4,741
+matrix_gpu,l4x1,product,eevee-flat,,1,NVIDIA L4,False,0,1.43,0.0,2.379,1057,,21,741
+matrix_gpu,l4x1,glass_caustics,eevee-flat,,1,NVIDIA L4,False,0,1.28,0.01,2.322,980,3.03,12,740
+matrix_gpu,l4x1,interior,eevee-flat,,1,NVIDIA L4,False,0,1.51,0.01,4.296,1261,2.37,34,741
+matrix_gpu,l4x1,volumetrics,eevee-flat,,1,NVIDIA L4,False,0,1.36,0.0,2.739,1462,4.36,11,949
+matrix_gpu,l4x1,forest_or_city,eevee-flat,,1,NVIDIA L4,False,0,2.06,0.01,11.91,1907,0.15,91,1543
+matrix_gpu,l40sx1,motion_graphics,eevee,,1,NVIDIA L40S,False,0,3.1,0.01,1.497,1156,2.49,11,1323
+matrix_gpu,l40sx1,isometric_room,eevee,,1,NVIDIA L40S,False,0,1.48,0.01,2.589,1204,3.64,21,1324
+matrix_gpu,l40sx1,product,eevee,,1,NVIDIA L40S,False,0,1.42,0.0,2.501,1063,3.51,36,1324
+matrix_gpu,l40sx1,glass_caustics,eevee,,1,NVIDIA L40S,False,0,1.31,0.01,2.198,971,2.54,30,1005
+matrix_gpu,l40sx1,interior,eevee,,1,NVIDIA L40S,False,0,1.35,0.01,3.967,1275,2.55,48,1323
+matrix_gpu,l40sx1,volumetrics,eevee,,1,NVIDIA L40S,False,0,1.32,0.0,2.667,1478,4.01,11,1429
+matrix_gpu,l40sx1,forest_or_city,eevee,,1,NVIDIA L40S,False,0,1.97,0.01,11.615,1915,0.7,89,2038
+matrix_gpu,l4x1,motion_graphics,eevee,,1,NVIDIA L4,False,0,2.6,0.01,1.436,1136,2.39,13,1253
+matrix_gpu,l4x1,isometric_room,eevee,,1,NVIDIA L4,False,0,1.38,0.01,2.573,1209,3.49,23,1254
+matrix_gpu,l4x1,product,eevee,,1,NVIDIA L4,False,0,1.39,0.0,2.496,1060,3.11,38,1249
+matrix_gpu,l4x1,glass_caustics,eevee,,1,NVIDIA L4,False,0,1.26,0.01,2.177,974,2.35,47,1237
+matrix_gpu,l4x1,interior,eevee,,1,NVIDIA L4,False,0,1.41,0.01,3.937,1250,1.97,37,1254
+matrix_gpu,l4x1,volumetrics,eevee,,1,NVIDIA L4,False,0,1.36,0.0,2.657,1459,3.61,14,1355
+matrix_gpu,l4x1,forest_or_city,eevee,,1,NVIDIA L4,False,0,2.02,0.01,13.009,1926,0.43,96,1957
+matrix_gpu,l4x1,motion_graphics,cycles-noisy,,1,,False,0,2.13,0.17,1.453,1145,3.06,15,1305
+matrix_gpu,l4x1,isometric_room,cycles-noisy,,1,,False,0,1.39,0.16,0.63,932,2.23,44,1319
+matrix_gpu,l4x1,product,cycles-noisy,,1,,False,0,1.22,0.16,0.599,902,1.72,74,1307
+matrix_gpu,l4x1,glass_caustics,cycles-noisy,,1,,False,0,1.27,0.09,0.584,877,1.61,50,1305
+matrix_gpu,l4x1,interior,cycles-noisy,,1,,False,0,1.24,0.09,1.027,987,1.43,87,1377
+matrix_gpu,l4x1,volumetrics,cycles-noisy,,1,,False,0,1.1,0.15,1.262,1402,3.62,20,1487
+matrix_gpu,l4x1,forest_or_city,cycles-noisy,,1,,False,0,1.73,0.16,9.503,5459,5.25,3,2751
+matrix_gpu,a10g-large,motion_graphics,eevee-flat,,1,NVIDIA A10G,False,0,3.58,0.01,2.16,1045,2.96,13,755
+matrix_gpu,a10g-large,isometric_room,eevee-flat,,1,NVIDIA A10G,False,0,1.74,0.01,3.884,1105,3.91,42,756
+matrix_gpu,a10g-large,product,eevee-flat,,1,NVIDIA A10G,False,0,1.77,0.0,3.189,970,4.31,23,748
+matrix_gpu,a10g-large,glass_caustics,eevee-flat,,1,NVIDIA A10G,False,0,1.56,0.01,2.873,874,,23,755
+matrix_gpu,a10g-large,interior,eevee-flat,,1,NVIDIA A10G,False,0,1.63,0.01,5.957,1165,3.25,20,756
+matrix_gpu,a10g-large,volumetrics,eevee-flat,,1,NVIDIA A10G,False,0,1.72,0.0,3.735,1352,4.65,16,965
+matrix_gpu,a10g-large,forest_or_city,eevee-flat,,1,NVIDIA A10G,False,0,2.47,0.01,15.591,1849,0.28,87,1558
+matrix_gpu,a10g-small,motion_graphics,eevee,,1,NVIDIA A10G,False,0,2.83,0.01,1.864,998,1.5,14,1268
+matrix_gpu,a10g-small,isometric_room,eevee,,1,NVIDIA A10G,False,0,1.28,0.01,3.844,996,1.66,33,1268
+matrix_gpu,a10g-small,product,eevee,,1,NVIDIA A10G,False,0,1.28,0.0,2.984,911,1.63,54,1268
+matrix_gpu,a10g-small,glass_caustics,eevee,,1,NVIDIA A10G,False,0,1.22,0.01,2.564,829,1.38,40,1267
+matrix_gpu,a10g-small,interior,eevee,,1,NVIDIA A10G,False,0,1.27,0.01,6.413,1111,1.61,60,1268
+matrix_gpu,a10g-small,volumetrics,eevee,,1,NVIDIA A10G,False,0,1.44,0.0,3.618,1301,1.81,17,1374
+matrix_gpu,a10g-small,forest_or_city,eevee,,1,NVIDIA A10G,False,0,2.01,0.01,15.021,1831,0.35,92,1983
+matrix_gpu,a10g-small,motion_graphics,eevee-flat,,1,NVIDIA A10G,False,0,2.82,0.01,1.867,991,1.51,7,755
+matrix_gpu,a10g-small,isometric_room,eevee-flat,,1,NVIDIA A10G,False,0,1.43,0.01,3.701,998,1.87,13,756
+matrix_gpu,a10g-small,product,eevee-flat,,1,NVIDIA A10G,False,0,1.41,0.0,2.81,913,1.94,24,756
+matrix_gpu,a10g-small,glass_caustics,eevee-flat,,1,NVIDIA A10G,False,0,1.24,0.01,2.546,841,,22,755
+matrix_gpu,a10g-small,interior,eevee-flat,,1,NVIDIA A10G,False,0,1.54,0.01,6.323,1113,1.4,25,756
+matrix_gpu,a10g-small,volumetrics,eevee-flat,,1,NVIDIA A10G,False,0,1.39,0.0,3.714,1327,1.84,15,965
+matrix_gpu,a10g-small,forest_or_city,eevee-flat,,1,NVIDIA A10G,False,0,1.97,0.01,13.913,1774,0.15,95,1558
+matrix_gpu,a10g-small,motion_graphics,cycles,,1,,False,0,2.52,0.04,1.744,1047,1.73,2,1831
+matrix_gpu,a10g-small,isometric_room,cycles,,1,,False,0,1.2,0.03,0.722,853,1.6,27,1839
+matrix_gpu,a10g-small,product,cycles,,1,,False,0,1.28,0.03,0.655,816,1.48,30,1827
+matrix_gpu,a10g-small,glass_caustics,cycles,,1,,False,0,1.1,0.03,0.598,795,1.45,38,1825
+matrix_gpu,a10g-small,interior,cycles,,1,,False,0,1.18,0.03,1.003,904,1.45,40,1907
+matrix_gpu,a10g-small,volumetrics,cycles,,1,,False,0,1.16,0.03,1.63,1348,1.88,0,2007
+matrix_gpu,a10g-small,forest_or_city,cycles,,1,,True,-9,1.84,0.03,16.119,5358,2.63,1,3239
+matrix_gpu,a10g-large,motion_graphics,workbench,,1,NVIDIA A10G,False,0,3.42,0.01,0.98,960,2.99,2,247
+matrix_gpu,a10g-large,isometric_room,workbench,,1,NVIDIA A10G,False,0,1.63,0.01,0.21,723,4.75,8,243
+matrix_gpu,a10g-large,product,workbench,,1,NVIDIA A10G,False,0,1.58,0.01,0.19,696,4.31,7,247
+matrix_gpu,a10g-large,glass_caustics,workbench,,1,NVIDIA A10G,False,0,1.65,0.01,0.167,664,,13,223
+matrix_gpu,a10g-large,interior,workbench,,1,NVIDIA A10G,False,0,1.59,0.01,0.214,707,3.92,7,247
+matrix_gpu,a10g-large,volumetrics,workbench,,1,NVIDIA A10G,False,0,1.45,0.01,0.554,1049,5.07,1,383
+matrix_gpu,a10g-large,forest_or_city,workbench,,1,NVIDIA A10G,False,0,2.3,0.02,1.78,1252,0.3,83,746
+matrix_gpu,t4-small,motion_graphics,eevee-flat,,1,Tesla T4,False,0,3.3,0.01,2.007,994,1.34,21,677
+matrix_gpu,t4-small,isometric_room,eevee-flat,,1,Tesla T4,False,0,1.2,0.01,4.332,987,1.76,34,692
+matrix_gpu,t4-small,product,eevee-flat,,1,Tesla T4,False,0,1.24,0.0,3.682,924,1.7,40,678
+matrix_gpu,t4-small,glass_caustics,eevee-flat,,1,Tesla T4,False,0,1.06,0.01,3.454,833,1.51,53,677
+matrix_gpu,t4-small,interior,eevee-flat,,1,Tesla T4,False,0,1.08,0.01,7.099,1109,1.43,48,682
+matrix_gpu,t4-small,volumetrics,eevee-flat,,1,Tesla T4,False,0,1.42,0.0,4.361,1322,1.76,9,947
+matrix_gpu,t4-small,forest_or_city,eevee-flat,,1,Tesla T4,False,0,2.24,0.01,18.667,1864,0.07,95,1315
+matrix_gpu,t4-small,motion_graphics,cycles,,1,,False,0,3.3,0.13,2.443,1028,1.61,16,846
+matrix_gpu,t4-small,isometric_room,cycles,,1,,False,0,1.04,0.03,0.969,837,1.47,34,858
+matrix_gpu,t4-small,product,cycles,,1,,False,0,1.07,0.03,0.863,819,1.4,46,848
+matrix_gpu,t4-small,glass_caustics,cycles,,1,,False,0,0.9,0.03,0.71,799,1.38,55,844
+matrix_gpu,t4-small,interior,cycles,,1,,False,0,0.97,0.03,1.348,999,1.29,68,916
+matrix_gpu,t4-small,volumetrics,cycles,,1,,False,0,1.25,0.03,2.055,1329,1.68,7,1028
+matrix_gpu,t4-small,forest_or_city,cycles,,1,,True,-9,2.12,0.03,18.589,5338,2.5,5,2292
+matrix_gpu,t4-small,motion_graphics,cycles-noisy,,1,,False,0,2.66,0.12,2.084,1005,1.57,34,752
+matrix_gpu,t4-small,isometric_room,cycles-noisy,,1,,False,0,1.08,0.03,0.985,813,1.36,48,762
+matrix_gpu,t4-small,product,cycles-noisy,,1,,False,0,1.14,0.03,0.991,775,1.2,70,756
+matrix_gpu,t4-small,glass_caustics,cycles-noisy,,1,,False,0,0.94,0.03,0.859,760,1.19,72,748
+matrix_gpu,t4-small,interior,cycles-noisy,,1,,False,0,0.99,0.03,1.723,983,1.1,85,822
+matrix_gpu,t4-small,volumetrics,cycles-noisy,,1,,False,0,1.27,0.03,2.072,1291,1.59,8,930
+matrix_gpu,t4-small,forest_or_city,cycles-noisy,,1,,True,-9,2.07,0.03,19.626,5318,2.45,5,2198
+matrix_gpu,t4-medium,motion_graphics,eevee,,1,Tesla T4,False,0,3.08,0.01,2.168,1032,2.06,21,1197
+matrix_gpu,t4-medium,isometric_room,eevee,,1,Tesla T4,False,0,1.17,0.01,3.944,1087,2.91,38,1204
+matrix_gpu,t4-medium,product,eevee,,1,Tesla T4,False,0,1.24,0.01,3.987,942,2.34,42,1194
+matrix_gpu,t4-medium,glass_caustics,eevee,,1,Tesla T4,False,0,1.1,0.01,3.571,857,1.91,53,1185
+matrix_gpu,t4-medium,interior,eevee,,1,Tesla T4,False,0,1.15,0.01,5.853,1149,2.24,46,1194
+matrix_gpu,t4-medium,volumetrics,eevee,,1,Tesla T4,False,0,1.35,0.0,3.944,1397,2.92,16,1295
+matrix_gpu,t4-medium,forest_or_city,eevee,,1,Tesla T4,False,0,2.19,0.01,20.893,1843,0.39,94,1838
+matrix_gpu,l40sx1,motion_graphics,cycles-noisy,,1,,False,0,2.12,0.11,1.534,1141,3.34,8,2969
+matrix_gpu,l40sx1,isometric_room,cycles-noisy,,1,,False,0,1.28,0.08,0.612,945,2.73,16,2981
+matrix_gpu,l40sx1,product,cycles-noisy,,1,,False,0,1.31,0.11,0.564,899,2.07,42,2969
+matrix_gpu,l40sx1,glass_caustics,cycles-noisy,,1,,False,0,1.09,0.1,0.543,880,1.85,45,2967
+matrix_gpu,l40sx1,interior,cycles-noisy,,1,,False,0,1.36,0.1,0.912,988,1.88,63,3039
+matrix_gpu,l40sx1,volumetrics,cycles-noisy,,1,,False,0,1.1,0.09,1.231,1414,3.86,9,3149
+matrix_gpu,l40sx1,forest_or_city,cycles-noisy,,1,,False,0,1.79,0.1,9.344,5480,5.34,3,4411
+matrix_gpu,t4-small,motion_graphics,eevee,,1,Tesla T4,False,0,3.44,0.01,2.308,998,1.38,22,1197
+matrix_gpu,t4-small,isometric_room,eevee,,1,Tesla T4,False,0,1.24,0.01,4.712,1017,1.72,40,1204
+matrix_gpu,t4-small,product,eevee,,1,Tesla T4,False,0,1.3,0.0,4.212,918,1.42,42,1194
+matrix_gpu,t4-small,glass_caustics,eevee,,1,Tesla T4,False,0,1.08,0.01,3.712,837,1.39,42,1185
+matrix_gpu,t4-small,interior,eevee,,1,Tesla T4,False,0,1.22,0.01,8.143,1110,1.58,28,1194
+matrix_gpu,t4-small,volumetrics,eevee,,1,Tesla T4,False,0,1.73,0.0,4.784,1304,1.79,16,1412
+matrix_gpu,t4-small,forest_or_city,eevee,,1,Tesla T4,False,0,2.26,0.01,21.542,1870,0.38,95,1838
+matrix_gpu,t4-medium,motion_graphics,cycles-noisy,,1,,False,0,3.37,0.12,2.263,1036,2.26,17,750
+matrix_gpu,t4-medium,isometric_room,cycles-noisy,,1,,False,0,1.11,0.03,1.056,837,1.73,54,762
+matrix_gpu,t4-medium,product,cycles-noisy,,1,,False,0,1.22,0.03,0.986,805,1.48,74,750
+matrix_gpu,t4-medium,glass_caustics,cycles-noisy,,1,,False,0,0.96,0.03,0.886,774,1.28,68,748
+matrix_gpu,t4-medium,interior,cycles-noisy,,1,,False,0,1.07,0.03,1.733,889,1.21,93,822
+matrix_gpu,t4-medium,volumetrics,cycles-noisy,,1,,False,0,1.33,0.03,2.097,1308,2.56,32,930
+matrix_gpu,t4-medium,forest_or_city,cycles-noisy,,1,,False,0,2.26,0.04,14.542,5381,4.71,10,2198
+matrix_gpu,a10g-large,motion_graphics,cycles,,1,,False,0,3.0,0.1,2.055,1069,3.75,10,1829
+matrix_gpu,a10g-large,isometric_room,cycles,,1,,False,0,1.45,0.03,0.774,883,2.8,14,1839
+matrix_gpu,a10g-large,product,cycles,,1,,False,0,1.39,0.05,0.678,858,2.09,23,1827
+matrix_gpu,a10g-large,glass_caustics,cycles,,1,,False,0,1.29,0.03,0.63,820,2.31,33,1825
+matrix_gpu,a10g-large,interior,cycles,,1,,False,0,1.32,0.03,1.032,923,2.37,38,1899
+matrix_gpu,a10g-large,volumetrics,cycles,,1,,False,0,1.23,0.03,1.458,1404,4.2,8,2007
+matrix_gpu,a10g-large,forest_or_city,cycles,,1,,False,0,2.36,0.04,7.437,5421,6.38,8,3269
+matrix_gpu,a10g-large,motion_graphics,eevee,,1,NVIDIA A10G,False,0,3.44,0.01,1.711,1037,2.93,16,1268
+matrix_gpu,a10g-large,isometric_room,eevee,,1,NVIDIA A10G,False,0,1.54,0.01,3.006,1101,4.5,27,1268
+matrix_gpu,a10g-large,product,eevee,,1,NVIDIA A10G,False,0,1.58,0.01,2.756,962,3.44,38,1268
+matrix_gpu,a10g-large,glass_caustics,eevee,,1,NVIDIA A10G,False,0,1.4,0.01,2.594,869,2.66,38,1267
+matrix_gpu,a10g-large,interior,eevee,,1,NVIDIA A10G,False,0,1.51,0.01,4.851,1162,3.25,36,1269
+matrix_gpu,a10g-large,volumetrics,eevee,,1,NVIDIA A10G,False,0,1.38,0.0,3.223,1363,4.52,14,1374
+matrix_gpu,a10g-large,forest_or_city,eevee,,1,NVIDIA A10G,False,0,2.22,0.01,14.848,1886,0.42,93,1983
+matrix_gpu,a10g-large,motion_graphics,cycles-noisy,,1,,False,0,3.01,0.13,2.053,1037,3.42,12,1721
+matrix_gpu,a10g-large,isometric_room,cycles-noisy,,1,,False,0,1.3,0.04,0.802,849,2.35,34,1731
+matrix_gpu,a10g-large,product,cycles-noisy,,1,,False,0,1.34,0.03,0.75,814,1.7,37,1721
+matrix_gpu,a10g-large,glass_caustics,cycles-noisy,,1,,False,0,1.22,0.03,0.653,780,1.69,55,1717
+matrix_gpu,a10g-large,interior,cycles-noisy,,1,,False,0,1.33,0.03,1.167,884,1.65,63,1791
+matrix_gpu,a10g-large,volumetrics,cycles-noisy,,1,,False,0,1.17,0.03,1.424,1348,3.87,10,1899
+matrix_gpu,a10g-large,forest_or_city,cycles-noisy,,1,,False,0,1.82,0.03,7.655,5377,6.04,6,3161
+matrix_gpu,l40sx1,motion_graphics,cycles,,1,,False,0,2.01,0.11,1.492,1181,3.29,6,3099
+matrix_gpu,l40sx1,isometric_room,cycles,,1,,False,0,1.18,0.1,0.624,978,2.77,20,3105
+matrix_gpu,l40sx1,product,cycles,,1,,False,0,1.82,0.1,0.563,945,2.43,26,3095
+matrix_gpu,l40sx1,glass_caustics,cycles,,1,,False,0,1.02,0.08,0.537,915,2.48,14,3091
+matrix_gpu,l40sx1,interior,cycles,,1,,False,0,1.21,0.1,0.896,1024,2.51,39,3163
+matrix_gpu,l40sx1,volumetrics,cycles,,1,,False,0,1.12,0.1,1.29,1462,3.95,5,3275
+matrix_gpu,l40sx1,forest_or_city,cycles,,1,,False,0,1.82,0.11,9.28,5496,5.42,3,4535
+matrix_gpu,a10g-small,motion_graphics,cycles-noisy,,1,,False,0,2.84,0.11,2.117,1012,1.7,14,1717
+matrix_gpu,a10g-small,isometric_room,cycles-noisy,,1,,False,0,1.2,0.03,0.738,815,1.44,40,1731
+matrix_gpu,a10g-small,product,cycles-noisy,,1,,False,0,1.29,0.03,0.687,767,1.3,38,1719
+matrix_gpu,a10g-small,glass_caustics,cycles-noisy,,1,,False,0,1.04,0.03,0.649,757,1.22,65,1717
+matrix_gpu,a10g-small,interior,cycles-noisy,,1,,False,0,1.31,0.03,1.105,866,1.2,63,1789
+matrix_gpu,a10g-small,volumetrics,cycles-noisy,,1,,False,0,1.19,0.03,1.631,1302,1.83,15,1899
+matrix_gpu,a10g-small,forest_or_city,cycles-noisy,,1,,True,-9,1.86,0.03,16.379,5304,2.58,2,3161
+matrix_gpu,t4-medium,motion_graphics,workbench,,1,Tesla T4,False,0,2.89,0.01,1.02,961,2.02,8,196
+matrix_gpu,t4-medium,isometric_room,workbench,,1,Tesla T4,False,0,1.23,0.01,0.267,713,3.44,7,196
+matrix_gpu,t4-medium,product,workbench,,1,Tesla T4,False,0,1.38,0.01,0.216,680,3.41,11,204
+matrix_gpu,t4-medium,glass_caustics,workbench,,1,Tesla T4,False,0,1.2,0.01,0.197,661,2.42,15,196
+matrix_gpu,t4-medium,interior,workbench,,1,Tesla T4,False,0,1.28,0.01,0.264,701,2.79,8,204
+matrix_gpu,t4-medium,volumetrics,workbench,,1,Tesla T4,False,0,1.5,0.01,0.867,1037,3.35,8,242
+matrix_gpu,t4-medium,forest_or_city,workbench,,1,Tesla T4,False,0,2.56,0.02,3.824,1314,0.19,92,634
+matrix_gpu,l40sx1,motion_graphics,eevee-flat,,1,NVIDIA L40S,False,0,2.31,0.01,1.297,1148,2.46,5,810
+matrix_gpu,l40sx1,isometric_room,eevee-flat,,1,NVIDIA L40S,False,0,1.57,0.01,2.528,1215,4.02,18,811
+matrix_gpu,l40sx1,product,eevee-flat,,1,NVIDIA L40S,False,0,1.58,0.0,2.334,1064,3.8,20,811
+matrix_gpu,l40sx1,glass_caustics,eevee-flat,,1,NVIDIA L40S,False,0,1.3,0.01,2.161,984,3.05,16,650
+matrix_gpu,l40sx1,interior,eevee-flat,,1,NVIDIA L40S,False,0,1.56,0.01,3.934,1264,3.02,36,811
+matrix_gpu,l40sx1,volumetrics,eevee-flat,,1,NVIDIA L40S,False,0,1.36,0.0,2.621,1468,4.09,10,1019
+matrix_gpu,l40sx1,forest_or_city,eevee-flat,,1,NVIDIA L40S,False,0,2.11,0.01,10.752,1924,0.26,83,1616
+matrix_gpu,t4-medium,motion_graphics,cycles,,1,,False,0,2.56,0.04,1.864,1080,2.52,21,846
+matrix_gpu,t4-medium,isometric_room,cycles,,1,,False,0,1.06,0.03,0.87,864,2.21,38,858
+matrix_gpu,t4-medium,product,cycles,,1,,False,0,1.12,0.03,0.808,844,1.93,45,848
+matrix_gpu,t4-medium,glass_caustics,cycles,,1,,False,0,0.91,0.03,0.731,808,1.88,58,844
+matrix_gpu,t4-medium,interior,cycles,,1,,False,0,1.04,0.03,1.376,948,1.68,64,918
+matrix_gpu,t4-medium,volumetrics,cycles,,1,,False,0,1.24,0.03,1.856,1365,2.79,18,1028
+matrix_gpu,t4-medium,forest_or_city,cycles,,1,,False,0,2.77,0.04,14.512,5413,4.99,0,2294
+matrix_gpu,t4-medium,motion_graphics,eevee-flat,,1,Tesla T4,False,0,2.78,0.01,1.997,1028,2.06,13,677
+matrix_gpu,t4-medium,isometric_room,eevee-flat,,1,Tesla T4,False,0,1.3,0.01,4.179,1103,3.15,33,692
+matrix_gpu,t4-medium,product,eevee-flat,,1,Tesla T4,False,0,1.4,0.0,3.891,952,2.54,40,678
+matrix_gpu,t4-medium,glass_caustics,eevee-flat,,1,Tesla T4,False,0,1.16,0.01,3.589,855,2.06,26,677
+matrix_gpu,t4-medium,interior,eevee-flat,,1,Tesla T4,False,0,1.21,0.01,6.558,1159,2.32,43,682
+matrix_gpu,t4-medium,volumetrics,eevee-flat,,1,Tesla T4,False,0,1.46,0.0,4.571,1376,3.08,25,947
+matrix_gpu,t4-medium,forest_or_city,eevee-flat,,1,Tesla T4,False,0,2.47,0.01,21.109,1932,0.11,94,1316
+reference,l40sx1,motion_graphics,final,,1,,False,0,2.95,0.39,1.783,1204,2.11,18,3151
+reference,l40sx1,isometric_room,final,,1,,False,0,1.29,0.1,0.731,1010,1.35,33,3165
+reference,l40sx1,product,final,,1,,False,0,1.31,0.1,0.72,978,1.26,48,3153
+reference,l40sx1,glass_caustics,final,,1,,False,0,1.19,0.1,0.726,947,1.17,51,3151
+reference,l40sx1,interior,final,,1,,False,0,1.28,0.1,1.323,1055,1.1,84,3225
+reference,l40sx1,volumetrics,final,,1,,False,0,1.1,0.08,1.964,1593,2.17,62,3889
+reference,l40sx1,forest_or_city,final,,1,,False,0,1.99,0.1,9.481,5571,5.17,6,4593
+second_look,l4x1,motion_graphics,workbench,,1,NVIDIA L4,False,0,2.63,0.01,0.888,1053,,0,249
+second_look,l4x1,isometric_room,workbench,,1,NVIDIA L4,False,0,1.54,0.01,0.192,696,,5,117
+second_look,l4x1,product,workbench,,1,NVIDIA L4,False,0,1.57,0.0,0.169,788,,1,117
+second_look,l4x1,glass_caustics,workbench,,1,NVIDIA L4,False,0,1.38,0.01,0.149,754,,2,241
+second_look,l4x1,interior,workbench,,1,NVIDIA L4,False,0,2.12,0.01,0.186,798,,11,241
+second_look,l4x1,volumetrics,workbench,,1,NVIDIA L4,False,0,1.32,0.0,0.531,1138,3.57,2,305
+second_look,l4x1,forest_or_city,workbench,,1,NVIDIA L4,False,0,2.25,0.01,2.025,1355,0.22,91,749
+second_look,l4x1,motion_graphics,eevee,2,1,NVIDIA L4,False,0,3.14,0.01,1.577,1133,2.12,0,1256
+second_look,l4x1,isometric_room,eevee,2,1,NVIDIA L4,False,0,1.59,0.01,2.57,1194,,0,1256
+second_look,l4x1,product,eevee,2,1,NVIDIA L4,False,0,1.54,0.0,2.579,1040,,0,1250
+second_look,l4x1,glass_caustics,eevee,2,1,NVIDIA L4,False,0,1.28,0.01,2.22,968,,47,1248
+second_look,l4x1,interior,eevee,2,1,NVIDIA L4,False,0,1.67,0.01,3.862,1261,,99,1257
+second_look,l4x1,volumetrics,eevee,2,1,NVIDIA L4,False,0,1.46,0.0,2.601,1447,3.75,33,1355
+second_look,l4x1,forest_or_city,eevee,2,1,NVIDIA L4,False,0,2.2,0.01,10.777,1908,0.27,94,1969
+second_look,l4x1,motion_graphics,cycles,2,1,,False,0,2.57,0.24,1.618,1131,,0,1405
+second_look,l4x1,isometric_room,cycles,2,1,,False,0,1.29,0.15,0.671,936,,15,1421
+second_look,l4x1,product,cycles,2,1,,False,0,2.49,0.15,0.619,908,,32,1407
+second_look,l4x1,glass_caustics,cycles,2,1,,False,0,1.28,0.15,0.584,888,,0,1405
+second_look,l4x1,interior,cycles,2,1,,False,0,1.23,0.09,0.937,999,,0,1479
+second_look,l4x1,volumetrics,cycles,2,1,,False,0,1.04,0.08,1.325,1419,3.67,0,1589
+second_look,l4x1,forest_or_city,cycles,2,1,,False,0,1.86,0.16,9.466,5504,5.33,4,2851
+second_look,l4x1,motion_graphics,cycles,4,1,,False,0,2.4,0.24,1.512,1148,,12,1405
+second_look,l4x1,isometric_room,cycles,4,1,,False,0,1.41,0.15,0.662,954,,32,1421
+second_look,l4x1,product,cycles,4,1,,False,0,1.21,0.08,0.617,919,,0,1409
+second_look,l4x1,glass_caustics,cycles,4,1,,False,0,1.21,0.15,0.603,888,,27,1407
+second_look,l4x1,interior,cycles,4,1,,False,0,1.38,0.14,0.975,995,,0,1479
+second_look,l4x1,volumetrics,cycles,4,1,,False,0,1.19,0.14,1.322,1424,3.31,6,1637
+second_look,l4x1,forest_or_city,cycles,4,1,,False,0,2.11,0.14,9.5,5530,5.35,3,2853
+second_look,l4x1,motion_graphics,eevee,,1,NVIDIA L4,False,0,2.66,0.01,1.464,1132,2.56,18,1260
+second_look,l4x1,isometric_room,eevee,,1,NVIDIA L4,False,0,1.46,0.01,2.551,1205,,0,1256
+second_look,l4x1,product,eevee,,1,NVIDIA L4,False,0,1.56,0.0,2.591,1037,,15,1250
+second_look,l4x1,glass_caustics,eevee,,1,NVIDIA L4,False,0,1.39,0.01,2.216,954,,0,1249
+second_look,l4x1,interior,eevee,,1,NVIDIA L4,False,0,1.56,0.01,4.08,1257,1.81,24,1257
+second_look,l4x1,volumetrics,eevee,,1,NVIDIA L4,False,0,1.39,0.0,2.774,1402,3.4,22,1355
+second_look,l4x1,forest_or_city,eevee,,1,NVIDIA L4,False,0,2.15,0.01,13.094,2027,0.42,94,1969
+several,a10g-small,motion_graphics,eevee,,2,NVIDIA A10G,False,0|0,2.72,0.01,2.944,1936,2.87,7,2534
+several,a10g-small,motion_graphics,eevee,,3,NVIDIA A10G,False,0|0|0,1.45,0.03,3.032,2721,2.96,20,3798
+several,a10g-small,isometric_room,eevee,,2,NVIDIA A10G,False,0|0,1.48,0.01,6.086,1933,,39,2536
+several,a10g-small,isometric_room,eevee,,3,NVIDIA A10G,False,0|0|0,1.23,0.01,4.634,2445,2.95,36,3793
+several,a10g-small,interior,eevee,,2,NVIDIA A10G,False,0|0,1.55,0.01,13.374,2289,,55,2537
+several,a10g-small,interior,eevee,,3,NVIDIA A10G,False,0|0|0,1.22,0.01,7.502,2394,2.6,22,3478
+several,a10g-small,forest_or_city,eevee,,2,NVIDIA A10G,False,0|0,3.96,0.01,24.679,3539,0.03,93,3962
+several,a10g-small,forest_or_city,eevee,,3,NVIDIA A10G,False,0|0|0,1.58,0.01,21.22,4067,-0.1,95,5717
+several,l4x1,motion_graphics,eevee,,2,NVIDIA L4,False,0|0,3.13,0.01,1.892,2264,4.18,23,2501
+several,l4x1,motion_graphics,eevee,,4,NVIDIA L4,False,0|0|0|0,2.02,0.01,1.987,4271,6.25,34,4998
+several,l4x1,isometric_room,eevee,,2,NVIDIA L4,False,0|0,1.56,0.01,3.253,2354,5.71,44,2503
+several,l4x1,isometric_room,eevee,,4,NVIDIA L4,False,0|0|0|0,1.79,0.01,2.655,3729,6.59,56,5002
+several,l4x1,interior,eevee,,2,NVIDIA L4,False,0|0,1.66,0.01,7.16,2470,,39,2502
+several,l4x1,interior,eevee,,4,NVIDIA L4,False,0|0|0|0,1.71,0.01,4.409,3816,6.14,69,5002
+several,l4x1,forest_or_city,eevee,,2,NVIDIA L4,False,0|0,4.71,0.01,18.143,3777,0.1,99,3926
+several,l4x1,forest_or_city,eevee,,4,NVIDIA L4,False,0|0|0|0,2.03,0.01,25.614,6200,-0.02,100,9897
+several,l4x1,motion_graphics,cycles,,2,,False,0|0,2.28,0.18,1.686,2297,4.95,16,2818
+several,l4x1,motion_graphics,cycles,,4,,False,0|0|0|0,1.26,0.1,1.192,4368,6.69,26,5627
+several,l4x1,isometric_room,cycles,,2,,False,0|0,1.37,0.17,0.785,1876,4.36,49,2838
+several,l4x1,isometric_room,cycles,,4,,False,0|0|0|0,1.02,0.1,1.21,3722,6.19,70,5673
+several,l4x1,interior,cycles,,2,,False,0|0,1.34,0.14,1.202,1967,3.21,72,2956
+several,l4x1,interior,cycles,,4,,False,0|0|0|0,1.04,0.1,1.582,3928,5.05,97,5913
+several,l4x1,forest_or_city,cycles,,2,,False,0|0,4.93,0.17,15.056,10890,6.69,4,5698
+several,l4x1,forest_or_city,cycles,,4,,False,0|0|0|0,1.43,0.11,27.608,21692,7.31,6,11393
+several,l40sx1,motion_graphics,eevee,,4,NVIDIA L40S,False,0|0|0|0,4.31,0.01,2.832,4510,6.08,24,5281
+several,l40sx1,motion_graphics,eevee,,6,NVIDIA L40S,False,0|0|0|0|0|0,2.45,0.01,2.403,6332,7.16,32,7914
+several,l40sx1,isometric_room,eevee,,4,NVIDIA L40S,False,0|0|0|0,2.14,0.01,4.948,4677,6.38,67,5284
+several,l40sx1,isometric_room,eevee,,6,NVIDIA L40S,False,0|0|0|0|0|0,2.33,0.01,3.267,5525,7.4,54,7920
+several,l40sx1,interior,eevee,,4,NVIDIA L40S,False,0|0|0|0,2.13,0.01,10.944,5006,,0,5288
+several,l40sx1,interior,eevee,,6,NVIDIA L40S,False,0|0|0|0|0|0,2.1,0.01,5.705,5584,7.08,44,7787
+several,l40sx1,forest_or_city,eevee,,4,NVIDIA L40S,False,0|0|0|0,4.15,0.01,23.799,7617,0.29,97,12209
+several,l40sx1,forest_or_city,eevee,,6,NVIDIA L40S,False,0|0|0|0|0|0,1.99,0.01,25.867,9361,0.11,100,14904
+several,l40sx1,motion_graphics,cycles,,4,,False,0|0|0|0,2.46,0.13,2.222,4573,6.88,19,12364
+several,l40sx1,motion_graphics,cycles,,6,,False,0|0|0|0|0|0,1.51,0.13,1.435,6469,7.47,27,18543
+several,l40sx1,isometric_room,cycles,,4,,False,0|0|0|0,1.44,0.12,1.144,3717,6.43,68,12410
+several,l40sx1,isometric_room,cycles,,6,,False,0|0|0|0|0|0,1.25,0.05,1.564,5553,7.01,68,18613
+several,l40sx1,interior,cycles,,4,,False,0|0|0|0,1.62,0.14,1.38,3937,5.82,88,12656
+several,l40sx1,interior,cycles,,6,,False,0|0|0|0|0|0,1.18,0.11,1.92,6526,6.97,90,18973
+several,l40sx1,forest_or_city,cycles,,4,,False,0|0|0|0,4.6,0.12,27.477,21767,7.27,4,18132
+several,l40sx1,forest_or_city,cycles,,6,,True,-9|-9|-9|-9|-9|-9,1.56,0.09,39.865,32015,,,27005
+several,a10g-small,motion_graphics,cycles,,2,,False,0|0,2.57,0.04,2.545,2045,2.97,8,3648
+several,a10g-small,motion_graphics,cycles,,3,,False,0|0|0,1.18,0.04,1.219,2894,2.94,7,5489
+several,a10g-small,isometric_room,cycles,,2,,False,0|0,1.43,0.03,0.957,1651,2.95,49,3684
+several,a10g-small,isometric_room,cycles,,3,,False,0|0|0,0.96,0.04,1.397,2479,2.94,47,5509
+several,a10g-small,interior,cycles,,2,,False,0|0,1.26,0.06,1.322,1745,2.68,79,3798
+several,a10g-small,interior,cycles,,3,,False,0|0|0,0.92,0.03,1.716,2627,2.95,64,5685
+several,a10g-small,forest_or_city,cycles,,2,,True,-9|-9,4.42,0.04,35.005,10334,,,6278
+several,a10g-small,forest_or_city,cycles,,3,,True,-9|-9|-9,1.44,0.03,57.446,14021,,,7909
+several,t4-small,motion_graphics,eevee,,2,Tesla T4,False,0|0,2.82,0.01,3.346,1960,2.74,22,2391
+several,t4-small,motion_graphics,eevee,,3,Tesla T4,False,0|0|0,1.48,0.01,3.294,2745,2.96,30,3584
+several,t4-small,isometric_room,eevee,,2,Tesla T4,False,0|0,1.46,0.01,7.417,1969,,93,2421
+several,t4-small,isometric_room,eevee,,3,Tesla T4,False,0|0|0,1.27,0.01,4.938,2455,2.97,26,3589
+several,t4-small,interior,eevee,,2,Tesla T4,False,0|0,1.17,0.01,14.882,2313,,0,2391
+several,t4-small,interior,eevee,,3,Tesla T4,False,0|0|0,1.19,0.01,7.969,2424,1.34,25,3258
+several,t4-small,forest_or_city,eevee,,2,Tesla T4,False,0|0,2.61,0.01,32.855,3754,0.07,98,3468
+several,t4-small,forest_or_city,eevee,,3,Tesla T4,False,0|0|0,1.84,0.01,44.314,4864,-0.01,98,5042
+several,t4-small,motion_graphics,cycles,,2,,False,0|0,2.66,0.11,2.957,2055,2.91,31,1700
+several,t4-small,motion_graphics,cycles,,3,,False,0|0|0,1.33,0.04,1.565,2913,2.94,25,2536
+several,t4-small,isometric_room,cycles,,2,,False,0|0,1.17,0.04,1.3,1662,2.91,62,1712
+several,t4-small,isometric_room,cycles,,3,,False,0|0|0,1.08,0.06,1.939,2505,2.97,65,2568
+several,t4-small,interior,cycles,,2,,False,0|0,1.19,0.03,1.885,1833,2.31,68,1832
+several,t4-small,interior,cycles,,3,,False,0|0|0,0.99,0.03,2.557,3167,2.93,90,2746
+several,t4-small,forest_or_city,cycles,,2,,True,-9|-9,2.25,0.04,43.636,10481,,,4510
+several,t4-small,forest_or_city,cycles,,3,,True,-9|-9|-9,1.5,0.02,,11833,,,2646
+several,rtx-pro-6000,motion_graphics,eevee,,4,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0,3.32,0.01,1.55,4794,22.36,16,5130
+several,rtx-pro-6000,motion_graphics,eevee,,8,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0|0|0|0|0,2.95,0.01,1.729,8777,23.23,15,10246
+several,rtx-pro-6000,motion_graphics,eevee,,12,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0|0|0|0|0|0|0|0|0,3.44,0.01,2.515,12450,23.21,13,15367
+several,rtx-pro-6000,isometric_room,eevee,,4,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0,2.38,0.01,2.2,4887,23.05,21,5132
+several,rtx-pro-6000,isometric_room,eevee,,8,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0|0|0|0|0,2.54,0.01,2.412,7890,23.51,18,10245
+several,rtx-pro-6000,isometric_room,eevee,,12,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0|0|0|0|0|0|0|0|0,4.08,0.01,3.635,11139,23.95,24,15366
+several,rtx-pro-6000,interior,eevee,,4,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0,2.43,0.01,4.985,5278,21.18,41,5129
+several,rtx-pro-6000,interior,eevee,,8,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0|0|0|0|0,3.1,0.01,3.128,8234,22.78,48,10253
+several,rtx-pro-6000,interior,eevee,,12,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0|0|0|0|0|0|0|0|0,3.26,0.01,4.591,11918,23.63,32,15379
+several,rtx-pro-6000,forest_or_city,eevee,,4,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0,3.74,0.01,12.494,7769,0.23,91,7984
+several,rtx-pro-6000,forest_or_city,eevee,,8,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0|0|0|0|0,3.12,0.01,16.201,12357,0.93,100,16742
+several,rtx-pro-6000,forest_or_city,eevee,,12,NVIDIA RTX PRO 6000 Blackwell Server Edition,False,0|0|0|0|0|0|0|0|0|0|0|0,3.87,0.01,24.251,17909,1.27,100,24687
+several,rtx-pro-6000,motion_graphics,cycles,,4,,False,0|0|0|0,2.7,0.24,1.752,4805,22.8,28,15978
+several,rtx-pro-6000,motion_graphics,cycles,,8,,False,0|0|0|0|0|0|0|0,1.49,0.12,1.811,8799,22.87,28,31952
+several,rtx-pro-6000,motion_graphics,cycles,,12,,False,0|0|0|0|0|0|0|0|0|0|0|0,1.89,0.15,2.729,12980,23.39,21,47935
+several,rtx-pro-6000,isometric_room,cycles,,4,,False,0|0|0|0,1.68,0.18,1.306,3840,13.56,75,16026
+several,rtx-pro-6000,isometric_room,cycles,,8,,False,0|0|0|0|0|0|0|0,1.33,0.13,2.078,7576,19.42,90,32038
+several,rtx-pro-6000,isometric_room,cycles,,12,,False,0|0|0|0|0|0|0|0|0|0|0|0,1.63,0.21,3.025,11322,21.07,83,48063
+several,rtx-pro-6000,interior,cycles,,4,,False,0|0|0|0,1.73,0.14,1.464,4530,10.17,92,16262
+several,rtx-pro-6000,interior,cycles,,8,,False,0|0|0|0|0|0|0|0,1.32,0.16,2.258,7970,13.68,91,32522
+several,rtx-pro-6000,interior,cycles,,12,,False,0|0|0|0|0|0|0|0|0|0|0|0,1.52,0.15,3.128,12957,17.89,99,48775
+several,rtx-pro-6000,forest_or_city,cycles,,4,,False,0|0|0|0,2.79,0.18,10.194,22048,17.88,4,21650
+several,rtx-pro-6000,forest_or_city,cycles,,8,,False,0|0|0|0|0|0|0|0,1.81,0.14,20.81,41427,20.55,6,38318
+several,rtx-pro-6000,forest_or_city,cycles,,12,,False,0|0|0|0|0|0|0|0|0|0|0|0,2.0,0.17,30.222,62198,21.76,4,58281
+several,cpu-xl,motion_graphics,cycles,,4,CPU,False,0|0|0|0,2.33,0.01,1.411,3286,16.1,,
+several,cpu-xl,motion_graphics,cycles,,8,CPU,False,0|0|0|0|0|0|0|0,1.03,0.02,2.807,6397,16.09,,
+several,cpu-xl,isometric_room,cycles,,4,CPU,False,0|0|0|0,1.2,0.01,1.982,2799,15.86,,
+several,cpu-xl,isometric_room,cycles,,8,CPU,False,0|0|0|0|0|0|0|0,0.78,0.01,3.913,5434,15.92,,
+several,cpu-xl,interior,cycles,,4,CPU,False,0|0|0|0,0.97,0.01,18.853,2879,-0.68,,
+several,cpu-xl,interior,cycles,,8,CPU,True,-9|-9|-9|-9|-9|-9|-9|-9,0.8,0.01,51.569,6461,16.03,,
+several,cpu-xl,forest_or_city,cycles,,4,CPU,False,0|0|0|0,5.88,0.01,30.66,20937,8.31,,
+several,cpu-xl,forest_or_city,cycles,,8,CPU,True,-9|-9|-9|-9|-9|-9|-9|-9,1.11,0.01,59.096,41210,,,
+several,cpu-performance,motion_graphics,cycles,,4,CPU,False,0|0|0|0,2.19,0.01,0.816,3605,29.88,,
+several,cpu-performance,motion_graphics,cycles,,8,CPU,False,0|0|0|0|0|0|0|0,0.93,0.01,1.439,6969,30.96,,
+several,cpu-performance,motion_graphics,cycles,,16,CPU,False,0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0,0.98,0.01,2.783,13618,28.26,,
+several,cpu-performance,isometric_room,cycles,,4,CPU,False,0|0|0|0,1.24,0.01,1.039,2993,30.93,,
+several,cpu-performance,isometric_room,cycles,,8,CPU,False,0|0|0|0|0|0|0|0,0.68,0.01,1.873,5902,31.62,,
+several,cpu-performance,isometric_room,cycles,,16,CPU,False,0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0,0.74,0.01,3.677,11100,31.58,,
+several,cpu-performance,interior,cycles,,4,CPU,False,0|0|0|0,1.31,0.01,9.474,2935,31.74,,
+several,cpu-performance,interior,cycles,,8,CPU,False,0|0|0|0|0|0|0|0,0.67,0.01,18.295,5974,31.73,,
+several,cpu-performance,interior,cycles,,16,CPU,True,-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9,0.68,0.01,37.678,13346,,,
+several,cpu-performance,forest_or_city,cycles,,4,CPU,False,0|0|0|0,4.19,0.01,15.657,22056,16.48,,
+several,cpu-performance,forest_or_city,cycles,,8,CPU,False,0|0|0|0|0|0|0|0,1.05,0.01,29.823,42873,28.58,,
+several,cpu-performance,forest_or_city,cycles,,16,CPU,True,-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9|-9,1.13,0.01,55.152,82965,,,
+several,cpu-upgrade,motion_graphics,cycles,,2,CPU,False,0|0,2.1,0.01,0.871,1662,3.67,,
+several,cpu-upgrade,motion_graphics,cycles,,4,CPU,False,0|0|0|0,0.89,0.01,1.796,3276,7.99,,
+several,cpu-upgrade,isometric_room,cycles,,2,CPU,False,0|0,1.25,0.01,1.212,1379,8.0,,
+several,cpu-upgrade,isometric_room,cycles,,4,CPU,False,0|0|0|0,0.72,0.01,3.213,2746,8.01,,
+several,cpu-upgrade,interior,cycles,,2,CPU,False,0|0,1.35,0.01,17.816,1468,7.99,,
+several,cpu-upgrade,interior,cycles,,4,CPU,False,0|0|0|0,0.69,0.01,37.406,2981,7.99,,
+several,cpu-upgrade,forest_or_city,cycles,,2,CPU,False,0|0,2.17,0.01,26.366,10597,1.72,,
+several,cpu-upgrade,forest_or_city,cycles,,4,CPU,False,0|0|0|0,1.24,0.01,50.351,21034,7.98,,

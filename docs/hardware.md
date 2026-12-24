@@ -3,6 +3,7 @@
 Everything here was **measured on 2026-12-23** with Blender 5.2.6 LTS, unless marked *(extrapolated)*. 1920x1080. Seven [benchmark scenes](../benchmarks/scenes/README.md) in Cycles (OptiX,
 noise threshold 0.02, denoiser on the GPU) and five in EEVEE (64 samples, raytracing on). Prices are those of `hf jobs hardware` on that day. `hf blender estimate` applies all of this to
 your scene: prefer it to these tables.
+This page is about finals. For a first draft in 480p, other machines win, CPUs included: [draft.md](draft.md).
 
 ## Decide
 
