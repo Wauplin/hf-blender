@@ -16,12 +16,12 @@ def list_runs(store: Store, project: str, last: int = 200) -> list[dict]:
 
 
 def update_project_page(store: Store, project: str, description: str = "") -> None:
+    runs = list_runs(store, project, last=30)
     path = f"{project}/PROJECT.md"
-    page = (store.read(path) or b"").decode()
+    page = (store.read(path) or b"").decode()  # at the last moment: others may write notes in it
     title, _, rest = page.partition("\n")
     intro = description or rest.partition("\n## ")[0].strip() or "A Blender video made with hf-blender."
     notes = page[page.index(NOTES) :] if NOTES in page else f"{NOTES}\nKept when this page is rewritten.\n"
-    runs = list_runs(store, project, last=30)
     lines = [title or f"# {project}", "", intro, "", "## Runs", ""]
     lines += ["| run | kind | status | frames | time | cost |", "|---|---|---|---|---|---|"]
     for meta in reversed(runs):

@@ -89,7 +89,7 @@ def world(tmp_path, monkeypatch):
 @pytest.mark.parametrize("forget", [(), ("files", "package")], ids=["recorded", "older"])
 def test_an_update_never_makes_frames_obsolete_silently(world, forget):
     world.render(forget=forget)
-    shots, _ = world.prepare(world.job())
+    shots, *_ = world.prepare(world.job())
     assert [shot.missing for shot in shots] == [[], []]
     world.kit.write_text("POWER = 2\n")
     with pytest.raises(UserError) as error:
@@ -97,10 +97,20 @@ def test_an_update_never_makes_frames_obsolete_silently(world, forget):
     reason = "hf-blender" if forget else "kit/light.py"
     assert f"hero: 10 frames ({reason} changed)" in str(error.value) and "logo" not in str(error.value)
     assert "about $0.0" in str(error.value) and "--keep-frames" in str(error.value)
-    shots, _ = world.prepare(world.job(), keep_frames=True)
+    shots, *_ = world.prepare(world.job(), keep_frames=True)
     assert [shot.missing for shot in shots] == [[], []]
-    shots, option = world.prepare(world.job(), keep_frames=False)
+    shots, option, _ = world.prepare(world.job(), keep_frames=False)
     assert [len(shot.missing) for shot in shots] == [10, 0] and option.measured
+
+
+def test_another_blender_asks_too(world, monkeypatch):
+    world.render(forget=["environment"])  # made before it had a name
+    assert [shot.missing for shot in world.prepare(world.job())[0]] == [[], []]
+    monkeypatch.setattr(spec, "ENVIRONMENT", "blender-5.3.0")
+    with pytest.raises(UserError, match=r"hero: 10 frames \(Blender or its default settings changed\)"):
+        world.prepare(world.job())
+    shots, *_ = world.prepare(world.job(), keep_frames=True)
+    assert [shot.missing for shot in shots] == [[], []]
 
 
 def test_a_few_obsolete_stills_are_told_but_stop_nothing(world):
@@ -109,7 +119,7 @@ def test_a_few_obsolete_stills_are_told_but_stop_nothing(world):
         for path in world.store.root.glob(f"p/shots/*/frames/{frame:04d}.png"):
             path.unlink()
     world.kit.write_text("POWER = 2\n")
-    shots, _ = world.prepare(world.job())
+    shots, *_ = world.prepare(world.job())
     assert len(shots[0].missing) == 10 and any("hero: 1 frames (kit/light.py changed)" in line for line in world.said)
 
 
@@ -117,7 +127,7 @@ def test_your_own_changes_need_no_question_and_keep_a_price(world):
     world.render()
     world.kit.write_text("POWER = 2\n")
     (world.scenes / "hero.py").write_text("from hf_blender import kit\nkit.light.studio(2)\n")
-    shots, option = world.prepare(world.job(), max_usd=1)
+    shots, option, _ = world.prepare(world.job(), max_usd=1)
     assert option and [len(shot.missing) for shot in shots] == [10, 0]
     assert shots[0].info is None and not shots[0].probe  # the scene is still checked before any GPU starts
     assert "hero: new frames, since this changed: hero.py, kit/light.py. 10 older frame(s)" in world.said[0]
@@ -152,10 +162,10 @@ def test_what_has_no_time_is_measured_alone(world, monkeypatch):
         return [SimpleNamespace(meta=meta)]
 
     monkeypatch.setattr(estimate, "measure", fake)
-    _, option = world.prepare(world.job(), max_usd=1, force=True)
-    assert option is None and not asked
-    _, option = world.prepare(world.job(), max_usd=1)
-    assert option and asked == [(["new"], "t4-small")]
+    _, option, left = world.prepare(world.job(), max_usd=1, force=True)
+    assert option is None and not asked and left == 1
+    _, option, left = world.prepare(world.job(), max_usd=1)
+    assert option and asked == [(["new"], "t4-small")] and left == 0.99
 
 
 def film_shot(name, source="a.py", frames=10, **params):

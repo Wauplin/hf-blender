@@ -19,7 +19,7 @@ from huggingface_hub import Volume
 from . import jobs as jobs_api
 from .layout import PROJECT_MOUNT, bake_dir, slugify
 from .render import PROGRESS_SECONDS, RenderError, _package_files
-from .spec import Settings, Shot, UserError
+from .spec import Settings, Shot, UserError, parse_duration
 from .store import Store
 
 
@@ -45,7 +45,7 @@ def bake(
     out: str | Path | None = None,
     settings: Settings | None = None,
     flavor: str = "cpu-upgrade",
-    timeout: str = "1h",
+    timeout: str | float = "1h",
     force: bool = False,
     store: Store | None = None,
     on_progress: Callable[[str], None] = lambda message: None,
@@ -111,7 +111,7 @@ def _run(shot, remote, project, folder, store, flavor, timeout, on_progress) -> 
         command=["bash", "-c", f"{blender} --python {here}/code/hf_blender/remote/bake_host.py -- {here}"],
         env={"PYTHONPATH": f"{here}/code", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"},
         flavor=flavor,
-        timeout=timeout,
+        timeout=round(parse_duration(timeout)),
         labels={
             **jobs_api.LABEL,
             "project": project,

@@ -282,9 +282,9 @@ def cmd_render(args) -> None:
     job.fleet = parse_fleet(args.flavor, args.workers) if explicit else None
     store = Store()
     options = {"max_usd": args.max_usd, "force": args.force, "keep_frames": args.keep_frames, "on_progress": _say}
-    shots, option = prepare(job, store, make_goal(args), flavor=None if explicit else args.flavor, **options)
+    shots, option, cap = prepare(job, store, make_goal(args), flavor=None if explicit else args.flavor, **options)
     run = render(
-        job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=args.max_usd, on_progress=_say
+        job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=cap, on_progress=_say
     )
     if args.detach:
         _emit(

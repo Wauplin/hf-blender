@@ -30,8 +30,10 @@ def measure(
     store: Store,
     on_progress: Callable[[str], None],
     seconds: Callable[[ShotFiles], float],
+    max_usd: float | None = None,
 ) -> list[Run]:
-    """Measure `todo` on `flavor`, several jobs at once. `seconds`: a rough time per frame, only to share the work."""
+    """Measure `todo` on `flavor`, several jobs at once. `seconds`: a rough time per frame, only to share the work.
+    `max_usd`: for all these jobs together."""
     if samples < 2:
         raise UserError("--samples must be at least 2 (5 is a good default).")
     follow = resemblances(shots, todo, flavor)
@@ -58,7 +60,8 @@ def measure(
         )
         label = f"probe on {flavor}" + (f" {number + 1}/{len(batches)}" if len(batches) > 1 else "")
         try:
-            run = render(part, store=store, on_progress=lambda message: on_progress(f"{label}: {message}"))
+            cap = max_usd / len(batches) if max_usd is not None else None
+            run = render(part, store=store, max_usd=cap, on_progress=lambda text: on_progress(f"{label}: {text}"))
         except RenderError as error:
             if again or len(batches) == 1 or error.run.state():
                 raise

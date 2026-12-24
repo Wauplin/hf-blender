@@ -15,6 +15,11 @@ from pathlib import Path
 from .layout import slugify
 
 PACKAGE = Path(__file__).parent
+# What surrounds every scene: the Blender of the runtime image, PY_DEFAULTS, and what remote/blender_host.py sets before it
+# renders. Give it a new name when one of them changes pixels (tests/test_spec.py notices): finished frames are then
+# offered for --keep-frames or --new-frames.
+ENVIRONMENT = "blender-5.2.6"
+UNNAMED = "blender-5.2.6"  # the one of all frames made before it had a name: they are still good
 
 
 class UserError(Exception):
@@ -155,6 +160,8 @@ class Shot:
             # build(ctx) may depend on the number of frames; a .blend does not
             "frames": self.frames if self.is_python else None,
         }
+        if (around := environment()) != UNNAMED:
+            identity["environment"] = around
         if code := self.package_code():
             identity["package"] = {path: file_hash(PACKAGE / path) for path in code}
         return json.loads(json.dumps(identity))
@@ -175,6 +182,7 @@ class Shot:
             "key": self._key(identity),
             "files": identity["files"],
             "package": identity.get("package", {}),
+            "environment": environment(),
             "source": self.source.name,
             "frames": list(self.frames) if self.frames else None,
             "only": sorted(set(self.only)) if self.only else None,
@@ -214,8 +222,10 @@ class RenderJob:
     slug: str = ""  # readable part of the run id
     kind: str = "render"  # "render", "still" or "estimate"
     procs: int | None = None  # Blender processes on each GPU. None: from the estimate, else 1
-    timeout: str | None = None  # hard limit of every job. None: 3 times the estimate, at least 20 minutes, else 1h
-    queue_timeout: str = "5m"  # give up on a GPU that is not available after that (waiting is free)
+    timeout: str | float | None = (
+        None  # hard limit of every job. None: 3 times the estimate, at least 20 minutes, else 1h
+    )
+    queue_timeout: str | float = "5m"  # give up on a GPU that is not available after that (waiting is free)
     max_attempts: int = 3  # per frame
     allow_cpu: bool = False
     on_request: bool = False  # render only what the finish step asks for (FinishContext.request); see remote/probe.py
@@ -224,6 +234,8 @@ class RenderJob:
     def __post_init__(self):
         self.project = slugify(self.project)
         self.slug = slugify(self.slug or (self.shots[0].name if self.shots else self.kind))
+        self.timeout = None if self.timeout is None else parse_duration(self.timeout)
+        self.queue_timeout = parse_duration(self.queue_timeout)
 
     @property
     def workers(self) -> int:
@@ -253,6 +265,13 @@ class RenderJob:
             settings.validate()
             if settings.format == "exr" and self.finish.function == Finish.function:
                 raise UserError("EXR frames cannot be encoded directly: use --finish none, or your own finish step.")
+
+
+def environment() -> str:
+    """ENVIRONMENT, and the image when it is not ours."""
+    from .jobs import DEFAULT_IMAGE, IMAGE
+
+    return ENVIRONMENT if IMAGE == DEFAULT_IMAGE else f"{ENVIRONMENT} in {IMAGE}"
 
 
 def kit_modules(code: str) -> set[str]:
@@ -341,15 +360,19 @@ def _plain(node) -> object:
     return repr(node)
 
 
-def parse_duration(text: str) -> float:
-    """`90s`, `5m`, `1h`, `1m30s` -> seconds. A bare number is minutes."""
+def parse_duration(text: str | float) -> float:
+    """`90s`, `5m`, `1h`, `1m30s` -> seconds. A text with a bare number is minutes, a number is seconds already."""
+    if not isinstance(text, str):
+        return float(text)
     match = re.fullmatch(r"(?:(\d+)h)?(?:([\d.]+)m?)?(?:(\d+)s)?", text.strip())
     if re.fullmatch(r"\d+s", text.strip()):
         return float(text.strip()[:-1])
     if not match or not any(match.groups()):
         raise UserError(f"{text!r} is not a duration: use 90s, 5m, 1m30s or 1h.")
     hours, minutes, seconds = (float(group or 0) for group in match.groups())
-    return hours * 3600 + minutes * 60 + seconds
+    if not (total := hours * 3600 + minutes * 60 + seconds):
+        raise UserError(f"{text!r}: a duration must be more than nothing.")
+    return total
 
 
 def parse_frames(text: str) -> tuple[int, int]:

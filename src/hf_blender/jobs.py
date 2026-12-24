@@ -12,7 +12,8 @@ from huggingface_hub.utils import get_session, hf_raise_for_status
 from .billing import STATUS_LAG_SECONDS, billed_minutes
 from .layout import PROJECT_MOUNT, RUN_MOUNT, run_dir
 
-IMAGE = os.environ.get("HF_BLENDER_IMAGE", "hf.co/spaces/Wauplin/hf-blender-runtime")
+DEFAULT_IMAGE = "hf.co/spaces/Wauplin/hf-blender-runtime"
+IMAGE = os.environ.get("HF_BLENDER_IMAGE") or DEFAULT_IMAGE
 COORDINATOR_FLAVOR = "cpu-upgrade"
 LABEL = {"hf-blender": "1"}  # every job we start has it, and we never touch a job without it
 ACTIVE = ("RUNNING", "SCHEDULING")
@@ -27,9 +28,10 @@ def extra_labels() -> dict[str, str]:
 class Launcher:
     """Starts the jobs of one run."""
 
-    def __init__(self, api: HfApi, bucket: str, project: str, run: str, timeout: str, queue_timeout: str):
+    def __init__(self, api: HfApi, bucket: str, project: str, run: str, timeout: float, queue_timeout: float):
         self.api, self.bucket, self.project, self.run = api, bucket, project, run
-        self.timeout, self.queue_timeout = timeout, queue_timeout
+        self.timeout, self.queue_timeout = round(timeout), round(queue_timeout)  # seconds
+        self.started: list[JobInfo] = []
 
     def solo(self, flavor: str) -> JobInfo:
         """Coordinator and worker in a single job: no network, one bill."""
@@ -70,7 +72,7 @@ class Launcher:
             # state.json does not wait behind the frames.
             run_folder = run_dir(self.project, self.run)
             volumes.append(Volume(type="bucket", source=self.bucket, path=run_folder, mount_path=RUN_MOUNT))
-        return self.api.run_job(
+        job = self.api.run_job(
             image=IMAGE,
             command=command,
             env={"PYTHONPATH": code, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"},
@@ -81,6 +83,16 @@ class Launcher:
             volumes=volumes,
             **network,
         )
+        self.started.append(job)
+        return job
+
+    def cancel(self) -> None:
+        """Everything that was started, also what the list of jobs does not show yet."""
+        for job in self.started:
+            try:
+                self.api.cancel_job(job_id=job.id)
+            except Exception:  # it ended by itself, or the next one can still be cancelled
+                continue
 
 
 def list_jobs(api: HfApi, active: bool = False, **labels: str) -> list[JobInfo]:

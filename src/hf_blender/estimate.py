@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field, replace
 
 from . import hardware
+from . import jobs as jobs_api
 from .measure import measure
 from .planner import (
     DEFAULT_TIME_VALUE,
@@ -24,6 +25,7 @@ from .planner import (
     fixed_share,
     make_plan,
 )
+from .remote.budget import least_cost
 from .render import Run, ShotFiles, inspect_shots, scene_warnings
 from .spec import RenderJob, UserError
 from .store import Store
@@ -125,13 +127,13 @@ def estimate(
     return result
 
 
-def _measure(job, shots, flavors, samples, store, on_progress) -> list[Run]:
+def _measure(job, shots, flavors, samples, store, on_progress, max_usd: float | None = None) -> list[Run]:
     """Measure what was not, on each flavor. Returns the runs."""
     missing = {f: [s for s in shots if f not in (s.probe or {}).get("flavors", {})] for f in flavors}
     todo = [(flavor, left) for flavor, left in missing.items() if left]
 
     def one(item) -> list[Run]:
-        return measure(job, shots, item[1], item[0], samples, store, on_progress, _rough_seconds)
+        return measure(job, shots, item[1], item[0], samples, store, on_progress, _rough_seconds, max_usd)
 
     with ThreadPoolExecutor(max(1, len(todo))) as pool:
         return [run for runs in pool.map(one, todo) for run in runs]
@@ -329,10 +331,23 @@ def starting(option: Option) -> str:
 
 def check_cap(max_usd: float, option: Option | None) -> None:
     """Refuse a run that will probably cost more than its cap."""
+    if max_usd <= 0:
+        raise UserError(f"--max-usd must be more than nothing, not {max_usd:g}.")
     if option and option.cost_p90 > max_usd:
         raise UserError(
             f"Not launched: {option.text} may cost ${option.cost_p90:.3f} (p90), above --max-usd {max_usd:.2f}. "
             "Use fewer workers, --budget, or lower settings (samples, size)."
+        )
+
+
+def check_start(fleet: list[tuple[str, int]], prices: dict[str, float], max_usd: float) -> None:
+    """Without an estimate: refuse a fleet that would spend its cap on starting."""
+    least = least_cost(fleet, prices, jobs_api.COORDINATOR_FLAVOR)
+    if least > max_usd:
+        described = " + ".join(f"{count} x {flavor}" for flavor, count in fleet)
+        raise UserError(
+            f"Not launched: {described} costs ${least:.3f} only to start and render a few frames, above --max-usd "
+            f"{max_usd:.2f}. Use fewer workers, or a less expensive --flavor (hf blender hardware)."
         )
 
 
@@ -346,13 +361,17 @@ def prepare(
     force: bool = False,
     keep_frames: bool | None = None,
     on_progress: Callable[[str], None] = lambda message: None,
-) -> tuple[list[ShotFiles], Option | None]:
-    """Everything between a job and its launch: which frames exist, the fleet (`job.fleet`), the expected price.
+) -> tuple[list[ShotFiles], Option | None, float | None]:
+    """Everything between a job and its launch: which frames exist, the fleet (`job.fleet`), the expected price, and
+    what is left of `max_usd`.
 
     Frames that only an update of this package made obsolete are never rendered again silently: `keep_frames` goes on with
     them (True) or replaces them (False); None refuses, with the price. Shots that changed since their estimate take the
-    times of their last version. With `max_usd`, those that have none are measured first, unless `force`.
+    times of their last version. With `max_usd`, those that have none are measured first, unless `force`:
+    the cap pays for that too.
     """
+    if max_usd is not None:
+        check_cap(max_usd, None)
     shots = inspect_shots(job, store)
     versions = find_versions(shots, job.project, store)
     for line in explain(shots, versions):
@@ -379,9 +398,10 @@ def prepare(
     if max_usd and unknown and seen and not force:
         names = ", ".join(shot.remote["name"] for shot in unknown)
         on_progress(f"--max-usd: measuring what changed since the estimate: {names}")
-        runs = _measure(job, timed, [_known_flavor(timed) or default_flavor(store)], 3, store, on_progress)
+        runs = _measure(job, timed, [_known_flavor(timed) or default_flavor(store)], 3, store, on_progress, max_usd)
         spent = sum(run.meta["actual"]["cost_usd"] for run in runs)
-        on_progress(f"measured for ${spent:.3f}, its frames are kept")
+        max_usd = max(max_usd - spent, 0.0001)
+        on_progress(f"measured for ${spent:.3f}, its frames are kept. ${max_usd:.3f} left for the render")
         shots = _refreshed(job, shots, runs, store)
         timed = with_times(shots)
     job.fleet, option, message = choose_fleet(job, timed, store, goal, flavor)
@@ -392,7 +412,10 @@ def prepare(
         on_progress(f"Changed since their estimate, so this price counts on their last times: {names}")
     if max_usd:
         check_cap(max_usd, option)
-    return shots, option
+        if not option and any(shot.missing != [] for shot in shots):
+            check_start(job.fleet, jobs_api.prices(store.api), max_usd)
+            on_progress(f"The price is unknown: the run stops before ${max_usd:.2f}, maybe before its last frame.")
+    return shots, option, max_usd
 
 
 def _listed(old: list[Outdated]) -> str:

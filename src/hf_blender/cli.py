@@ -198,7 +198,8 @@ def cmd_init(args) -> None:
     store = Store()
     store.create()
     project = slugify(args.project) if args.project else None
-    text = f"Bucket {store.bucket} is ready (private)."
+    private = store.private
+    text = f"Bucket {store.bucket} is ready (private)." if private else store.public_warning
     scene = None
     if project:
         scene = Path(args.dir or project) / "scene.py"
@@ -207,7 +208,11 @@ def cmd_init(args) -> None:
             scene.write_text(files("hf_blender").joinpath("data/starter_scene.py").read_text())
         update_project_page(store, project, args.description or "")
         text += f"\nProject {project}: {store.url(project)}\nStarter scene: {scene}\nLook at it:  hf blender still {scene} --project {project}"
-    emit(args, {"bucket": store.bucket, "project": project, "scene": str(scene) if scene else None}, text)
+    emit(
+        args,
+        {"bucket": store.bucket, "private": private, "project": project, "scene": str(scene) if scene else None},
+        text,
+    )
 
 
 def cmd_doctor(args) -> int:
@@ -216,6 +221,7 @@ def cmd_doctor(args) -> int:
     checks = [
         ("login", lambda: store.user),
         ("bucket", lambda: store.folders() and store.bucket or store.bucket),
+        ("private", lambda: _private(store)),
         ("jobs", lambda: f"{len(jobs_api.list_jobs(store.api, active=True))} active hf-blender job(s)"),
         ("image", lambda: f"{jobs_api.IMAGE} is {_image_stage(store)}"),
         (
@@ -244,6 +250,12 @@ def cmd_doctor(args) -> int:
     lines = [f"{'ok  ' if r['ok'] else 'FAIL'} {r['check']:9} {r['detail']}" for r in results]
     emit(args, results, "\n".join(lines))
     return 0 if all(result["ok"] for result in results) else 1
+
+
+def _private(store: Store) -> str:
+    if not store.private:
+        raise UserError(store.public_warning)
+    return f"only you can read {store.bucket}"
 
 
 def _image_stage(store: Store) -> str:
@@ -374,10 +386,8 @@ def cmd_render(args) -> None:
     )
     job.validate()
     options = {"max_usd": args.max_usd, "force": args.force, "keep_frames": args.keep_frames, "on_progress": say}
-    shots, option = prepare(job, store, make_goal(args), flavor=None if explicit else args.flavor, **options)
-    run = render(
-        job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=args.max_usd, on_progress=say
-    )
+    shots, option, cap = prepare(job, store, make_goal(args), flavor=None if explicit else args.flavor, **options)
+    run = render(job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=cap, on_progress=say)
     if args.detach:
         text = f"{run.url}\nFollow: hf blender status {run.project} {run.id}\nStop:   hf blender stop {run.id}"
         emit(args, {"project": run.project, **run.meta}, text)
@@ -457,10 +467,23 @@ def cmd_stop(args) -> None:
     if not args.run_id and not args.all:
         raise UserError("Which run? Give its id, or --all. See: hf blender status")
     active = jobs_api.list_jobs(store.api, active=True, **jobs_api.extra_labels())
-    ours = [job for job in active if args.all or args.run_id in (job.labels or {}).get("run", "")]
+    names = {(job.labels or {}).get("run", "") for job in active}
+    chosen = names if args.all else _one_run(args.run_id, names)
+    ours = [job for job in active if (job.labels or {}).get("run", "") in chosen]
     stopped = jobs_api.cancel(store.api, ours)
     text = f"Stopped {len(stopped)} job(s). Finished frames are kept." if stopped else "Nothing to stop."
     emit(args, [_job_dict(job) for job in stopped], text)
+
+
+def _one_run(wanted: str, names: set[str]) -> set[str]:
+    """The only active run with that id, or with that text in its id. Never several: they would all be cancelled."""
+    found = {wanted} & names or {name for name in names if wanted in name}
+    if len(found) == 1:
+        return found
+    if found:
+        raise UserError(f"{wanted!r} is in the id of {len(found)} active runs, give one: {', '.join(sorted(found))}")
+    hint = f"Active: {', '.join(sorted(names))}" if names else "Nothing is running."
+    raise UserError(f"No active run with {wanted!r} in its id, nothing was stopped. {hint}")
 
 
 def cmd_costs(args) -> None:
@@ -563,7 +586,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub.add_argument("--params", default="{}", help="JSON object, available as ctx.params")
     sub.add_argument("--flavor", default="cpu-upgrade", help="CPU job to use (default: cpu-upgrade)")
-    sub.add_argument("--timeout", default="1h", help="hard limit of the job")
+    sub.add_argument("--timeout", type=duration_argument, default="1h", help="hard limit of the job")
     sub.add_argument("--force", action="store_true", help="bake again, even if nothing changed")
     sub.add_argument("--out", help="local folder of the result (default: bakes/<name> next to the file)")
     sub.add_argument("--json", action="store_true", help="machine-readable output")
@@ -598,8 +621,14 @@ def build_parser() -> argparse.ArgumentParser:
         default="video",
         help="video, loop (checks the seam, adds a WebP), none, or your own: FILE.py:FUNCTION",
     )
-    sub.add_argument("--timeout", help="hard limit of each job (default: 3 times the estimate, at least 20m; else 1h)")
-    sub.add_argument("--queue-timeout", default="5m", help="give up on a GPU after that time in the queue")
+    sub.add_argument(
+        "--timeout",
+        type=duration_argument,
+        help="hard limit of each job (default: 3 times the estimate, at least 20m; else 1h)",
+    )
+    sub.add_argument(
+        "--queue-timeout", type=duration_argument, default="5m", help="give up on a GPU after that time in the queue"
+    )
     sub.add_argument("--max-attempts", type=int, default=3, help="per frame")
     sub.add_argument("--allow-cpu", action="store_true", help="accept to render on CPU, much slower")
 

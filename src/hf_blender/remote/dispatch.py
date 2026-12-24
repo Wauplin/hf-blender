@@ -6,6 +6,8 @@ Rules, in the order they matter:
 - A worker takes a frame only when that makes the run end earlier: near the end, a slow or late worker leaves.
 - Idle workers leave at once, except one spare while frames are still in flight: they may fail.
 - A frame that takes far longer than expected is given to a second worker; the first result wins.
+- A frame is never in flight without a reason: when its worker does something else, or when its image does not arrive, it
+  is given again.
 - A failed frame is tried again, by another worker if possible, at most `max_attempts` times; then the run fails.
 """
 
@@ -41,7 +43,7 @@ class Worker:
 class Copy:
     """One worker's attempt at a frame."""
 
-    rendered: bool = False  # rendered, upload in progress
+    rendered: float | None = None  # when it was rendered: its upload is in progress
 
 
 class Dispatcher:
@@ -56,6 +58,7 @@ class Dispatcher:
         start_timeout: float = 900,
         heartbeat_timeout: float = 40,
         frame_timeout: float = 1800,
+        upload_timeout: float = 300,
         clock=time.monotonic,
     ):
         """`shots` maps each shot to the frames to render, or None while its range is unknown (the scene says)."""
@@ -66,6 +69,7 @@ class Dispatcher:
         self.start_timeout = start_timeout
         self.heartbeat_timeout = heartbeat_timeout
         self.frame_timeout = frame_timeout
+        self.upload_timeout = upload_timeout
         self.started = clock()
         self.last_alive = self.started
         self.workers: dict[str, Worker] = {}
@@ -125,7 +129,7 @@ class Dispatcher:
         worker.seconds[shot].append(seconds)
         worker.frames += 1
         if copy := self.in_flight.get((shot, frame), {}).get(worker_id):
-            copy.rendered = True
+            copy.rendered = self.clock()
         if worker.current == (shot, frame):
             worker.current = None
 
@@ -144,7 +148,7 @@ class Dispatcher:
             return
         worker.alive, worker.spare, worker.note = False, False, note
         for key in [key for key, copies in self.in_flight.items() if worker_id in copies]:
-            lost_while_rendering = blame and not self.in_flight[key][worker_id].rendered
+            lost_while_rendering = blame and self.in_flight[key][worker_id].rendered is None
             self._give_back(worker_id, key, note or "worker lost", count=lost_while_rendering)
         worker.current = None
 
@@ -168,6 +172,7 @@ class Dispatcher:
         for worker in self.alive():
             if now - worker.seen > self.heartbeat_timeout:
                 self.worker_left(worker.id, f"no sign of life for {self.heartbeat_timeout:.0f}s")
+        self._reclaim()
         if self.alive():
             self.last_alive = now
         elif not self.finished and not self.error:
@@ -191,6 +196,8 @@ class Dispatcher:
         if self.error or not worker.alive:
             self.worker_left(worker_id, "the run failed")
             return {"do": "exit"}
+        worker.current = None  # still set: the order was lost on its way
+        self._reclaim()
         if self.unknown:
             return self._load_unknown(worker)
         for shot in self._shots_by_need(worker):
@@ -209,6 +216,15 @@ class Dispatcher:
             return {"do": "wait", "seconds": 0.5}
         self.worker_left(worker_id, "done")
         return {"do": "exit"}
+
+    def _reclaim(self) -> None:
+        """Take back the frames that nobody renders nor uploads."""
+        for key, copies in list(self.in_flight.items()):
+            for worker_id, copy in list(copies.items()):
+                if copy.rendered is None and self.workers[worker_id].current != key:
+                    self._give_back(worker_id, key, "the order was lost", count=False)
+                elif copy.rendered is not None and self.clock() - copy.rendered > self.upload_timeout:
+                    self._give_back(worker_id, key, "its image never arrived")
 
     def _load_unknown(self, worker: Worker) -> dict:
         """Nobody knows the frame range yet: load the scene that the fewest workers are loading."""

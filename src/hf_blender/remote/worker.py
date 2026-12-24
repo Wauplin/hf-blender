@@ -8,6 +8,7 @@ light scene, one Blender keeps a GPU busy for a small part of the time: then sev
 """
 
 import collections
+import itertools
 import json
 import os
 import queue
@@ -33,6 +34,7 @@ from .ramp import Ramp
 
 HEARTBEAT_SECONDS = 5
 COORDINATOR_LOST_SECONDS = 90
+SILENT_SECONDS = 180  # state.json is written every 3 s, and reaches other machines within about 30 s
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # the coordinator is on our own network
 
 
@@ -53,13 +55,16 @@ def log(*parts) -> None:
 
 
 class Coordinator:
-    """HTTP client. A short network problem is retried; a dead coordinator raises CoordinatorGone."""
+    """HTTP client. A short network problem is retried; a dead coordinator raises CoordinatorGone. Each call has a number:
+    when only the reply was lost, the coordinator gives the same one again instead of doing the thing twice."""
 
     def __init__(self, url: str, worker: str, state_file: Path):
         self.url, self.worker, self.state_file = url, worker, state_file
+        self.numbers = itertools.count()
 
     def call(self, path: str, body: bytes | None = None, patience: float = COORDINATOR_LOST_SECONDS, **query) -> dict:
-        address = f"{self.url}/{path}?" + urllib.parse.urlencode({"worker": self.worker, **query})
+        query = {"worker": self.worker, "call": next(self.numbers), **query}
+        address = f"{self.url}/{path}?" + urllib.parse.urlencode(query)
         deadline = time.monotonic() + patience
         while True:
             try:
@@ -75,9 +80,11 @@ class Coordinator:
         return self.call(path, json.dumps(data).encode(), **query)
 
     def run_ended(self) -> bool:
-        """The bucket knows it when this worker starts after the end of the run."""
+        """The bucket knows it when this worker starts after the end of the run. A coordinator that was killed could not
+        say so: then its last words are old."""
         try:
-            return json.loads(self.state_file.read_text())["status"] in ("done", "failed")
+            state = json.loads(self.state_file.read_text())
+            return state["status"] != "running" or time.time() - state["times"]["updated"] > SILENT_SECONDS
         except (OSError, ValueError, KeyError):
             return False
 
@@ -234,13 +241,26 @@ class Uploader:
                 self.coordinator.call("frame", path.read_bytes(), **query)
                 path.unlink()
             except Exception as error:
-                self.error = error
+                self._failed(path, query, error)
             finally:
                 self.queue.task_done()
 
-    def send(self, path: Path, **query) -> None:
+    def _failed(self, path: Path, query: dict, error: Exception) -> None:
+        """Somebody has to render this frame again."""
+        log(f"upload of {path.name} failed: {error!r}")
+        path.unlink(missing_ok=True)
+        report = {"kind": "render", "error": f"its upload failed: {error}", "log": ""}
+        try:
+            self.coordinator.post("frame_failed", report, **query)
+        except Exception as error:
+            self.error = error
+
+    def check(self) -> None:
         if self.error:
             raise CoordinatorGone(f"upload failed: {self.error}")
+
+    def send(self, path: Path, **query) -> None:
+        self.check()
         self.queue.put((path, query))
 
 
@@ -274,6 +294,7 @@ class Worker:
         threading.Thread(target=self._heartbeat, daemon=True).start()
         try:
             while not self.surplus and (order := self.coordinator.call("next"))["do"] != "exit":
+                self.uploader.check()
                 if order["do"] == "wait":
                     time.sleep(order["seconds"])
                 elif order["do"] == "load":

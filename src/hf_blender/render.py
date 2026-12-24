@@ -22,7 +22,7 @@ from .hardware import check_flavors
 from .layout import new_run_id, run_dir, shot_dir
 from .planner import MAX_PROCS, Option, duration, procs_note
 from .projects import update_project_page
-from .spec import RenderJob, UserError, parse_duration
+from .spec import RenderJob, UserError
 from .store import Store
 
 RAMP_FRAMES = 8  # for each Blender process that a GPU may get without an estimate
@@ -108,6 +108,8 @@ def render(
     """
     launched = time.time()
     job.validate()
+    if max_usd is not None and max_usd <= 0:
+        raise UserError(f"--max-usd must be more than nothing, not {max_usd:g}.")
     if not job.fleet:
         raise UserError("RenderJob.fleet is empty: give one, or let hf_blender.estimate.choose_fleet() decide.")
     store = store or Store()
@@ -131,10 +133,12 @@ def render(
         "allow_cpu": job.allow_cpu or all(flavor.startswith("cpu") for flavor, _ in job.fleet),
         "on_request": job.on_request,
         "check_scenes": check,
-        "start_timeout": parse_duration(job.queue_timeout) + 60,
+        "start_timeout": job.queue_timeout + 60,
         "coordinator_flavor": fleet[0][0] if solo else lead,
         "prices": prices,
         "max_usd": max_usd,
+        "fleet": [] if solo else fleet,
+        "finish_minutes": math.ceil((estimate.finish_s if estimate else 60) / 60),
         "ramp": 1 if estimate or job.procs else ramp_limit(job, fleet, left),
     }
     remote_job = {
@@ -171,7 +175,7 @@ def render(
 
     run = Run(store, job.project, run_id, meta, prices)
     run.tell({shot.remote["name"]: {"info": shot.info} for shot in shots}, on_progress)
-    timeout = job.timeout or (f"{max(1200, round(3 * estimate.time_p90))}s" if estimate else "1h")
+    timeout = job.timeout or (max(1200, 3 * estimate.time_p90) if estimate else 3600)
     launcher = jobs_api.Launcher(store.api, store.bucket, job.project, run_id, timeout, job.queue_timeout)
     try:
         if solo:
@@ -185,7 +189,7 @@ def render(
                 fleet = trim_fleet(fleet, left, lead)
             started += launcher.workers(fleet)
     except BaseException as error:
-        run.stop()
+        launcher.cancel()
         if isinstance(error, (RenderError, KeyboardInterrupt)):
             raise
         raise UserError(f"Could not start the jobs, everything was cancelled: {error}") from error

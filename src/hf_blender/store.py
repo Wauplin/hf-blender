@@ -60,7 +60,19 @@ class Store:
         return f"hf://buckets/{self.bucket}/{path}"
 
     def create(self) -> None:
+        """Private, unless it exists already: then it stays as it is, see `private`."""
         self.api.create_bucket(self.bucket, private=True, exist_ok=True, description="hf-blender projects")
+
+    @property
+    def private(self) -> bool:
+        return bool(self.api.bucket_info(self.bucket).private)
+
+    @property
+    def public_warning(self) -> str:
+        return (
+            f"WARNING: bucket {self.bucket} is PUBLIC: anybody can read your scenes, assets and videos. Make it private "
+            "in its settings, or use another one with HF_BLENDER_BUCKET=owner/name."
+        )
 
     def files(self, prefix: str = "") -> dict[str, int]:
         """`{path: size}` of every file under a folder. Empty when the folder does not exist."""

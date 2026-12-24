@@ -22,8 +22,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
-from ..billing import billed_minutes
 from . import probe
+from .budget import Budget
 from .dispatch import Dispatcher
 from .finish import FinishContext, RunFailed
 from .worker import Blender, BlenderDied, Gpu
@@ -31,7 +31,7 @@ from .worker import Blender, BlenderDied, Gpu
 PORT = int(os.environ.get("HFB_PORT", 8765))
 WORK = Path(os.environ.get("HFB_WORK", "/tmp/hfb"))  # local disk
 STATE_SECONDS = 3
-JOB_START_SECONDS = 1  # between the billed start of a worker job and its hello
+REMEMBERED = 50  # replies of each worker, to give them again when they were lost
 
 
 class Coordinator:
@@ -42,6 +42,8 @@ class Coordinator:
         self.shots = {shot["name"]: shot for shot in self.job["shots"]}
         self.local = WORK / "frames"
         self.started = time.time()
+        self.budget = Budget(self.options, os.environ.get("JOB_ID", ""), self.started)
+        self.replies: dict[str, dict[str, dict]] = {}  # worker -> number of its call -> what we answered
         self.stage, self.status, self.error = "waiting for workers", "running", None
         self.times: dict[str, float] = {}
         self.info: dict[str, dict] = {}
@@ -49,6 +51,7 @@ class Coordinator:
         self.timings: dict[str, dict[int, dict]] = {name: {} for name in self.shots}
         self.wanted: dict[str, list[int]] = {name: [] for name in self.shots}
         self.reused = 0
+        self.capped, self.capped_since = False, None
         self.workers: dict[str, dict] = {}  # what the dispatcher does not need: job id, device, times
         self.places: dict[str, dict] = {}  # shot -> flavor, device, seconds to load it on its latest worker
         self.trials: dict[str, dict | None] = {}  # shot -> result of Worker.trial, None while it is wanted
@@ -140,39 +143,50 @@ class Coordinator:
     def handle(self, path: str, query: dict, body: bytes) -> dict:
         worker, shot = query["worker"], query.get("shot", "")
         frame = int(query["frame"]) if query.get("frame") else None
-        if path == "frame":
+        if path == "frame":  # harmless when it comes twice
             return self._store(worker, shot, frame, body)
         with self.changed:
-            if path == "register":
-                return self._register(worker, query)
-            if worker not in self.dispatcher.workers:
-                return {"do": "exit"}
-            answer = {}
-            if path == "next":
-                answer = self.dispatcher.next(worker)
-                if answer["do"] == "wait" and self.trial_order:
-                    answer, self.trial_order = {"do": "trial", **self.trial_order}, None
-            elif path == "heartbeat":
-                answer = {"do": self.dispatcher.heartbeat(worker)}
-            elif path == "trial":
-                self.trials[shot] = json.loads(body)
-            elif path == "crowded":
-                report = json.loads(body)
-                self.log(f"worker {worker} stops, too many processes for the memory: {report['error']}")
-                self.dispatcher.worker_left(worker, "not enough memory for one more process", blame=False)
-            elif path == "leaving":
-                self.dispatcher.worker_left(worker, query.get("note", "its job was cancelled"))
-            elif path == "loaded":
-                self._loaded(worker, shot, json.loads(body))
-            elif path == "rendered":
-                self._rendered(worker, shot, frame, json.loads(body))
-            elif path in ("frame_failed", "load_failed"):
-                self._failed(worker, shot, frame, json.loads(body))
-            if not self.dispatcher.workers[worker].alive:
-                self.workers[worker].setdefault("ended", time.time())
+            replies, number = self.replies.setdefault(worker, {}), query.get("call")
+            if number in replies:
+                return replies[number]
+            answer = self._answer(path, worker, shot, frame, query, body)
+            if number is not None:
+                replies[number] = answer
+                if len(replies) > REMEMBERED:
+                    del replies[next(iter(replies))]
             if path != "heartbeat":
                 self.changed.notify_all()
             return answer
+
+    def _answer(self, path: str, worker: str, shot: str, frame: int | None, query: dict, body: bytes) -> dict:
+        if path == "register":
+            return self._register(worker, query)
+        if worker not in self.dispatcher.workers:
+            return {"do": "exit"}
+        answer = {}
+        if path == "next":
+            answer = self.dispatcher.next(worker)
+            if answer["do"] == "wait" and self.trial_order:
+                answer, self.trial_order = {"do": "trial", **self.trial_order}, None
+        elif path == "heartbeat":
+            answer = {"do": self.dispatcher.heartbeat(worker)}
+        elif path == "trial":
+            self.trials[shot] = json.loads(body)
+        elif path == "crowded":
+            report = json.loads(body)
+            self.log(f"worker {worker} stops, too many processes for the memory: {report['error']}")
+            self.dispatcher.worker_left(worker, "not enough memory for one more process", blame=False)
+        elif path == "leaving":
+            self.dispatcher.worker_left(worker, query.get("note", "its job was cancelled"))
+        elif path == "loaded":
+            self._loaded(worker, shot, json.loads(body))
+        elif path == "rendered":
+            self._rendered(worker, shot, frame, json.loads(body))
+        elif path in ("frame_failed", "load_failed"):
+            self._failed(worker, shot, frame, json.loads(body))
+        if not self.dispatcher.workers[worker].alive:
+            self.workers[worker].setdefault("ended", time.time())
+        return answer
 
     def _register(self, worker: str, query: dict) -> dict:
         now = time.time()
@@ -264,7 +278,7 @@ class Coordinator:
         finishing.start()
         self.write_state()
         written = time.monotonic()
-        while finishing.is_alive():
+        while finishing.is_alive() and not self._over_budget():
             finishing.join(0.5)
             with self.changed:
                 self.dispatcher.tick()
@@ -375,23 +389,32 @@ class Coordinator:
     # ---- money and state
 
     def spend(self) -> float:
-        """Dollars so far, from the prices given by the launcher. The Jobs API has the final word."""
-        now, prices = time.time(), self.options["prices"]
-        jobs = {os.environ.get("JOB_ID", ""): (self.options["coordinator_flavor"], self.started, now)}
-        for worker in self.workers.values():
-            jobs.setdefault(worker["job"], (worker["flavor"], worker["joined"], worker.get("ended", now)))
-        return sum(
-            prices.get(flavor, 0) * billed_minutes(start - JOB_START_SECONDS, end)
-            for flavor, start, end in jobs.values()
-        )
+        """Dollars so far, see budget.py."""
+        return self.budget.spend(list(self.workers.values()), time.time())
 
     def _check_spend(self) -> None:
-        cap = self.options["max_usd"]
-        if cap and not self.dispatcher.finished and self.spend() >= cap:
+        """Also while the finish step runs: a frame that is asked for, or `wait`, then raises."""
+        if self.dispatcher.error:
+            return
+        left = 0 if self.dispatcher.finished else self.dispatcher.total - sum(map(len, self.dispatcher.done.values()))
+        coming = self.dispatcher.clock() - self.dispatcher.started < self.dispatcher.start_timeout
+        if self.budget.must_stop(list(self.workers.values()), time.time(), left, coming):
+            what = "render only the rest" if left else "make the video from them"
+            self.capped = True
             self.dispatcher.fail(
-                f"Stopped: the run reached its cap of ${cap:.2f}. Finished frames are saved: launch it again with a "
-                "higher --max-usd to render only the rest."
+                f"Stopped at ${self.spend():.3f}: one more minute could cross the cap of ${self.budget.cap:.2f}. "
+                f"Finished frames are saved: launch it again with a new --max-usd to {what}."
             )
+
+    def _over_budget(self) -> bool:
+        """The cap is reached, and the finish step had the time to notice: it does not wait for anything, leave it."""
+        if not self.capped:
+            return False
+        self.capped_since = self.capped_since or time.monotonic()
+        if time.monotonic() - self.capped_since < 2:
+            return False
+        self.error = self.error or self.dispatcher.error
+        return True
 
     def write_state(self) -> None:
         with self.changed:

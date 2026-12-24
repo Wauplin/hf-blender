@@ -15,7 +15,7 @@ from pathlib import Path
 from .layout import parse_frame_name, shot_dir
 from .planner import fixed_share
 from .render import ShotFiles, listed
-from .spec import changes, file_hash
+from .spec import UNNAMED, changes, file_hash
 from .store import Store
 
 SAME_CODE = 50e6  # bytes; larger files of versions made before hashes were recorded are compared by size
@@ -75,6 +75,8 @@ def _version(shot: ShotFiles, key: str, project: str, store: Store) -> Version |
         framework = ["hf-blender"]  # from a time when it was not recorded
     else:
         framework = [path for path in sorted({*old, *new}) if old.get(path) != new.get(path)]
+    if description.get("environment", UNNAMED) != shot.remote["environment"]:
+        framework.append("Blender or its default settings")
     return Version(
         key=key,
         folder=folder,
@@ -132,7 +134,8 @@ class Outdated:
         """The shot, going on with its earlier version."""
         old = self.version
         remote = {**self.shot.remote, "key": old.key}
-        remote |= {name: old.description[name] for name in ("files", "package") if name in old.description}
+        recorded = ("files", "package", "environment")
+        remote |= {name: old.description[name] for name in recorded if name in old.description}
         info = old.description.get("info") or self.shot.info
         return replace(
             self.shot,

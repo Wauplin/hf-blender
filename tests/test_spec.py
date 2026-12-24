@@ -1,7 +1,10 @@
+import hashlib
+import json
 from datetime import datetime
 
 import pytest
 
+from hf_blender import spec
 from hf_blender.layout import frame_name, new_run_id, parse_frame_name, slugify
 from hf_blender.render import trim_fleet
 from hf_blender.spec import RenderJob, Settings, Shot, UserError, kit_modules, parse_duration, parse_fleet, parse_frames
@@ -63,7 +66,7 @@ def build( ctx ):
     )
 
     return f'{size}'
-""".replace("    \"\"\"A", "\"\"\"A")
+""".replace('    """A', '"""A')
     assert key(code) == key(same) == key(code, "# the size\nSIZE  =  2\n")
     changes = [("2.0", "2"), ("a # b", "a  # b"), ("return ", "return not "), ("size}", "size!r}")]
     keys = {key(code.replace(before, after)) for before, after in changes} | {key(code, "SIZE = 3")}
@@ -133,3 +136,29 @@ def test_kit_modules_in_use():
     assert kit_modules("from hf_blender.kit import (camera,\n  light as l)") == {"camera", "light"}
     assert kit_modules("color = ctx.kit.rgb('#fff')") == {"material"}
     assert {"camera", "text"} <= kit_modules("k = ctx.kit\nk.light.studio()")  # hidden behind a name: all of them
+
+
+def surroundings() -> str:
+    """Hash of the code that sets how every scene is rendered."""
+    names = {"Context", "run_script", "apply_settings", "prepare_output", "select_device", "render"}
+    tree = spec.python_tree(spec.PACKAGE / "remote" / "blender_host.py")
+    code = [spec._plain(node) for node in tree.body if getattr(node, "name", "") in names]
+    return hashlib.sha256(json.dumps([code, spec.PY_DEFAULTS.explicit()]).encode()).hexdigest()[:12]
+
+
+def test_what_surrounds_the_scenes_did_not_change_silently():
+    """Failed? If finished frames would now look different, give spec.ENVIRONMENT a new name. Then write the new hash."""
+    assert (spec.ENVIRONMENT, surroundings()) == ("blender-5.2.6", "e177f6794fba")
+    dockerfile = spec.PACKAGE.parent.parent / "runtime" / "space" / "Dockerfile"
+    assert f"BLENDER_VERSION={spec.ENVIRONMENT.split('-')[1]}" in dockerfile.read_text()
+
+
+def test_another_environment_makes_other_frames(folder, monkeypatch):
+    shot = Shot(folder / "scene.py")
+    before = shot.remote(Settings())
+    monkeypatch.setattr(spec, "ENVIRONMENT", "blender-5.3.0")
+    after = shot.remote(Settings())
+    assert before["key"] != after["key"] and after["environment"] == "blender-5.3.0"
+    monkeypatch.undo()
+    monkeypatch.setattr("hf_blender.jobs.IMAGE", "me/blender:latest")
+    assert shot.remote(Settings())["key"] not in (before["key"], after["key"])
