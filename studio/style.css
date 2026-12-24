@@ -69,7 +69,7 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; margin:
 input[type="range"] { accent-color: var(--lamp); }
 
 /* the bar */
-.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 18px; min-height: 60px; padding: 0 clamp(16px, 3vw, 40px); background: color-mix(in srgb, var(--page) 86%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 18px; min-height: 60px; padding: 0 max(clamp(16px, 3vw, 40px), (100vw - 1480px) / 2); background: color-mix(in srgb, var(--page) 86%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 #bar { position: sticky; top: 0; z-index: 20; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-stretch: 112%; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; }
 .brand b { font-weight: 800; }
@@ -172,7 +172,7 @@ section { margin-top: clamp(36px, 5vw, 64px); }
 td .badge, th .badge { position: static; margin-left: 10px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 1.6s infinite; flex: none; }
 @keyframes pulse { 50% { opacity: .3; } }
-.pick { position: absolute; left: 4px; top: 4px; display: grid; place-items: center; width: 44px; height: 44px; opacity: 0; transition: opacity .15s; }
+.pick { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 44px; height: 44px; opacity: 0; transition: opacity .15s; }
 .pick input { appearance: none; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: #0007 center / 16px no-repeat; cursor: pointer; }
 .pick input:checked { border-color: var(--lamp); background-color: var(--lamp); background-image: url("./icons/check.svg"); }
 .card:hover .pick, .pick:focus-within, .pick:has(:checked) { opacity: 1; }
@@ -236,7 +236,7 @@ td small, th small { display: block; font-weight: 450; }
 .anchors button { min-height: 40px; padding: 0 11px; border: 0; background: none; color: var(--soft); font-weight: 550; }
 .anchors button:hover { color: var(--ink); }
 .top { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px clamp(24px, 3vw, 48px); margin-top: 0; align-items: start; }
-.stage { position: relative; display: grid; place-items: center; height: min(68vh, 760px); min-height: 220px; background: var(--screen); border-radius: var(--radius); overflow: hidden; }
+.stage { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; max-height: 78vh; background: var(--screen); border-radius: var(--radius); overflow: hidden; }
 .stage.skeleton { background: linear-gradient(100deg, var(--raised) 40%, var(--panel) 50%, var(--raised) 60%) 0 0 / 300% 100%; }
 .film { position: relative; display: grid; aspect-ratio: var(--ratio); height: min(100%, 100cqw / var(--ratio)); max-width: 100%; max-height: 100%; }
 .stage { container-type: size; }
@@ -408,7 +408,6 @@ pre .s { color: var(--s3); } pre .k { color: var(--s1); font-weight: 600; } pre 
 
 @media (max-width: 1080px) {
   .top { grid-template-columns: minmax(0, 1fr); }
-  .stage { height: min(60vh, calc(100vw * .62)); }
   .project-head { grid-template-columns: auto 1fr; }
   .anchors { grid-column: 1 / -1; margin: 0 -11px; }
 }
@@ -439,10 +438,9 @@ pre .s { color: var(--s3); } pre .k { color: var(--s1); font-weight: 600; } pre 
   .runs th, .is-film th { padding-left: 10px; } .runs td:nth-child(2) { grid-area: 2 / 1; padding-left: 10px; font-size: 13px; }
   .runs td:nth-child(3) { display: none; } .runs td:nth-child(4) { grid-area: 2 / 2; font-size: 13px; } .runs td:nth-child(5) { grid-area: 1 / 2; font-weight: 600; } .runs td:nth-child(7) { grid-area: 1 / 3 / span 2; }
   .runs td:nth-child(6) { grid-area: 3 / 1 / auto / span 2; width: auto; padding-left: 10px; }
-  .stage { height: calc(100vw * .62); margin: 0 -16px; border-radius: 0; }
-  .stage:has(.film[style*="0.56"]) { height: 72vh; }
-  .stage.compare { height: 56vw; }
-  .stage.compare:has(.film[style*="0.56"]) { height: 88vw; }
+  .stage { width: auto; margin: 0 -16px; border-radius: 0; }
+  .stage:has(.film[style*="0.56"]) { aspect-ratio: auto; height: 72vh; }
+  .stage.compare:has(.film[style*="0.56"]) { aspect-ratio: auto; height: 88vw; }
   .pair figcaption span { display: none; }
   .files { grid-template-columns: minmax(0, 1fr); } .tree { height: 200px; } .viewer { height: 420px; }
   .levels { grid-template-columns: 1fr; }

@@ -143,7 +143,7 @@ export function homeView({ library }, { hero }) {
   return {
     title: bucket === "~demo" ? "" : bucket,
     stop: () => library.removeEventListener("change", draw),
-    node: h("div.home", {}, hero && heroText(), bucket === "~demo" && h("p.demo-note", {}, h("b", {}, "Below is a demo."), " Films, prices and times are real, from the public films of hf-blender. File sizes are typical ones, and the run in progress is simulated."),
+    node: h("div.home", {}, hero && heroText(), bucket === "~demo" && h("p.demo-note", {}, h("b", {}, hero ? "Below is a demo." : "This is a demo."), " Films, prices and times are real, from the public films of hf-blender. File sizes are typical ones, and the run in progress is simulated."),
       notice, strip, h("h1", { class: "quiet-title" }, "Projects"), summary, tools, grid, empty, selection),
   };
 }
