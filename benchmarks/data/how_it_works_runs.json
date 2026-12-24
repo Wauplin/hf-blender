@@ -1,0 +1,354 @@
+{
+ "about": "examples/films/how-it-works, 2026-12-24, 1920x1080, EEVEE 32 samples (quality social), 1170 frames. Costs from the billing API.",
+ "runs": [
+  {
+   "run": "20261224-0120-still-7611",
+   "kind": "still",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "frames_rendered": 3,
+   "frames_reused": 0,
+   "status": "done",
+   "time_s": 23.3,
+   "billed_usd": 0.0133,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0121-still-6de5",
+   "kind": "still",
+   "fleet": [
+    [
+     "t4-small",
+     2
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "frames_rendered": 10,
+   "frames_reused": 0,
+   "status": "done",
+   "time_s": 54.7,
+   "billed_usd": 0.0143,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0125-still-f759",
+   "kind": "still",
+   "fleet": [
+    [
+     "t4-small",
+     2
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "frames_rendered": 10,
+   "frames_reused": 0,
+   "status": "done",
+   "time_s": 60.0,
+   "billed_usd": 0.0143,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0129-preview-5db9",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     3
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "frames_rendered": 237,
+   "frames_reused": 0,
+   "status": "done",
+   "time_s": 105.9,
+   "billed_usd": 0.0282,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0129-still-ef3c",
+   "kind": "still",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "frames_rendered": 3,
+   "frames_reused": 0,
+   "status": "done",
+   "time_s": 40.6,
+   "billed_usd": 0.0133,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0130-still-4c46",
+   "kind": "still",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "frames_rendered": 3,
+   "frames_reused": 0,
+   "status": "done",
+   "time_s": 73.2,
+   "billed_usd": 0.0067,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0133-estimate-rtx-pro-6000-a6c3",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": {},
+   "frames_rendered": 35,
+   "frames_reused": 0,
+   "status": "done",
+   "time_s": 119.1,
+   "billed_usd": 0.1375,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0133-estimate-rtx-pro-6000-cc21",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": {},
+   "frames_rendered": 35,
+   "frames_reused": 0,
+   "status": "done",
+   "time_s": 236.0,
+   "billed_usd": 0.2292,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0133-estimate-t4-small-424e",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "procs": {},
+   "frames_rendered": 35,
+   "frames_reused": 0,
+   "status": "done",
+   "time_s": 198.3,
+   "billed_usd": 0.0267,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0137-film-2d0a",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     2
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 1
+   },
+   "frames_rendered": 898,
+   "frames_reused": 0,
+   "status": "failed",
+   "time_s": null,
+   "billed_usd": 0.4608,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0143-film-bdd6",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 4
+   },
+   "frames_rendered": 272,
+   "frames_reused": 898,
+   "status": "done",
+   "time_s": 83.7,
+   "billed_usd": 0.1375,
+   "estimate_s": 73.9,
+   "estimate_usd": 0.0917,
+   "estimate_p90_usd": 0.1375
+  },
+  {
+   "run": "20261224-0146-estimate-rtx-pro-6000-5926",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": {},
+   "frames_rendered": 35,
+   "frames_reused": 0,
+   "status": "done",
+   "time_s": 132.5,
+   "billed_usd": 0.1375,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0149-film-b23e",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 4
+   },
+   "frames_rendered": 1135,
+   "frames_reused": 35,
+   "status": "done",
+   "time_s": 171.5,
+   "billed_usd": 0.1833,
+   "estimate_s": 179.4,
+   "estimate_usd": 0.1833,
+   "estimate_p90_usd": 0.1833
+  },
+  {
+   "run": "20261224-0152-film-5328",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 4
+   },
+   "frames_rendered": 144,
+   "frames_reused": 1026,
+   "status": "done",
+   "time_s": 67.7,
+   "billed_usd": 0.0917,
+   "estimate_s": 70.4,
+   "estimate_usd": 0.0917,
+   "estimate_p90_usd": 0.1375
+  },
+  {
+   "run": "20261224-0154-still-053d",
+   "kind": "still",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "frames_rendered": 2,
+   "frames_reused": 3,
+   "status": "done",
+   "time_s": 26.4,
+   "billed_usd": 0.0067,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  },
+  {
+   "run": "20261224-0155-film-e8ff",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 4
+   },
+   "frames_rendered": 520,
+   "frames_reused": 650,
+   "status": "done",
+   "time_s": 109.5,
+   "billed_usd": 0.1375,
+   "estimate_s": 103.8,
+   "estimate_usd": 0.1375,
+   "estimate_p90_usd": 0.1375
+  },
+  {
+   "run": "20261224-0200-film-1394",
+   "kind": "render",
+   "fleet": [
+    [
+     "cpu-performance",
+     1
+    ]
+   ],
+   "procs": {
+    "cpu-performance": 1
+   },
+   "frames_rendered": 0,
+   "frames_reused": 1170,
+   "status": "done",
+   "time_s": 56.1,
+   "billed_usd": 0.0633,
+   "estimate_s": null,
+   "estimate_usd": null,
+   "estimate_p90_usd": null
+  }
+ ]
+}

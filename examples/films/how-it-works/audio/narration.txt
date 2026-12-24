@@ -1,0 +1,7 @@
+0.5: Tell an agent what you want to see. It writes the scene.
+5.9: Before the render, five sample frames set a price: ninety-two cents.
+11.1: Then a fleet of GPUs pulls frames, one after the other, until none are left.
+16.7: Each frame lands in a bucket, and the bucket becomes a film.
+21.3: The bill: ninety-two cents. In ten test runs, seven landed within eight percent of the estimate.
+28.1: Change one shot, and only that shot renders again.
+33.7: [hf-blender](/ˌAʧˈɛf blˈɛndəɹ/). Blender films, on Hugging Face Jobs.

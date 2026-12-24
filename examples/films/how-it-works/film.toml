@@ -1,0 +1,112 @@
+# How hf-blender works, in 39 s. 100 bpm at 30 fps: one beat is exactly 18 frames.
+# The camera never cuts: each shot starts where the last one stops (shots/timing.py), so there is no transition here.
+
+[film]
+title = "How hf-blender works"
+fps = 30
+resolution = "1080p"
+formats = ["16:9"]
+quality = "social"
+engine = "eevee"
+outputs = ["youtube", "social"]
+thumbnail = 37.6
+seed = 3
+
+[palette]
+bg = "#C9C6EE"
+ink = "#1E1846"
+muted = "#575083"
+accent = "#FF5638"
+accent2 = "#2F48E8"
+dots = "#A9A4DC"
+paper = "#FFFBF4"
+paper_dim = "#EFE6DA"
+blank = "#DEDAF0"
+white = "#F7F5FF"
+coral = "#FF5638"
+coral_dark = "#C92F1C"
+butter = "#FFC62E"
+cobalt = "#2F48E8"
+cobalt_dark = "#1D2C9E"
+blue = "#5B7BFF"
+sea = "#9CC2FF"
+jade = "#17B384"
+jade_dark = "#0B7F5C"
+sky_low = "#FFF3E8"
+sky_high = "#B9C2FF"
+
+[fonts]
+display = "Space Grotesk"
+text = "Space Grotesk"
+mono = "JetBrains Mono"
+
+[grade]
+contrast = 1.04
+saturation = 1.04
+
+[audio]
+bpm = 100
+file = "audio/film.flac"
+
+[[shot]]
+id = "write"
+duration = "9b"
+
+[[shot]]
+id = "price"
+duration = "9b"
+
+[[shot]]
+id = "fleet"
+duration = "9b"
+
+[[shot]]
+id = "film"
+duration = "8b"
+
+[[shot]]
+id = "bill"
+duration = "11b"
+
+[[shot]]
+id = "change"
+duration = "8b"
+
+[[shot]]
+id = "loop"
+duration = "11b"
+
+[[text]]                        # measured on this very film, after a change of shots/change.py
+style = "lower_third"
+text = "1 shot of 7 changed"
+detail = "144 of 1,170 frames rendered again: $0.09"
+shot = "change"
+at = 2.15
+duration = 2.1
+position = "top-right"
+offset = [0.0, 0.03]
+size = 60
+color = "ink"
+plate = 0.0
+shade = 0.0
+
+[[text]]
+style = "subtitle"
+text = "github.com/Wauplin/hf-blender"
+at = 37.75
+leave = 0.0
+position = "bottom"
+size = 62
+color = "ink"
+plate = 0.0
+shade = 0.0
+
+[captions]                      # the words and their times come from narrate.py
+file = "audio/captions.json"
+position = "bottom"
+size = 56
+color = "paper"
+highlight = "butter"
+plate = 0.92
+shade = 0.0
+max_words = 5

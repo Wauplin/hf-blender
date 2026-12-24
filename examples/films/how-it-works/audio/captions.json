@@ -1,0 +1,1175 @@
+{
+ "voice": "af_heart",
+ "model": "hexgrad/Kokoro-82M",
+ "duration": 39.0,
+ "words": [
+  {
+   "text": "Tell",
+   "start": 0.775,
+   "end": 0.963,
+   "line": 0
+  },
+  {
+   "text": "an",
+   "start": 0.963,
+   "end": 1.087,
+   "line": 0
+  },
+  {
+   "text": "agent",
+   "start": 1.087,
+   "end": 1.413,
+   "line": 0
+  },
+  {
+   "text": "what",
+   "start": 1.413,
+   "end": 1.538,
+   "line": 0
+  },
+  {
+   "text": "you",
+   "start": 1.538,
+   "end": 1.625,
+   "line": 0
+  },
+  {
+   "text": "want",
+   "start": 1.625,
+   "end": 1.812,
+   "line": 0
+  },
+  {
+   "text": "to",
+   "start": 1.812,
+   "end": 1.9,
+   "line": 0
+  },
+  {
+   "text": "see.",
+   "start": 1.9,
+   "end": 2.325,
+   "line": 0
+  },
+  {
+   "text": "It",
+   "start": 2.475,
+   "end": 2.625,
+   "line": 0
+  },
+  {
+   "text": "writes",
+   "start": 2.625,
+   "end": 2.925,
+   "line": 0
+  },
+  {
+   "text": "the",
+   "start": 2.925,
+   "end": 3.038,
+   "line": 0
+  },
+  {
+   "text": "scene.",
+   "start": 3.038,
+   "end": 3.7,
+   "line": 0
+  },
+  {
+   "text": "Before",
+   "start": 6.15,
+   "end": 6.438,
+   "line": 1
+  },
+  {
+   "text": "the",
+   "start": 6.438,
+   "end": 6.525,
+   "line": 1
+  },
+  {
+   "text": "render,",
+   "start": 6.525,
+   "end": 6.925,
+   "line": 1
+  },
+  {
+   "text": "five",
+   "start": 7.038,
+   "end": 7.4,
+   "line": 1
+  },
+  {
+   "text": "sample",
+   "start": 7.4,
+   "end": 7.8,
+   "line": 1
+  },
+  {
+   "text": "frames",
+   "start": 7.8,
+   "end": 8.175,
+   "line": 1
+  },
+  {
+   "text": "set",
+   "start": 8.175,
+   "end": 8.312,
+   "line": 1
+  },
+  {
+   "text": "a",
+   "start": 8.312,
+   "end": 8.375,
+   "line": 1
+  },
+  {
+   "text": "price:",
+   "start": 8.375,
+   "end": 9.025,
+   "line": 1
+  },
+  {
+   "text": "ninety-two",
+   "start": 9.163,
+   "end": 9.738,
+   "line": 1
+  },
+  {
+   "text": "cents.",
+   "start": 9.738,
+   "end": 10.375,
+   "line": 1
+  },
+  {
+   "text": "Then",
+   "start": 11.375,
+   "end": 11.55,
+   "line": 2
+  },
+  {
+   "text": "a",
+   "start": 11.55,
+   "end": 11.662,
+   "line": 2
+  },
+  {
+   "text": "fleet",
+   "start": 11.662,
+   "end": 11.912,
+   "line": 2
+  },
+  {
+   "text": "of",
+   "start": 11.912,
+   "end": 12.0,
+   "line": 2
+  },
+  {
+   "text": "GPUs",
+   "start": 12.0,
+   "end": 12.65,
+   "line": 2
+  },
+  {
+   "text": "pulls",
+   "start": 12.65,
+   "end": 13.0,
+   "line": 2
+  },
+  {
+   "text": "frames,",
+   "start": 13.0,
+   "end": 13.775,
+   "line": 2
+  },
+  {
+   "text": "one",
+   "start": 13.912,
+   "end": 14.2,
+   "line": 2
+  },
+  {
+   "text": "after",
+   "start": 14.2,
+   "end": 14.462,
+   "line": 2
+  },
+  {
+   "text": "the",
+   "start": 14.462,
+   "end": 14.6,
+   "line": 2
+  },
+  {
+   "text": "other,",
+   "start": 14.6,
+   "end": 14.925,
+   "line": 2
+  },
+  {
+   "text": "until",
+   "start": 14.962,
+   "end": 15.275,
+   "line": 2
+  },
+  {
+   "text": "none",
+   "start": 15.275,
+   "end": 15.5,
+   "line": 2
+  },
+  {
+   "text": "are",
+   "start": 15.5,
+   "end": 15.65,
+   "line": 2
+  },
+  {
+   "text": "left.",
+   "start": 15.65,
+   "end": 16.3,
+   "line": 2
+  },
+  {
+   "text": "Each",
+   "start": 16.975,
+   "end": 17.262,
+   "line": 3
+  },
+  {
+   "text": "frame",
+   "start": 17.262,
+   "end": 17.625,
+   "line": 3
+  },
+  {
+   "text": "lands",
+   "start": 17.625,
+   "end": 17.938,
+   "line": 3
+  },
+  {
+   "text": "in",
+   "start": 17.938,
+   "end": 18.012,
+   "line": 3
+  },
+  {
+   "text": "a",
+   "start": 18.012,
+   "end": 18.075,
+   "line": 3
+  },
+  {
+   "text": "bucket,",
+   "start": 18.075,
+   "end": 18.675,
+   "line": 3
+  },
+  {
+   "text": "and",
+   "start": 18.775,
+   "end": 18.887,
+   "line": 3
+  },
+  {
+   "text": "the",
+   "start": 18.887,
+   "end": 18.975,
+   "line": 3
+  },
+  {
+   "text": "bucket",
+   "start": 18.975,
+   "end": 19.325,
+   "line": 3
+  },
+  {
+   "text": "becomes",
+   "start": 19.325,
+   "end": 19.688,
+   "line": 3
+  },
+  {
+   "text": "a",
+   "start": 19.688,
+   "end": 19.787,
+   "line": 3
+  },
+  {
+   "text": "film.",
+   "start": 19.787,
+   "end": 20.45,
+   "line": 3
+  },
+  {
+   "text": "The",
+   "start": 21.55,
+   "end": 21.65,
+   "line": 4
+  },
+  {
+   "text": "bill:",
+   "start": 21.65,
+   "end": 22.05,
+   "line": 4
+  },
+  {
+   "text": "ninety-two",
+   "start": 22.163,
+   "end": 22.738,
+   "line": 4
+  },
+  {
+   "text": "cents.",
+   "start": 22.738,
+   "end": 23.5,
+   "line": 4
+  },
+  {
+   "text": "In",
+   "start": 23.637,
+   "end": 23.812,
+   "line": 4
+  },
+  {
+   "text": "ten",
+   "start": 23.812,
+   "end": 24.075,
+   "line": 4
+  },
+  {
+   "text": "test",
+   "start": 24.075,
+   "end": 24.35,
+   "line": 4
+  },
+  {
+   "text": "runs,",
+   "start": 24.35,
+   "end": 24.875,
+   "line": 4
+  },
+  {
+   "text": "seven",
+   "start": 25.0,
+   "end": 25.375,
+   "line": 4
+  },
+  {
+   "text": "landed",
+   "start": 25.375,
+   "end": 25.788,
+   "line": 4
+  },
+  {
+   "text": "within",
+   "start": 25.788,
+   "end": 26.038,
+   "line": 4
+  },
+  {
+   "text": "eight",
+   "start": 26.038,
+   "end": 26.25,
+   "line": 4
+  },
+  {
+   "text": "percent",
+   "start": 26.25,
+   "end": 26.587,
+   "line": 4
+  },
+  {
+   "text": "of",
+   "start": 26.587,
+   "end": 26.663,
+   "line": 4
+  },
+  {
+   "text": "the",
+   "start": 26.663,
+   "end": 26.775,
+   "line": 4
+  },
+  {
+   "text": "estimate.",
+   "start": 26.775,
+   "end": 27.55,
+   "line": 4
+  },
+  {
+   "text": "Change",
+   "start": 28.4,
+   "end": 28.725,
+   "line": 5
+  },
+  {
+   "text": "one",
+   "start": 28.725,
+   "end": 28.938,
+   "line": 5
+  },
+  {
+   "text": "shot,",
+   "start": 28.938,
+   "end": 29.475,
+   "line": 5
+  },
+  {
+   "text": "and",
+   "start": 29.575,
+   "end": 29.7,
+   "line": 5
+  },
+  {
+   "text": "only",
+   "start": 29.7,
+   "end": 30.0,
+   "line": 5
+  },
+  {
+   "text": "that",
+   "start": 30.0,
+   "end": 30.263,
+   "line": 5
+  },
+  {
+   "text": "shot",
+   "start": 30.263,
+   "end": 30.525,
+   "line": 5
+  },
+  {
+   "text": "renders",
+   "start": 30.525,
+   "end": 30.85,
+   "line": 5
+  },
+  {
+   "text": "again.",
+   "start": 30.85,
+   "end": 31.5,
+   "line": 5
+  },
+  {
+   "text": "hf-blender.",
+   "start": 34.0,
+   "end": 35.075,
+   "line": 6
+  },
+  {
+   "text": "Blender",
+   "start": 35.213,
+   "end": 35.6,
+   "line": 6
+  },
+  {
+   "text": "films,",
+   "start": 35.6,
+   "end": 36.0,
+   "line": 6
+  },
+  {
+   "text": "on",
+   "start": 36.05,
+   "end": 36.2,
+   "line": 6
+  },
+  {
+   "text": "Hugging",
+   "start": 36.2,
+   "end": 36.525,
+   "line": 6
+  },
+  {
+   "text": "Face",
+   "start": 36.525,
+   "end": 36.825,
+   "line": 6
+  },
+  {
+   "text": "Jobs.",
+   "start": 36.825,
+   "end": 37.525,
+   "line": 6
+  }
+ ],
+ "groups": [
+  {
+   "text": "Tell an agent what",
+   "start": 0.775,
+   "end": 1.538,
+   "words": [
+    {
+     "text": "Tell",
+     "start": 0.775,
+     "end": 0.963,
+     "line": 0
+    },
+    {
+     "text": "an",
+     "start": 0.963,
+     "end": 1.087,
+     "line": 0
+    },
+    {
+     "text": "agent",
+     "start": 1.087,
+     "end": 1.413,
+     "line": 0
+    },
+    {
+     "text": "what",
+     "start": 1.413,
+     "end": 1.538,
+     "line": 0
+    }
+   ]
+  },
+  {
+   "text": "you want to see.",
+   "start": 1.538,
+   "end": 2.325,
+   "words": [
+    {
+     "text": "you",
+     "start": 1.538,
+     "end": 1.625,
+     "line": 0
+    },
+    {
+     "text": "want",
+     "start": 1.625,
+     "end": 1.812,
+     "line": 0
+    },
+    {
+     "text": "to",
+     "start": 1.812,
+     "end": 1.9,
+     "line": 0
+    },
+    {
+     "text": "see.",
+     "start": 1.9,
+     "end": 2.325,
+     "line": 0
+    }
+   ]
+  },
+  {
+   "text": "It writes the scene.",
+   "start": 2.475,
+   "end": 3.7,
+   "words": [
+    {
+     "text": "It",
+     "start": 2.475,
+     "end": 2.625,
+     "line": 0
+    },
+    {
+     "text": "writes",
+     "start": 2.625,
+     "end": 2.925,
+     "line": 0
+    },
+    {
+     "text": "the",
+     "start": 2.925,
+     "end": 3.038,
+     "line": 0
+    },
+    {
+     "text": "scene.",
+     "start": 3.038,
+     "end": 3.7,
+     "line": 0
+    }
+   ]
+  },
+  {
+   "text": "Before the render,",
+   "start": 6.15,
+   "end": 6.925,
+   "words": [
+    {
+     "text": "Before",
+     "start": 6.15,
+     "end": 6.438,
+     "line": 1
+    },
+    {
+     "text": "the",
+     "start": 6.438,
+     "end": 6.525,
+     "line": 1
+    },
+    {
+     "text": "render,",
+     "start": 6.525,
+     "end": 6.925,
+     "line": 1
+    }
+   ]
+  },
+  {
+   "text": "five sample frames",
+   "start": 7.038,
+   "end": 8.175,
+   "words": [
+    {
+     "text": "five",
+     "start": 7.038,
+     "end": 7.4,
+     "line": 1
+    },
+    {
+     "text": "sample",
+     "start": 7.4,
+     "end": 7.8,
+     "line": 1
+    },
+    {
+     "text": "frames",
+     "start": 7.8,
+     "end": 8.175,
+     "line": 1
+    }
+   ]
+  },
+  {
+   "text": "set a price:",
+   "start": 8.175,
+   "end": 9.025,
+   "words": [
+    {
+     "text": "set",
+     "start": 8.175,
+     "end": 8.312,
+     "line": 1
+    },
+    {
+     "text": "a",
+     "start": 8.312,
+     "end": 8.375,
+     "line": 1
+    },
+    {
+     "text": "price:",
+     "start": 8.375,
+     "end": 9.025,
+     "line": 1
+    }
+   ]
+  },
+  {
+   "text": "ninety-two cents.",
+   "start": 9.163,
+   "end": 10.375,
+   "words": [
+    {
+     "text": "ninety-two",
+     "start": 9.163,
+     "end": 9.738,
+     "line": 1
+    },
+    {
+     "text": "cents.",
+     "start": 9.738,
+     "end": 10.375,
+     "line": 1
+    }
+   ]
+  },
+  {
+   "text": "Then a fleet",
+   "start": 11.375,
+   "end": 11.912,
+   "words": [
+    {
+     "text": "Then",
+     "start": 11.375,
+     "end": 11.55,
+     "line": 2
+    },
+    {
+     "text": "a",
+     "start": 11.55,
+     "end": 11.662,
+     "line": 2
+    },
+    {
+     "text": "fleet",
+     "start": 11.662,
+     "end": 11.912,
+     "line": 2
+    }
+   ]
+  },
+  {
+   "text": "of GPUs pulls frames,",
+   "start": 11.912,
+   "end": 13.775,
+   "words": [
+    {
+     "text": "of",
+     "start": 11.912,
+     "end": 12.0,
+     "line": 2
+    },
+    {
+     "text": "GPUs",
+     "start": 12.0,
+     "end": 12.65,
+     "line": 2
+    },
+    {
+     "text": "pulls",
+     "start": 12.65,
+     "end": 13.0,
+     "line": 2
+    },
+    {
+     "text": "frames,",
+     "start": 13.0,
+     "end": 13.775,
+     "line": 2
+    }
+   ]
+  },
+  {
+   "text": "one after the other,",
+   "start": 13.912,
+   "end": 14.925,
+   "words": [
+    {
+     "text": "one",
+     "start": 13.912,
+     "end": 14.2,
+     "line": 2
+    },
+    {
+     "text": "after",
+     "start": 14.2,
+     "end": 14.462,
+     "line": 2
+    },
+    {
+     "text": "the",
+     "start": 14.462,
+     "end": 14.6,
+     "line": 2
+    },
+    {
+     "text": "other,",
+     "start": 14.6,
+     "end": 14.925,
+     "line": 2
+    }
+   ]
+  },
+  {
+   "text": "until none are left.",
+   "start": 14.962,
+   "end": 16.3,
+   "words": [
+    {
+     "text": "until",
+     "start": 14.962,
+     "end": 15.275,
+     "line": 2
+    },
+    {
+     "text": "none",
+     "start": 15.275,
+     "end": 15.5,
+     "line": 2
+    },
+    {
+     "text": "are",
+     "start": 15.5,
+     "end": 15.65,
+     "line": 2
+    },
+    {
+     "text": "left.",
+     "start": 15.65,
+     "end": 16.3,
+     "line": 2
+    }
+   ]
+  },
+  {
+   "text": "Each frame lands",
+   "start": 16.975,
+   "end": 17.938,
+   "words": [
+    {
+     "text": "Each",
+     "start": 16.975,
+     "end": 17.262,
+     "line": 3
+    },
+    {
+     "text": "frame",
+     "start": 17.262,
+     "end": 17.625,
+     "line": 3
+    },
+    {
+     "text": "lands",
+     "start": 17.625,
+     "end": 17.938,
+     "line": 3
+    }
+   ]
+  },
+  {
+   "text": "in a bucket,",
+   "start": 17.938,
+   "end": 18.675,
+   "words": [
+    {
+     "text": "in",
+     "start": 17.938,
+     "end": 18.012,
+     "line": 3
+    },
+    {
+     "text": "a",
+     "start": 18.012,
+     "end": 18.075,
+     "line": 3
+    },
+    {
+     "text": "bucket,",
+     "start": 18.075,
+     "end": 18.675,
+     "line": 3
+    }
+   ]
+  },
+  {
+   "text": "and the bucket",
+   "start": 18.775,
+   "end": 19.325,
+   "words": [
+    {
+     "text": "and",
+     "start": 18.775,
+     "end": 18.887,
+     "line": 3
+    },
+    {
+     "text": "the",
+     "start": 18.887,
+     "end": 18.975,
+     "line": 3
+    },
+    {
+     "text": "bucket",
+     "start": 18.975,
+     "end": 19.325,
+     "line": 3
+    }
+   ]
+  },
+  {
+   "text": "becomes a film.",
+   "start": 19.325,
+   "end": 20.45,
+   "words": [
+    {
+     "text": "becomes",
+     "start": 19.325,
+     "end": 19.688,
+     "line": 3
+    },
+    {
+     "text": "a",
+     "start": 19.688,
+     "end": 19.787,
+     "line": 3
+    },
+    {
+     "text": "film.",
+     "start": 19.787,
+     "end": 20.45,
+     "line": 3
+    }
+   ]
+  },
+  {
+   "text": "The bill:",
+   "start": 21.55,
+   "end": 22.05,
+   "words": [
+    {
+     "text": "The",
+     "start": 21.55,
+     "end": 21.65,
+     "line": 4
+    },
+    {
+     "text": "bill:",
+     "start": 21.65,
+     "end": 22.05,
+     "line": 4
+    }
+   ]
+  },
+  {
+   "text": "ninety-two cents.",
+   "start": 22.163,
+   "end": 23.5,
+   "words": [
+    {
+     "text": "ninety-two",
+     "start": 22.163,
+     "end": 22.738,
+     "line": 4
+    },
+    {
+     "text": "cents.",
+     "start": 22.738,
+     "end": 23.5,
+     "line": 4
+    }
+   ]
+  },
+  {
+   "text": "In ten test runs,",
+   "start": 23.637,
+   "end": 24.875,
+   "words": [
+    {
+     "text": "In",
+     "start": 23.637,
+     "end": 23.812,
+     "line": 4
+    },
+    {
+     "text": "ten",
+     "start": 23.812,
+     "end": 24.075,
+     "line": 4
+    },
+    {
+     "text": "test",
+     "start": 24.075,
+     "end": 24.35,
+     "line": 4
+    },
+    {
+     "text": "runs,",
+     "start": 24.35,
+     "end": 24.875,
+     "line": 4
+    }
+   ]
+  },
+  {
+   "text": "seven landed within eight",
+   "start": 25.0,
+   "end": 26.25,
+   "words": [
+    {
+     "text": "seven",
+     "start": 25.0,
+     "end": 25.375,
+     "line": 4
+    },
+    {
+     "text": "landed",
+     "start": 25.375,
+     "end": 25.788,
+     "line": 4
+    },
+    {
+     "text": "within",
+     "start": 25.788,
+     "end": 26.038,
+     "line": 4
+    },
+    {
+     "text": "eight",
+     "start": 26.038,
+     "end": 26.25,
+     "line": 4
+    }
+   ]
+  },
+  {
+   "text": "percent of the estimate.",
+   "start": 26.25,
+   "end": 27.55,
+   "words": [
+    {
+     "text": "percent",
+     "start": 26.25,
+     "end": 26.587,
+     "line": 4
+    },
+    {
+     "text": "of",
+     "start": 26.587,
+     "end": 26.663,
+     "line": 4
+    },
+    {
+     "text": "the",
+     "start": 26.663,
+     "end": 26.775,
+     "line": 4
+    },
+    {
+     "text": "estimate.",
+     "start": 26.775,
+     "end": 27.55,
+     "line": 4
+    }
+   ]
+  },
+  {
+   "text": "Change one shot,",
+   "start": 28.4,
+   "end": 29.475,
+   "words": [
+    {
+     "text": "Change",
+     "start": 28.4,
+     "end": 28.725,
+     "line": 5
+    },
+    {
+     "text": "one",
+     "start": 28.725,
+     "end": 28.938,
+     "line": 5
+    },
+    {
+     "text": "shot,",
+     "start": 28.938,
+     "end": 29.475,
+     "line": 5
+    }
+   ]
+  },
+  {
+   "text": "and only that",
+   "start": 29.575,
+   "end": 30.263,
+   "words": [
+    {
+     "text": "and",
+     "start": 29.575,
+     "end": 29.7,
+     "line": 5
+    },
+    {
+     "text": "only",
+     "start": 29.7,
+     "end": 30.0,
+     "line": 5
+    },
+    {
+     "text": "that",
+     "start": 30.0,
+     "end": 30.263,
+     "line": 5
+    }
+   ]
+  },
+  {
+   "text": "shot renders again.",
+   "start": 30.263,
+   "end": 31.5,
+   "words": [
+    {
+     "text": "shot",
+     "start": 30.263,
+     "end": 30.525,
+     "line": 5
+    },
+    {
+     "text": "renders",
+     "start": 30.525,
+     "end": 30.85,
+     "line": 5
+    },
+    {
+     "text": "again.",
+     "start": 30.85,
+     "end": 31.5,
+     "line": 5
+    }
+   ]
+  },
+  {
+   "text": "hf-blender.",
+   "start": 34.0,
+   "end": 35.075,
+   "words": [
+    {
+     "text": "hf-blender.",
+     "start": 34.0,
+     "end": 35.075,
+     "line": 6
+    }
+   ]
+  },
+  {
+   "text": "Blender films,",
+   "start": 35.213,
+   "end": 36.0,
+   "words": [
+    {
+     "text": "Blender",
+     "start": 35.213,
+     "end": 35.6,
+     "line": 6
+    },
+    {
+     "text": "films,",
+     "start": 35.6,
+     "end": 36.0,
+     "line": 6
+    }
+   ]
+  },
+  {
+   "text": "on Hugging Face Jobs.",
+   "start": 36.05,
+   "end": 37.525,
+   "words": [
+    {
+     "text": "on",
+     "start": 36.05,
+     "end": 36.2,
+     "line": 6
+    },
+    {
+     "text": "Hugging",
+     "start": 36.2,
+     "end": 36.525,
+     "line": 6
+    },
+    {
+     "text": "Face",
+     "start": 36.525,
+     "end": 36.825,
+     "line": 6
+    },
+    {
+     "text": "Jobs.",
+     "start": 36.825,
+     "end": 37.525,
+     "line": 6
+    }
+   ]
+  }
+ ]
+}
