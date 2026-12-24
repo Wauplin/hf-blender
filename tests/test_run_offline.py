@@ -31,9 +31,9 @@ def run(tmp_path):
     project = tmp_path / "project"
 
     def go(
-        run_id="r1", finish="hf_blender.remote.finish:none", finish_params=None, frames=None, options=None, **params
+        run_id="r1", finish="hf_blender.remote.finish:none", finish_params=None, frames=None, options=None, only=None, **params
     ):
-        shot = {"name": "a", "key": "a-00000000", "source": "a.py", "frames": frames, "only": None, "params": params}
+        shot = {"name": "a", "key": "a-00000000", "source": "a.py", "frames": frames, "only": only, "params": params}
         shot |= {"settings": {}, "defaults": {}, "camera": None, "scene": None, "context": None}
         source = project / "shots" / shot["key"] / "src" / "a.py"
         source.parent.mkdir(parents=True, exist_ok=True)
@@ -122,6 +122,21 @@ def test_spending_cap_stops_the_run(run):
 def test_finish_error_is_reported(run):
     state, _ = run(frames=[1, 3], finish="hf_blender.remote.finish:nope")
     assert "rendered frames are safe" in state["error"] and "nope" in state["error"]
+
+
+def test_probe_stays_inside_the_frames_that_will_be_rendered(run):
+    pytest.importorskip("PIL")
+    # The range of a film shot has room for long handles on both sides: they must not be paid, nor bias the estimate.
+    state, _ = run(
+        finish="hf_blender.remote.probe:measure",
+        finish_params={"samples": 3},
+        options={"on_request": True},
+        range=[1, 431],
+        only=list(range(101, 112)),
+    )
+    shot = state["finish"]["shots"]["a"]
+    assert shot["range"] == [101, 111]
+    assert all(101 <= int(frame) <= 111 for frame in shot["frames"])
 
 
 def test_probe_measures(run):

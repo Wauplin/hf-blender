@@ -22,6 +22,9 @@ def measure(context: FinishContext) -> dict:
 
 def _measure_shot(context: FinishContext, shot: str) -> dict:
     first, last = context.info(shot)["frames"]
+    [wanted] = [entry.get("only") for entry in context.job["shots"] if entry["name"] == shot]
+    if wanted:  # a film shot may have a range far wider than what it shows: measure only what will be rendered
+        first, last = wanted[0], wanted[-1]
     count = context.params["samples"]
     _render(context, shot, sample_frames(first, last, count))
     while True:
