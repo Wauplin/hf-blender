@@ -119,7 +119,7 @@ def background(color=(0.05, 0.05, 0.06), strength=1.0):
 
 
 def gradient_sky(horizon="#F6D9C2", zenith="#7FA3D1", strength=1.0, sharpness=0.6):
-    """A clean two-colour sky, for stylised scenes. A lower sharpness raises the horizon colour higher."""
+    """A clean two-colour sky, for stylised scenes. A higher sharpness lets the horizon colour rise higher."""
     world, tree = _world()
     nodes, links = tree.nodes, tree.links
     coordinates = nodes.new("ShaderNodeTexCoord")

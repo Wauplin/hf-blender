@@ -82,7 +82,7 @@ def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> Non
     sub.add_argument("--project")
     sub.add_argument("--flavor", help="GPU, or a mixed fleet like l4x1:6,t4-small:4 (default: from the estimate)")
     sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the estimate)")
-    sub.add_argument("--max-usd", type=float, help="refuse to start above this price, stop the run when it is reached")
+    sub.add_argument("--max-usd", type=float, help="for this run: refuse to start above this price, stop before it is crossed")
     sub.add_argument(
         "--force", action="store_true", help="with --max-usd: do not measure first what changed since the estimate"
     )
@@ -231,7 +231,7 @@ def cmd_still(args) -> None:
     target = Path(args.out or film.root / "out" / "stills")
     images = [str(path) for path in run.download(target)]
     actual = run.meta["actual"]
-    _emit(args, {"images": images, "run": run.id, **actual}, "\n".join(images) + f"\n${actual['cost_usd']:.3f}")
+    _emit(args, {"images": images, "run": run.id, **actual}, "\n".join([*images, *(f"WARNING: {w}" for w in actual["result"].get("warnings", []))]) + f"\n${actual['cost_usd']:.3f}")  # fmt: skip
 
 
 def still_frames(film, moments: str) -> list[int]:
@@ -264,7 +264,7 @@ def cmd_estimate(args) -> None:
     result = estimate(job, make_goal(args), flavors=flavors, **options)
     plan = result.plan
     text = [option_table(plan.options, plan.choice), "", *(f"Note: {note}" for note in plan.notes)]
-    text += [f"Recommended ({plan.goal}): {plan.choice.text}. {plan.why}", result.quote]
+    text += [f"{plan.verdict} ({plan.goal}): {plan.choice.text}. {plan.why}", result.quote]
     _emit(args, result.to_dict(), "\n".join(text))
 
 
@@ -278,7 +278,8 @@ def cmd_render(args) -> None:
     film = spec.load(args.film, **overrides)
     _say(f"Music: {soundtrack.check(film, timeline_module.build(film))}")
     explicit = args.flavor and (args.workers or ":" in args.flavor)
-    job = render_job(film, _project(args), overrides=overrides, slug="film", timeout=args.timeout, **_part(args, film))
+    job = render_job(film, _project(args), overrides=overrides, slug="film", timeout=args.timeout, command=args.typed,
+                     **_part(args, film))  # fmt: skip
     job.fleet = parse_fleet(args.flavor, args.workers) if explicit else None
     store = Store()
     options = {"max_usd": args.max_usd, "force": args.force, "keep_frames": args.keep_frames, "on_progress": _say}

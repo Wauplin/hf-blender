@@ -228,6 +228,7 @@ class RenderJob:
     queue_timeout: str | float = "5m"  # give up on a GPU that is not available after that (waiting is free)
     max_attempts: int = 3  # per frame
     allow_cpu: bool = False
+    command: str = ""  # what somebody typed to start this, to be repeated when the run was stopped
     on_request: bool = False  # render only what the finish step asks for (FinishContext.request); see remote/probe.py
     files: dict[str, str | Path] = field(default_factory=dict)  # extra {path in the run folder: local file} for finish
 

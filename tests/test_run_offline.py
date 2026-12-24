@@ -217,3 +217,16 @@ def test_probe_measures_shots_that_resemble_another_with_a_few_frames(run):
         "a"
     ]
     assert result["mean_seconds"] == 0.01 and result["half_size_ratio"] == 0.4 and "follows" not in result
+
+
+def test_nearly_black_pictures_are_told(tmp_path):
+    image = pytest.importorskip("PIL.Image")
+    from hf_blender.remote.finish import dark
+
+    image.new("RGB", (320, 180), (5, 5, 9)).save(tmp_path / "1.png")
+    night = image.new("RGB", (320, 180), (5, 5, 9))
+    night.paste((255, 200, 90), (100, 50, 140, 90))
+    night.save(tmp_path / "2.png")
+    (tmp_path / "3.exr").write_bytes(b"x")
+    [warning] = dark({f"a frame {n}": tmp_path / name for n, name in enumerate(("1.png", "2.png", "3.exr"), 1)})
+    assert "a frame 1." in warning

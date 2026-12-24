@@ -136,6 +136,10 @@ class Store:
     def download(self, folder: str, target: Path) -> list[Path]:
         """Everything under a bucket folder, into a local folder."""
         files = {path: target / path[len(folder) :].lstrip("/") for path in self.files(folder)}
+        return self.fetch(files)
+
+    def fetch(self, files: dict[str, Path]) -> list[Path]:
+        """`{path in the bucket: local file}`."""
         for local in files.values():
             local.parent.mkdir(parents=True, exist_ok=True)
         if files:

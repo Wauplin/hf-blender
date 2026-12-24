@@ -26,7 +26,7 @@ from .planner import (
     make_plan,
 )
 from .remote.budget import least_cost
-from .render import Run, ShotFiles, inspect_shots, scene_warnings
+from .render import Run, ShotFiles, describe, inspect_shots, scene_warnings
 from .spec import RenderJob, UserError
 from .store import Store
 from .versions import Outdated, borrowed, explain, outdated
@@ -95,6 +95,10 @@ def estimate(
     shots = inspect_shots(job, store)
     if quick:
         return plan_from(shots, job, goal, store, quick=True)
+    known = {shot.remote["name"]: (shot.remote, shot.info) for shot in shots if shot.info}
+    if len(known) == len(shots) and all((shot.probe or {}).get("flavors") for shot in shots):  # else its probe says it
+        for line in describe(known):
+            on_progress(line)
     shots = [shot for shot in shots if shot.missing != []] or shots
     versions = find_versions(shots, job.project, store)
     old = outdated(shots, versions)
@@ -301,6 +305,8 @@ def choose_fleet(
     if probed:
         result = plan_from(shots, job, goal, store, only=flavor, second=time.time() % 60)
         choice = result.plan.choice
+        if goal.budget is not None and choice.cost_p90 > goal.budget:
+            raise UserError(f"Not launched. {result.plan.why} It is {choice.text}, up to ${choice.cost_p90:.3f}.")
         job.coordinator = job.coordinator or choice.coordinator
         return choice.fleet, choice, f"{_expected(choice)} {result.plan.why}"
     if goal.deadline is not None or goal.budget is not None:

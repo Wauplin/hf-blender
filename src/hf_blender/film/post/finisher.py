@@ -20,7 +20,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from ...remote.finish import check_delivery
+from ...remote.finish import check_delivery, dark
 from .. import soundtrack, spec
 from .. import timeline as timeline_module
 from ..encode_presets import PRESETS
@@ -105,6 +105,12 @@ class Finisher:
                 still.append(chunk)
         self.waiting = still
         return len(still)
+
+    def behind_contact(self) -> dict[str, Path]:
+        """The rendered frames, before fades and texts, that the contact sheet shows."""
+        compositor = self.compositors[self.formats[0].name]
+        paths = [path for frame in self.contact for path in compositor.inputs(frame)]
+        return {f"{path.parent.name} frame {int(path.stem)}": path for path in paths}
 
     def close(self) -> dict:
         """Waits for the chunks, writes every output and returns a JSON report with the measured cost."""
@@ -218,16 +224,17 @@ def _open(context) -> tuple[Path, dict, Film, RunFrames]:
 def stills(context) -> dict:
     """Single frames of the film with transitions, grade and texts, as JPG files."""
     _, _, film, source = _open(context)
-    timeline, images = timeline_module.build(film), []
+    timeline, images, frames = timeline_module.build(film), [], {}
     for frame in context.params["frames"]:
         for name in context.params["formats"]:
             compositor = Compositor(film, film.format(name), source)
             for path in compositor.inputs(frame):
                 context.frame(path.parent.name, int(path.stem))  # waits for it
+                frames[f"{path.parent.name} frame {int(path.stem)}"] = path
             shot = timeline.clips[timeline.clip_at(frame)].shot.id
             images.append(f"{frame / film.fps:05.2f}s-{shot}-{film.format(name).slug}.jpg")
             cv2.imwrite(str(context.out / images[-1]), compositor.picture(frame), [cv2.IMWRITE_JPEG_QUALITY, 93])
-    return {"images": images}
+    return {"images": images, "warnings": dark(frames)}
 
 
 def finish(context) -> dict:
@@ -244,6 +251,7 @@ def finish(context) -> dict:
         seen = context.wait_for_more(seen)
     report = finisher.close()
     context.log("post", json.dumps(report["post"]))
+    report["warnings"] = dark(finisher.behind_contact())
     if source.step == 1:  # an animatic repeats frames on purpose
         report["check"] = _check(film, context.out / report["files"][0], report["frames"], bool(chosen["shots"]))
     return {"video": report["files"][0], **report}

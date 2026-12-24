@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import shlex
 import sys
 from collections import defaultdict
 from importlib.resources import files
@@ -27,6 +28,7 @@ FAST_TIME_VALUE = 1.0  # dollars per minute of waiting, for --fast
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    args.typed = shlex.join(["hf", "blender", *(sys.argv[1:] if argv is None else argv)])
     try:
         return args.run(args) or 0
     except (UserError, RenderError) as error:
@@ -282,7 +284,8 @@ def cmd_still(args) -> None:
     target = Path(args.out or "hf-blender-out") / run.project / run.id
     images = [str(path) for path in run.download(target)]
     actual = run.meta["actual"]
-    text = "\n".join(images) + f"\n{duration(actual['time_s'])}, ${actual['cost_usd']:.3f}"
+    warnings = [f"WARNING: {warning}" for warning in actual["result"].get("warnings", [])]
+    text = "\n".join([*images, *warnings]) + f"\n{duration(actual['time_s'])}, ${actual['cost_usd']:.3f}"
     emit(args, {"images": images, "run": run.id, **actual}, text)
 
 
@@ -316,7 +319,7 @@ def cmd_estimate(args) -> None:
     print()
     for note in plan.notes:
         print(f"Note: {note}")
-    print(f"Recommended ({plan.goal}): {plan.choice.text}. {plan.why}")
+    print(f"{plan.verdict} ({plan.goal}): {plan.choice.text}. {plan.why}")
     print(result.quote)
     if result.probes:
         print(f"This probe cost ${data['probe_cost_usd']:.3f}; its frames are kept for the render.")
@@ -383,17 +386,29 @@ def cmd_render(args) -> None:
         queue_timeout=args.queue_timeout,
         max_attempts=args.max_attempts,
         allow_cpu=args.allow_cpu,
+        command=args.typed,
     )
     job.validate()
     options = {"max_usd": args.max_usd, "force": args.force, "keep_frames": args.keep_frames, "on_progress": say}
     shots, option, cap = prepare(job, store, make_goal(args), flavor=None if explicit else args.flavor, **options)
     run = render(job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=cap, on_progress=say)
     if args.detach:
-        text = f"{run.url}\nFollow: hf blender status {run.project} {run.id}\nStop:   hf blender stop {run.id}"
+        text = (
+            "\n".join([run.url, *frames_text(run)])
+            + f"\nFollow: hf blender status {run.project} {run.id}\nStop:   hf blender stop {run.id}"
+        )
         emit(args, {"project": run.project, **run.meta}, text)
         return
     downloaded = [str(path) for path in run.download(args.out)] if args.out else []
-    emit(args, {**run.meta, "outputs": run.outputs(), "downloaded": downloaded}, summary(run))
+    if args.frames_out:
+        frames = run.download_frames(args.frames_out)
+        downloaded += map(str, frames)
+        say(f"{len(frames)} frames in {args.frames_out}")
+    emit(
+        args,
+        {**run.meta, "outputs": run.outputs(), "frames": run.frame_folders(), "downloaded": downloaded},
+        summary(run),
+    )
 
 
 def summary(run: Run) -> str:
@@ -401,9 +416,11 @@ def summary(run: Run) -> str:
     actual = run.meta["actual"]
     lines = []
     if actual["status"] != "done":
-        lines.append(f"{run.id}: {actual['status']}, ${actual['cost_usd']:.3f}")
+        lines.append(f"{run.project} {run.id}: {actual['status']}, ${actual['cost_usd']:.3f}")
         lines += [actual["error"]] if actual["error"] else []
-        return "\n".join(lines)
+        if command := run.meta.get("command"):
+            lines.append(f"Go on, finished frames are reused: {command}")
+        return "\n".join([*lines, *frames_text(run)])
     result = actual["result"] or {}
     lines += [actual["quote"]] if actual["quote"] else []
     if result.get("video"):
@@ -415,6 +432,7 @@ def summary(run: Run) -> str:
             if check["ok"]
             else f"Delivery check: LOOK AT IT: {'; '.join(check['problems'])}"
         )
+    lines += [f"WARNING: {warning}" for warning in result.get("warnings", [])]
     if seam := result.get("seam"):
         lines.append(f"Loop: the step from the last frame to the first is {seam['ratio']} x its neighbours")
     if planned := run.meta.get("estimate"):
@@ -423,7 +441,24 @@ def summary(run: Run) -> str:
             f"${max(planned['cost_p50'], planned.get('cost_mean', 0)):.3f} (p90 ${planned['cost_p90']:.3f}); actual {duration(actual['time_s'])}, "
             f"${actual['cost_usd']:.3f}"
         )
-    return "\n".join(lines)
+    return "\n".join([*lines, *frames_text(run)])
+
+
+def frames_text(run: Run) -> list[str]:
+    """Where the frames are, and how to get them."""
+    folders = run.frame_folders()
+    if len(folders) > 1:
+        root = run.store.url(f"{run.project}/shots")
+        return [f"Frames: {root}/<shot>/frames, all of them: hf blender frames {run.project} {run.id} --out DIR"]
+    return [f"Frames: {url}\nGet them: hf buckets sync {url} DIR" for url in folders.values()]
+
+
+def cmd_frames(args) -> None:
+    run = Run.open(Store(), slugify(args.project), args.run_id)
+    folders = run.frame_folders()
+    files = [str(path) for path in run.download_frames(args.out)] if args.out else []
+    text = f"{len(files)} frames in {args.out}" if args.out else "\n".join(f"{n}: {url}" for n, url in folders.items())
+    emit(args, {"project": run.project, "run": run.id, "frames": folders, "downloaded": files}, text)
 
 
 def cmd_status(args) -> int:
@@ -447,7 +482,7 @@ def cmd_status(args) -> int:
         run._clean_up()
         actual = run.finalize(state)
     data = {**run.meta, "status": actual["status"] if actual else "running", "state": state}
-    emit(args, data, summary(run) if actual else f"{run.id}: {progress_line(state, run.meta)}")
+    emit(args, data, summary(run) if actual else f"{run.project} {run.id}: {progress_line(state, run.meta)}")
     return 1 if actual and actual["status"] == "failed" else 0
 
 
@@ -608,13 +643,19 @@ def build_parser() -> argparse.ArgumentParser:
     add_goal_arguments(sub)
     sub.add_argument("--flavor", help="GPU, or a mixed fleet like l4x1:6,t4-small:4 (default: from the estimate)")
     sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the estimate)")
-    sub.add_argument("--max-usd", type=float, help="refuse to start above this price, stop the run when it is reached")
+    sub.add_argument(
+        "--max-usd",
+        type=float,
+        help="for this run, with what it measures first: refuse to start above this price, stop before it is crossed. A "
+        "run that you launch again has a new cap",
+    )
     sub.add_argument(
         "--force", action="store_true", help="with --max-usd: do not measure first what changed since the estimate"
     )
     add_frames_arguments(sub)
     sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
     sub.add_argument("--out", help="download the results into this folder")
+    sub.add_argument("--frames-out", help="download the frames into this folder")
     sub.add_argument("--name", help="readable part of the run id")
     sub.add_argument(
         "--finish",
@@ -640,6 +681,12 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("project", nargs="?")
     sub.add_argument("run_id", nargs="?")
     sub.add_argument("--wait", action="store_true", help="follow it until it ends")
+    sub.add_argument("--json", action="store_true")
+
+    sub = command("frames", cmd_frames, "Where the frames of a run are; --out downloads them")
+    sub.add_argument("project")
+    sub.add_argument("run_id", nargs="?", help="default: the latest")
+    sub.add_argument("--out", help="local folder")
     sub.add_argument("--json", action="store_true")
 
     sub = command("stop", cmd_stop, "Cancel the jobs of a run (never touches other jobs of your account)")

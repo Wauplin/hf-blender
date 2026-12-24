@@ -99,6 +99,10 @@ class Plan:
     why: str
     notes: list[str] = field(default_factory=list)
 
+    @property
+    def verdict(self) -> str:
+        return "Closest" if self.why.startswith("NOT REACHED") else "Recommended"
+
     def to_dict(self) -> dict:
         return {
             "goal": self.goal,
@@ -507,11 +511,8 @@ def choose(
         if good:
             choice = min(good, key=lambda o: (o.time_p50, o.price))
             return choice, goal, f"The fastest option whose p90 cost is within ${budget:.2f}."
-        if deadline is not None:
-            choice = min(options, key=lambda o: o.time_p90)
-            return choice, goal, f"NOT REACHED: no option meets the {goal} at p90. This is the fastest one."
-        choice = min(options, key=lambda o: o.cost_p90)
-        return choice, goal, f"NOT REACHED: no option meets the {goal} at p90. This is the least expensive one."
+        choice, why = _closest(options, deadline, budget)
+        return choice, goal, why
 
     choice = min(options, key=lambda option: burden(option, time_value))
     more = [
@@ -529,7 +530,32 @@ def choose(
             why += f": {following.workers} workers would save {duration(saved)} for ${max(extra, 0):.3f} more"
         else:
             why += f": {following.workers} workers would not be faster"
-    return choice, "balanced", why + "."
+    usual = time_value == DEFAULT_TIME_VALUE
+    return choice, "balanced" if usual else f"a minute is worth ${time_value:g}", why + "."
+
+
+def _closest(options: list[Option], deadline: float | None, budget: float | None) -> tuple[Option, str]:
+    """When no option meets the goal: never one above the budget when something is below it, and what the other side of the
+    compromise would be."""
+
+    def words(option: Option) -> str:
+        return f"{option.text} takes up to {duration(option.time_p90)} for up to ${option.cost_p90:.3f}"
+
+    fastest = min(options, key=lambda o: (o.time_p90, o.cost_p90))
+    cheapest = min(options, key=lambda o: (o.cost_p90, o.time_p90))
+    if budget is None:
+        return fastest, "NOT REACHED: no option is that fast at p90. This is the fastest one."
+    if cheapest.cost_p90 > budget:
+        return cheapest, (
+            f"NOT REACHED: nothing costs less than ${budget:.2f} at p90. This is the least expensive option, ABOVE the "
+            "budget."
+        )
+    within = min((o for o in options if o.cost_p90 <= budget), key=lambda o: (o.time_p90, o.cost_p90))
+    in_time = min((o for o in options if o.time_p90 <= deadline), key=lambda o: o.cost_p90, default=None)
+    other = (
+        f"In time, above the budget: {words(in_time)}." if in_time else f"Even the fastest is late: {words(fastest)}."
+    )
+    return within, f"NOT REACHED together. This is the fastest option within ${budget:.2f}. {other}"
 
 
 def burden(option: Option, time_value: float) -> float:

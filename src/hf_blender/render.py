@@ -19,7 +19,7 @@ from statistics import median
 
 from . import jobs as jobs_api
 from .hardware import check_flavors
-from .layout import new_run_id, run_dir, shot_dir
+from .layout import new_run_id, parse_frame_name, run_dir, shot_dir
 from .planner import MAX_PROCS, Option, duration, procs_note
 from .projects import update_project_page
 from .spec import RenderJob, UserError
@@ -121,6 +121,8 @@ def render(
     lead = job.coordinator or jobs_api.COORDINATOR_FLAVOR
     fleet = trim_fleet(job.fleet, left, lead)
     solo = sum(count for _, count in fleet) == 1 and (left == 0 or not job.coordinator)
+    if left != 0 and any(shot.info is None and shot.remote["source"].endswith(".blend") for shot in shots):
+        solo = False  # we know nothing of a new .blend: look at it on a CPU before a GPU starts, even for one still
     procs = procs_per_gpu(job, fleet, estimate, left)
     check = not solo and any(shot.info is None for shot in shots)
 
@@ -157,6 +159,7 @@ def render(
         "procs": procs,
         "shots": {shot.remote["name"]: shot.remote["key"] for shot in shots},
         "settings": job.settings.explicit(),
+        "command": job.command,
         "max_usd": max_usd,
         "estimate": asdict(estimate) if estimate else None,
         "actual": None,
@@ -174,6 +177,7 @@ def render(
     store.upload(uploads)
 
     run = Run(store, job.project, run_id, meta, prices)
+    run.asked = {shot.remote["name"]: shot.remote for shot in shots}
     run.tell({shot.remote["name"]: {"info": shot.info} for shot in shots}, on_progress)
     timeout = job.timeout or (max(1200, 3 * estimate.time_p90) if estimate else 3600)
     launcher = jobs_api.Launcher(store.api, store.bucket, job.project, run_id, timeout, job.queue_timeout)
@@ -186,7 +190,7 @@ def render(
             if check:
                 on_progress("checking the scenes on CPU before starting GPUs")
                 left = run._wait_for_check(on_progress)
-                fleet = trim_fleet(fleet, left, lead)
+                fleet = fleet if job.on_request else trim_fleet(fleet, left, lead)
             started += launcher.workers(fleet)
     except BaseException as error:
         launcher.cancel()
@@ -257,6 +261,7 @@ class Run:
     meta: dict
     _prices: dict[str, float] = field(default_factory=dict, repr=False)
     _told: set[str] = field(default_factory=set, repr=False)
+    asked: dict[str, dict] = field(default_factory=dict, repr=False)  # Shot.remote() of each shot, when we launched it
 
     @classmethod
     def open(cls, store: Store, project: str, run: str | None = None) -> "Run":
@@ -265,7 +270,7 @@ class Run:
         found = [name for name in runs if run in name] if run else runs
         if not found:
             hint = f"It has: {', '.join(runs[-5:])}." if runs else "See: hf blender projects"
-            raise UserError(f"No run {run or ''} in project {project!r}. {hint}")
+            raise UserError(f"Project {project!r} has no run{f' {run}' if run else ''}. {hint}")
         meta = store.run_file(project, found[-1], "run.json")
         if meta is None:
             raise UserError(f"Run {found[-1]} has no run.json: it did not start.")
@@ -299,7 +304,11 @@ class Run:
         return len(jobs_api.cancel(self.store.api, self.jobs()))
 
     def tell(self, shots: dict, on_progress: Callable[[str], None]) -> None:
-        """What the scenes printed while they were built, and what is wrong with them. Each line once."""
+        """What is rendered, what the scenes printed while they were built, and what is wrong with them. Each line once."""
+        if self.asked and all(shot["info"] for shot in shots.values()) and "described" not in self._told:
+            self._told.add("described")
+            for line in describe({name: (self.asked[name], shot["info"]) for name, shot in shots.items()}):
+                on_progress(line)
         for name, shot in shots.items():
             lines = [f"{name} | {line}" for line in shot.get("printed", [])]
             lines += [f"WARNING: {text}" for text in scene_warnings(name, shot["info"])]
@@ -408,6 +417,29 @@ class Run:
         saved = f"\n{done} finished frame(s) are saved: the same command renders only the rest." if done else ""
         raise RenderError(f"{reason}{saved}\nFiles and logs: {self.url}", self)
 
+    def frame_folders(self) -> dict[str, str]:
+        """`{shot: hf:// folder of its frames}`. A folder may also hold frames that other runs rendered."""
+        folders = {name: f"{shot_dir(self.project, key)}/frames" for name, key in self.meta["shots"].items()}
+        return {name: self.store.url(folder) for name, folder in folders.items()}
+
+    def download_frames(self, target: str | Path) -> list[Path]:
+        """The frames of this run, into `target`, or `target/<shot>` when there are several shots."""
+        state = self.state() or {"shots": {}}
+        asked = {
+            s["name"]: s for s in (self.store.run_file(self.project, self.id, "job.json") or {"shots": []})["shots"]
+        }
+        found, target = {}, Path(target)
+        for name, key in self.meta["shots"].items():
+            span = asked[name]["frames"] or ((state["shots"].get(name) or {}).get("info") or {}).get("frames")
+            only = asked[name]["only"] or (range(span[0], span[1] + 1) if span else None)
+            folder = target / name if len(self.meta["shots"]) > 1 else target
+            prefix = f"{shot_dir(self.project, key)}/frames/"
+            for path, size in self.store.files(prefix).items():
+                number = parse_frame_name(path)
+                if size and number is not None and (only is None or number in only):
+                    found[path] = folder / path[len(prefix) :]
+        return self.store.fetch(found)
+
     def outputs(self) -> dict[str, str]:
         """`{file name: hf:// URL}` of what the finish step made."""
         prefix = f"{self.folder}/out/"
@@ -415,6 +447,39 @@ class Run:
 
     def download(self, target: str | Path) -> list[Path]:
         return self.store.download(f"{self.folder}/out", Path(target))
+
+
+def describe(shots: dict[str, tuple[dict, dict]]) -> list[str]:
+    """What will be rendered, one line per scene, or per group of shots of a film. `shots`: {name: (what was asked, what
+    Blender said)}. Then what looks like a mistake."""
+    lines, groups = [], {}
+    for name, (asked, info) in shots.items():
+        engine = {"CYCLES": "Cycles", "BLENDER_EEVEE": "EEVEE"}.get(info["engine"], info["engine"])
+        look = f"{info['width']}x{info['height']}, {engine}, {info['samples']} samples"
+        first, last = asked["frames"] or info["frames"]
+        only = asked["only"]
+        frames = (
+            f"frames {first}-{last}" if not only else f"frame{'s' * (len(only) > 1)} {listed(list(map(str, only)), 8)}"
+        )
+        camera = f", camera {info['camera']}" if info.get("camera") else ""
+        groups.setdefault(look, []).append(f"{name}: {frames}, {look}{camera}")
+        percentage = info.get("percentage", 100)
+        if percentage != 100 and "scale" not in asked["settings"]:
+            whole = f"{round(info['width'] * 100 / percentage)}x{round(info['height'] * 100 / percentage)}"
+            lines.append(
+                f"WARNING: {name} was saved with a resolution of {percentage}%: this renders {info['width']}x"
+                f"{info['height']}, not {whole}. For the full size: --size {whole}"
+            )
+        if own := info.get("own_range"):
+            outside = [f for f in only or (first, last) if not own[0] <= f <= own[1]]
+            if outside:
+                lines.append(
+                    f"WARNING: {name}: frames {listed(list(map(str, outside)))} are outside of the range of the scene, "
+                    f"{own[0]}-{own[1]}: nothing may move there."
+                )
+    several = len(shots) > 4
+    described = [f"{len(group)} shots: {look}" if several else line for look, group in groups.items() for line in group]
+    return list(dict.fromkeys(described)) + lines
 
 
 def scene_warnings(name: str, info: dict | None) -> list[str]:
@@ -448,7 +513,8 @@ def progress_line(state: dict | None, meta: dict) -> str:
     frames, workers = state["frames"], state["workers"]
     parts = [state["stage"]]
     if frames["known"]:
-        parts.append(f"{frames['done']}/{frames['total']} frames")
+        what = "frames that the stills need" if meta.get("kind") == "still" else "frames"
+        parts.append(f"{frames['done']}/{frames['total']} {what}")
     alive = sum(worker["alive"] for worker in workers)
     arrived = len({worker["job"] for worker in workers})  # a job may run several Blender processes
     processes = f" with {alive} Blenders" if len(workers) > arrived else ""

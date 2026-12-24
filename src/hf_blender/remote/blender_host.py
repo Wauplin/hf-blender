@@ -22,7 +22,7 @@ from pathlib import Path
 
 import bpy
 
-from hf_blender.remote import meshes, physics
+from hf_blender.remote import meshes, physics, shipped, view
 
 STUCK_SECONDS = 60
 PRINTED_LINES = 100  # of build(ctx), kept for whoever launched the job
@@ -81,13 +81,16 @@ class Context:
 
 
 def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
-    printed = []
+    printed, own_range = [], None
     if shot["source"].endswith(".blend"):
         bpy.ops.wm.open_mainfile(filepath=str(folder / shot["source"]), load_ui=False)
         if shot["scene"]:
             if shot["scene"] not in bpy.data.scenes:
                 raise SceneError(f"No scene named {shot['scene']!r}. Scenes: {', '.join(bpy.data.scenes.keys())}.")
             bpy.context.window.scene = bpy.data.scenes[shot["scene"]]
+        own_range = [bpy.context.scene.frame_start, bpy.context.scene.frame_end]
+        for repaired in shipped.relink():
+            print("relinked", repaired, flush=True)
     else:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         apply_settings(bpy.context.scene, shot["defaults"])
@@ -111,8 +114,11 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
         "width": scene.render.resolution_x * scene.render.resolution_percentage // 100,
         "height": scene.render.resolution_y * scene.render.resolution_percentage // 100,
         "fps": round(scene.render.fps / scene.render.fps_base, 3),
+        "percentage": scene.render.resolution_percentage,
         "samples": scene.cycles.samples if scene.render.engine == "CYCLES" else scene.eevee.taa_render_samples,
-        "warnings": physics.unbaked(scene) + meshes.remeshed(scene, visible),
+        "camera": scene.camera.name if scene.camera else "chosen by markers",
+        "own_range": own_range,  # what a .blend says, whatever --frames asks
+        "warnings": physics.unbaked(scene) + meshes.remeshed(scene, visible) + view.hidden(scene, visible),
         "printed": printed,
     }
 
@@ -218,6 +224,7 @@ def missing_files() -> list[str]:
     unused = {bpy.path.abspath(image.filepath) for image in bpy.data.images if not image.users}
     for modifier in (m for o in bpy.data.objects for m in o.modifiers if m.type == "OCEAN" and not m.is_cached):
         unused.add(bpy.path.abspath(modifier.filepath))  # where it would be baked, never read otherwise
+    unused |= {bpy.path.abspath(lib.filepath) for lib in bpy.data.libraries if not shipped.missing_from(lib)}
     missing = []
     for path in sorted(set(bpy.utils.blend_paths(absolute=True, packed=False, local=False))):
         if not path or path.startswith("<") or path in unused:

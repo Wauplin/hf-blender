@@ -195,3 +195,14 @@ def test_the_announced_price_is_not_the_lucky_one():
     """20 s of work pay one clock minute or two: the price says how often."""
     option = evaluate(work(frames=12, seconds=1.0), [(L4, 1)])
     assert option.cost_p50 < option.price < option.cost_p90
+
+
+def test_never_above_the_budget_when_both_goals_cannot_be_met():
+    plan = make_plan(work(), [L4, T4], deadline=5, budget=0.4)
+    assert plan.verdict == "Closest" and plan.choice.cost_p90 <= 0.4 and "Even the fastest is late" in plan.why
+    late = min(o.time_p90 for o in plan.options if o.cost_p90 > plan.choice.cost_p90)
+    plan = make_plan(work(), [L4, T4], deadline=late + 1, budget=min(o.cost_p90 for o in plan.options) * 1.01)
+    assert "In time, above the budget" in plan.why
+    plan = make_plan(work(), [L4, T4], budget=0.0001)
+    assert "ABOVE" in plan.why
+    assert make_plan(work(), [L4], time_value=1.0).goal == "a minute is worth $1"

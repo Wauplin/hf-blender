@@ -20,6 +20,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 CONTACT_IMAGES = 12
+DARK = 16  # of 255
 
 
 class RunFailed(Exception):
@@ -103,13 +104,14 @@ def none(context: FinishContext) -> dict:
 
 def stills(context: FinishContext) -> dict:
     """Each frame as a JPG, small enough to be looked at."""
-    images = []
+    images, frames = [], {}
     for shot in context.shots:
         for number in context.frame_numbers(shot):
+            frames[f"{shot} frame {number}"] = context.frame(shot, number)
             name = f"{shot}-{number:04d}.jpg"
             save_jpg(context.frame(shot, number), context.out / name, context.params.get("max_size", 1600))
             images.append(name)
-    return {"images": images}
+    return {"images": images, "warnings": dark(frames)}
 
 
 def video(context: FinishContext) -> dict:
@@ -145,10 +147,30 @@ def video(context: FinishContext) -> dict:
         "contact": "contact.jpg",
         "preview": "preview.gif",
         "check": delivery,
+        "warnings": dark({f"{path.parent.name} frame {int(path.stem)}": path for path in dict.fromkeys(picks)}),
     }
 
 
 # ---- building blocks
+
+
+def dark(frames: dict[str, Path]) -> list[str]:
+    """A warning for the pictures that are nearly black: at most 1% of their pixels can be made out."""
+    from PIL import Image
+
+    names = []
+    for name, path in frames.items():
+        try:
+            with Image.open(path) as image:
+                counts = image.convert("RGB").convert("L").resize((160, 90)).histogram()
+        except OSError:  # EXR
+            continue
+        if sum(counts[DARK:]) < 0.01 * sum(counts):
+            names.append(name)
+    if not names:
+        return []
+    more = f" and {len(names) - 5} more" if len(names) > 5 else ""
+    return [f"nearly black: {', '.join(names[:5])}{more}. Look at the lights, and at what stands before the camera"]
 
 
 def encode(images: Iterator[bytes], target: Path, fps: float, crf: int = 16) -> None:

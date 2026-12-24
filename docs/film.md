@@ -14,8 +14,9 @@ hf blender film render my-film --shot detail --format 9:16   # one shot in one f
 hf blender film narrate my-film     # speaks audio/narration.txt, see Narration
 ```
 
-The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/preview/contact.jpg` before paying for the render. Times and framing are right in the
-animatic; light and materials are close (EEVEE instead of Cycles).
+The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/preview/contact.jpg` before paying for the render. The animatic is for
+**timing and framing only**: it is rendered in EEVEE, where metal, glass and soft light look different. Judge materials and light on `film still`, which uses the
+real engine. Nearly black frames and cameras inside of an object are reported.
 
 `estimate` shares the shots between up to 6 inexpensive GPUs, one job per 3 minutes of work (6 on dear GPUs), and keeps the frames it renders.
 Shots that resemble each other cost little: the same script with other `params`, or the same shot in another format, is measured with
@@ -114,7 +115,8 @@ Use one or two kinds in a film, and plain cuts for the rest. `examples/transitio
 
 `title` (`kicker`, `detail`), `subtitle`, `lower_third` (`detail`), `caption` (`words = [["Hello", 0.0], ["there", 0.4]]`,
 `max_words`, `highlight`), `counter` (`from`, `to`, `decimals`, `prefix`, `suffix`, `count` seconds), `callout` (`anchor` or
-`point = [x, y]`, `detail`, `side`, `reach`), `end_card` (`detail`). `examples/text-styles` shows them all
+`point = [x, y]`, `detail`, `side`, `reach`), `end_card` (`detail`; it darkens the
+whole picture behind it: `shade = 0` leaves the picture as it is, 0.88 is the default). `examples/text-styles` shows them all
 ([16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/text-styles.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/text-styles-9x16.mp4), [1:1](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/text-styles-1x1.mp4)).
 
 Common keys: `position` (`top-left` ... `center` ... `bottom-right`), `offset`, `size` (thousandths of the short side), `width`

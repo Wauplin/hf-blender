@@ -1,12 +1,13 @@
 """What the commands do with their arguments before any job starts."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
 from hf_blender import cli
 from hf_blender.assets import recall_assets
-from hf_blender.render import Run, seconds_left
+from hf_blender.render import Run, describe, seconds_left
 from hf_blender.spec import Shot, UserError
 
 
@@ -84,3 +85,34 @@ def test_time_left_counts_the_processes_that_are_there():
     state = {"stage": "rendering", "frames": frames, "shots": shots, "workers": [{"alive": True}, {"alive": False}]}
     assert seconds_left(state) == 600
     assert seconds_left({**state, "workers": []}) is None
+
+
+def test_what_is_rendered_is_said_with_what_looks_wrong():
+    info = {"frames": [1, 300], "own_range": [1, 120], "engine": "CYCLES", "width": 960, "height": 540}
+    info |= {"samples": 64, "percentage": 50, "camera": "Close"}
+    asked = {"frames": [1, 300], "only": None, "settings": {}}
+    line, small, outside = describe({"hero": (asked, info)})
+    assert line == "hero: frames 1-300, 960x540, Cycles, 64 samples, camera Close"
+    assert (
+        "50%" in small and "--size 1920x1080" in small and "300 are outside of the range of the scene, 1-120" in outside
+    )
+    asked = {"frames": None, "only": [7], "settings": {"scale": 50}}
+    assert describe({"hero": (asked, info)}) == ["hero: frame 7, 960x540, Cycles, 64 samples, camera Close"]
+    old = {
+        key: info[key] for key in ("frames", "engine", "width", "height", "samples")
+    }  # an earlier version of the info
+    film = {f"s{n}": ({**asked, "only": None}, old) for n in range(9)}
+    assert describe(film) == ["9 shots: 960x540, Cycles, 64 samples"]
+
+
+def test_only_the_frames_of_the_run_are_downloaded():
+    paths = {f"p/shots/a-1/frames/{n:04d}.png": 9 for n in range(1, 9)}
+    job = {"shots": [{"name": "a", "frames": [2, 4], "only": None}]}
+    fetched = {}
+    store = SimpleNamespace(
+        files=lambda prefix: paths, run_file=lambda *_: job, read_json=lambda _: None, url=lambda path: f"hf://{path}"
+    )
+    store.fetch = lambda files: fetched.update(files) or sorted(files.values())
+    run = Run(store, "p", "r", {"shots": {"a": "a-1"}})
+    assert [path.as_posix() for path in run.download_frames("here")] == [f"here/000{n}.png" for n in (2, 3, 4)]
+    assert run.frame_folders() == {"a": "hf://p/shots/a-1/frames"}
