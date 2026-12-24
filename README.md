@@ -2,6 +2,9 @@
 
 **Your coding agent makes a Blender video on Hugging Face Jobs, and tells you the price before you pay.**
 
+> **Agents: read [the skill](skills/hf-blender/SKILL.md) before anything else.** Send the user a raw draft of the whole film, with sound and text, before any full-price render, and go on without waiting.
+> Never write your own farm over raw `hf jobs`: the tool shares the work between many GPUs by itself, also for an existing `.blend` with scripts, or for any command.
+
 [![A paper plane crosses a neon city, a canyon, a clockwork, a reef and a sea of clouds](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1-highlight.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1.mp4)
 
 *[Paper Plane](examples/films/paper-plane): 40 seconds in 1080p, path traced with Cycles, made only of Python. The whole film was rendered for $6.20 in 13m37s;
@@ -16,7 +19,7 @@ You need a Hugging Face account with [credits for Jobs](https://huggingface.co/d
 ```text
 Read https://raw.githubusercontent.com/Wauplin/hf-blender/main/skills/hf-blender/SKILL.md and follow it.
 Make me a 10-second video: <what it shows, for whom, the mood, where it will be posted>.
-Show me stills first. Tell me the price and the time before the final render. Stay under $3 in total.
+Send me a rough draft of the whole video early, and go on without waiting. Tell me the price and the time before the final render. Stay under $3 in total.
 ```
 
 **Install it for good:**
@@ -28,15 +31,16 @@ npx skills add Wauplin/hf-blender             # the skill, for any agent
 
 **See your projects.** [**hf-blender studio**](https://wauplin-hf-blender-studio.static.hf.space) shows your films, their versions, what each shot cost and what you can delete. Sign in with Hugging Face: it finds your bucket by itself.
 
-**Or do it yourself.** Three commands to a first video:
+**Or do it yourself.** Four commands to a first video:
 
 ```bash
 hf blender film init my-film                  # a small film, ready to edit
+hf blender film draft my-film                 # the whole film, small and raw, with sound: a link to share
 hf blender film estimate my-film              # measures 15 frames, prints the prices
 hf blender film render my-film --max-usd 1    # my-film/out/film.mp4
 ```
 
-We ran exactly this: the estimate took 2m44s and $0.02, the render 1m50s and $0.37, for 10 seconds in 1080p with titles, transitions and music.
+We ran this, without the draft, which is newer: the estimate took 2m44s and $0.02, the render 1m50s and $0.37, for 10 seconds in 1080p with titles, transitions and music.
 
 **Tested on a new agent, given only this README**: first picture after 6 minutes, animatic after 11, finished film after 26m33s: 15 s in 1080p, four shots, titles and music.
 $1.10 in all. The final render took 3m12s and $0.92; 2m52s and $0.93 were estimated. It is the space museum below.
@@ -112,8 +116,10 @@ flowchart LR
   C -->|"transitions, text,<br>grade, sound, MP4"| B
 ```
 
-A few frames are measured first, on the real scene, to choose the GPUs. Workers then pull frames one by one, so a late or dead one costs little. Encoding runs while frames arrive.
-You can close your laptop (`--detach`). Every job has a timeout, and receives no token.
+**The draft comes first**: all the shots, their real cuts, text and sound, but small and without light effects. You say what is wrong while the agent works on the details. After that only the shots that change are paid again, and words, music and grade cost about a cent.
+
+For the final, a few frames are measured first, on the real scene, to choose the GPUs. Workers then pull frames one by one, so a late or dead one costs little. Encoding runs while frames arrive.
+You can close your laptop (`--detach`). Every job has a timeout, the labels `hf-blender=1` and `group=<project>`, and receives no token.
 
 Everything lives in one private bucket, `<you>/blender-projects`:
 
@@ -122,11 +128,13 @@ my-film/
   PROJECT.md                what it is, its last run, how to go on
   shots/hero-1a2b3c4d/      source, assets and frames of one version of a shot
   runs/20261224-0140-film/  one iteration: source, real price, video, logs
+  latest/                   draft.mp4, film.mp4, stills/: the last of each, at a fixed address
+  source/                   the film folder, as `hf blender film push` sent it
 ```
 
 A shot is found again by the hash of its content: **a new version only pays for the shots that changed**, and new text, grade or music renders nothing in 3D.
 
-Frames are the heavy part: 2 to 3 MB each in 1080p. When a film is finished, free the space in the [studio](https://wauplin-hf-blender-studio.static.hf.space) or with `hf blender clean my-film --dry-run`:
+All frames are saved, those of drafts too, and a CPU job makes the video from them: nothing is encoded on your machine. Frames are the heavy part: 2 to 3 MB each in 1080p. When a film is finished, free the space in the [studio](https://wauplin-hf-blender-studio.static.hf.space) or with `hf blender clean my-film --dry-run`:
 both list the files, and say what it would cost to render them again. Films, source and prices always stay.
 
 ## Take only the part you want
@@ -135,9 +143,11 @@ both list the files, and say what it would cost to render them again. Films, sou
 |---|---|
 | A `.blend` | `hf blender render scene.blend`: a video, nothing else to learn |
 | One Python scene | the same, with a [`build(ctx)`](docs/scenes.md) |
+| A `.blend` and one script per shot | a film: [`script` and `blend`](docs/film.md) in the same shot |
 | A simulation | [`hf blender bake`](docs/simulation.md), once on a CPU |
+| Your own command | `hf blender run my-film --flavor t4-small --timeout 10m -- <command>`: labelled, limited, seen by `status`, `stop` and `costs` |
 | Your own scripts | the Docker image [`cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1`](runtime): Blender, ffmpeg, warm caches |
-| Rendered frames | the [post-production](docs/film.md#use-only-one-part) alone |
+| Rendered frames | `hf blender assemble`, one CPU job; or the [post-production](docs/film.md#use-only-one-part) alone |
 | A silent video | the [soundtrack maker](docs/audio.md) alone |
 
 ## Limits, and when to use something else

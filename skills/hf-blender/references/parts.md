@@ -2,7 +2,10 @@
 
 | Part | How |
 |---|---|
-| **The image**, with your own script | `hf jobs run --flavor t4-small --timeout 10m -l hf-blender=1 -v hf://buckets/<user>/<bucket>:/data cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1 blender -b --factory-startup --gpu-backend vulkan -P /data/scene.py`. Cycles must be told to use the GPU. [runtime](https://github.com/Wauplin/hf-blender/blob/main/runtime/README.md) |
+| **Scenes and scripts that exist** | one `[[shot]]` per script, with `script = "shots/a.py"` and `blend = "assets/scene.blend"`: the scene is opened, then `build(ctx)` changes it |
+| **Your own command** | `hf blender run <project> --flavor t4-small --timeout 10m -- <command>`, `--workers N` for several jobs: with the labels, the image and the project folder. `status`, `stop`, `costs` and the studio see it |
+| **Frames made elsewhere** | `hf blender assemble`: one CPU job, with a sound file, gives the video |
+| **The image** alone, when nothing above fits | `hf jobs run --flavor t4-small --timeout 10m -l hf-blender=1 -l group=<project> -v hf://buckets/<user>/<bucket>:/data cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1 blender -b --factory-startup --gpu-backend vulkan -P /data/scene.py`. Cycles must be told to use the GPU. [runtime](https://github.com/Wauplin/hf-blender/blob/main/runtime/README.md) |
 | **The fleet**, with your own `.blend` | `hf blender render scene.blend` |
 | **The fleet, without a video** | `--finish none`: frames only. `--finish my_step.py:function`: your own last step |
 | **EXR for a compositor** | `--format exr --finish none` |

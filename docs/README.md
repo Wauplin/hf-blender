@@ -3,6 +3,7 @@
 | I want to | Read |
 |---|---|
 | make a film with several shots, text and music | [film.md](film.md) |
+| show a raw version of the whole film early | [draft.md](draft.md) |
 | render one scene or a `.blend` | [scenes.md](scenes.md) |
 | use physics: cloth, rigid bodies | [simulation.md](simulation.md) |
 | see my projects, their price, and free space | [the studio](https://wauplin-hf-blender-studio.static.hf.space), [how it works](../studio/README.md) |

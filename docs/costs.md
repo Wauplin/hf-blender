@@ -155,17 +155,18 @@ So multiply a final render by 2 for a simple piece, by 4 to 10 for one that you 
 
 ## Spend less
 
-1. **Judge stills, not renders.** One or two pictures cost $0.007 to $0.014 on a T4, and take 20 to 60 s. The same on an RTX PRO 6000: $0.05 to $0.09.
-2. **Fix timing in the preview.** The animatic of the first film cost $0.013 (10 s of film, 3 light shots). Heavy scenes cost more: $0.92 for our paper plane on RTX PRO 6000.
-3. **Finish text, grade and music for almost nothing.** They render no frame: 64 s and $0.001 for a 25 s film.
+1. **Send a [draft of the whole film](draft.md) before any full-price render**: order, rhythm, words, music and framing are settled while they cost little. After that, a change pays for its shots only.
+2. **Judge stills, not renders.** One or two pictures cost $0.007 to $0.014 on a T4, and take 20 to 60 s. The same on an RTX PRO 6000: $0.05 to $0.09.
+3. **Fix timing in the draft, not in the final.** Its older form, the animatic, of the first film cost $0.013 (10 s of film, 3 light shots). Heavy scenes cost more: $0.92 for our paper plane on RTX PRO 6000.
+4. **Finish text, grade and music for almost nothing.** They render no frame: 64 s and $0.001 for a 25 s film.
    `--fast` takes a larger CPU when the film is long: 56 s and $0.063 for one of 39 s.
-4. **Change one shot at a time.** The other ones are reused.
-5. **720p for a feed, a phone or an approval** of a heavy scene: about half of 1080p. For a 1080p file, lower the samples and not the size, never below what stops the flicker: [optimization.md](optimization.md).
-6. **Do not split small work.** Each job pays the clock minutes that it touches: 620 frames of SOLZU cost as much as 840.
-7. **EEVEE on a T4** for flat or stylised films: SOLZU cost $0.16 in EEVEE and $0.77 in Cycles for the vertical version, with faked drops and painted reflections. For metal, glass, interiors and forests it is not a saving
+5. **Change one shot at a time.** The other ones are reused.
+6. **720p for a feed, a phone or an approval** of a heavy scene: about half of 1080p. For a 1080p file, lower the samples and not the size, never below what stops the flicker: [optimization.md](optimization.md).
+7. **Do not split small work.** Each job pays the clock minutes that it touches: 620 frames of SOLZU cost as much as 840.
+8. **EEVEE on a T4** for flat or stylised films: SOLZU cost $0.16 in EEVEE and $0.77 in Cycles for the vertical version, with faked drops and painted reflections. For metal, glass, interiors and forests it is not a saving
    but another, worse picture.
-8. **Do not render on CPUs to save money.** A `cpu-upgrade` costs $0.03/h, but 10 s of a product shot cost $0.34 on 99 of them (11 min), against $0.20 on one L4 (14 min) and $0.37 on two RTX PRO 6000 (3 min) ([measured](hardware.md#rendering-on-cpus)).
-9. **Set `--max-usd`** on every render ([what it covers](#what---max-usd-does)), and end with `hf blender status`: it must say that nothing is running.
+9. **Do not render on CPUs to save money.** A `cpu-upgrade` costs $0.03/h, but 10 s of a product shot cost $0.34 on 99 of them (11 min), against $0.20 on one L4 (14 min) and $0.37 on two RTX PRO 6000 (3 min) ([measured](hardware.md#rendering-on-cpus)).
+10. **Set `--max-usd`** on every render ([what it covers](#what---max-usd-does)), and end with `hf blender status`: it must say that nothing is running.
 
 Finished? `hf blender clean my-film --dry-run`, or the [studio](https://wauplin-hf-blender-studio.static.hf.space), says how much space the frames take and what rendering them again would cost.
 `hf blender costs` reads the real bills back, per project; `hf blender costs my-film` per run.
