@@ -157,7 +157,7 @@ One folder, `skills/hf-blender/SKILL.md` (front matter `name` = folder name, `de
 | Cursor | plugin from the repo URL | `.cursor-plugin/plugin.json` **[D]**, not tested |
 | `hf skills add` | only skills of the `huggingface/skills` marketplace **[S]** | a PR there; third-party repos are refused |
 
-`npx skills` writes `.agents/skills/` and links it into `.claude/skills/`. The CLI could install the skill itself (`hf blender skills add`), so one command gives both.
+`npx skills` writes `.agents/skills/` and links it into `.claude/skills/`. The CLI does not install the skill: that is a second command.
 
 ## Security
 

@@ -90,8 +90,8 @@ So multiply a final render by 2 for a simple piece, by 4 to 10 for one that you 
 
 1. **Judge stills, not renders.** One or two pictures cost $0.007 to $0.014 on a T4, and take 20 to 60 s. The same on an RTX PRO 6000: $0.05 to $0.09.
 2. **Fix timing in the preview.** The animatic of the first film cost $0.013 (10 s of film, 3 light shots). Heavy scenes cost more: $0.92 for our paper plane on RTX PRO 6000.
-3. **Finish text, grade and music for almost nothing.** They render no frame: 64 s and $0.001 for a 25 s film. When the wait is
-   long, a larger CPU is chosen: 56 s and $0.063 for a 39 s film. `--time-value 0` avoids it.
+3. **Finish text, grade and music for almost nothing.** They render no frame: 64 s and $0.001 for a 25 s film.
+   `--fast` takes a larger CPU when the film is long: 56 s and $0.063 for one of 39 s.
 4. **Change one shot at a time.** The other ones are reused.
 5. **Lower the samples before the size**, and never below what stops the flicker: [optimization.md](optimization.md).
 6. **Do not split small work.** Each job pays the clock minutes that it touches: 620 frames of SOLZU cost as much as 840.

@@ -69,6 +69,8 @@ hf blender film estimate my-film                                   # heavy scene
 The last sentence is a quote: **repeat it to the user** ("about $0.31, at most $0.41, in about 1m40s"), with what was spent so far (`hf blender costs my-film`). Within the agreed budget, go on.
 Above it, stop and ask, with a cheaper option: see [references/optimisation.md](references/optimisation.md). `--budget 0.5` or `--deadline 5m` choose another fleet.
 
+`--shot detail` and `--format 9:16` (one of the film's `formats`) work on `preview`, `estimate` and `render`: one part, with its sound.
+
 **8. Render**, with a cap a little above the "at most":
 
 ```bash
@@ -78,7 +80,7 @@ hf blender film render my-film --max-usd 0.5                       # my-film/out
 It plans again at launch and may take other GPUs than the estimate: the cap holds. A long one: `--detach`, then the `Follow:` command that it prints, with `--wait`.
 
 **9. Look again.** Read `Delivery check` in the output, open `out/contact.jpg` and `out/poster.jpg`. Something wrong: fix that shot only, the others are reused. Words, grade, music: no
-frame is rendered again: about a minute, $0.001 to $0.06.
+frame is rendered again: a minute or more, under a cent (`--fast` takes a larger CPU).
 
 **10. Deliver and stop.**
 
@@ -146,7 +148,7 @@ Pack or make relative the paths of a `.blend`. A `.blend` runs the code inside i
 | [references/art-direction.md](references/art-direction.md) | each time you look at a picture |
 | [references/optimisation.md](references/optimisation.md) | too slow, too dear, or noisy |
 | [references/simulation.md](references/simulation.md) | cloth, rigid bodies, fluids, loops |
-| [references/audio.md](references/audio.md) | music, effects, voice, captions |
+| [references/audio.md](references/audio.md) | music, effects, a voice (`hf blender film narrate`), captions |
 | [references/storage.md](references/storage.md) | come back to a project, find or clean files |
 | [references/troubleshooting.md](references/troubleshooting.md) | an error, a black frame, a run that does not move |
 | [references/parts.md](references/parts.md) | the image, the kit, the post or the sound without the rest |

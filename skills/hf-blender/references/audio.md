@@ -18,15 +18,20 @@ sound check audio/soundtrack.wav                                          # loud
 sound fit song.wav audio/song.wav --duration 30
 ```
 
-**A voice**, in English for word times: 2 minutes, less than a cent.
+**A voice**, in English for word times: about 1 minute, $0.001. One line per row in `my-film/audio/narration.txt` (create `audio/`), placed on a shot:
 
-```bash
-hf jobs uv run --flavor cpu-upgrade --timeout 15m -l hf-blender=1 -v hf://buckets/<user>/blender-projects/my-film/audio:/out \
-  https://raw.githubusercontent.com/Wauplin/hf-blender/main/src/hf_blender/audio/narrate.py --out /out --duration 10 --line "0.5: Everything finds its balance."
-hf buckets sync hf://buckets/<user>/blender-projects/my-film/audio my-film/audio
+```
+stack:0.5: Everything starts with one stone.
+detail:0.2: Then the light arrives.
 ```
 
-Then `sound mix` puts it over the music, and `[captions] file = "audio/captions.json"` shows the words as they are said. Record first, time the shots on the voice after.
+```bash
+hf blender film narrate my-film          # audio/narration.flac, captions.json, captions.srt
+```
+
+It prints when each line is spoken and which ones do not fit: fix those before you render. Then, in film.toml, `[[sound]]` with `file = "audio/narration.flac"` plays it,
+`[captions] file = "audio/captions.json"` shows the words as they are said, and `ctx.word("light")` in a shot is the frame where a word starts. Over a music, `sound mix` lowers it
+under the voice. Record first, time the shots on the voice after. Voice and speed: `[narration]`, see [film.md](https://raw.githubusercontent.com/Wauplin/hf-blender/main/docs/film.md).
 
 **A fuller, generated track** on a GPU (ACE-Step 1.5, MIT, about $0.07 for six takes), models that we rejected and their licences, all options:
 [audio.md](https://raw.githubusercontent.com/Wauplin/hf-blender/main/docs/audio.md).
