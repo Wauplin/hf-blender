@@ -13,7 +13,7 @@ const memory = {}; // {write: {token, expires}, jobs: {...}}: gone when the page
 
 export const clientId = () => globalThis.huggingface?.variables?.OAUTH_CLIENT_ID ?? null;
 export const framed = () => { try { return window.top !== window.self; } catch { return true; } };
-export const home = () => `${location.origin}${location.pathname}`;
+export const home = () => `${location.origin}${location.pathname.replace(/index\.html$/, "")}`; // the frame on huggingface.co shows index.html
 
 const encode = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const random = () => encode(crypto.getRandomValues(new Uint8Array(32)));
