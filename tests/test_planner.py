@@ -172,7 +172,7 @@ def test_several_processes_on_light_scenes_only():
     assert best_procs(shot(0.33, vram_gb=30), rtx) == 2 and best_procs(shot(0.33, ram_gb=70), rtx) == 2
     assert best_procs(shot(0.33, trials={"rtx-pro-6000": (4, 1.1)}), rtx) == 1  # what was measured wins
     one, four = (evaluate(light, [(rtx, 2)], procs=procs) for procs in (1, 4))
-    assert four.time_p50 < 0.6 * one.time_p50 and four.procs == {"rtx-pro-6000": 4} and "4 Blenders" in four.text
+    assert four.time_p50 < 0.7 * one.time_p50 and four.procs == {"rtx-pro-6000": 4} and "4 Blenders" in four.text
 
 
 def test_prefers_what_starts():

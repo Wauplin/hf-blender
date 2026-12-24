@@ -36,7 +36,7 @@
     "boot": {"p50": 0.8, "p90": 2, "source": "measured"},
     "leave": {"p50": 1, "p90": 3, "source": "measured"},
     "finish": {"p50": 1, "p90": 2, "source": "measured"},
-    "encode_per_megapixel_frame": {"p50": 0.006, "p90": 0.01, "source": "measured"}
+    "encode_per_megapixel_frame": {"p50": 0.018, "p90": 0.025, "source": "measured on cpu-upgrade"}
   },
   "quick": {
     "about": "Typical scenes, for estimates without a probe",

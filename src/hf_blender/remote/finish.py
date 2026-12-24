@@ -11,6 +11,7 @@ the GPUs are still rendering. What it writes in `context.out` lands in `runs/<ru
         return {"video": "film.mp4"}
 """
 
+import itertools
 import json
 import os
 import subprocess
@@ -119,18 +120,19 @@ def video(context: FinishContext) -> dict:
                 paths.append(path)
                 yield path.read_bytes()
 
+    small = threading.Thread(target=preview, args=(context, context.out / "preview.gif", fps), daemon=True)
+    small.start()  # with the encoding: it only needs the beginning
     encode(images(), target, fps, crf=context.params.get("crf", 16))
     count = min(CONTACT_IMAGES, len(paths))
     picks = [paths[i * (len(paths) - 1) // max(1, count - 1)] for i in range(count)]
     jobs = [
         threading.Thread(target=save_jpg, args=(paths[len(paths) * 2 // 5], context.out / "poster.jpg", 1920)),
         threading.Thread(target=contact_sheet, args=(list(dict.fromkeys(picks)), context.out / "contact.jpg")),
-        threading.Thread(target=preview, args=(target, context.out / "preview.gif")),
     ]
     for job in jobs:
         job.start()
     delivery = check_delivery(target, len(paths), fps)
-    for job in jobs:
+    for job in [*jobs, small]:
         job.join()
     return {
         "video": name,
@@ -161,6 +163,11 @@ def encode(images: Iterator[bytes], target: Path, fps: float, crf: int = 16) -> 
         "+faststart",
     ]
     command += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(target)]
+    pipe_images(images, command)
+
+
+def pipe_images(images: Iterator[bytes], command: list[str]) -> None:
+    """Run ffmpeg with images on its standard input."""
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         for image in images:
@@ -202,11 +209,14 @@ def contact_sheet(sources: list[Path], target: Path, columns: int = 4, width: in
     sheet.save(target, quality=85)
 
 
-def preview(source: Path, target: Path, seconds: float = 6) -> None:
-    """A small GIF of the beginning."""
-    look = "fps=10,scale=360:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer"
-    command = ["ffmpeg", "-y", "-loglevel", "error", "-t", str(seconds), "-i", str(source), "-vf", look, str(target)]
-    subprocess.run(command, check=True)
+def preview(context: FinishContext, target: Path, fps: float, seconds: float = 6) -> None:
+    """A small GIF of the beginning, at about 10 images per second."""
+    step = max(1, round(fps / 10))
+    frames = (path for shot in context.shots for path in context.frames(shot))
+    images = (path.read_bytes() for path in itertools.islice(frames, 0, round(seconds * fps), step))
+    look = "scale=360:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer"
+    command = ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps / step), "-i", "-"]
+    pipe_images(images, [*command, "-vf", look, str(target)])
 
 
 def check_delivery(video: Path, expected_frames: int, fps: float) -> dict:

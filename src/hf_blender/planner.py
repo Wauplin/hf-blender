@@ -180,6 +180,7 @@ def evaluate(
     }
     pixels = sum(shot.frames * shot.megapixels for shot in work)
     longest_frame = max(seconds * per_gpu[name] for name, shots in speeds.items() for seconds, _ in shots)
+    lanes = sum(per_gpu[flavor.name] for flavor in jobs)  # processes that render, each its own part of the video
     loads_each = max(1.0, len(work) / len(jobs))  # scenes that a worker loads
     solo = len(jobs) == 1 and coordinator is None
     cores = jobs[0].cores if solo else coordinator.cores if coordinator else DEFAULT_CORES
@@ -203,7 +204,9 @@ def evaluate(
             alone_s = finish.cpu_seconds / cores * _lognormal(rng, 0.15)
             tail = max(0.0, min(ready) + alone_s - end) + finish.last_seconds * _lognormal(rng, 0.3)
         else:
-            tail = _draw(rng, fixed["finish"]) + pixels * _draw(rng, fixed["encode_per_megapixel_frame"])
+            # frames are encoded in order: while they render, only those of the first process are ready
+            encoding = pixels * _draw(rng, fixed["encode_per_megapixel_frame"]) * DEFAULT_CORES / cores
+            tail = _draw(rng, fixed["finish"]) + encoding * (1 - 1 / lanes)
         times.append(end + tail)
         tails.append(tail)
         clock = rng.uniform(0, 60)  # where in a clock minute the run starts, which billing depends on

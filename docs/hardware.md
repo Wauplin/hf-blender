@@ -110,7 +110,8 @@ Frames per second of the whole GPU against one process:
 
 - Worth it **when one process keeps the GPU under about 50% busy**: 2 processes on small GPUs, 4 on `l40sx1` and `rtx-pro-6000` (more was not tried). Useless when the GPU is busy. VRAM and RAM add up: up to 25 GB for four `forest_or_city`.
 - With four processes, an `rtx-pro-6000` renders EEVEE motion graphics for about $0.07 per 1000 frames, a T4 with two for $0.05: simple scenes become cheap on every GPU.
-- `hf blender render` still runs one Blender per GPU, so its estimates do not count on this.
+- `hf blender estimate` tries it on the probed GPU when a frame takes less than 2 s, predicts it for the others from their overhead, CPU and memory (17% rms error on this table), and `hf blender render` applies it:
+  `--procs auto` by default, `--procs N` to decide yourself. A process that runs out of memory leaves its frames to the others.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="img/hardware-processes-dark.png"><img alt="Throughput against the number of Blender processes on one GPU" src="img/hardware-processes-light.png"></picture>
 
@@ -121,7 +122,7 @@ Frames per second of the whole GPU against one process:
 - **Price per GPU and hour**: `a10g-largex2` $1.50, `a10g-largex4` $1.25, against $1.00 for `a10g-small`. `l40sx4` $2.08 against $1.80. `rtx-pro-6000x2` $2.75, the same.
 - **Minutes**: all GPUs of a job share one rounding but it is paid for each of them, so nothing is saved. An `rtx-pro-6000x2` only saves a place in the network group (limit: 99 workers).
 - **Supply**: `a10g-largex4` waited 6 min, `l40sx4` never started in 20 min, `rtx-pro-6000x2` waited 5 to 115 s. Use single GPUs.
-- EEVEE ignores `CUDA_VISIBLE_DEVICES`: without a Vulkan device chosen in the preferences, every process uses GPU 0 (83% and 0% busy on an `rtx-pro-6000x2`). `hf blender` has this limit: **no EEVEE on multi-GPU flavors**.
+- EEVEE ignores `CUDA_VISIBLE_DEVICES`: without a Vulkan device chosen in the preferences, every process uses GPU 0 (83% and 0% busy on an `rtx-pro-6000x2`). `hf blender` chooses it, one per process (checked on `a10g-largex2`).
 
 ## Jobs against minutes
 
