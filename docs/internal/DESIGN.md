@@ -15,7 +15,7 @@ Real measured numbers only: each number states measured / extrapolated, with dat
 5. **skills**: `skills/hf-blender/SKILL.md` + reference files read on demand.
 
 ## CLI (Python >=3.10 package, repo is an `hf` CLI extension: `hf extensions install Wauplin/hf-blender` -> `hf blender ...`)
-`init, doctor, still, estimate, render, film, status, stop, costs, hardware, projects`. `--json` on all reading commands. Only dependency: huggingface_hub (local side). Local machine needs neither Blender nor ffmpeg.
+`init, doctor, still, estimate, render, bake, film, status, stop, costs, hardware, projects`. `--json` on all reading commands. Only dependency: huggingface_hub (local side). Local machine needs neither Blender nor ffmpeg.
 
 ## Film format
 ```
@@ -38,7 +38,7 @@ Text, captions, transitions, grade happen in POST: changing them never re-render
 Unchanged shots are reused from their hash, so a new iteration only pays for what changed. Public media of this repo: `Wauplin/hf-blender-media` (public bucket).
 
 ## Orchestration
-Coordinator job (cheap CPU) + GPU workers in one network group (max 100 jobs per group). Workers pull frames, late or failed workers cost only their own time, stragglers are re-issued, frames are streamed back, encode runs while rendering. The laptop can disconnect. Every job has a timeout, labels `hf-blender=1, project, run, role`. Worker exit when no frames are left. Real cost read back from the Jobs API.
+Coordinator job (cheap CPU) + GPU workers in one network group (max 100 jobs per group: 99 workers). Workers pull frames, late or failed workers cost only their own time, stragglers are re-issued, frames are streamed back, encode runs while rendering. The laptop can disconnect. Every job has a timeout, labels `hf-blender=1, project, run, role`. Worker exit when no frames are left. Real cost read back from the Jobs API.
 
 ## Rules for contributors (agents)
 - Brand-new, original content only. Do not read or reuse anything from the owner's other projects or buckets; nothing personal in the repo, media or commits.

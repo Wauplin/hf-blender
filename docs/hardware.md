@@ -49,7 +49,8 @@ Median of 4 to 24 frames spread over the shot, the same frames on every GPU, one
 | volumetrics | 5.6 ($0.64) | 2.8 ($0.62) | 2.4 ($0.65) | 1.36 ($0.68) | 1.19 ($0.91) |
 | forest_or_city | 59 ($6.53) | 31.5 ($7.03) | 22.7 ($6.30) | 16.9 ($8.43) | 8.7 ($6.71) |
 
-- EEVEE against Cycles: 17 to 47 times faster on `volumetrics`, 2.5 to 6 on `product` and `isometric_room`, about equal on `motion_graphics` and `forest_or_city`. Not measured on `interior` and `glass_caustics`: wrong look.
+- EEVEE (64 samples) against Cycles **at these sample counts**; with 32 samples and a denoiser, Cycles costs about the same in 4 of 6 scenes on an RTX PRO 6000
+  ([optimization.md](optimization.md#eevee-or-cycles)): EEVEE is 17 to 47 times faster on `volumetrics`, 2.5 to 6 on `product` and `isometric_room`, about equal on `motion_graphics` and `forest_or_city`. Not measured on `interior` and `glass_caustics`: wrong look.
 - The p90 of a frame is within 10% of its median (motion_graphics: 22%, `h200`: 20%). The first frame of a worker takes 0.5 to 6 s more, opening the `.blend` 0.1 to 3 s.
 - GPU use on `rtx-pro-6000`: 15 to 54% on the simple scenes, over 90% on the heavy ones. RAM: 1 to 2.6 GB, 6 GB for `forest_or_city`. Memory per card in the raw data.
 - `a100-large`: product 5.1 s, EEVEE motion 0.59 s. `h200`: 3.3 s and 1.09 s. Two cells each.
@@ -76,7 +77,7 @@ Three frames each on `rtx-pro-6000` and `l4x1`. Exponents of `time ~ pixels^a` f
 
 - These are not true power laws: time is a constant plus a part proportional to the pixels, so the exponent grows with the size. **Above 720p, Cycles time follows the pixel count** (1.78 times the pixels: 1.7 to 1.9 times the time).
 - Vertical 1080x1920 costs the same as 1920x1080 within 14%, except when it crops the expensive part (glass: 0.74).
-- The **noise threshold** is the stronger lever: 0.05 instead of 0.02 takes 0.30 to 0.65 of the time, 0.1 takes 0.18 to 0.63 (motion and forest: 0.83 to 0.9). 0.01 costs up to 1.3 times. Look at a still before you raise it.
+- On these scenes, with their high sample counts, the **noise threshold** is the stronger lever (with our presets, set the samples instead: [optimization.md](optimization.md#samples-and-noise)): 0.05 instead of 0.02 takes 0.30 to 0.65 of the time, 0.1 takes 0.18 to 0.63 (motion and forest: 0.83 to 0.9). 0.01 costs up to 1.3 times. Look at a still before you raise it.
 - **4K was slower than it should be.** Above 4.2 megapixels Blender renders in tiles through the disk, whatever `use_auto_tile` says. `cycles.tile_size = 4096` avoids it, for 0.1 to 0.2 GB more VRAM: 3.0 to 1.3 s (motion, rtx-pro-6000),
   6.8 to 4.7 s (room, rtx-pro-6000), 8.0 to 3.8 s and 38 to 33 s (same scenes, T4). `hf blender` now sets it; our 4K run took 4.5 s per frame for the room.
 

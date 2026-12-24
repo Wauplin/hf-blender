@@ -6,7 +6,7 @@ grade and sound are added after the render, so changing them never renders a sho
 ```bash
 hf blender film init my-film        # a small film that works as it is
 hf blender film check my-film       # free: validates, prints the timeline
-hf blender film preview my-film     # animatic + contact sheet, about a cent
+hf blender film preview my-film     # animatic + contact sheet, about a cent for light scenes
 hf blender film still my-film --at 0.5,detail:1.2   # finished pictures at full quality, to judge the look
 hf blender film estimate my-film    # price and duration of every fleet; heavy shots: --probe rtx-pro-6000
 hf blender film render my-film      # only renders what changed
@@ -36,7 +36,7 @@ fps = 30
 resolution = "1080p"            # short side: 360p 480p 540p 720p 1080p 1440p 4k
 formats = ["16:9", "9:16"]      # the first is the main one
 quality = "social"              # draft, social, standard, high
-engine = "cycles"               # or "eevee": several times cheaper, no true refraction. `--engine` overrides it
+engine = "cycles"               # or "eevee": several times cheaper on small GPUs, wrong for metal, glass, interiors. `--engine` overrides it
 outputs = ["youtube"]           # youtube, social, web; a small preview, poster, contact sheet, GIF and WebP always come along
 fade_in = 0.4                   # seconds, also fade_out, fade_color
 thumbnail = 6.9                 # moment of the poster

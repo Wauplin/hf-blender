@@ -1,0 +1,90 @@
+{
+ "about": "Runs of 2026-12-24 that check benchmarks/cost_table.py. The first four were made for it: benchmarks/scenes/preset.py with `hf blender render`, no estimate before. The last one is examples/films/how-it-works, a film that is not in the table: see how_it_works_runs.json.",
+ "runs": [
+  {
+   "case": "Motion graphics",
+   "title": "motion_graphics, EEVEE, 720p",
+   "run": "20261224-0145-preset-fa84",
+   "frames": 900,
+   "megapixels": 0.9216,
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": 4,
+   "film": false,
+   "time_s": 99.5,
+   "cost_usd": 0.1375
+  },
+  {
+   "case": "Product shot",
+   "title": "product, `standard`, 1080p",
+   "run": "20261224-0145-preset-a2a6",
+   "frames": 300,
+   "megapixels": 2.0736,
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     4
+    ]
+   ],
+   "procs": 1,
+   "film": false,
+   "time_s": 188.9,
+   "cost_usd": 0.552
+  },
+  {
+   "case": "Photoreal interior",
+   "title": "interior, `standard`, 720p",
+   "run": "20261224-0145-preset-7892",
+   "frames": 300,
+   "megapixels": 0.9216,
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     5
+    ]
+   ],
+   "procs": 1,
+   "film": false,
+   "time_s": 212.5,
+   "cost_usd": 0.9192
+  },
+  {
+   "case": "Product shot",
+   "title": "product, `standard`, 4K",
+   "run": "20261224-0145-preset-9bce",
+   "frames": 90,
+   "megapixels": 8.2944,
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     4
+    ]
+   ],
+   "procs": 1,
+   "film": false,
+   "time_s": 225.0,
+   "cost_usd": 0.7358
+  },
+  {
+   "case": "Motion graphics",
+   "title": "how-it-works, a whole film, EEVEE, 1080p",
+   "run": "see how_it_works_runs.json",
+   "frames": 1135,
+   "megapixels": 2.0736,
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": 4,
+   "film": true,
+   "time_s": 172,
+   "cost_usd": 0.1833
+  }
+ ]
+}

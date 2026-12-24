@@ -11,7 +11,7 @@
 | Claim frames through a mounted bucket | **Never** | No lock across jobs: 5 jobs "won" the same 30 files with `O_CREAT\|O_EXCL` |
 | Static split | Only as a fallback | Safe, but the slowest or never-scheduled job decides the end |
 | Start order | Coordinator first, wait for `RUNNING`, then workers | Otherwise DNS misses are cached for 30 s |
-| Workers to ask for | Enough for 5-10 min of work each; more is fine for the queue, not for the bill | Each started worker costs about 1 extra minute |
+| Workers to ask for | As many as still get 2 min of work each ([hardware.md](hardware.md#decide)); 5-10 min each when the price matters more than the wait | Each started worker costs about 1 extra minute |
 | Retries | Workers `attempts=1`, coordinator at most 2 | The dispatcher re-issues frames; each attempt is billed separately |
 | Tokens in jobs | None | Mounts are authorized at creation; workers exit by themselves |
 | README media | GIF or animated WebP under 5 MB, plus a poster linked to the MP4 | GitHub removes `<video>` and refuses larger images |

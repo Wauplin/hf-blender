@@ -15,6 +15,8 @@ Five loops made with the low layer only (`bake`, `still`, `estimate`, `render` o
 
 ## Open
 
+*Fixed since in the framework: 3, 4 (remembered per scene), 5, 6 and 8. For 1, `estimate` now says how many GPUs it counts on.*
+
 1. **Time estimates assume that the GPUs are there.** `bloom`: 1m55s announced on 24 T4, 4m48s in reality because 11 of them came late or never. The cost was right within 9%.
    `marbles`: 1m30s announced, 4m10s in reality.
    Say "if all 24 start", or learn from recent runs how many usually do.

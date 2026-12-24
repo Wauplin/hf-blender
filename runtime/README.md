@@ -34,6 +34,10 @@ Fonts (OFL, `/usr/share/fonts`): Inter, Montserrat, Bebas Neue, JetBrains Mono, 
 
 ## Measurements
 
+These are about the image: which GPU works, first frames, versions. **They do not say how EEVEE compares with Cycles**: that is one scene of 196 monkeys, and 128 samples where
+32 often do. On other scenes the gap goes from none to 47 times, and the look decides first: [docs/optimization.md](../docs/optimization.md#eevee-or-cycles). For the choice of a
+GPU: [docs/hardware.md](../docs/hardware.md).
+
 2026-12-23, Blender 5.2.6, 1920x1080, `runtime/bench/scene.py` (196 subdivided monkeys, 6 materials, 2 area lights, depth of field), PNG written,
 persistent data on. One job per flavor. Seconds per frame are for frames after the first; dollars are frame time x list price, without job start or the
 minute rounding of `docs/platform.md`. Your scene will differ: run an estimate. Raw data: `benchmarks/data/runtime_*.json`.

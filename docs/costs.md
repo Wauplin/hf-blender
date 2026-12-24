@@ -1,0 +1,108 @@
+# What it costs
+
+`hf blender estimate` measures your scene: prefer it to this page, which is for the first conversation, before a scene exists.
+
+## One final render
+
+30 fps, transitions, text and one MP4 included. Each cell: **about (≤ at most), time from launch to video**. "At most" holds in 9 runs out of 10.
+At 24 fps, count 20% less.
+
+<!-- cost-table -->
+| | | **10 s of video** | **30 s of video** | **60 s of video** |
+|---|---|---|---|---|
+| **Motion graphics**<br>flat shapes, EEVEE | 720p<br>1080p<br>4K | $0.06 (≤ $0.08), 1 min<br>$0.09 (≤ $0.09), 1 min<br>$0.09 (≤ $0.11), 2 min | $0.13 (≤ $0.17), 1 min<br>$0.18 (≤ $0.18), 1 min<br>$0.26 (≤ $0.31), 3 min | $0.22 (≤ $0.28), 2 min<br>$0.28 (≤ $0.28), 2 min<br>$0.50 (≤ $0.55), 3 min |
+| **Social ad**<br>[SOLZU](../examples/films/social-ad), 10 shots, EEVEE | 720p<br>1080p<br>4K | $0.13 (≤ $0.13), 2 min<br>$0.15 (≤ $0.20), 2 min<br>$0.32 (≤ $0.38), 3 min | $0.27 (≤ $0.28), 3 min<br>$0.34 (≤ $0.38), 3 min<br>$0.94 (≤ $1.15), 4 min | $0.44 (≤ $0.54), 4 min<br>$0.59 (≤ $0.67), 5 min<br>$1.65 (≤ $1.93), 6 min |
+| **Product shot**<br>Cycles, `standard` | 720p<br>1080p<br>4K | $0.29 (≤ $0.37), 3 min<br>$0.61 (≤ $0.74), 3 min<br>$1.97 (≤ $2.20), 5 min | $0.86 (≤ $1.10), 3 min<br>$1.61 (≤ $1.84), 4 min<br>$5.22 (≤ $5.97), 11 min | $1.44 (≤ $1.65), 5 min<br>$2.93 (≤ $3.21), 6 min<br>$10 (≤ $12), 14 min |
+| **Photoreal interior**<br>Cycles, `standard` | 720p<br>1080p<br>4K | $0.92 (≤ $1.10), 3 min<br>$1.67 (≤ $1.93), 6 min<br>$5.96 (≤ $6.88), 12 min | $2.40 (≤ $2.75), 5 min<br>$4.64 (≤ $5.05), 10 min<br>$18 (≤ $20), 16 min | $4.32 (≤ $5.05), 9 min<br>$9.11 (≤ $10), 12 min<br>$34 (≤ $39), 31 min |
+| **Fog, moving lights**<br>Cycles, `high` | 720p<br>1080p<br>4K | $3.36 (≤ $4.04), 9 min<br>$7.19 (≤ $8.21), 11 min<br>$26 (≤ $31), 24 min | $9.69 (≤ $11), 13 min<br>$20 (≤ $23), 18 min<br>$75 (≤ $87), 68 min | $19 (≤ $22), 17 min<br>$39 (≤ $43), 35 min<br>$147 (≤ $172), 2.2 h |
+<!-- /cost-table -->
+
+- Fog at `standard` costs about a quarter of `high`, an interior at `high` about four times more: these scenes need samples to stop flickering
+  ([presets](optimization.md#presets)).
+- A vertical 1080 x 1920 costs the same as 1920 x 1080. 1:1 cut out of 16:9 is free ([formats](film.md#several-aspect-ratios)).
+- The balance values one minute of your time at $0.10 (`--time-value`). `--budget` finds the fastest fleet under a price, `--deadline` the cheapest under a time.
+
+The fleets behind the middle column. `estimate` lists all the others, down to one small GPU:
+
+<!-- fleet-table -->
+| 30 s of video | 720p | 1080p | 4K |
+|---|---|---|---|
+| Motion graphics | 4 x l4x1 (3 Blenders each) + 5 x t4-small | 2 x rtx-pro-6000 (4 Blenders each) | 4 x l4x1 (4 Blenders each) + 5 x t4-small (2 Blenders each), coordinator on cpu-xl |
+| Social ad | 14 x t4-small | 14 x t4-small | 5 x rtx-pro-6000 (3 Blenders each) |
+| Product shot | 6 x rtx-pro-6000 | 8 x rtx-pro-6000 | 10 x rtx-pro-6000 |
+| Photoreal interior | 10 x rtx-pro-6000 | 10 x rtx-pro-6000 | 24 x rtx-pro-6000 |
+| Fog, moving lights | 16 x rtx-pro-6000 | 24 x rtx-pro-6000 | 24 x rtx-pro-6000 |
+<!-- /fleet-table -->
+
+### Measured or extrapolated
+
+| | |
+|---|---|
+| **Measured** (2026-12-23/24) | Seconds per frame at 1080p: product and interior on RTX PRO 6000 and L4, fog too, motion graphics on five GPUs, the social ad on a T4 (the 10 shots of [SOLZU](../examples/films/social-ad/README.md)). Price list, billing rule, start times, CPU time of post |
+| **Extrapolated** | 720p and 4K: a frame is a fixed part plus a part that grows with the pixels. This gives 720p frames within 4% of 11 measured scenes on average, 22% for the worst. Other GPUs: relative speeds of [hardware.md](hardware.md), about 20% error. Fleet, price and time: the planner behind `hf blender estimate`, on data of our own scenes |
+| **Not included** | Making the scene: stills, previews, estimates, versions that you throw away. See below |
+
+"Interior" can mean 6 s or 60 s per frame. The table gives the order of magnitude; the estimate gives the price.
+
+### Checked against real runs
+
+The same method, from the tables of seconds per frame alone, against finished runs. It never sees what the run's own estimate measured.
+Four were made for this check, at the settings of the table; the last one is a film that has nothing to do with our benchmarks.
+
+<!-- check-table -->
+| Real run | Frames | Fleet | Table method | Actual | Price error | Time error |
+|---|---|---|---|---|---|---|
+| motion_graphics, EEVEE | 115 | 5 x t4-small | 45s, $0.04 (≤ $0.07) | 42s, $0.03 | -23% | -6% |
+| motion_graphics, EEVEE | 240 | 3 x rtx-pro-6000 (4 Blenders each) | 38s, $0.16 (≤ $0.28) | 41s, $0.28 | +68% | +8% |
+| isometric_room | 115 | 6 x rtx-pro-6000 | 49s, $0.39 (≤ $0.55) | 47s, $0.28 | -29% | -4% |
+| product | 115 | 3 x l40sx1 | 1m57s, $0.18 (≤ $0.24) | 2m04s, $0.21 | +17% | +5% |
+| product | 120 | 1 x rtx-pro-6000 | 2m52s, $0.18 (≤ $0.18) | 2m55s, $0.18 | +0% | +2% |
+| forest_or_city | 115 | 8 x rtx-pro-6000 | 2m20s, $1.10 (≤ $1.29) | 2m35s, $1.10 | +0% | +10% |
+| glass_caustics | 115 | 5 x rtx-pro-6000 | 3m30s, $0.97 (≤ $1.15) | 3m36s, $0.92 | -5% | +3% |
+| interior | 115 | 8 x rtx-pro-6000 | 4m38s, $1.94 (≤ $2.20) | 4m44s, $1.84 | -5% | +2% |
+| motion_graphics, EEVEE, 720p | 900 | 1 x rtx-pro-6000 (4 Blenders each) | 1m38s, $0.14 (≤ $0.14) | 1m40s, $0.14 | +0% | +2% |
+| product, `standard`, 1080p | 300 | 4 x rtx-pro-6000 | 2m47s, $0.61 (≤ $0.74) | 3m09s, $0.55 | -9% | +13% |
+| interior, `standard`, 720p | 300 | 5 x rtx-pro-6000 | 3m08s, $0.92 (≤ $0.92) | 3m32s, $0.92 | +0% | +13% |
+| product, `standard`, 4K | 90 | 4 x rtx-pro-6000 | 3m11s, $0.74 (≤ $0.74) | 3m45s, $0.74 | +0% | +18% |
+| how-it-works, a whole film, EEVEE, 1080p | 1135 | 1 x rtx-pro-6000 (4 Blenders each) | 2m21s, $0.15 (≤ $0.18) | 2m52s, $0.18 | +23% | +22% |
+<!-- /check-table -->
+
+Prices of the four runs at our settings were within 9%, their times 2 to 18% longer than predicted. Small runs are off by more, in dollars by cents: a job that crosses
+a clock minute pays one more. The planner itself, fed by a real estimate, is checked on 40 runs by [`benchmarks/estimates.py`](../benchmarks/estimates.py).
+
+Make this page again: `PYTHONPATH=src python3 benchmarks/cost_table.py --write` (1 minute, no job).
+
+## A whole project
+
+The final render is the smaller part. Real bills, everything included:
+
+| Project | Last final render | All | What the rest was |
+|---|---|---|---|
+| [Film of `film init`](../src/hf_blender/film/templates/totem), used as it is | $0.37 | **$0.42** | preview $0.01, two stills $0.01, estimate $0.02 |
+| [Five loops](../examples/loops/README.md) | $0.96 for the five | **$2.11** | earlier renders $0.66, 27 stills $0.23, simulations $0.14, estimates $0.12 |
+| [SOLZU](../examples/films/social-ad/README.md), 14 s, 3 formats, 2 engines | $1.47 (Cycles) | **$10.89** | 6 other renders $4.24, 26 looks at stills $3.60, estimates $1.03, animatic $0.55 |
+| [How it works](../examples/films/how-it-works/README.md), 39 s with a voice, EEVEE | $0.18 | **$1.70** | 5 other renders $0.89, estimates $0.53, stills $0.07, animatic $0.03 |
+<!-- PAPER PLANE ROW: add it when its final render is done (examples/films/paper-plane) -->
+
+So multiply a final render by 2 for a simple piece, by 7 to 10 for one that you polish: when the final is cheap, everything around it weighs more.
+
+## Spend less
+
+1. **Judge stills, not renders.** One or two pictures cost $0.007 to $0.014 on a T4, and take 20 to 60 s. The same on an RTX PRO 6000: $0.05 to $0.09.
+2. **Fix timing in the preview.** The animatic of the first film cost $0.013 (10 s of film, 3 light shots). Heavy scenes cost more: $0.92 for our paper plane on RTX PRO 6000.
+3. **Finish text, grade and music for almost nothing.** They render no frame: 64 s and $0.001 for a 25 s film. When the wait is
+   long, a larger CPU is chosen: 56 s and $0.063 for a 39 s film. `--time-value 0` avoids it.
+4. **Change one shot at a time.** The other ones are reused.
+5. **Lower the samples before the size**, and never below what stops the flicker: [optimization.md](optimization.md).
+6. **Do not split small work.** Each job pays the clock minutes that it touches: 620 frames of SOLZU cost as much as 840.
+7. **EEVEE on a T4** for flat or stylised films: SOLZU cost $0.16 in EEVEE and $0.77 in Cycles for the vertical version, with faked drops and painted reflections. For metal, glass, interiors and forests it is not a saving
+   but another, worse picture.
+8. **Set `--max-usd`** on every render, and end with `hf blender status`: it must say that nothing is running.
+
+`hf blender costs` reads the real bills back, per project; `hf blender costs my-film` per run.
+
+## What is billed
+
+- Every clock minute that a job touches, even for one second. Waiting in the queue is free. ([Measured](platform.md#billing-whole-clock-minutes).)
+- The coordinator: $0.03/h. When the post-production is heavy (4K), a larger CPU at $1 to $1.90/h, if the time it saves is worth it.
+- Storage of the bucket: see [your plan](https://huggingface.co/docs/hub/storage-limits). The frames of old versions stay until you delete them.

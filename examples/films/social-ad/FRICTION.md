@@ -18,6 +18,8 @@ By how much time, money or quality each one cost. Made on 2026-12-23 and 24 with
 
 ## Open, most expensive first
 
+*Fixed since in the framework: 1 (warns), 2, 3, 4, 5 and 6.*
+
 1. **Cycles draws veils and spikes around geometry that is remeshed in each frame** (liquids, volume to mesh), here and there, for one frame.
    Motion blur joins points that have nothing in common. EEVEE is fine, so previews and stills missed it; it cost a second Cycles render ($1.47).
    Workaround: `obj.cycles.use_deform_motion = False`. The scene check could notice evaluated meshes whose vertex count changes and warn.

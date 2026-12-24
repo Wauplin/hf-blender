@@ -1,0 +1,22 @@
+# Where things are
+
+One private bucket per user, `<user>/blender-projects`, one folder per project (the name of the film folder, or `--project`).
+
+| Path in the project | |
+|---|---|
+| `PROJECT.md` | what it is, the last run, how to go on. Read it first when you come back; you may add notes |
+| `shots/<shot>-<hash8>/` | one version of a shot: source, assets, `frames/`, measurements |
+| `runs/<date>-<time>-<name>-<id>/` | one iteration: `run.json` (settings, estimate, real time and cost), `source/`, `out/`, `logs/` |
+| `bakes/`, `audio/`, `assets/` | simulations, sound, what `--assets` was |
+
+```bash
+hf blender projects                       # all; `hf blender projects my-film`: its runs, with their price
+hf blender costs my-film                  # real bills per run
+hf buckets list <user>/blender-projects/my-film/runs
+hf buckets sync hf://buckets/<user>/blender-projects/my-film/runs/<run>/out ./out     # get the files of a run
+```
+
+- **Come back to a project**: the folder on disk is the master copy. If it is gone, `runs/<run>/source/` has the exact files of that run.
+- **Reuse is by content**: put a shot back as it was and its frames are found again, free.
+- **Clean up** only when the user asks: old `shots/` are the large part (a 1080p frame is 2 to 3 MB). List them, say what goes, then `hf buckets rm`.
+- **Private by default.** To publish, copy only `out/` to a public bucket or repo that the user names.

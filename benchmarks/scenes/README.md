@@ -48,6 +48,9 @@ Each scene follows the film shot contract: `build(ctx)` in an empty file, with `
 
 ## EEVEE
 
+The first look, on stills. Measured since against references, with a stricter verdict (Cycles for `product`, `forest_or_city`, `interior` and `glass_caustics`):
+[docs/optimization.md](../../docs/optimization.md#eevee-or-cycles).
+
 `--engine eevee` needs `blender -b --gpu-backend vulkan -P …` in the runtime image. All seven render. Compared with Cycles:
 
 - `motion_graphics`, `isometric_room`, `volumetrics`: close.

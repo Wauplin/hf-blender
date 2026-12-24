@@ -1,0 +1,8 @@
+{
+  "name": "hf-blender",
+  "version": "0.1.0",
+  "description": "Make Blender videos on Hugging Face Jobs, with the price known before you pay",
+  "author": {"name": "Wauplin"},
+  "repository": "https://github.com/Wauplin/hf-blender",
+  "license": "Apache-2.0"
+}
