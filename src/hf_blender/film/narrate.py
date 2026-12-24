@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 import time
+import warnings
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,11 +19,10 @@ from huggingface_hub import Volume
 from .. import jobs
 from ..spec import UserError
 from ..store import Store
-from .spec import WORDS_FILE, Film
+from .spec import NARRATED, Film
 from .timeline import Timeline
 
 LINE = re.compile(r"\s*(?:([a-z0-9][a-z0-9-]*)\s*:\s*)?(\d+(?:\.\d+)?)\s*:\s*(.+)")
-FILES = ("narration.flac", "captions.json", "captions.srt")
 
 
 @dataclass
@@ -70,14 +70,16 @@ def narrate(film: Film, timeline: Timeline, project: str, store: Store, on_progr
     arguments = ["--out", "/project/audio", "--duration", f"{timeline.seconds:.3f}"]
     arguments += ["--voice", voice.voice, "--speed", f"{voice.speed:g}"]
     arguments += [part for line in lines for part in ("--line", line)]
-    job = store.api.run_uv_job(
-        str(script),
-        script_args=arguments,
-        flavor="cpu-upgrade",
-        timeout="15m",
-        labels={**jobs.LABEL, "project": project, "run": "narrate", "role": "narrate", **jobs.extra_labels()},
-        volumes=[Volume(type="bucket", source=store.bucket, path=project, mount_path="/project")],
-    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # run_uv_job calls itself experimental
+        job = store.api.run_uv_job(
+            str(script),
+            script_args=arguments,
+            flavor="cpu-upgrade",
+            timeout="15m",
+            labels={**jobs.LABEL, "project": project, "run": "narrate", "role": "narrate", **jobs.extra_labels()},
+            volumes=[Volume(type="bucket", source=store.bucket, path=project, mount_path="/project")],
+        )
     on_progress(f"speaking {len(lines)} line(s), voice {voice.voice}: {job.url}")
     try:
         while jobs.is_active(now := store.api.inspect_job(job_id=job.id)):
@@ -88,15 +90,14 @@ def narrate(film: Film, timeline: Timeline, project: str, store: Store, on_progr
     if now.status.stage != "COMPLETED":
         tail = "\n".join(store.api.fetch_job_logs(job_id=job.id, tail=20))
         raise UserError(f"The narration job ended as {now.status.stage}: {now.status.message or ''}\n{tail}")
-    folder = (film.root / WORDS_FILE).parent
-    folder.mkdir(parents=True, exist_ok=True)
-    files = [folder / name for name in FILES]
+    files = [film.root / name for name in NARRATED]
+    files[0].parent.mkdir(parents=True, exist_ok=True)
     for path in files:
         content = store.read(f"{project}/audio/{path.name}")
         if content is None:
             raise UserError(f"The job wrote no {path.name}: {now.url}")
         path.write_bytes(content)
-    spoken = json.loads((folder / "captions.json").read_text())["lines"]
+    spoken = json.loads(files[1].read_text())["lines"]
     return Narration(files, check(spoken, timeline), round(jobs.cost(now, jobs.prices(store.api)), 5))
 
 

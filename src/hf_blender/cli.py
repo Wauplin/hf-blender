@@ -107,7 +107,7 @@ def add_goal_arguments(parser) -> None:
         "--procs",
         type=procs_argument,
         metavar="N|auto",
-        help="Blender processes on each GPU: several are faster on light scenes (default auto: from the estimate)",
+        help="Blender processes on each GPU: several are faster on light scenes (default auto: from the estimate, else added while they help)",
     )
 
 

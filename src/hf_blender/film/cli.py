@@ -182,7 +182,7 @@ def cmd_narrate(args) -> None:
     from ..store import Store
     from .narrate import narrate
 
-    film = spec.load(args.film)
+    film = spec.load(args.film, narrating=True)
     chosen = {key: value for key in ("voice", "speed") if (value := getattr(args, key))}
     film = replace(film, narration=replace(film.narration, **chosen))
     result = narrate(film, timeline_module.build(film), _project(args), Store(), _say)
@@ -193,7 +193,7 @@ def cmd_narrate(args) -> None:
     ]
     lines += ["", *map(str, result.files), f"${result.cost_usd:.4f}"]
     lines += ['Hear it: [[sound]] with file = "audio/narration.flac" (over a music: docs/audio.md, "mix --duck")']
-    lines += ['See it: [captions] with file = "audio/captions.json". In a shot: ctx.words, ctx.word("light")']
+    lines += ['See it: an empty [captions] table. In a shot: ctx.words, ctx.word("light")']
     _emit(args, result.to_dict(), "\n".join(lines))
 
 

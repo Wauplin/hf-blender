@@ -372,3 +372,13 @@ def test_narration_lines_are_placed_on_shots(film, tmp_path):
     first, second = narrate.check(spoken, line)
     assert first["shot"] == "a" and "ends 0.40 s after its shot" in first["note"] and "0.15 s too long" in first["note"]
     assert second["shot"] == "b" and "cut by the end" in second["note"] and "moved by 0.15 s" in second["note"]
+
+
+def test_a_film_may_name_its_narration_before_it_is_spoken(tmp_path):
+    (tmp_path / "shots").mkdir()
+    (tmp_path / "shots" / "a.py").write_text("def build(ctx): pass\n")
+    toml = '[film]\ntitle = "x"\n[captions]\n[[shot]]\nid = "a"\nduration = 2\n[[sound]]\nfile = "audio/narration.flac"\nat = 0\n'
+    (tmp_path / "film.toml").write_text(toml)
+    with pytest.raises(spec.FilmError, match="film narrate` makes it"):
+        spec.load(tmp_path)
+    assert spec.load(tmp_path, narrating=True).title == "x"

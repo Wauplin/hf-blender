@@ -25,6 +25,7 @@ except ModuleNotFoundError:  # Python 3.10
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 WORDS_FILE = "audio/captions.json"  # what `film narrate` writes: ctx.words and ctx.word() read it
+NARRATED = ("audio/narration.flac", WORDS_FILE, "audio/captions.srt")
 _REQUIRED = object()
 
 
@@ -220,7 +221,8 @@ class _Table:
         if Path(value).is_absolute() or ".." in Path(value).parts:
             self.fail(f"{key!r} must be inside the film folder (it is copied to the job), got {value!r}")
         elif not (root / value).is_file():
-            self.fail(f"{key!r}: there is no file {value!r} in the film folder")
+            hint = ", `hf blender film narrate` makes it" if value in NARRATED else ""
+            self.fail(f"{key!r}: there is no file {value!r} in the film folder{hint}")
         return Path(value)
 
     def options(self, defaults: dict[str, Any]) -> dict[str, Any]:
@@ -244,10 +246,11 @@ def _unknown(value: str, choices) -> str:
     return f'"{value}" is unknown, {hint}'
 
 
-def load(root: str | Path, **overrides: Any) -> Film:
+def load(root: str | Path, *, narrating: bool = False, **overrides: Any) -> Film:
     """Reads `<root>/film.toml`. Raises FilmError with every problem found.
 
     `overrides` replace keys of its [film] table, for example `resolution="360p"` for a preview.
+    `narrating`: the film may already use the files of its narration, which are about to be made.
     """
     root = Path(root)
     path = root if root.suffix == ".toml" else root / "film.toml"
@@ -259,6 +262,10 @@ def load(root: str | Path, **overrides: Any) -> Film:
         raise FilmError(path, [f"not valid TOML: {error}"]) from None
     if "film" in data:
         data["film"].update(overrides)
+    if narrating:
+        data.pop("captions", None)
+        if isinstance(sounds := data.get("sound"), list):
+            data["sound"] = [s for s in sounds if not (isinstance(s, dict) and s.get("file") in NARRATED)]
     return parse(data, path.parent, path)
 
 
@@ -414,8 +421,8 @@ def _captions(top: _Table, root: Path, problems: list[str]) -> list[dict[str, An
     raw = top.take("captions", dict, None)
     if raw is None:
         return []
-    table = _Table({"file": raw.get("file")} if "file" in raw else {}, "[captions]", problems)
-    if not table.take("file", str) or not (file := table.file("file", root)) or not (root / file).is_file():
+    table = _Table({"file": raw.get("file", WORDS_FILE)}, "[captions]", problems)
+    if not (file := table.file("file", root)) or not (root / file).is_file():
         return []
     look = {key: value for key, value in raw.items() if key != "file"}
     for key in ("text", "at", "shot", "duration", "words", "style"):
