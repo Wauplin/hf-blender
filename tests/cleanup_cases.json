@@ -4514,6 +4514,109 @@
      "films": []
     }
    }
+  },
+  {
+   "name": "a draft is a test, an assembled video is a film, a command is a result; latest/ and source/ stay",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/latest/draft.mp4|100|90000",
+    "film/latest/film.mp4|100|90000",
+    "film/latest/stills/a-0001.jpg|100|90000",
+    "film/source/film.toml|5|90000",
+    "film/source/audio/voice.wav|5|90000",
+    "film/latest|1|90000",
+    "film/runs/20270110-0900-draft-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-draft-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-draft-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-draft-aaaa/out/draft.mp4|100|90000",
+    "film/runs/20270110-0900-draft-aaaa/out/motion-01.jpg|100|90000",
+    "film/runs/20270110-1000-assemble-aaaa/run.json|10|90000",
+    "film/runs/20270110-1000-assemble-aaaa/state.json|10|90000",
+    "film/runs/20270110-1000-assemble-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-1000-assemble-aaaa/out/video.mp4|100|90000",
+    "film/runs/20270110-1100-python3-aaaa/run.json|10|90000",
+    "film/runs/20270110-1100-python3-aaaa/state.json|10|90000",
+    "film/runs/20270110-1100-python3-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-1100-python3-aaaa/out/any.txt|100|90000",
+    "film/shots/d-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000"
+   ],
+   "runs": {
+    "20270110-0900-draft-aaaa": {
+     "kind": "draft",
+     "launched": 1799967600,
+     "shots": {
+      "a": "d-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "draft.mp4"
+      }
+     }
+    },
+    "20270110-1000-assemble-aaaa": {
+     "kind": "assemble",
+     "launched": 1799971200,
+     "shots": {
+      "part-1": "a-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "video.mp4",
+       "check": {
+        "ok": true,
+        "width": 640,
+        "height": 360
+       }
+      }
+     }
+    },
+    "20270110-1100-python3-aaaa": {
+     "kind": "run",
+     "launched": 1799974800,
+     "shots": {},
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {}
+     }
+    }
+   },
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-1000-assemble-aaaa"
+    ],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-draft-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-assemble-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1100-python3-aaaa/code/hf_blender/cli.py"
+     ],
+     "films": [
+      "film/runs/20270110-0900-draft-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-assemble-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1100-python3-aaaa/code/hf_blender/cli.py",
+      "film/shots/a-11111111/frames/0001.png"
+     ]
+    },
+    "extras": {
+     "recent_tests": [
+      "film/runs/20270110-0900-draft-aaaa/out/draft.mp4",
+      "film/runs/20270110-0900-draft-aaaa/out/motion-01.jpg"
+     ],
+     "frames_unfinished": [
+      "film/shots/d-11111111/frames/0001.png"
+     ]
+    }
+   }
   }
  ]
 }

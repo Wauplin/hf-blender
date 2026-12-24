@@ -19,7 +19,8 @@ KEY = re.compile(r"([a-z0-9-]+)-[0-9a-f]{8}")
 FRAME = re.compile(r"-?[0-9]{4,}\.(png|jpg|exr)")
 PROJECT = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 ENDED = ("done", "failed", "stopped")
-TESTS = ("still", "estimate")
+TESTS = ("still", "estimate", "draft")
+FILMS = ("render", "assemble")  # runs whose video is a version of the film
 QUIET_SECONDS = 300  # a file written since then: something may still work here
 LIVE_SECONDS = 24 * 3600  # a run that never said it ended is dead after that time
 BATCH = 1000  # files per request, about a second each
@@ -54,6 +55,8 @@ def locate(path: str) -> tuple[str, str, str]:
         return "record", "", ""
     if top in ("audio", "assets") and len(parts) > 1:
         return "shared", "", ""
+    if top in ("latest", "source") and len(parts) > 1:  # what the links show, and the film itself: never deleted
+        return top, "", ""
     package = rest[:1] == ["hf_blender"] and len(rest) > 1
     if top == "runs" and RUN.fullmatch(name) and area:
         if not rest:
@@ -242,9 +245,9 @@ def analyse(
         if run.live:
             refusals.append(("live", f"{run.id} may still be running."))
         video = run.video and outputs.get(f"{prefix}runs/{run.id}/out/{run.video}")
-        run.film = run.kind == "render" and not run.preview and run.status == "done" and bool(video)
+        run.film = run.kind in FILMS and not run.preview and run.status == "done" and bool(video)
         run.test = run.kind in TESTS or run.preview
-        run.result = not run.film and not run.test and (run.kind != "render" or run.status == "done")
+        run.result = not run.film and not run.test and (run.kind not in FILMS or run.status == "done")
     if unreadable:
         text = f"{len(unreadable)} run(s) without a readable run.json: no frame is proposed, one of them may need it."
         notes.append(("unreadable", text))
@@ -282,7 +285,7 @@ def analyse(
             return "frames_current"
         if any(not run.film and not run.settled for run in refs):
             return "frames_unfinished"
-        return "frames_old" if any(run.kind == "render" and not run.preview for run in refs) else "frames_tests"
+        return "frames_old" if any(run.kind in FILMS and not run.preview for run in refs) else "frames_tests"
 
     def out(run: RunFacts | None) -> str:
         if not run:

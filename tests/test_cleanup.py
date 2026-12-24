@@ -56,7 +56,7 @@ def test_never(case):
     for item in chosen:
         assert item.path.startswith(case["project"] + "/")
         name = item.path.split("/", 1)[1]
-        assert name != "PROJECT.md" and not name.startswith(("audio/", "assets/"))
+        assert name != "PROJECT.md" and not name.startswith(("audio/", "assets/", "latest/", "source/"))
         assert "/source/" not in name and "/src/" not in name and "/film/" not in name.replace("/code/", "")
         assert not name.endswith(("/run.json", "/state.json", "/job.json", "/shot.json", "/probe.json"))
         assert not any(f"/{film}/out/" in name for film in [f"runs/{run}" for run in analysis.films])
