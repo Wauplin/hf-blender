@@ -16,7 +16,7 @@ hf buckets list <user>/blender-projects/my-film/runs
 hf buckets sync hf://buckets/<user>/blender-projects/my-film/runs/<run>/out ./out     # get the files of a run
 ```
 
-- **Get the frames**: `hf buckets sync hf://buckets/<user>/blender-projects/<project>/shots/<shot>-<hash8>/frames ./frames`. No video wanted: `render ... --finish none`.
+- **Get the frames**: `hf blender frames <project> [run id] --out frames`, or `--frames-out frames` on `hf blender render`. No video wanted: `render ... --finish none`.
 - **Come back to a project**: the folder on disk is the master copy. If it is gone, `runs/<run>/source/` has the exact files of that run.
 - **Reuse is by content**: put a shot back as it was and its frames are found again, free.
 - **Clean up** only when the user asks: old `shots/` are the large part (a 1080p frame is 2 to 3 MB). List them, say what goes, then `hf buckets rm`.

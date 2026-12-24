@@ -40,15 +40,15 @@ A scene that imports a file next to it needs it in `--assets` too. Physics: [sim
 ## Size of the picture
 
 A `.blend` renders at its own size, **`resolution_percentage` included**: 1920x1080 at 50% gives a video of 960x540. `--size 1920x1080` sets the size and puts the percentage back to 100.
-For stills, `--scale 50` replaces the percentage.
+For stills, `--scale 50` replaces the percentage. The command says what it renders, and warns when the percentage is not 100.
 
 ## Get the frames
 
 `render` gives a video. The frames stay in your bucket, one folder per version of the scene, also after a stop:
 
 ```bash
-hf buckets list <user>/blender-projects/<project>/shots                                             # <scene>-<hash8>/
-hf buckets sync hf://buckets/<user>/blender-projects/<project>/shots/<scene>-<hash8>/frames ./frames    # 0001.png, 0002.png...
+hf blender frames <project> [run id] --out frames     # without --out: only says where they are
+hf blender render scene.blend --frames-out frames     # or at once, next to the video
 ```
 
-Only the frames, no video: `--finish none`. For a compositor: `--format exr --finish none`, or `--color-depth 16` for PNG. In a film, frames are those of each shot, before transitions, text and grade.
+The files are `0001.png`, `0002.png`..., in one folder per shot when there are several. Only the frames, no video: `--finish none`. For a compositor: `--format exr --finish none`, or `--color-depth 16` for PNG. In a film, frames are those of each shot, before transitions, text and grade.

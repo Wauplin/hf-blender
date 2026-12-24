@@ -20,7 +20,7 @@ At 24 fps, count 20% less.
 - Fog at `standard` costs about a quarter of `high`, an interior at `high` about four times more: these scenes need samples to stop flickering
   ([presets](optimization.md#presets)).
 - A vertical 1080 x 1920 costs the same as 1920 x 1080. 1:1 cut out of 16:9 is free ([formats](film.md#several-aspect-ratios)).
-- The balance values one minute of your time at $0.10 (`--time-value`). `--budget` finds the fastest fleet under a price, `--deadline` the cheapest under a time.
+- The balance values one minute of your time at $0.10 (`--time-value`). `--budget` finds the fastest fleet under a price, `--deadline` the cheapest under a time. A `--budget` that nothing meets is not launched.
 
 The fleets behind the middle column. `estimate` lists all the others, down to one small GPU:
 

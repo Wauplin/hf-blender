@@ -1,6 +1,6 @@
 {
  "about": "Dollars of the jobs labelled hf-blender: billing records, or start and end times and the billing rule for jobs that the records lack",
- "read_at": "2026-12-24T03:15+00:00",
+ "read_at": "2026-12-24T03:18+00:00",
  "script": "benchmarks/project_spend.py",
  "agents": [
   "social"

@@ -1,27 +1,27 @@
 {
  "about": "Dollars of the jobs labelled hf-blender: billing records, or start and end times and the billing rule for jobs that the records lack",
- "read_at": "2026-12-24T03:15+00:00",
+ "read_at": "2026-12-24T03:18+00:00",
  "script": "benchmarks/project_spend.py",
  "period": [
   "2026-12-23T22:10:12.089000+00:00",
-  "2026-12-24T03:13:39.666000+00:00"
+  "2026-12-24T03:17:49.905000+00:00"
  ],
  "total": {
-  "usd": 167.731,
-  "jobs": 2806,
-  "gpu_jobs": 1842,
-  "billed_gpu_hours": 95.63
+  "usd": 167.896,
+  "jobs": 2814,
+  "gpu_jobs": 1845,
+  "billed_gpu_hours": 96.03
  },
- "jobs_in_billing_records": 2623,
+ "jobs_in_billing_records": 2631,
  "jobs_priced_from_their_times": 183,
  "jobs_without_a_known_price": 0,
  "check": {
   "about": "jobs with a bill and an end time: billed dollars, and what the billing rule gives",
-  "jobs": 2532,
-  "billed": 160.93,
-  "computed": 161.7
+  "jobs": 2551,
+  "billed": 161.251,
+  "computed": 162.021
  },
- "still_running": 11,
+ "still_running": 0,
  "by_agent": {
   "optimize": {
    "usd": 58.536,
@@ -48,10 +48,10 @@
    "billed_gpu_hours": 8.47
   },
   "core": {
-   "usd": 11.356,
-   "jobs": 475,
-   "gpu_jobs": 394,
-   "billed_gpu_hours": 11.97
+   "usd": 11.506,
+   "jobs": 481,
+   "gpu_jobs": 396,
+   "billed_gpu_hours": 12.33
   },
   "social": {
    "usd": 10.886,
@@ -72,10 +72,10 @@
    "billed_gpu_hours": 6.43
   },
   "docs": {
-   "usd": 2.946,
-   "jobs": 58,
-   "gpu_jobs": 44,
-   "billed_gpu_hours": 1.55
+   "usd": 2.96,
+   "jobs": 60,
+   "gpu_jobs": 45,
+   "billed_gpu_hours": 1.58
   },
   "loops": {
    "usd": 2.105,
@@ -116,10 +116,10 @@
    "billed_gpu_hours": 45.92
   },
   "t4-small": {
-   "usd": 11.074,
-   "jobs": 606,
-   "gpu_jobs": 606,
-   "billed_gpu_hours": 27.68
+   "usd": 11.234,
+   "jobs": 609,
+   "gpu_jobs": 609,
+   "billed_gpu_hours": 28.08
   },
   "a10g-small": {
    "usd": 10.234,
@@ -164,8 +164,8 @@
    "billed_gpu_hours": 0.92
   },
   "cpu-upgrade": {
-   "usd": 0.747,
-   "jobs": 538,
+   "usd": 0.752,
+   "jobs": 543,
    "gpu_jobs": 0,
    "billed_gpu_hours": 0.0
   },
@@ -273,10 +273,10 @@
     "billed_gpu_hours": 1.83
    },
    "t4-small": {
-    "usd": 2.42,
-    "jobs": 177,
-    "gpu_jobs": 177,
-    "billed_gpu_hours": 6.05
+    "usd": 2.567,
+    "jobs": 179,
+    "gpu_jobs": 179,
+    "billed_gpu_hours": 6.42
    },
    "l4x1": {
     "usd": 1.853,
@@ -297,8 +297,8 @@
     "billed_gpu_hours": 0.12
    },
    "cpu-upgrade": {
-    "usd": 0.113,
-    "jobs": 78,
+    "usd": 0.117,
+    "jobs": 82,
     "gpu_jobs": 0,
     "billed_gpu_hours": 0.0
    },
@@ -323,14 +323,14 @@
     "billed_gpu_hours": 0.98
    },
    "t4-small": {
-    "usd": 0.227,
-    "jobs": 27,
-    "gpu_jobs": 27,
-    "billed_gpu_hours": 0.57
+    "usd": 0.24,
+    "jobs": 28,
+    "gpu_jobs": 28,
+    "billed_gpu_hours": 0.6
    },
    "cpu-upgrade": {
     "usd": 0.015,
-    "jobs": 12,
+    "jobs": 13,
     "gpu_jobs": 0,
     "billed_gpu_hours": 0.0
    },
