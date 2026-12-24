@@ -11,7 +11,20 @@ import soundfile
 from scipy import ndimage
 
 from hf_blender.audio import check, make_soundtrack, master
-from hf_blender.audio.dsp import SR, add_at, bandpass, db, decay_env, highpass, lowpass, n_samples, pan, reverb, sine, sweep_lowpass
+from hf_blender.audio.dsp import (
+    SR,
+    add_at,
+    bandpass,
+    db,
+    decay_env,
+    highpass,
+    lowpass,
+    n_samples,
+    pan,
+    reverb,
+    sine,
+    sweep_lowpass,
+)
 
 BEAT, BEATS = 60 / 90, 60
 FILM = Path(__file__).resolve().parents[1]

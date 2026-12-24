@@ -33,3 +33,7 @@ extend-exclude = ["benchmarks", "runtime", "src/hf_blender/film", "src/hf_blende
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["E501", "B905"]  # the formatter wraps code; long strings and lengths are fine
+
+[tool.ruff.lint.per-file-ignores]
+# The published film: a fix would change its shots' hashes, and its frames would be rendered again.
+"examples/films/paper-plane/**" = ["B007", "B023", "F401", "F841"]

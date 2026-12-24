@@ -82,9 +82,9 @@ The final render is the smaller part. Real bills, everything included:
 | [Five loops](../examples/loops/README.md) | $0.96 for the five | **$2.11** | earlier renders $0.66, 27 stills $0.23, simulations $0.14, estimates $0.12 |
 | [SOLZU](../examples/films/social-ad/README.md), 14 s, 3 formats, 2 engines | $1.47 (Cycles) | **$10.89** | 6 other renders $4.24, 26 looks at stills $3.60, estimates $1.03, animatic $0.55 |
 | [How it works](../examples/films/how-it-works/README.md), 39 s with a voice, EEVEE | $0.18 | **$1.70** | 5 other renders $0.89, estimates $0.53, stills $0.07, animatic $0.03 |
-<!-- PAPER PLANE ROW: add it when its final render is done (examples/films/paper-plane) -->
+| [Paper Plane](../examples/films/paper-plane/README.md), 40 s in 1080p, 24 fps, 7 worlds, Cycles | about $6.20 | **$22.28** | 3 other renders $9.82, 34 looks at stills $2.90, motion tests $1.84, estimates $1.53 |
 
-So multiply a final render by 2 for a simple piece, by 7 to 10 for one that you polish: when the final is cheap, everything around it weighs more.
+So multiply a final render by 2 for a simple piece, by 4 to 10 for one that you polish: when the final is cheap, everything around it weighs more.
 
 ## Spend less
 

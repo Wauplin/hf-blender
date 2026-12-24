@@ -9,7 +9,6 @@ from mathutils import Matrix, Vector
 from hf_blender.kit.camera import _bake
 from hf_blender.kit.material import _rgb as rgb
 
-
 # --- meshes
 
 

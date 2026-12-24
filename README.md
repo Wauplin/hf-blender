@@ -2,11 +2,10 @@
 
 **Your coding agent makes a Blender video on Hugging Face Jobs, and tells you the price before you pay.**
 
-<!-- HERO SLOT: the film "Paper Plane" (examples/films/paper-plane) is still rendering. When it is published, replace the picture and the
-     line under it with a WebP under 5 MB linked to its MP4, with its real time and cost. New file name for each version: GitHub caches for a year. -->
-[![Four seamless loops: a silk skirt, marbles on a beat, an opening flower, an island at night](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/strip-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/strip-1.mp4)
+[![A paper plane crosses a neon city, a canyon, a clockwork, a reef and a sea of clouds](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1-highlight.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1.mp4)
 
-*Four of the [loops](examples/loops), 5 to 6 seconds each. Their final renders cost $0.08 to $0.28 and took 1.5 to 8 minutes. No Blender and no GPU on your machine.*
+*[Paper Plane](examples/films/paper-plane): 40 seconds in 1080p, path traced with Cycles, made only of Python. One render of the film: about $6.20 in 13m37s.
+With all its iterations: $22.28. No Blender and no GPU on your machine.*
 
 ## Start
 
@@ -41,16 +40,22 @@ We ran exactly this: the estimate took 2m44s and $0.02, the render 1m50s and $0.
 
 Every picture links to the full video. Times and prices are those of the final render, read back from the Jobs API.
 
-| | |
-|---|---|
-| [![A can of citrus drink slams into a pool of juice](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-highlight-v2.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4)<br>**[Social ad](examples/films/social-ad)**, 14 s in 9:16, 1:1 and 16:9<br>[EEVEE](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-eevee-9x16-v2.mp4): 6m44s, $0.30 for the three<br>[Cycles](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4): 5m27s, $1.47 for the three | [![A small totem builds itself, then a garden of them](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/first-film-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/first-film-1.mp4)<br>**[The film of `film init`](src/hf_blender/film/templates/totem)**, 10 s: 1m50s, $0.37<br><br>[![Twelve transitions](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions-preview.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions.mp4)<br>**[Every transition](examples/transitions)**, 25 s: 4m41s, $0.92<br>The same with new post-production only: 64 s, $0.001<br><br>[![Glass tubes of light: hours of daylight in nine cities](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/daylight-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/daylight-1.mp4)<br>**[Daylight](examples/loops/daylight.py)**, a chart in glass, 5 s: 9m11s, $0.27 |
-| [![Marbles bounce on the beat](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/marbles-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/marbles-1.mp4)<br>**[Marbles](examples/loops/marbles.py)**, rigid bodies: 2m59s, $0.08 | [![A silk skirt turns](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/twirl-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/twirl-1.mp4)<br>**[Twirl](examples/loops/twirl.py)**, cloth: 1m42s, $0.28 |
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-highlight-v2.webp" width="380" alt="A can of citrus drink slams into a pool of juice"></a><br><b><a href="examples/films/social-ad">Social ad</a></b>, 14 s in 9:16, 1:1 and 16:9<br><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-eevee-9x16-v2.mp4">EEVEE</a>: 6m44s, $0.30 for the three<br><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4">Cycles</a>: 5m27s, $1.47 for the three</td></tr></table>
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/first-film-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/first-film-1.webp" width="380" alt="A small totem builds itself, then a garden of them"></a><br><b><a href="src/hf_blender/film/templates/totem">The film of <code>film init</code></a></b>, 10 s: 1m50s, $0.37</td></tr></table>
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions-preview.webp" width="380" alt="Twelve transitions"></a><br><b><a href="examples/transitions">Every transition</a></b>, 25 s: 4m41s, $0.92<br>New post-production only: 64 s, $0.001</td></tr></table>
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/daylight-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/daylight-1.webp" width="380" alt="Glass tubes of light: hours of daylight in nine cities"></a><br><b><a href="examples/loops/daylight.py">Daylight</a></b>, a chart in glass, 5 s: 9m11s, $0.27</td></tr></table>
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/marbles-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/marbles-1.webp" width="380" alt="Marbles bounce on the beat"></a><br><b><a href="examples/loops/marbles.py">Marbles</a></b>, rigid bodies: 2m59s, $0.08</td></tr></table>
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/twirl-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/twirl-1.webp" width="380" alt="A silk skirt turns"></a><br><b><a href="examples/loops/twirl.py">Twirl</a></b>, cloth: 1m42s, $0.28</td></tr></table>
+
+<br clear="all">
 
 Heavier scenes, a [benchmark](benchmarks/scenes) each. The price is that of a 5 s shot in 1080p; the stills have more samples than the shots.
 
-| | | |
-|---|---|---|
-| ![Indoor pool under a vault](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/interior.webp)<br>**Interior**: 4m44s, $1.84 | ![Coloured glass and its caustics](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/glass_caustics.webp)<br>**Glass**: 3m36s, $0.92 | ![A red radio](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/product.webp)<br>**Product**: 2m04s, $0.21 |
+<table align="left"><tr><td><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/interior.webp" width="242" alt="Indoor pool under a vault"><br><b>Interior</b>: 4m44s, $1.84</td></tr></table>
+<table align="left"><tr><td><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/glass_caustics.webp" width="242" alt="Coloured glass and its caustics"><br><b>Glass</b>: 3m36s, $0.92</td></tr></table>
+<table align="left"><tr><td><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/product.webp" width="242" alt="A red radio"><br><b>Product</b>: 2m04s, $0.21</td></tr></table>
+
+<br clear="all">
 
 ## What will it cost?
 
