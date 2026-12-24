@@ -287,7 +287,8 @@ def _expected(option: Option) -> str:
 
 
 def price_range(option: Option) -> str:
-    return f"about ${option.price:.3f}, at most ${option.cost_p90:.3f}"
+    about, most = f"${option.price:.3f}", f"${option.cost_p90:.3f}"
+    return f"about {about}, at most {most}" if about != most else f"at most {most}"
 
 
 def starting(option: Option) -> str:

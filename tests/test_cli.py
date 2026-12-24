@@ -6,7 +6,7 @@ import pytest
 
 from hf_blender import cli
 from hf_blender.assets import recall_assets
-from hf_blender.render import Run
+from hf_blender.render import Run, seconds_left
 from hf_blender.spec import Shot, UserError
 
 
@@ -76,3 +76,11 @@ def test_prints_and_warnings_are_told_once():
     run.tell(opened, told.append)
     assert len(told) == 2 and "a has cloth without a bake: skirt" in told[0] and "hf blender bake" in told[0]
     assert told[1] == "a | 12 petals"
+
+
+def test_time_left_counts_the_processes_that_are_there():
+    frames = {"known": True, "total": 60, "done": 10}
+    shots = {"a": {"timings": {"1": {"seconds": 11.0}, "2": {"seconds": 13.0}}}, "b": {"timings": {}}}
+    state = {"stage": "rendering", "frames": frames, "shots": shots, "workers": [{"alive": True}, {"alive": False}]}
+    assert seconds_left(state) == 600
+    assert seconds_left({**state, "workers": []}) is None

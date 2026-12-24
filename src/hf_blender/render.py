@@ -407,6 +407,16 @@ def scene_warnings(name: str, info: dict | None) -> list[str]:
     ]
 
 
+def seconds_left(state: dict) -> float | None:
+    """From the frames of this run and the processes at work now: more GPUs may still arrive."""
+    seconds = [timing["seconds"] for shot in state["shots"].values() for timing in shot["timings"].values()]
+    alive = sum(worker["alive"] for worker in state["workers"])
+    left = state["frames"]["total"] - state["frames"]["done"]
+    if state["stage"] != "rendering" or not seconds or not alive or not state["frames"]["known"]:
+        return None
+    return left * sum(seconds) / len(seconds) / alive
+
+
 def progress_line(state: dict | None, meta: dict) -> str:
     """One line, for humans: stage, frames, workers, dollars."""
     if not state:
@@ -424,6 +434,8 @@ def progress_line(state: dict | None, meta: dict) -> str:
     parts.append(f"{arrived} of {sum(count for _, count in meta['fleet'])} GPU jobs arrived{processes}")
     if frames["reissued"]:
         parts.append(f"{frames['reissued']} re-issued")
+    if left := seconds_left(state):
+        parts.append(f"about {duration(left)} left with the GPUs that are here")
     parts.append(f"${state['spend_usd']:.3f}")
     return " | ".join(parts)
 

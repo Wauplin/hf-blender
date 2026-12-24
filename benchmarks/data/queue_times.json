@@ -1,7 +1,7 @@
 {
  "about": "supply: median and spread (lognormal sigma) of the number of jobs of a run that start at once. queue: seconds that the others waited, among those that started.",
  "from": "2026-12-23 22:10 UTC",
- "to": "2026-12-24 00:50 UTC",
+ "to": "2026-12-24 01:17 UTC",
  "flavors": {
   "a10g-largex2": {
    "runs": 1,
@@ -21,10 +21,10 @@
    }
   },
   "a10g-small": {
-   "runs": 18,
-   "jobs": 108,
+   "runs": 20,
+   "jobs": 121,
    "supply": {
-    "p50": 8,
+    "p50": 6,
     "spread": 1.6
    },
    "quick": {
@@ -34,7 +34,7 @@
    "queue": {
     "p50": 102.6,
     "p90": 263.9,
-    "jobs": 33
+    "jobs": 35
    }
   },
   "cpu-performance": {
@@ -55,14 +55,14 @@
    }
   },
   "cpu-upgrade": {
-   "runs": 8,
-   "jobs": 8,
+   "runs": 9,
+   "jobs": 9,
    "supply": {
     "p50": 12,
     "spread": 0.9
    },
    "quick": {
-    "p50": 10.0,
+    "p50": 9.8,
     "p90": 11.1
    },
    "queue": {
@@ -89,11 +89,11 @@
    }
   },
   "l4x1": {
-   "runs": 21,
-   "jobs": 73,
+   "runs": 22,
+   "jobs": 81,
    "supply": {
     "p50": 4,
-    "spread": 1.1
+    "spread": 1.3
    },
    "quick": {
     "p50": 5.2,
@@ -102,18 +102,18 @@
    "queue": {
     "p50": 140.7,
     "p90": 248.8,
-    "jobs": 12
+    "jobs": 13
    }
   },
   "rtx-pro-6000": {
-   "runs": 78,
-   "jobs": 225,
+   "runs": 86,
+   "jobs": 254,
    "supply": {
     "p50": 40,
     "spread": 0.7
    },
    "quick": {
-    "p50": 5.6,
+    "p50": 5.7,
     "p90": 6.7
    },
    "queue": {
@@ -123,20 +123,20 @@
    }
   },
   "t4-small": {
-   "runs": 103,
-   "jobs": 333,
+   "runs": 109,
+   "jobs": 354,
    "supply": {
-    "p50": 15,
+    "p50": 12,
     "spread": 1.6
    },
    "quick": {
     "p50": 4.8,
-    "p90": 15.3
+    "p90": 15.4
    },
    "queue": {
-    "p50": 99.9,
-    "p90": 237.4,
-    "jobs": 65
+    "p50": 108.2,
+    "p90": 257.6,
+    "jobs": 76
    }
   }
  }
