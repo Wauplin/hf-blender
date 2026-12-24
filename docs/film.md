@@ -119,6 +119,9 @@ Common keys: `position` (`top-left` ... `center` ... `bottom-right`), `offset`, 
 (widest line, 0..1), `font`, `weight`, `color`, `align`, `shade` (soft halo that keeps words readable), `plate` (0..1, a frosted panel behind them), `only = ["9:16"]`,
 `leave` (seconds of the exit, 0.35; 0 keeps the words until a hard cut, for fast films),
 `portrait = { position = "top", width = 0.8 }` (other values for vertical formats).
+**Captions of a narration**: `[captions]` with `file = "audio/captions.json"` ([narrate.py](audio.md#narration-and-word-by-word-captions) writes it) makes one caption
+per spoken line, word by word. Its other keys are the look, as in `[[text]]`: `size`, `color`, `highlight`, `plate`, `max_words`... A new recording changes the file, not `film.toml`.
+Over a busy picture use `plate = 0.9` and a light `color`: the plate follows the words on screen.
 **Words stay readable by themselves.** `color = "auto"` (the default) is `ink`, or `bg` where the picture behind is too close to `ink`.
 A `subtitle`, `lower_third` or `callout` also gets a plate over a bright or busy picture. Both are decided once per text, from its first
 1.5 seconds; give `color` or `plate = 0` to decide yourself.

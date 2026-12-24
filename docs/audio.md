@@ -113,7 +113,10 @@ hf jobs uv run --flavor cpu-upgrade --timeout 15m -l hf-blender=1 -v hf://bucket
 
 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0): 17 s of speech in 4.4 s on a CPU, $0.001 for the job. It writes `narration.wav`,
 `captions.json` (each word with start and end, and groups of up to 4 words), `captions.srt`, and `captions.toml`: `[[text]]` captions that light up word by
-word, to paste in `film.toml`. Word times exist for the English voices only (`af_*`, `am_*`, `bf_*`, `bm_*`).
+word, to paste in `film.toml` (or leave them in their file: `[captions]` with `file = "audio/captions.json"`). Word times exist for the English voices only (`af_*`, `am_*`, `bf_*`, `bm_*`).
+
+A word that the voice gets wrong takes its sounds between slashes and keeps its spelling on screen: `[hf-blender](/ˌAʧˈɛf blˈɛndəɹ/)`.
+First record without times to learn how long each line lasts, place the shots, then give each line its time (`--lines-file`, one per row).
 
 Put it over the music, with ducking and one final master:
 

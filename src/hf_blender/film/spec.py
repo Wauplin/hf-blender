@@ -6,6 +6,7 @@ Runs on the laptop: standard library only.
 from __future__ import annotations
 
 import difflib
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -271,7 +272,7 @@ def parse(data: dict[str, Any], root: Path, path: Path | None = None) -> Film:
         problems.append(f'two shots have the id "{duplicate}"; give each its own')
     texts = [
         _text(_Table(raw, f"[[text]] {where}", problems), ids, palette, fonts, [f.name for f in formats])
-        for where, raw in _texts_by_shape(top.take("text", list, []), formats)
+        for where, raw in _texts_by_shape(top.take("text", list, []) + _captions(top, root, problems), formats)
     ]
     grade_table = _Table(top.take("grade", dict, {}), "[grade]", problems)
     grade = {k: grade_table.number(k, v, *catalog.GRADE_LIMITS[k]) for k, v in catalog.GRADE.items()}
@@ -392,6 +393,34 @@ def _formats(head: _Table, problems: list[str]) -> tuple[list[Format], dict[str,
     if problems:
         crop = {}
     return formats, plan_sources(formats, set(render), crop)
+
+
+def _captions(top: _Table, root: Path, problems: list[str]) -> list[dict[str, Any]]:
+    """`[captions]` names the captions.json of a narration: one caption per spoken line, with the look of the other keys."""
+    raw = top.take("captions", dict, None)
+    if raw is None:
+        return []
+    table = _Table({"file": raw.get("file")} if "file" in raw else {}, "[captions]", problems)
+    if not table.take("file", str) or not (file := table.file("file", root)) or not (root / file).is_file():
+        return []
+    look = {key: value for key, value in raw.items() if key != "file"}
+    for key in ("text", "at", "shot", "duration", "words", "style"):
+        if key in look:
+            table.fail(f"{key!r} comes from the narration, leave it out")
+    lines: dict[int, list[dict]] = {}
+    try:
+        for word in json.loads((root / file).read_text())["words"]:
+            lines.setdefault(word["line"], []).append(word)
+        texts = []
+        for words in lines.values():
+            at = max(0.0, round(words[0]["start"] - 0.1, 3))  # on screen just before the voice
+            timed = [[w["text"], round(w["start"] - at, 3)] for w in words]
+            said = {"text": " ".join(w["text"] for w in words), "at": at, "words": timed}
+            texts.append(look | said | {"style": "caption", "duration": round(words[-1]["end"] - at + 0.35, 3)})
+        return texts
+    except (ValueError, KeyError, TypeError) as error:
+        table.fail(f"{str(file)!r} is not the captions.json of narrate.py: {error!r}")
+        return []
 
 
 def _audio(top: _Table, root: Path, problems: list[str]) -> dict[str, Any]:

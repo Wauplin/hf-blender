@@ -1,5 +1,6 @@
 """film.toml, the timeline and what gets rendered. No network, no Blender, no numpy."""
 
+import json
 import shutil
 import textwrap
 import wave
@@ -296,3 +297,16 @@ def test_sounds_follow_their_shot_and_change_no_frame(film, tmp_path):
         timeline.build(film(HEAD + shots.replace('"4b"', "2") + '[[sound]]\ntype = "click"\nat = 9\n'))
     with pytest.raises(spec.FilmError, match='did you mean "whoosh"'):
         film(HEAD + shot("a", 1) + '[[sound]]\ntype = "woosh"\n')
+
+
+def test_captions_come_from_the_narration(film, tmp_path):
+    words = [["Hello", 0.4, 0.7, 0], ["there.", 0.8, 1.1, 0], ["Bye.", 1.5, 1.8, 1]]
+    narration = {"words": [dict(zip(("text", "start", "end", "line"), w)) for w in words]}
+    (tmp_path / "captions.json").write_text(json.dumps(narration))
+    head = HEAD + '[captions]\nfile = "captions.json"\nsize = 50\n'
+    texts = film(head + shot("a", 3)).texts
+    assert [(t.style, t.text, t.at.value, t.size) for t in texts] == [("caption", "Hello there.", 0.3, 50), ("caption", "Bye.", 1.4, 50)]
+    assert texts[0].options["words"] == [["Hello", 0.1], ["there.", 0.5]]
+    for wrong, problem in (("sizes = 3", "sizes"), ('text = "x"', "comes from the narration")):
+        with pytest.raises(spec.FilmError, match=problem):
+            film(head + wrong + "\n" + shot("a", 3))
