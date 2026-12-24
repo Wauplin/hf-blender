@@ -62,7 +62,7 @@ The bakes that are used cost $0.001 (marbles, 19 s) and $0.006 (twirl, 11 min), 
 
 ```bash
 hf blender bake   examples/loops/marbles_sim.py --fps 30     # once, writes examples/loops/bakes/marbles-sim
-hf blender still  examples/loops/marbles.py --assets examples/loops/bakes/marbles-sim --frame 40 --size 1080x1080
+hf blender still  examples/loops/marbles.py --assets examples/loops/bakes/marbles-sim --frames 1-144 --fps 30 --at 40 --size 1080x1080
 hf blender render examples/loops/marbles.py --assets examples/loops/bakes/marbles-sim \
     --frames 1-144 --fps 30 --size 1080x1080 --samples 160 --finish loop
 ```
