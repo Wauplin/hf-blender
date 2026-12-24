@@ -156,7 +156,9 @@ def test_what_surrounds_the_scenes_did_not_change_silently():
 
 def test_the_default_image_is_pinned_and_keeps_finished_frames(folder, monkeypatch):
     """Frames are found again by ENVIRONMENT, not by the address of our image: moving it to another registry renders nothing again."""
-    version, digest = re.fullmatch(r"cr\.hf\.co/[a-z0-9/-]+:([\d.]+)-\d+@sha256:([0-9a-f]{64})", jobs.DEFAULT_IMAGE).groups()
+    version, digest = re.fullmatch(
+        r"cr\.hf\.co/[a-z0-9/-]+:([\d.]+)-\d+@sha256:([0-9a-f]{64})", jobs.DEFAULT_IMAGE
+    ).groups()
     assert digest and spec.ENVIRONMENT == f"blender-{version}"
     monkeypatch.setattr(jobs, "IMAGE", jobs.DEFAULT_IMAGE)
     here = Shot(folder / "scene.py").remote(Settings())
