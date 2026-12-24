@@ -82,6 +82,32 @@ def test_neutral_grade_changes_nothing_and_exposure_keeps_black():
     assert out[0] == 0 and (np.diff(out) >= 0).all() and out[64] > ramp[0, 64, 1]
 
 
+def test_captions_break_at_phrases_and_leave_no_word_alone():
+    from hf_blender.film.post.text import _group
+
+    line = "Each frame lands in a bucket, and the bucket becomes a film. On Hugging Face Jobs."
+    groups = _group([(word, i) for i, word in enumerate(line.split())], 5)
+    assert [" ".join(w for w, _ in g) for g in groups] == [
+        "Each frame lands", "in a bucket,", "and the bucket", "becomes a film.", "On Hugging Face Jobs.",
+    ]  # fmt: skip
+
+
+def test_the_plate_of_a_caption_fits_the_words_on_screen(small_film):
+    from hf_blender.film.post.text import Caption
+
+    words = [["Seven", 0.1], ["landed", 0.3], ["within", 0.5], ["eight", 0.7], ["percent.", 0.9], ["Yes.", 1.5]]
+    film = spec.load(small_film[0])
+    text = next(t for t in film.texts if t.style == "caption")
+    text = dataclasses.replace(text, color="bg", plate=1.0, shade=0.0, options={**text.options, "words": words})
+    fmt = film.formats[0]
+    caption, widths = Caption(film, text, fmt, 3.0), []
+    for t in (1.2, 2.0):
+        picture = np.full((fmt.height, fmt.width, 3), 200, np.uint8)
+        caption.draw(picture, t)
+        widths.append(int((picture != 200).any(axis=(0, 2)).sum()))
+    assert 0 < widths[1] < widths[0] * 0.6
+
+
 def test_wrapping_is_balanced():
     face = Face.named("Inter", 40)
     lines = wrap("Everything in this film finds its balance", face, face.width("Everything in this film finds"))

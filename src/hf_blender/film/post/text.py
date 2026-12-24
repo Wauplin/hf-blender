@@ -280,6 +280,14 @@ class Caption(Overlay):
         self.words_box = bounds(self.sprites)
         self.sprites = []  # the halo of each group replaces the common one
 
+    def draw(self, picture, t, anchors=lambda name, first=False: None):
+        """The plate fits the words on screen, not the longest group of the line."""
+        everything = self.words_box
+        shown = [bounds(sprites) for start, _, sprites in self.groups if t >= start]
+        self.words_box = shown[-1] if shown else None
+        super().draw(picture, t, anchors)
+        self.words_box = everything
+
     def box(self, anchors):
         return self.words_box
 
@@ -319,17 +327,21 @@ class Caption(Overlay):
 
 
 def _group(words, most: int):
-    groups, group = [], []
+    """Phrases, cut at punctuation, in even parts of up to `most` words: no word is left alone at the end of one."""
+    phrases, phrase = [], []
     for word, at in words:
-        group.append((word, float(at)))
-        if len(group) >= most or word[-1:] in ".!?" or (word[-1:] in ",;:" and len(group) >= 3):
-            groups.append(group)
-            group = []
-    if group:
-        if groups and len(group) == 1 and groups[-1][-1][0][-1:] not in ".!?" and len(groups[-1]) <= most:
-            groups[-1] += group  # no word alone on screen
-        else:
-            groups.append(group)
+        phrase.append((word, float(at)))
+        if word[-1:] in ".!?,;:":
+            phrases.append(phrase)
+            phrase = []
+    phrases += [phrase] if phrase else []
+    groups = []
+    for phrase in phrases:
+        if groups and groups[-1][-1][0][-1:] not in ".!?" and len(groups[-1]) + len(phrase) <= most:
+            groups[-1] = groups[-1] + phrase
+            continue
+        parts = -(-len(phrase) // most)
+        groups += [phrase[i * len(phrase) // parts : (i + 1) * len(phrase) // parts] for i in range(parts)]
     return groups
 
 
