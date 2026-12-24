@@ -1,9 +1,9 @@
-"""The demo of the studio, from public data only: benchmarks/data, docs, examples, and the public bucket hf-blender-media.
+"""Sample data to work on the studio (serve.mjs), from public data only: benchmarks/data, docs, examples, and the public bucket hf-blender-media.
 
-    python studio/demo/build.py            # writes studio/demo/data.json
-    python studio/demo/build.py --shots DIR   # also the thumbnails of the shots, from the public videos in DIR (needs ffmpeg)
+    python tests/studio/build.py            # writes tests/studio/data.json
+    python tests/studio/build.py --shots DIR   # also the thumbnails of the shots, from the public videos in DIR (needs ffmpeg)
 
-Prices, times, fleets and frame counts of the renders are measured, see each source below. Invented, and said so in the page:
+Prices, times, fleets and frame counts of the renders are measured, see each source below. Invented:
 file sizes (a typical PNG of that size), how a total of many small runs is split between them, and the run that is "live".
 """
 
@@ -32,7 +32,7 @@ class Project:
     def __init__(self, name, title, text, engine="CYCLES", size=(1920, 1080), fps=24, samples=64):
         self.name, self.engine, self.size, self.fps, self.samples = name, engine, size, fps, samples
         self.rows, self.runs, self.states, self.bakes, self.media, self.last = [], {}, {}, {}, {}, 0
-        self.texts = {"PROJECT.md": f"# {title}\n\n{text}\n\n## Notes\nThis is the demo of the studio.\n"}
+        self.texts = {"PROJECT.md": f"# {title}\n\n{text}\n\n## Notes\nSample data of the studio.\n"}
         self.row("PROJECT.md", 1, 1400, 0)
 
     def row(self, path, count, size, at):
@@ -45,7 +45,7 @@ class Project:
         self.row(f"{folder}/shot.json", 1, 3000, at)
         self.row(f"{folder}/src/shot.py", 1, 14000, at)
         if thumb:
-            self.media[f"{folder}/frames/"] = f"./demo/shots/{thumb}.webp"
+            self.media[f"{folder}/frames/"] = f"./sample/shots/{thumb}.webp"
 
     def run(
         self,
@@ -146,7 +146,7 @@ def paper_plane():
         )
         key = f"{shot}-{index:08x}"
         p.run(f"{at}-still-{index + 4096:04x}", "still", {shot: key}, round(data["spend_usd"]["look stills (34 runs)"] / looks, 4),
-              fleet=[("rtx-pro-6000", 1)], rendered=1, out=[(f"{shot}-0060.jpg", 240_000, f"./demo/shots/paper-plane-{shot}.webp")])  # fmt: skip
+              fleet=[("rtx-pro-6000", 1)], rendered=1, out=[(f"{shot}-0060.jpg", 240_000, f"./sample/shots/paper-plane-{shot}.webp")])  # fmt: skip
         p.frames(key, 1, epoch(f"{at}-x"), thumb=f"paper-plane-{shot}")
     tests = {name: f"{name}-{7:08x}" for name in names}
     for index, at in enumerate(("20261223-2347", "20261223-2356", "20261223-2358")):  # "motion tests (3 runs)"
@@ -230,7 +230,7 @@ def how_it_works():
         out, extra = [], {}
         if kind == "still":
             out = [
-                (f"{i}.0s-{shot}-16x9.jpg", 210_000, f"./demo/shots/how-it-works-{shot}.webp")
+                (f"{i}.0s-{shot}-16x9.jpg", 210_000, f"./sample/shots/how-it-works-{shot}.webp")
                 for i, shot in enumerate(some)
             ]
         if kind == "render" and row["status"] == "done":
@@ -304,7 +304,7 @@ def social_ad():
                 p.frames(keys[shot], count, epoch(name) + 200, thumb=f"social-ad-{shot}")
             continue
         shot = list(beats)[index % len(beats)]
-        shown = [(f"1.0s-{shot}-9x16.jpg", 260_000, f"./demo/shots/social-ad-{shot}.webp")] if kind == "still" else []
+        shown = [(f"1.0s-{shot}-9x16.jpg", 260_000, f"./sample/shots/social-ad-{shot}.webp")] if kind == "still" else []
         p.run(name, {"still": "still", "estimate": "estimate"}.get(kind, "render"), {shot: f"{shot}-{index + 256:08x}"}, row["usd"], fleet=[("t4-small" if "t4" in name else "rtx-pro-6000", max(1, row["gpu_jobs"]))], rendered=3, out=shown or [("film.mp4", 2_400_000, None)] if kind != "estimate" else [], **({"video": "film.mp4", "seconds": 14.0} if kind == "preview" else {}))  # fmt: skip
         p.frames(
             f"{shot}-{index + 256:08x}",
@@ -341,7 +341,7 @@ def small(
     rest = max(0, total - usd)
     if rest:
         p.run(f"{at[:9]}0251-still-{len(name):04x}", "still", {shot: f"{shot}-{9:08x}" for shot in frames}, round(rest * 0.55, 4), fleet=[("t4-small", 3)], rendered=len(frames),
-              out=[(f"{i}.0s-{shot}-16x9.jpg", 230_000, f"./demo/shots/{name}-{shot}.webp") for i, shot in enumerate(frames)])  # fmt: skip
+              out=[(f"{i}.0s-{shot}-16x9.jpg", 230_000, f"./sample/shots/{name}-{shot}.webp") for i, shot in enumerate(frames)])  # fmt: skip
         p.run(
             f"{at[:9]}0259-estimate-t4-small-{len(name) + 16:04x}",
             "estimate",
@@ -402,7 +402,7 @@ def museum_live():
     p.last = epoch("20261224-0330-x")
     p.rows[0][3] = p.last
     for shot in ("arrival", "hall", "helmet", "orrery"):
-        p.media[f"shots/{shot}-{4:08x}/frames/"] = f"./demo/shots/space-museum-{shot}.webp"
+        p.media[f"shots/{shot}-{4:08x}/frames/"] = f"./sample/shots/space-museum-{shot}.webp"
     p.live = {"slug": "film-4k", "frames": 450, "seconds": 494, "usd": 2.94, "stage_s": 60, "fleet": [["rtx-pro-6000", 8]], "shots": {shot: f"{shot}-{4:08x}" for shot in ("arrival", "hall", "helmet", "orrery")},
               "estimate": {"time_p50": 422, "time_p90": 500, "cost_p50": 2.80, "cost_p90": 3.21}}  # fmt: skip
     return p
@@ -453,9 +453,9 @@ def main():
     args = parser.parse_args()
     if args.shots:
         thumbnails(args.shots)
-    museum = small("space-museum", "Space museum", "A museum of space at night. Made by an agent that had read only the README.", ("films/space-museum/space-museum-v1.mp4", 10_851_193, "./demo/shots/space-museum-poster.webp", "films/space-museum/space-museum-v1.webp"),
+    museum = small("space-museum", "Space museum", "A museum of space at night. Made by an agent that had read only the README.", ("films/space-museum/space-museum-v1.mp4", 10_851_193, "./sample/shots/space-museum-poster.webp", "films/space-museum/space-museum-v1.webp"),
                    {"arrival": 120, "hall": 110, "helmet": 105, "orrery": 115}, 0.92, 192, {"time_p50": 172, "time_p90": 220, "cost_p50": 0.93, "cost_p90": 1.1}, 1.10, True, 30, 15.0, [("rtx-pro-6000", 6)])  # fmt: skip
-    first = small("first-film", "The film of film init", "What `hf blender film init` gives: a small totem builds itself, then a garden of them.", ("readme/first-film-1.mp4", 8_748_228, "./demo/shots/first-film-poster.webp", "readme/first-film-1.webp"),
+    first = small("first-film", "The film of film init", "What `hf blender film init` gives: a small totem builds itself, then a garden of them.", ("readme/first-film-1.mp4", 8_748_228, "./sample/shots/first-film-poster.webp", "readme/first-film-1.webp"),
                   {"stack": 95, "detail": 92, "garden": 138}, 0.37, 110, None, 0.39, True, 30, 10.2, [("rtx-pro-6000", 4)], at="20261224-0220")  # fmt: skip
     moves = small("transitions", "Every transition", "Twelve ways to go from one shot to the next.", ("film/v2/transitions.mp4", 18_871_762, "film/v2/transitions-poster.jpg", "film/v2/transitions-preview.webp"),
                   {"a": 270, "b": 270, "c": 270}, 0.92, 281, None, 0.92, False, 30, 25.5, [("rtx-pro-6000", 4)], at="20261224-0030")  # fmt: skip

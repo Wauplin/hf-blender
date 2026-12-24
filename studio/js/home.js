@@ -1,7 +1,8 @@
 // All the projects: what you have, what it cost, what can go.
-import { path, signInButton } from "./app.js";
+import { path } from "./app.js";
 import { ago, bytes, count, duration, fill, h, icon, usd } from "./dom.js";
 import { addReels, PARTS, SPEND } from "./model.js";
+import { firstFilm } from "./landing.js";
 import { ALL_COST, badge, calm, costs, facts, FILM_COST, filmMoney, legend, money, picture, reelBar, segmented, spendBar } from "./parts.js";
 
 const kept = { sort: "recent", filter: "all", layout: "grid", search: "" }; // while you walk around
@@ -22,10 +23,10 @@ const FILTERS = {
   live: ["Live", (project) => project.live?.length > 0],
 };
 
-export function homeView({ library }, { hero }) {
+export function homeView({ library }) {
   const bucket = library.source.bucket;
   const cards = new Map(), rows = new Map();
-  const summary = h("section.summary", { "aria-label": "Summary" }), strip = h("div"), notice = h("div"), grid = h("div.grid"), empty = h("p.nothing", { hidden: true }), selection = h("div.selection", { hidden: true, role: "region", "aria-label": "Selected projects" });
+  const title = h("h1", { class: "quiet-title" }, "Projects"), first = h("div"), summary = h("section.summary", { "aria-label": "Summary" }), strip = h("div"), notice = h("div"), grid = h("div.grid"), empty = h("p.nothing", { hidden: true }, "No project matches."), selection = h("div.selection", { hidden: true, role: "region", "aria-label": "Selected projects" });
 
   const search = h("input", { type: "search", placeholder: "Find a project", "aria-label": "Find a project", value: kept.search, oninput: () => { kept.search = search.value; arrange(); } });
   const sort = h("select", { "aria-label": "Sort", onchange: () => { kept.sort = sort.value; arrange(); } }, Object.entries(SORTS).map(([id, [name]]) => h("option", { value: id }, name)));
@@ -95,8 +96,7 @@ export function homeView({ library }, { hero }) {
       const nodes = shown.map(card);
       if (nodes.length !== grid.children.length || nodes.some((node, index) => grid.children[index] !== node)) grid.replaceChildren(...nodes);
     }
-    empty.hidden = shown.length > 0 || library.state === "loading";
-    fill(empty, library.list.length ? "No project matches." : "This bucket holds no project yet. ", !library.list.length && h("code", {}, "hf blender init my-film"));
+    empty.hidden = shown.length > 0 || library.state === "loading" || !library.list.length;
   }
 
   function drawSummary() {
@@ -107,9 +107,10 @@ export function homeView({ library }, { hero }) {
     const spend = Object.fromEntries(SPEND.map(([id]) => [id, ready.reduce((all, project) => all + project.spend[id], 0)]));
     const parts = addReels(ready.map((project) => project.reel));
     const figure = (value, name, note) => h("div.figure", { class: done ? "" : "counting" }, h("b", {}, ready.length || done ? value : "–"), h("span", {}, name), h("small", {}, note));
-    const plane = library.projects.get("paper-plane"), price = document.querySelector(".hero-price");
-    if (price && plane?.ready) price.textContent = usd(plane.filmCost);
-    summary.hidden = tools.hidden = library.state === "error" && !library.list.length;
+    const none = library.state !== "loading" && !library.list.length; // an empty bucket, or one that cannot be read
+    summary.hidden = tools.hidden = title.hidden = none;
+    if (none && done && !first.firstChild) fill(first, firstFilm("No film yet", ["Your bucket ", h("b", {}, bucket), " holds no project. Ask your coding agent for the first one."]));
+    if (!none) fill(first);
     fill(summary,
       h("div.figures", {},
         figure(String(films), films === 1 ? "film" : "films", `in ${count(library.list.length, "project")}`),
@@ -144,24 +145,10 @@ export function homeView({ library }, { hero }) {
   arrange();
   drawSelection();
   return {
-    title: bucket === "~demo" ? "" : bucket,
+    title: bucket,
     stop: () => library.removeEventListener("change", draw),
-    node: h("div.home", {}, hero && heroText(), bucket === "~demo" && h("p.demo-note", {}, h("b", {}, hero ? "Below is a demo." : "This is a demo."), " Films, prices and times are real, from the public films of hf-blender. File sizes are typical ones, and the run in progress is simulated."),
-      notice, strip, h("h1", { class: "quiet-title" }, "Projects"), summary, tools, grid, empty, selection),
+    node: h("div.home", {}, notice, strip, first, title, summary, tools, grid, empty, selection),
   };
-}
-
-function heroText() {
-  const media = "https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1";
-  const film = calm() ? null : h("video", { src: `${media}-small.mp4`, muted: true, loop: true, playsInline: true, autoplay: true, "aria-hidden": "true" });
-  film?.addEventListener("playing", () => film.classList.add("on"), { once: true });
-  return h("section.hero", {},
-    h("div", {}, h("h1", {}, "See your films. Know their price. Free the space."),
-      h("p", {}, "Sign in, and the studio finds your hf-blender bucket: every project, every version, the price of each shot, and what a finished film no longer needs."),
-      h("p.row", {}, signInButton(), h("a.button.quiet", { href: "https://github.com/Wauplin/hf-blender" }, "What is hf-blender?")),
-      h("p.fine", {}, "It asks to read only, and asks again before it may delete. Nothing leaves your browser, except to huggingface.co.")),
-    h("a.hero-film", { href: path("~demo", "paper-plane") }, h("span.screen", {}, h("img", { src: "./demo/shots/paper-plane-poster.webp", alt: "", width: 1280, height: 720 }), film),
-      h("span.hero-caption", {}, h("b", {}, "Paper Plane"), h("span", {}, "40 s, Cycles, 1080p"), h("b.hero-price", { "data-tip": FILM_COST }, "\u00a0"))));
 }
 
 /** The film plays under the pointer, or under the focus of the keyboard. */

@@ -17,7 +17,7 @@ hf_oauth_scopes:
 
 # hf-blender studio
 
-**[Open the studio](https://wauplin-hf-blender-studio.static.hf.space)**: every project of your [hf-blender](https://github.com/Wauplin/hf-blender) bucket on one page. Watch and compare versions, see the price and the time of each run and shot, follow live renders, and delete what a finished film no longer needs. Signed out, it shows a demo.
+**[Open the studio](https://wauplin-hf-blender-studio.static.hf.space)**: every project of your [hf-blender](https://github.com/Wauplin/hf-blender) bucket on one page. Watch and compare versions, see the price and the time of each run and shot, follow live renders, and delete what a finished film no longer needs. Sign in with Hugging Face: it finds your bucket by itself.
 
 ## Two prices
 
@@ -40,8 +40,11 @@ Hugging Face has no permission for one bucket only. The reading token stays in t
 No build and no dependency: the files here are the page. The source is [`studio/`](https://github.com/Wauplin/hf-blender/tree/main/studio) in the repository; this Space is a copy that [a workflow](https://github.com/Wauplin/hf-blender/blob/main/.github/workflows/studio.yml) replaces after each change on main. Change it there, not here.
 
 ```bash
-node --test studio/test/*.js          # the rules of deletion, the listing, the cleanup
-python -m http.server -d studio 8000  # the demo; signing in works only on the Space
+node tests/studio/serve.mjs                             # the page on your machine, signed in with sample data
+node --test studio/test/*.js tests/studio/*.test.js     # the rules of deletion, the listing, the cleanup, what is deployed
+hf upload Wauplin/hf-blender-studio ./studio . --type space --delete "*"   # by hand, when the workflow cannot
 ```
+
+All of `studio/` is public. Sample data live in `tests/studio/`, which is never uploaded.
 
 What may be deleted is decided twice, in `js/plan.js` and in `src/hf_blender/cleanup.py` (`hf blender clean`), with the same cases: `tests/cleanup_cases.json`.

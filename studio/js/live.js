@@ -41,7 +41,7 @@ export function liveView({ library }) {
   }
 
   function drawJobs() {
-    const token = source.demo ? "demo" : auth.held("jobs");
+    const token = auth.held("jobs");
     if (library.active) return fill(jobsBox, h("p.fine", {}, `${count(library.jobs.length, "job")} at work now, according to the Jobs API.`));
     fill(jobsBox, h("h2", {}, "See the jobs, and stop them from here"),
       h("p", {}, "Progress and spend above come from your bucket: they need no other permission. With access to Jobs, this page lists the machines and can stop them."),
@@ -59,7 +59,7 @@ export function liveView({ library }) {
   }
 
   async function stop(jobs) {
-    const token = source.demo ? "demo" : auth.held("jobs");
+    const token = auth.held("jobs");
     if (!token) return toast("The access to Jobs has ended. Allow it again.", true);
     if (!confirm(`Stop ${count(jobs.length, "job")}? Finished frames are kept.`)) return;
     // workers last: without its coordinator a worker leaves by itself
@@ -72,10 +72,10 @@ export function liveView({ library }) {
 
   async function tick() {
     if (!document.hidden && library.state === "ready") {
-      const token = source.demo ? "demo" : auth.held("jobs");
+      const token = auth.held("jobs");
       await Promise.allSettled([library.refreshLive(), library.active && token ? library.readJobs(token) : null]);
     }
-    timer = setTimeout(tick, source.demo ? 1500 : EVERY);
+    timer = setTimeout(tick, EVERY);
   }
   let waiting = false;
   const later = () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; if (!root.contains(document.activeElement) || document.activeElement.tagName !== "BUTTON") draw(); }); } };

@@ -103,7 +103,7 @@ export function projectView({ library }, name) {
       run.reason && h("pre.reason", {}, run.reason), run.warnings.length > 0 && h("ul", {}, run.warnings.map((text) => h("li", {}, text))),
       pick.length > 0 && h("div.gallery", {}, pick.slice(0, 24).map((item) => shot(item))),
       run.command && command(run.command, "As it was typed"), command(`${prefix()}hf blender status ${quote(name)} ${quote(run.id)}`, "Its report"),
-      command(`hf buckets sync ${quote(`hf://buckets/${library.source.demo ? "you/blender-projects" : bucket}/${name}/runs/${run.id}/out`)} ${quote(`./${name}-${run.slug}`)}`, "Its files"));
+      command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/runs/${run.id}/out`)} ${quote(`./${name}-${run.slug}`)}`, "Its files"));
   }
 
   // ---- shots
@@ -183,14 +183,14 @@ export function projectView({ library }, name) {
 
   // ---- commands
 
-  const prefix = () => (source.demo || bucket.endsWith("/blender-projects") && bucket.split("/")[0] === library.source.session?.user.name ? "" : `HF_BLENDER_BUCKET=${bucket} `);
+  const prefix = () => (bucket.endsWith("/blender-projects") && bucket.split("/")[0] === library.source.session?.user.name ? "" : `HF_BLENDER_BUCKET=${bucket} `);
 
   function commandsSection(project) {
-    const run = project.lead, where = source.demo ? "you/blender-projects" : bucket, main = run?.videos[0];
+    const run = project.lead, main = run?.videos[0];
     const folder = run && project.files.some((file) => file.path.startsWith(`${name}/runs/${run.id}/film/`)) ? "film" : "source";
     return h("section", { id: "commands" }, h("h2", {}, "Commands"), h("p.lead", {}, "For your terminal, or your agent."),
-      main && command(`hf buckets cp ${quote(`hf://buckets/${where}/${main.path}`)} ${quote(`${name}.mp4`)}`, "Get the film"),
-      run && command(`hf buckets sync ${quote(`hf://buckets/${where}/${name}/runs/${run.id}/${folder}`)} ${quote(`./${name}`)}`, "Get its source, to go on"),
+      main && command(`hf buckets cp ${quote(`hf://buckets/${bucket}/${main.path}`)} ${quote(`${name}.mp4`)}`, "Get the film"),
+      run && command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/runs/${run.id}/${folder}`)} ${quote(`./${name}`)}`, "Get its source, to go on"),
       run && command(folder === "film" ? `${prefix()}hf blender film render ${quote(`./${name}`)} --project ${quote(name)}` : run.command ?? `${prefix()}hf blender status ${quote(name)}`, folder === "film" ? "Render again: only what changed" : "As it was rendered"),
       command(`${prefix()}hf blender clean ${quote(name)} --level films --dry-run`, "The same cleanup, in the terminal"));
   }

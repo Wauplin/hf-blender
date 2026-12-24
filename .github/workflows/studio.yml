@@ -5,9 +5,9 @@ name: studio
 on:
   push:
     branches: [main]
-    paths: [studio/**, tests/cleanup_cases.json, .github/workflows/studio.yml]
+    paths: [studio/**, tests/studio/**, tests/cleanup_cases.json, .github/workflows/studio.yml]
   pull_request:
-    paths: [studio/**, tests/cleanup_cases.json, .github/workflows/studio.yml]
+    paths: [studio/**, tests/studio/**, tests/cleanup_cases.json, .github/workflows/studio.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - run: for file in studio/js/*.js; do node --check "$file"; done
-      - run: node --test studio/test/*.js
+      - run: node --test studio/test/*.js tests/studio/*.test.js
 
   deploy:
     needs: test

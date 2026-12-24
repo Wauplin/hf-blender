@@ -63,7 +63,7 @@ export function picture(source, path, alt = "", { shrink = false } = {}) {
       const image = h("img", { alt, decoding: "async", referrerpolicy: "no-referrer", src: await source.url(path) });
       await image.decode();
       let shown = image;
-      if (shrink && image.naturalWidth > 1400 && !source.demo) { // a frame weighs megabytes once decoded: keep a small copy
+      if (shrink && image.naturalWidth > 1400) { // a frame weighs megabytes once decoded: keep a small copy
         const scale = 640 / Math.max(image.naturalWidth, image.naturalHeight);
         shown = h("canvas", { width: Math.round(image.naturalWidth * scale), height: Math.round(image.naturalHeight * scale), role: "img", "aria-label": alt });
         shown.getContext("2d").drawImage(image, 0, 0, shown.width, shown.height);

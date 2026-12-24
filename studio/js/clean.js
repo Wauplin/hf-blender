@@ -126,14 +126,14 @@ export function cleanView({ library }, query) {
     const files = rows.reduce((sum, { plan }) => sum + plan.items.length, 0), size = rows.reduce((sum, { plan }) => sum + plan.bytes, 0);
     if (!files) return fill(action);
     fill(action, h("div.decide", {}, h("div", {}, h("h2", {}, `Delete ${count(files, "file")}, ${bytes(size)}, for good`),
-      h("p", {}, source.demo ? "This is the demo: nothing real is deleted." : auth.held("write") ? "The studio still holds the permission to write that you gave." : "Hugging Face will ask you to let the studio write, in a small window. The permission stays in memory, and is given back at the end."),
+      h("p", {}, auth.held("write") ? "The studio still holds the permission to write that you gave." : "Hugging Face will ask you to let the studio write, in a small window. The permission stays in memory, and is given back at the end."),
       h("p.fine", {}, "Just before, each project is listed again. Files that changed, or that are new since this preview, stay.")),
     holdButton(`Delete ${bytes(size)}`, "delete", () => start(rows))));
   }
 
   async function start(rows) {
     if (running) return;
-    if (!source.demo && auth.framed()) return toast("Open the full page to delete: not from inside another site.", true);
+    if (auth.framed()) return toast("Open the full page to delete: not from inside another site.", true);
     const choices = rows.map(({ project, plan }) => ({ project, level: state.level, extras: [...state.extras], keep: new Set([...state.spare].filter((name) => name.startsWith(`${project.name}/`)).map((name) => name.slice(project.name.length + 1))),
       seen: new Map(plan.items.map((item) => [item.path, fingerprint(project.byPath.get(item.path))])) }));
     running = new AbortController();
@@ -143,7 +143,7 @@ export function cleanView({ library }, query) {
     fill(action, h("p.lead", {}, "Waiting for your answer in the window of Hugging Face…"), h("button.button.quiet", { type: "button", onclick: () => auth.grant.cancel?.() }, "Cancel"));
     let report = null;
     try {
-      const token = source.demo ? "demo" : await auth.grant("write");
+      const token = await auth.grant("write");
       report = await library.clean(choices, token, (now) => progress(now, choices), running.signal);
     } catch (error) {
       toast(error.message, true);

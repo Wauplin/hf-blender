@@ -1,4 +1,4 @@
-// The bucket and the jobs, through the public API of the Hub. The demo has the same methods: demo.js.
+// The bucket and the jobs, through the public API of the Hub. To work without them: tests/studio/serve.mjs.
 
 const HUB = "https://huggingface.co";
 const PAGE = 5000; // the most that the Hub lists at once

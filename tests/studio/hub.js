@@ -1,20 +1,29 @@
-// The demo: the methods of hub.js on demo/data.json. It never talks to the Hub, except for the public videos.
+// Stands for studio/js/hub.js in serve.mjs and in the tests: the same methods, on data.json. It never calls the API of the Hub.
+// Only the videos are read, from the public bucket hf-blender-media. This folder is not deployed.
 
 const MEDIA = "https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/";
+const BUCKET = "you/blender-projects";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const CYCLE = 540; // seconds after which the run in progress starts again
 
-export class Demo {
-  constructor() {
-    this.bucket = "~demo";
-    this.demo = true;
+export const BATCH = 1000;
+export const cache = { async clear() {} };
+
+export class Hub {
+  constructor(session, bucket) {
+    this.session = session;
+    this.bucket = bucket;
     this.trees = new Map();
     this.stopped = false;
   }
 
+  static async buckets() {
+    return [{ id: BUCKET, private: true, size: 42e9, totalFiles: 29886 }];
+  }
+
   async load() {
     this.data ??= (async () => {
-      const { about, projects } = await (await fetch("./demo/data.json")).json();
+      const { about, projects } = await (await fetch("./sample/data.json")).json();
       this.about = about;
       this.projects = new Map(projects.map((project) => [project.name, project]));
       this.born = Date.now() / 1000 - 210;
@@ -23,7 +32,7 @@ export class Demo {
   }
 
   async info() {
-    return { id: "~demo", private: true, size: null, totalFiles: null };
+    return { id: this.bucket, private: true, size: null, totalFiles: null };
   }
 
   async folders() {
@@ -69,7 +78,7 @@ export class Demo {
       state: {
         run: id, status: "running", stage, spend_usd: Math.min(1, elapsed / spec.seconds) * spec.usd,
         frames: { done, total: spec.frames, known: true, reused: 0 }, times: { started: launched + 9, updated: Date.now() / 1000 },
-        workers: Array.from({ length: stage === "starting" ? 3 : 8 }, (_, index) => ({ job: `demo${index}`, flavor: "rtx-pro-6000", alive: true, frames: Math.floor(done / 8) })),
+        workers: Array.from({ length: stage === "starting" ? 3 : 8 }, (_, index) => ({ job: `sample${index}`, flavor: "rtx-pro-6000", alive: true, frames: Math.floor(done / 8) })),
         shots: Object.fromEntries(names.map((shot, index) => [shot, { info, place: { flavor: "rtx-pro-6000" }, timings: Object.fromEntries(Array.from({ length: Math.max(0, Math.min(112, done - index * 112)) }, (_, n) => [n + 1, { seconds: pace * (0.9 + 0.2 * Math.abs(Math.sin(n))) }])) }])),
       },
     };
@@ -93,7 +102,7 @@ export class Demo {
 
   async text(path) {
     const [name, ...rest] = path.split("/");
-    return this.projects.get(name).texts[rest.join("/")] ?? "This file is not part of the demo.";
+    return this.projects.get(name).texts[rest.join("/")] ?? "This file is not part of the sample data.";
   }
 
   async url(path) {
@@ -101,7 +110,7 @@ export class Demo {
     const [name, ...rest] = path.split("/");
     const file = rest.join("/"), media = this.projects.get(name).media;
     const found = media[file] ?? media[file.replace(/[^/]+$/, "")];
-    if (!found || !(found.startsWith(MEDIA) || found.startsWith("./demo/"))) throw new Error("This version is not part of the demo.");
+    if (!found || !(found.startsWith(MEDIA) || found.startsWith("./sample/"))) throw new Error("This version is not part of the sample data.");
     return found;
   }
 
@@ -119,8 +128,8 @@ export class Demo {
       if (!live) return [];
       const started = new Date((live.meta.launched + 8) * 1000).toISOString();
       const labels = { "hf-blender": "1", project: name, run: live.id };
-      return [{ id: "demo-coordinator", namespace: "~demo", flavor: "cpu-upgrade", status: { stage: "RUNNING" }, startedAt: started, labels: { ...labels, role: "coordinator" } },
-        ...live.state.workers.map((worker) => ({ id: worker.job, namespace: "~demo", flavor: worker.flavor, status: { stage: "RUNNING" }, startedAt: started, labels: { ...labels, role: "worker" } }))];
+      return [{ id: "sample-coordinator", namespace: "you", flavor: "cpu-upgrade", status: { stage: "RUNNING" }, startedAt: started, labels: { ...labels, role: "coordinator" } },
+        ...live.state.workers.map((worker) => ({ id: worker.job, namespace: "you", flavor: worker.flavor, status: { stage: "RUNNING" }, startedAt: started, labels: { ...labels, role: "worker" } }))];
     });
   }
 

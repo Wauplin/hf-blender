@@ -1,9 +1,6 @@
 // The two prices of a project: the film as it is now, and all that was spent.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { Demo } from "../js/demo.js";
-import { Library } from "../js/library.js";
 import { Project } from "../js/model.js";
 
 globalThis.CustomEvent ??= class extends Event {};
@@ -66,20 +63,4 @@ test("a missing record is said, never counted as zero", () => {
   assert.equal(partial.filmCost, null);
   near(partial.spend.renders, 3);
   assert.equal(film([["still", 0.1, { a: 1 }, { a: 1 }, 0, { kind: "still" }]]).filmCost, null);
-});
-
-test("the demo says what the published records say", async () => {
-  const data = readFileSync(new URL("../demo/data.json", import.meta.url), "utf8");
-  globalThis.fetch = async () => new Response(data);
-  const library = new Library(new Demo());
-  await library.load();
-  const cost = (name) => library.projects.get(name).filmCost;
-  near(cost("space-museum"), 0.92);
-  near(cost("how-it-works"), (0.1833 * (162 + 144 + 198)) / 1170 + 0.0917 + 0.1375 + 0.0633, "whole film, then one shot, three shots, a text:");
-  assert.equal(cost("space-museum-4k"), null);
-  for (const project of library.list) {
-    near(total(project), project.cost, project.name);
-    if (!project.live.length) near(project.cost, project.runs.reduce((sum, run) => sum + run.cost, 0) + Object.values(project.bakes).reduce((sum, bake) => sum + bake.cost_usd, 0), project.name);
-    assert.ok(project.filmCost === null || project.filmCost <= project.cost + 1e-9);
-  }
 });

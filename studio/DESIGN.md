@@ -11,6 +11,7 @@ bar is on the card, in the project and in the cleanup, so "what would go" always
 
 | | Answers | Shows |
 |---|---|---|
+| Landing, signed out | what is this, can I trust it | the official sign-in button, what you get, what it asks for, how to install hf-blender. No sample data: the interface is for your own films |
 | Home | what do I have | films, spend, storage, what can be freed; what runs now; posters that play on hover; search, sort, filters |
 | Project | is it good, what did it take | player with formats, versions, side by side; cost split; runs with estimate against actual; shots with s/frame and price; stills; storage; source; commands |
 | Clean up | what goes, what do I lose | three levels in plain words, exact files, GB freed, price to render it again, held confirmation, progress, report |

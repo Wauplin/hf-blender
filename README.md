@@ -26,7 +26,7 @@ hf extensions install Wauplin/hf-blender      # the command line: hf blender
 npx skills add Wauplin/hf-blender             # the skill, for any agent
 ```
 
-**See your projects.** [**hf-blender studio**](https://wauplin-hf-blender-studio.static.hf.space) shows your films, their versions, what each shot cost and what you can delete. Look at its demo before you render anything.
+**See your projects.** [**hf-blender studio**](https://wauplin-hf-blender-studio.static.hf.space) shows your films, their versions, what each shot cost and what you can delete. Sign in with Hugging Face: it finds your bucket by itself.
 
 **Or do it yourself.** Three commands to a first video:
 
