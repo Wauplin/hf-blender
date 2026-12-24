@@ -443,11 +443,13 @@ def cmd_costs(args) -> None:
 def cmd_hardware(args) -> None:
     found = hardware.flavors(Store().api)
     rows = [{**vars(f), "price_per_hour": round(f.price * 60, 2)} for f in found.values()]
-    lines = [f"{'flavor':15}{'GPU':20}{'VRAM':>6}{'$/hour':>8}{'cycles':>8}{'eevee':>7}  speed is     availability"]
+    lines = [
+        f"{'flavor':15}{'GPU':20}{'VRAM':>6}{'$/hour':>8}{'cycles':>8}{'eevee':>7}  speed is     {'usual wait':16}availability"
+    ]
     for f in found.values():
         lines.append(
             f"{f.name:15}{f.gpu:20}{f.vram_gb:>4.0f}GB{f.price * 60:>8.2f}{f.speed['cycles']:>8.2f}{f.speed['eevee']:>7.2f}"
-            f"  {f.source:13}{f.availability}"
+            f"  {f.source:13}{duration(f.queue['p50']) + ' to ' + duration(f.queue['p90']):16}{f.availability}"
         )
     lines.append(f"Speeds are relative to {hardware.data()['reference']}, data of {hardware.data()['updated']}.")
     emit(args, rows, "\n".join(lines))

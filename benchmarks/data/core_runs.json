@@ -1,6 +1,6 @@
 {
  "date": "2026-12-23",
- "scenes": "tests/scenes",
+ "scenes": "tests/scenes (round 1), benchmarks/scenes (round 2, projects core2-*)",
  "runs": [
   {
    "project": "core-a20",
@@ -2875,6 +2875,3277 @@
      "vram_mb": 3879,
      "frames": 28,
      "joined": 19.5
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-glass",
+   "run": "20261223-2349-estimate-rtx-pro-6000-9bd4",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": {},
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 49.0,
+    "cost_usd": 0.0917,
+    "gpu_minutes": 0.73,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 29.1,
+    "last_frame_s": 48.3,
+    "quote": "5 frames at 1920x1080 rendered in 49s for $0.092 on 1 x rtx-pro-6000 (measured, 2026-12-23)."
+   },
+   "launched_at_second": 25.5,
+   "seconds_from_launch": {
+    "started": 10.7,
+    "updated": 49.4,
+    "first_worker": 11.7,
+    "first_frame": 29.1,
+    "last_frame": 48.3,
+    "finished": 49.0,
+    "ended": 49.0
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.11,
+     "vram_mb": 4725,
+     "frames": 5,
+     "job": "6b2c5e08b24e6835cb628843",
+     "joined": 11.7
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-glass",
+   "run": "20261223-2353-glass-caustics-9d5f",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     5
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 1
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      5
+     ]
+    ],
+    "time_p50": 95.7,
+    "time_p90": 145.9,
+    "cost_p50": 0.4583,
+    "cost_p90": 0.6417,
+    "measured": true,
+    "pareto": true,
+    "coordinator": null,
+    "finish_s": 1.7,
+    "procs": {},
+    "availability": 0.88
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 104.7,
+    "cost_usd": 0.4598,
+    "gpu_minutes": 6.26,
+    "frames_rendered": 67,
+    "frames_reused": 5,
+    "first_frame_s": 38.2,
+    "last_frame_s": 100.7,
+    "quote": "67 frames at 1920x1080 rendered (5 more reused) in 1m45s for $0.460 on 5 x rtx-pro-6000 (measured, 2026-12-23)."
+   },
+   "launched_at_second": 34.4,
+   "seconds_from_launch": {
+    "started": 23.6,
+    "updated": 104.7,
+    "first_worker": 29.5,
+    "first_frame": 38.2,
+    "last_frame": 100.7,
+    "finished": 104.7,
+    "ended": 104.7
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.26,
+     "vram_mb": 4725,
+     "frames": 14,
+     "job": "6b2c5f14b24e6835cb628b17",
+     "joined": 29.5
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.35,
+     "vram_mb": 4725,
+     "frames": 13,
+     "job": "6b2c5f14b24e6835cb628b15",
+     "joined": 29.6
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.29,
+     "vram_mb": 4725,
+     "frames": 13,
+     "job": "6b2c5f141ba84414f28d58fa",
+     "joined": 29.6
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.03,
+     "vram_mb": 4725,
+     "frames": 14,
+     "job": "6b2c5f14b24e6835cb628b13",
+     "joined": 29.7
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.0,
+     "vram_mb": 4725,
+     "frames": 13,
+     "job": "6b2c5f141ba84414f28d58f8",
+     "joined": 29.8
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-glass-b",
+   "run": "20261223-2353-glass-caustics-a659",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     4
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "estimate": null,
+   "actual": {
+    "status": "failed",
+    "error": "Stopped: the run reached its cap of $0.10. Finished frames are saved: launch it again with a higher --max-usd to render only the rest.",
+    "time_s": null,
+    "cost_usd": 0.1087,
+    "gpu_minutes": 9.7,
+    "frames_rendered": 12,
+    "frames_reused": 0,
+    "first_frame_s": 62.6,
+    "last_frame_s": 145.8,
+    "quote": null
+   },
+   "launched_at_second": 21.0,
+   "seconds_from_launch": {
+    "started": 9.4,
+    "updated": 160.2,
+    "first_worker": 19.6,
+    "first_frame": 62.6,
+    "last_frame": 145.8,
+    "ended": 159.8
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.35,
+     "vram_mb": 1616,
+     "frames": 3,
+     "job": "6b2c5eff1ba84414f28d58ba",
+     "joined": 19.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.32,
+     "vram_mb": 1664,
+     "frames": 3,
+     "job": "6b2c5eff1ba84414f28d58bb",
+     "joined": 19.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.18,
+     "vram_mb": 1664,
+     "frames": 3,
+     "job": "6b2c5effb24e6835cb628ae6",
+     "joined": 19.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.28,
+     "vram_mb": 1664,
+     "frames": 3,
+     "job": "6b2c5effb24e6835cb628ae7",
+     "joined": 19.9
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-glass-b",
+   "run": "20261223-2357-glass-caustics-3e40",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     2
+    ],
+    [
+     "l4x1",
+     3
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 1,
+    "l4x1": 1
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      2
+     ],
+     [
+      "l4x1",
+      3
+     ]
+    ],
+    "time_p50": 148.9,
+    "time_p90": 205.9,
+    "cost_p50": 0.395,
+    "cost_p90": 0.435,
+    "measured": false,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 1.8,
+    "procs": {},
+    "availability": 0.87
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 125.8,
+    "cost_usd": 0.2648,
+    "gpu_minutes": 9.06,
+    "frames_rendered": 60,
+    "frames_reused": 12,
+    "first_frame_s": 23.2,
+    "last_frame_s": 120.7,
+    "quote": "60 frames at 1920x1080 rendered (12 more reused) in 2m06s for $0.265 on 3 x l4x1 + 2 x rtx-pro-6000 (measured, 2026-12-23)."
+   },
+   "launched_at_second": 51.0,
+   "seconds_from_launch": {
+    "started": 8.5,
+    "updated": 125.8,
+    "first_worker": 13.0,
+    "first_frame": 23.2,
+    "last_frame": 120.7,
+    "finished": 125.8,
+    "ended": 125.8
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.24,
+     "vram_mb": 2219,
+     "frames": 6,
+     "job": "6b2c6006b24e6835cb628d6a",
+     "joined": 13.0
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 1.97,
+     "vram_mb": 2171,
+     "frames": 6,
+     "job": "6b2c60061ba84414f28d5b09",
+     "joined": 13.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 1.97,
+     "vram_mb": 4725,
+     "frames": 21,
+     "job": "6b2c60061ba84414f28d5b08",
+     "joined": 14.7
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 1.9,
+     "vram_mb": 4773,
+     "frames": 21,
+     "job": "6b2c6006b24e6835cb628d69",
+     "joined": 14.7
+    },
+    {
+     "flavor": "l4x1",
+     "device": "OPTIX NVIDIA L4",
+     "load_seconds": 2.53,
+     "vram_mb": 2171,
+     "frames": 6,
+     "job": "6b2c6006b24e6835cb628d6d",
+     "joined": 19.6
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-glass-c",
+   "run": "20261224-0001-glass-caustics-b6a8",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     8
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 1
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      8
+     ]
+    ],
+    "time_p50": 77.0,
+    "time_p90": 110.1,
+    "cost_p50": 0.6875,
+    "cost_p90": 0.7333,
+    "measured": true,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 3.4,
+    "procs": {},
+    "availability": 0.89
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 73.1,
+    "cost_usd": 0.7343,
+    "gpu_minutes": 7.19,
+    "frames_rendered": 72,
+    "frames_reused": 0,
+    "first_frame_s": 24.9,
+    "last_frame_s": 69.7,
+    "quote": "72 frames at 1920x1080 rendered in 1m13s for $0.734 on 8 x rtx-pro-6000 (measured, 2026-12-24)."
+   },
+   "launched_at_second": 58.0,
+   "seconds_from_launch": {
+    "started": 9.9,
+    "updated": 73.1,
+    "first_worker": 16.6,
+    "first_frame": 24.9,
+    "last_frame": 69.7,
+    "finished": 73.1,
+    "ended": 73.1
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 1.9,
+     "vram_mb": 4725,
+     "frames": 9,
+     "job": "6b2c60ffb24e6835cb629097",
+     "joined": 16.6
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.32,
+     "vram_mb": 4725,
+     "frames": 9,
+     "job": "6b2c60ffb24e6835cb629095",
+     "joined": 16.7
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.35,
+     "vram_mb": 4725,
+     "frames": 9,
+     "job": "6b2c60ffb24e6835cb629096",
+     "joined": 16.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.01,
+     "vram_mb": 4725,
+     "frames": 9,
+     "job": "6b2c60ff1ba84414f28d5d96",
+     "joined": 16.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 1.97,
+     "vram_mb": 4725,
+     "frames": 9,
+     "job": "6b2c60ff1ba84414f28d5d90",
+     "joined": 16.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.2,
+     "vram_mb": 4773,
+     "frames": 9,
+     "job": "6b2c60ffb24e6835cb629099",
+     "joined": 17.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.32,
+     "vram_mb": 4773,
+     "frames": 10,
+     "job": "6b2c60ff1ba84414f28d5d92",
+     "joined": 17.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 1.97,
+     "vram_mb": 4725,
+     "frames": 8,
+     "job": "6b2c60ff1ba84414f28d5d91",
+     "joined": 17.4
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motion",
+   "run": "20261223-2348-estimate-t4-small-0876",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "procs": {},
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 24.1,
+    "cost_usd": 0.0067,
+    "gpu_minutes": 0.29,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 19.4,
+    "last_frame_s": 22.8,
+    "quote": "5 frames at 1920x1080 rendered in 24s for $0.007 on 1 x t4-small (measured, 2026-12-23)."
+   },
+   "launched_at_second": 18.5,
+   "seconds_from_launch": {
+    "started": 10.3,
+    "updated": 24.5,
+    "first_worker": 11.3,
+    "first_frame": 19.4,
+    "last_frame": 22.8,
+    "finished": 24.1,
+    "ended": 24.1
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.89,
+     "vram_mb": 1271,
+     "frames": 5,
+     "job": "6b2c5dc6b24e6835cb628775",
+     "joined": 11.3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motion",
+   "run": "20261223-2349-estimate-t4-small-1ef1",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "procs": {},
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 35.0,
+    "cost_usd": 0.0133,
+    "gpu_minutes": 0.49,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 17.7,
+    "last_frame_s": 21.0,
+    "quote": "5 frames at 1920x1080 rendered in 35s for $0.013 on 1 x t4-small (measured, 2026-12-23)."
+   },
+   "launched_at_second": 25.6,
+   "seconds_from_launch": {
+    "started": 9.4,
+    "updated": 35.4,
+    "first_worker": 10.3,
+    "first_frame": 17.7,
+    "last_frame": 21.0,
+    "finished": 35.0,
+    "ended": 35.0
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.4,
+     "vram_mb": 1271,
+     "frames": 5,
+     "job": "6b2c5e08b24e6835cb628844",
+     "joined": 10.3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motion",
+   "run": "20261223-2353-motion-graphics-bf0c",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     8
+    ]
+   ],
+   "procs": {
+    "t4-small": 2
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "t4-small",
+      8
+     ]
+    ],
+    "time_p50": 49.7,
+    "time_p90": 81.2,
+    "cost_p50": 0.0533,
+    "cost_p90": 0.1067,
+    "measured": true,
+    "pareto": true,
+    "coordinator": null,
+    "finish_s": 4.0,
+    "procs": {
+     "t4-small": 2
+    },
+    "availability": 0.84
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 48.0,
+    "cost_usd": 0.1077,
+    "gpu_minutes": 3.69,
+    "frames_rendered": 235,
+    "frames_reused": 5,
+    "first_frame_s": 20.7,
+    "last_frame_s": 39.2,
+    "quote": "235 frames at 1920x1080 rendered (5 more reused) in 48s for $0.108 on 8 x t4-small (2 Blenders each) (measured, 2026-12-23)."
+   },
+   "launched_at_second": 34.9,
+   "seconds_from_launch": {
+    "started": 10.8,
+    "updated": 48.0,
+    "first_worker": 14.8,
+    "first_frame": 20.7,
+    "last_frame": 39.2,
+    "finished": 48.0,
+    "ended": 48.0
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.38,
+     "vram_mb": 2547,
+     "frames": 16,
+     "job": "6b2c5f081ba84414f28d58d3",
+     "joined": 14.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.39,
+     "vram_mb": 2547,
+     "frames": 14,
+     "job": "6b2c5f081ba84414f28d58d3",
+     "joined": 14.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.59,
+     "vram_mb": 2542,
+     "frames": 12,
+     "job": "6b2c5f08b24e6835cb628b00",
+     "joined": 15.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.57,
+     "vram_mb": 2542,
+     "frames": 13,
+     "job": "6b2c5f08b24e6835cb628b00",
+     "joined": 15.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.47,
+     "vram_mb": 2526,
+     "frames": 16,
+     "job": "6b2c5f081ba84414f28d58d4",
+     "joined": 15.1
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.48,
+     "vram_mb": 2526,
+     "frames": 16,
+     "job": "6b2c5f081ba84414f28d58d4",
+     "joined": 15.1
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.55,
+     "vram_mb": 2527,
+     "frames": 15,
+     "job": "6b2c5f081ba84414f28d58d5",
+     "joined": 15.1
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.55,
+     "vram_mb": 2527,
+     "frames": 16,
+     "job": "6b2c5f081ba84414f28d58d5",
+     "joined": 15.1
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.4,
+     "vram_mb": 2529,
+     "frames": 17,
+     "job": "6b2c5f081ba84414f28d58d2",
+     "joined": 15.3
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.4,
+     "vram_mb": 2529,
+     "frames": 14,
+     "job": "6b2c5f081ba84414f28d58d2",
+     "joined": 15.3
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.5,
+     "vram_mb": 2526,
+     "frames": 15,
+     "job": "6b2c5f08b24e6835cb628aff",
+     "joined": 15.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.48,
+     "vram_mb": 2526,
+     "frames": 16,
+     "job": "6b2c5f08b24e6835cb628aff",
+     "joined": 15.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.52,
+     "vram_mb": 2528,
+     "frames": 13,
+     "job": "6b2c5f081ba84414f28d58d7",
+     "joined": 15.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.53,
+     "vram_mb": 2528,
+     "frames": 14,
+     "job": "6b2c5f081ba84414f28d58d7",
+     "joined": 15.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.48,
+     "vram_mb": 2528,
+     "frames": 15,
+     "job": "6b2c5f081ba84414f28d58d8",
+     "joined": 15.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.47,
+     "vram_mb": 2528,
+     "frames": 13,
+     "job": "6b2c5f081ba84414f28d58d8",
+     "joined": 15.5
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motion-b",
+   "run": "20261223-2353-motion-graphics-d6e2",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     3
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 4
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      3
+     ]
+    ],
+    "time_p50": 36.2,
+    "time_p90": 60.8,
+    "cost_p50": 0.1375,
+    "cost_p90": 0.275,
+    "measured": false,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 4.0,
+    "procs": {
+     "rtx-pro-6000": 4
+    },
+    "availability": 0.88
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 40.8,
+    "cost_usd": 0.276,
+    "gpu_minutes": 1.07,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 20.2,
+    "last_frame_s": 31.3,
+    "quote": "240 frames at 1920x1080 rendered in 41s for $0.276 on 3 x rtx-pro-6000 (4 Blenders each) (measured, 2026-12-23)."
+   },
+   "launched_at_second": 32.6,
+   "seconds_from_launch": {
+    "started": 9.2,
+    "updated": 40.8,
+    "first_worker": 14.8,
+    "first_frame": 20.2,
+    "last_frame": 31.3,
+    "finished": 40.8,
+    "ended": 40.8
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.88,
+     "vram_mb": 5618,
+     "frames": 22,
+     "job": "6b2c5f04b24e6835cb628afb",
+     "joined": 14.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.89,
+     "vram_mb": 5618,
+     "frames": 19,
+     "job": "6b2c5f04b24e6835cb628afb",
+     "joined": 14.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.9,
+     "vram_mb": 5618,
+     "frames": 19,
+     "job": "6b2c5f04b24e6835cb628afb",
+     "joined": 14.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.87,
+     "vram_mb": 5618,
+     "frames": 20,
+     "job": "6b2c5f04b24e6835cb628afb",
+     "joined": 14.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.92,
+     "vram_mb": 5800,
+     "frames": 20,
+     "job": "6b2c5f04b24e6835cb628afc",
+     "joined": 15.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.92,
+     "vram_mb": 5800,
+     "frames": 20,
+     "job": "6b2c5f04b24e6835cb628afc",
+     "joined": 15.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.91,
+     "vram_mb": 5800,
+     "frames": 21,
+     "job": "6b2c5f04b24e6835cb628afc",
+     "joined": 15.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.94,
+     "vram_mb": 5800,
+     "frames": 20,
+     "job": "6b2c5f04b24e6835cb628afc",
+     "joined": 15.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.57,
+     "vram_mb": 5618,
+     "frames": 19,
+     "job": "6b2c5f041ba84414f28d58ca",
+     "joined": 15.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.6,
+     "vram_mb": 5618,
+     "frames": 20,
+     "job": "6b2c5f041ba84414f28d58ca",
+     "joined": 15.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.58,
+     "vram_mb": 5618,
+     "frames": 21,
+     "job": "6b2c5f041ba84414f28d58ca",
+     "joined": 15.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.57,
+     "vram_mb": 5618,
+     "frames": 19,
+     "job": "6b2c5f041ba84414f28d58ca",
+     "joined": 15.3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motion-c",
+   "run": "20261223-2355-motion-graphics-3939",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     3
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 1
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      3
+     ]
+    ],
+    "time_p50": 59.5,
+    "time_p90": 96.5,
+    "cost_p50": 0.2292,
+    "cost_p90": 0.275,
+    "measured": false,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 4.0,
+    "procs": {},
+    "availability": 0.88
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 66.9,
+    "cost_usd": 0.276,
+    "gpu_minutes": 2.29,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 19.2,
+    "last_frame_s": 55.9,
+    "quote": "240 frames at 1920x1080 rendered in 1m07s for $0.276 on 3 x rtx-pro-6000 (measured, 2026-12-23)."
+   },
+   "launched_at_second": 33.3,
+   "seconds_from_launch": {
+    "started": 9.1,
+    "updated": 66.9,
+    "first_worker": 14.9,
+    "first_frame": 19.2,
+    "last_frame": 55.9,
+    "finished": 66.9,
+    "ended": 66.9
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.79,
+     "vram_mb": 1512,
+     "frames": 78,
+     "job": "6b2c5f7d1ba84414f28d59c5",
+     "joined": 14.9
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.76,
+     "vram_mb": 1512,
+     "frames": 82,
+     "job": "6b2c5f7db24e6835cb628c10",
+     "joined": 15.1
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.81,
+     "vram_mb": 1512,
+     "frames": 80,
+     "job": "6b2c5f7d1ba84414f28d59c3",
+     "joined": 15.1
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motion-d",
+   "run": "20261223-2355-motion-graphics-6283",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     4
+    ],
+    [
+     "a10g-small",
+     3
+    ]
+   ],
+   "procs": {
+    "t4-small": 2,
+    "a10g-small": 2
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "t4-small",
+      4
+     ],
+     [
+      "a10g-small",
+      3
+     ]
+    ],
+    "time_p50": 50.1,
+    "time_p90": 70.5,
+    "cost_p50": 0.0767,
+    "cost_p90": 0.1367,
+    "measured": false,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 4.0,
+    "procs": {
+     "t4-small": 2,
+     "a10g-small": 2
+    },
+    "availability": 0.82
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 62.8,
+    "cost_usd": 0.1043,
+    "gpu_minutes": 3.69,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 19.1,
+    "last_frame_s": 52.2,
+    "quote": "240 frames at 1920x1080 rendered in 1m03s for $0.104 on 4 x t4-small (2 Blenders each) + 1 x a10g-small (2 Blenders each) (7 GPUs requested, the others came too late) (measured, 2026-12-23)."
+   },
+   "launched_at_second": 33.4,
+   "seconds_from_launch": {
+    "started": 8.9,
+    "updated": 62.8,
+    "first_worker": 13.4,
+    "first_frame": 19.1,
+    "last_frame": 52.2,
+    "finished": 62.8,
+    "ended": 62.8
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.45,
+     "vram_mb": 2536,
+     "frames": 23,
+     "job": "6b2c5f7d1ba84414f28d59c7",
+     "joined": 13.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.37,
+     "vram_mb": 2536,
+     "frames": 27,
+     "job": "6b2c5f7d1ba84414f28d59c7",
+     "joined": 13.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.49,
+     "vram_mb": 2544,
+     "frames": 25,
+     "job": "6b2c5f7db24e6835cb628c12",
+     "joined": 13.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.47,
+     "vram_mb": 2544,
+     "frames": 27,
+     "job": "6b2c5f7db24e6835cb628c12",
+     "joined": 13.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.31,
+     "vram_mb": 2544,
+     "frames": 31,
+     "job": "6b2c5f7db24e6835cb628c14",
+     "joined": 13.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.54,
+     "vram_mb": 2544,
+     "frames": 31,
+     "job": "6b2c5f7db24e6835cb628c14",
+     "joined": 13.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.41,
+     "vram_mb": 2549,
+     "frames": 24,
+     "job": "6b2c5f7db24e6835cb628c13",
+     "joined": 15.1
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.41,
+     "vram_mb": 2549,
+     "frames": 22,
+     "job": "6b2c5f7db24e6835cb628c13",
+     "joined": 15.1
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "EEVEE NVIDIA A10G",
+     "load_seconds": 3.58,
+     "vram_mb": 2684,
+     "frames": 13,
+     "job": "6b2c5f7db24e6835cb628c15",
+     "joined": 34.4
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "EEVEE NVIDIA A10G",
+     "load_seconds": 3.58,
+     "vram_mb": 2684,
+     "frames": 17,
+     "job": "6b2c5f7db24e6835cb628c15",
+     "joined": 34.4
+    },
+    {
+     "flavor": "a10g-small",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "job": "6b2c5f7d1ba84414f28d59c8",
+     "joined": 52.4
+    },
+    {
+     "flavor": "a10g-small",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "job": "6b2c5f7d1ba84414f28d59c8",
+     "joined": 52.4
+    },
+    {
+     "flavor": "a10g-small",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "job": "6b2c5f7db24e6835cb628c16",
+     "joined": 61.4
+    },
+    {
+     "flavor": "a10g-small",
+     "device": null,
+     "load_seconds": null,
+     "vram_mb": null,
+     "frames": 0,
+     "job": "6b2c5f7db24e6835cb628c16",
+     "joined": 61.4
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motion-e",
+   "run": "20261224-0000-motion-graphics-21e4",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ],
+    [
+     "t4-small",
+     4
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 4,
+    "t4-small": 2
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      1
+     ],
+     [
+      "t4-small",
+      4
+     ]
+    ],
+    "time_p50": 53.2,
+    "time_p90": 81.0,
+    "cost_p50": 0.0725,
+    "cost_p90": 0.145,
+    "measured": false,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 9.4,
+    "procs": {
+     "rtx-pro-6000": 4,
+     "t4-small": 2
+    },
+    "availability": 0.86
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 50.0,
+    "cost_usd": 0.146,
+    "gpu_minutes": 2.39,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 20.4,
+    "last_frame_s": 39.2,
+    "quote": "240 frames at 1920x1080 rendered in 50s for $0.146 on 4 x t4-small (2 Blenders each) + 1 x rtx-pro-6000 (4 Blenders each) (measured, 2026-12-24)."
+   },
+   "launched_at_second": 26.5,
+   "seconds_from_launch": {
+    "started": 9.4,
+    "updated": 50.0,
+    "first_worker": 14.5,
+    "first_frame": 20.4,
+    "last_frame": 39.2,
+    "finished": 50.0,
+    "ended": 50.0
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.5,
+     "vram_mb": 2526,
+     "frames": 17,
+     "job": "6b2c60a3b24e6835cb628f5a",
+     "joined": 14.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.5,
+     "vram_mb": 2526,
+     "frames": 15,
+     "job": "6b2c60a3b24e6835cb628f5a",
+     "joined": 14.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.39,
+     "vram_mb": 2528,
+     "frames": 17,
+     "job": "6b2c60a31ba84414f28d5c6b",
+     "joined": 14.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.46,
+     "vram_mb": 2528,
+     "frames": 16,
+     "job": "6b2c60a31ba84414f28d5c6b",
+     "joined": 14.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.5,
+     "vram_mb": 2531,
+     "frames": 17,
+     "job": "6b2c60a31ba84414f28d5c6e",
+     "joined": 14.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.53,
+     "vram_mb": 2526,
+     "frames": 15,
+     "job": "6b2c60a31ba84414f28d5c6e",
+     "joined": 14.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.47,
+     "vram_mb": 2531,
+     "frames": 16,
+     "job": "6b2c60a31ba84414f28d5c6d",
+     "joined": 15.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.5,
+     "vram_mb": 2531,
+     "frames": 14,
+     "job": "6b2c60a31ba84414f28d5c6d",
+     "joined": 15.0
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 6.04,
+     "vram_mb": 6086,
+     "frames": 27,
+     "job": "6b2c60a31ba84414f28d5c6a",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 6.4,
+     "vram_mb": 6086,
+     "frames": 28,
+     "job": "6b2c60a31ba84414f28d5c6a",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 6.42,
+     "vram_mb": 6086,
+     "frames": 30,
+     "job": "6b2c60a31ba84414f28d5c6a",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 6.42,
+     "vram_mb": 6086,
+     "frames": 28,
+     "job": "6b2c60a31ba84414f28d5c6a",
+     "joined": 15.8
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motion-f",
+   "run": "20261224-0000-motion-graphics-7511",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     8
+    ]
+   ],
+   "procs": {
+    "t4-small": 2
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "t4-small",
+      8
+     ]
+    ],
+    "time_p50": 55.8,
+    "time_p90": 90.1,
+    "cost_p50": 0.0533,
+    "cost_p90": 0.1067,
+    "measured": true,
+    "pareto": true,
+    "coordinator": null,
+    "finish_s": 10.0,
+    "procs": {
+     "t4-small": 2
+    },
+    "availability": 0.84
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 46.2,
+    "cost_usd": 0.1077,
+    "gpu_minutes": 3.63,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 19.3,
+    "last_frame_s": 37.1,
+    "quote": "240 frames at 1920x1080 rendered in 46s for $0.108 on 8 x t4-small (2 Blenders each) (measured, 2026-12-24)."
+   },
+   "launched_at_second": 28.3,
+   "seconds_from_launch": {
+    "started": 9.4,
+    "updated": 46.2,
+    "first_worker": 13.7,
+    "first_frame": 19.3,
+    "last_frame": 37.1,
+    "finished": 46.2,
+    "ended": 46.2
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.66,
+     "vram_mb": 2528,
+     "frames": 15,
+     "job": "6b2c60a41ba84414f28d5c75",
+     "joined": 13.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.69,
+     "vram_mb": 2528,
+     "frames": 13,
+     "job": "6b2c60a41ba84414f28d5c75",
+     "joined": 13.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.52,
+     "vram_mb": 2531,
+     "frames": 15,
+     "job": "6b2c60a4b24e6835cb628f63",
+     "joined": 13.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.41,
+     "vram_mb": 2529,
+     "frames": 16,
+     "job": "6b2c60a4b24e6835cb628f63",
+     "joined": 13.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.53,
+     "vram_mb": 2526,
+     "frames": 17,
+     "job": "6b2c60a41ba84414f28d5c76",
+     "joined": 13.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.57,
+     "vram_mb": 2526,
+     "frames": 16,
+     "job": "6b2c60a41ba84414f28d5c76",
+     "joined": 13.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.37,
+     "vram_mb": 2529,
+     "frames": 16,
+     "job": "6b2c60a4b24e6835cb628f66",
+     "joined": 13.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.37,
+     "vram_mb": 2529,
+     "frames": 14,
+     "job": "6b2c60a4b24e6835cb628f66",
+     "joined": 13.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.38,
+     "vram_mb": 2527,
+     "frames": 13,
+     "job": "6b2c60a4b24e6835cb628f67",
+     "joined": 13.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.27,
+     "vram_mb": 2527,
+     "frames": 15,
+     "job": "6b2c60a4b24e6835cb628f67",
+     "joined": 13.8
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.49,
+     "vram_mb": 2526,
+     "frames": 13,
+     "job": "6b2c60a4b24e6835cb628f62",
+     "joined": 13.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.47,
+     "vram_mb": 2526,
+     "frames": 15,
+     "job": "6b2c60a4b24e6835cb628f62",
+     "joined": 13.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.37,
+     "vram_mb": 2526,
+     "frames": 16,
+     "job": "6b2c60a41ba84414f28d5c74",
+     "joined": 14.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.38,
+     "vram_mb": 2531,
+     "frames": 15,
+     "job": "6b2c60a41ba84414f28d5c74",
+     "joined": 14.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.51,
+     "vram_mb": 2526,
+     "frames": 17,
+     "job": "6b2c60a41ba84414f28d5c77",
+     "joined": 14.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "EEVEE Tesla T4",
+     "load_seconds": 3.56,
+     "vram_mb": 2526,
+     "frames": 14,
+     "job": "6b2c60a41ba84414f28d5c77",
+     "joined": 14.0
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motion-g",
+   "run": "20261224-0004-motion-graphics-f4da",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     2
+    ],
+    [
+     "a10g-small",
+     2
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 4,
+    "a10g-small": 2
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      2
+     ],
+     [
+      "a10g-small",
+      2
+     ]
+    ],
+    "time_p50": 47.1,
+    "time_p90": 68.6,
+    "cost_p50": 0.1083,
+    "cost_p90": 0.125,
+    "measured": false,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 9.8,
+    "procs": {
+     "rtx-pro-6000": 4,
+     "a10g-small": 2
+    },
+    "availability": 0.85
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 46.6,
+    "cost_usd": 0.1255,
+    "gpu_minutes": 1.62,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 20.4,
+    "last_frame_s": 35.4,
+    "quote": "240 frames at 1920x1080 rendered in 47s for $0.126 on 2 x rtx-pro-6000 (4 Blenders each) + 2 x a10g-small (2 Blenders each) (measured, 2026-12-24)."
+   },
+   "launched_at_second": 56.5,
+   "seconds_from_launch": {
+    "started": 9.6,
+    "updated": 46.6,
+    "first_worker": 15.2,
+    "first_frame": 20.4,
+    "last_frame": 35.4,
+    "finished": 46.6,
+    "ended": 46.6
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.74,
+     "vram_mb": 5630,
+     "frames": 28,
+     "job": "6b2c61b01ba84414f28d5efd",
+     "joined": 15.2
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.87,
+     "vram_mb": 5630,
+     "frames": 29,
+     "job": "6b2c61b01ba84414f28d5efd",
+     "joined": 15.2
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.85,
+     "vram_mb": 5630,
+     "frames": 27,
+     "job": "6b2c61b01ba84414f28d5efd",
+     "joined": 15.2
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.8,
+     "vram_mb": 5630,
+     "frames": 28,
+     "job": "6b2c61b01ba84414f28d5efd",
+     "joined": 15.2
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.74,
+     "vram_mb": 6092,
+     "frames": 30,
+     "job": "6b2c61b01ba84414f28d5efe",
+     "joined": 15.9
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.78,
+     "vram_mb": 6092,
+     "frames": 28,
+     "job": "6b2c61b01ba84414f28d5efe",
+     "joined": 15.9
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.78,
+     "vram_mb": 6092,
+     "frames": 28,
+     "job": "6b2c61b01ba84414f28d5efe",
+     "joined": 15.9
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 3.74,
+     "vram_mb": 6092,
+     "frames": 28,
+     "job": "6b2c61b01ba84414f28d5efe",
+     "joined": 15.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "EEVEE NVIDIA A10G",
+     "load_seconds": 4.0,
+     "vram_mb": 2635,
+     "frames": 1,
+     "job": "6b2c61b0b24e6835cb6291ee",
+     "joined": 24.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "EEVEE NVIDIA A10G",
+     "load_seconds": 4.0,
+     "vram_mb": 2636,
+     "frames": 7,
+     "job": "6b2c61b0b24e6835cb6291ee",
+     "joined": 24.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "EEVEE NVIDIA A10G",
+     "load_seconds": 3.99,
+     "vram_mb": 2636,
+     "frames": 1,
+     "job": "6b2c61b0b24e6835cb6291f0",
+     "joined": 26.3
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "EEVEE NVIDIA A10G",
+     "load_seconds": 3.99,
+     "vram_mb": 2636,
+     "frames": 5,
+     "job": "6b2c61b0b24e6835cb6291f0",
+     "joined": 26.3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motionc",
+   "run": "20261223-2349-estimate-rtx-pro-6000-e133",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": {},
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 27.5,
+    "cost_usd": 0.0458,
+    "gpu_minutes": 0.34,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 17.9,
+    "last_frame_s": 19.4,
+    "quote": "5 frames at 1920x1080 rendered in 28s for $0.046 on 1 x rtx-pro-6000 (measured, 2026-12-23)."
+   },
+   "launched_at_second": 25.3,
+   "seconds_from_launch": {
+    "started": 11.0,
+    "updated": 28.1,
+    "first_worker": 12.3,
+    "first_frame": 17.9,
+    "last_frame": 19.4,
+    "finished": 27.5,
+    "ended": 27.5
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.4,
+     "vram_mb": 4727,
+     "frames": 5,
+     "job": "6b2c5e081ba84414f28d5651",
+     "joined": 12.3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motionc",
+   "run": "20261223-2353-motion-graphics-c9de",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 4
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      1
+     ]
+    ],
+    "time_p50": 35.1,
+    "time_p90": 176.8,
+    "cost_p50": 0.0458,
+    "cost_p90": 0.0917,
+    "measured": true,
+    "pareto": true,
+    "coordinator": null,
+    "finish_s": 2.5,
+    "procs": {
+     "rtx-pro-6000": 4
+    },
+    "availability": 0.83
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 32.5,
+    "cost_usd": 0.0917,
+    "gpu_minutes": 0.46,
+    "frames_rendered": 115,
+    "frames_reused": 5,
+    "first_frame_s": 17.4,
+    "last_frame_s": 29.5,
+    "quote": "115 frames at 1920x1080 rendered (5 more reused) in 32s for $0.092 on 1 x rtx-pro-6000 (4 Blenders each) (measured, 2026-12-23)."
+   },
+   "launched_at_second": 34.5,
+   "seconds_from_launch": {
+    "started": 10.6,
+    "updated": 32.5,
+    "first_worker": 12.0,
+    "first_frame": 17.4,
+    "last_frame": 29.5,
+    "finished": 32.5,
+    "ended": 32.5
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.77,
+     "vram_mb": 18942,
+     "frames": 29,
+     "job": "6b2c5f011ba84414f28d58c2",
+     "joined": 12.0
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.78,
+     "vram_mb": 18942,
+     "frames": 29,
+     "job": "6b2c5f011ba84414f28d58c2",
+     "joined": 12.0
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.77,
+     "vram_mb": 18942,
+     "frames": 28,
+     "job": "6b2c5f011ba84414f28d58c2",
+     "joined": 12.0
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.76,
+     "vram_mb": 18942,
+     "frames": 29,
+     "job": "6b2c5f011ba84414f28d58c2",
+     "joined": 12.0
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motionc-b",
+   "run": "20261223-2357-motion-graphics-3129",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     4
+    ]
+   ],
+   "procs": {
+    "t4-small": 2
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "t4-small",
+      4
+     ]
+    ],
+    "time_p50": 49.4,
+    "time_p90": 85.9,
+    "cost_p50": 0.0267,
+    "cost_p90": 0.0533,
+    "measured": false,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 2.5,
+    "procs": {
+     "t4-small": 2
+    },
+    "availability": 0.86
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 43.1,
+    "cost_usd": 0.0277,
+    "gpu_minutes": 1.84,
+    "frames_rendered": 120,
+    "frames_reused": 0,
+    "first_frame_s": 20.1,
+    "last_frame_s": 36.8,
+    "quote": "120 frames at 1920x1080 rendered in 43s for $0.028 on 4 x t4-small (2 Blenders each) (measured, 2026-12-23)."
+   },
+   "launched_at_second": 51.2,
+   "seconds_from_launch": {
+    "started": 8.3,
+    "updated": 43.1,
+    "first_worker": 13.3,
+    "first_frame": 20.1,
+    "last_frame": 36.8,
+    "finished": 43.1,
+    "ended": 43.1
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 3.01,
+     "vram_mb": 3280,
+     "frames": 14,
+     "job": "6b2c6006b24e6835cb628d70",
+     "joined": 13.3
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 3.04,
+     "vram_mb": 3280,
+     "frames": 14,
+     "job": "6b2c6006b24e6835cb628d70",
+     "joined": 13.3
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.87,
+     "vram_mb": 3276,
+     "frames": 15,
+     "job": "6b2c6006b24e6835cb628d71",
+     "joined": 13.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.87,
+     "vram_mb": 3276,
+     "frames": 15,
+     "job": "6b2c6006b24e6835cb628d71",
+     "joined": 13.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.7,
+     "vram_mb": 3278,
+     "frames": 15,
+     "job": "6b2c6006b24e6835cb628d6f",
+     "joined": 13.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.74,
+     "vram_mb": 3278,
+     "frames": 16,
+     "job": "6b2c6006b24e6835cb628d6f",
+     "joined": 13.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.8,
+     "vram_mb": 3280,
+     "frames": 15,
+     "job": "6b2c60061ba84414f28d5b0c",
+     "joined": 13.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.76,
+     "vram_mb": 3280,
+     "frames": 16,
+     "job": "6b2c60061ba84414f28d5b0c",
+     "joined": 13.6
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-motionc-c",
+   "run": "20261224-0005-motion-graphics-460d",
+   "kind": "render",
+   "fleet": [
+    [
+     "a10g-small",
+     3
+    ]
+   ],
+   "procs": {
+    "a10g-small": 2
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "a10g-small",
+      3
+     ]
+    ],
+    "time_p50": 65.1,
+    "time_p90": 100.4,
+    "cost_p50": 0.0667,
+    "cost_p90": 0.1,
+    "measured": false,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 5.1,
+    "procs": {
+     "a10g-small": 2
+    },
+    "availability": 0.82
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 53.1,
+    "cost_usd": 0.101,
+    "gpu_minutes": 1.47,
+    "frames_rendered": 120,
+    "frames_reused": 0,
+    "first_frame_s": 29.6,
+    "last_frame_s": 47.7,
+    "quote": "120 frames at 1920x1080 rendered in 53s for $0.101 on 3 x a10g-small (2 Blenders each) (measured, 2026-12-24)."
+   },
+   "launched_at_second": 16.7,
+   "seconds_from_launch": {
+    "started": 9.5,
+    "updated": 53.1,
+    "first_worker": 22.9,
+    "first_frame": 29.6,
+    "last_frame": 47.7,
+    "finished": 53.1,
+    "ended": 53.1
+   },
+   "workers": [
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 3.03,
+     "vram_mb": 5216,
+     "frames": 25,
+     "job": "6b2c61c5b24e6835cb629264",
+     "joined": 22.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 3.02,
+     "vram_mb": 5216,
+     "frames": 26,
+     "job": "6b2c61c5b24e6835cb629264",
+     "joined": 22.9
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 3.3,
+     "vram_mb": 5218,
+     "frames": 20,
+     "job": "6b2c61c51ba84414f28d5f65",
+     "joined": 26.3
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 3.29,
+     "vram_mb": 5218,
+     "frames": 22,
+     "job": "6b2c61c51ba84414f28d5f65",
+     "joined": 26.3
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.78,
+     "vram_mb": 5214,
+     "frames": 13,
+     "job": "6b2c61c5b24e6835cb629263",
+     "joined": 31.6
+    },
+    {
+     "flavor": "a10g-small",
+     "device": "OPTIX NVIDIA A10G",
+     "load_seconds": 2.78,
+     "vram_mb": 5214,
+     "frames": 14,
+     "job": "6b2c61c5b24e6835cb629263",
+     "joined": 31.6
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-multi",
+   "run": "20261223-2351-multi-85da",
+   "kind": "render",
+   "fleet": [
+    [
+     "a10g-largex2",
+     1
+    ]
+   ],
+   "procs": {
+    "a10g-largex2": 2
+   },
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 43.7,
+    "cost_usd": 0.1,
+    "gpu_minutes": 0.66,
+    "frames_rendered": 160,
+    "frames_reused": 0,
+    "first_frame_s": 17.2,
+    "last_frame_s": 43.7,
+    "quote": "160 frames at 1920x1080 rendered in 44s for $0.100 on 1 x a10g-largex2 (2 Blenders each) (measured, 2026-12-23)."
+   },
+   "launched_at_second": 28.1,
+   "seconds_from_launch": {
+    "started": 8.9,
+    "updated": 43.9,
+    "first_worker": 13.0,
+    "first_frame": 17.2,
+    "last_frame": 43.7,
+    "finished": 43.7,
+    "ended": 43.7
+   },
+   "workers": [
+    {
+     "flavor": "a10g-largex2",
+     "device": "EEVEE NVIDIA A10G",
+     "load_seconds": 2.49,
+     "vram_mb": 2659,
+     "frames": 40,
+     "job": "6b2c5e821ba84414f28d574c",
+     "joined": 13.0
+    },
+    {
+     "flavor": "a10g-largex2",
+     "device": "EEVEE NVIDIA A10G",
+     "load_seconds": 2.46,
+     "vram_mb": 2675,
+     "frames": 41,
+     "job": "6b2c5e821ba84414f28d574c",
+     "joined": 13.0
+    },
+    {
+     "flavor": "a10g-largex2",
+     "device": "EEVEE NVIDIA A10G",
+     "load_seconds": 2.46,
+     "vram_mb": 2675,
+     "frames": 39,
+     "job": "6b2c5e821ba84414f28d574c",
+     "joined": 13.0
+    },
+    {
+     "flavor": "a10g-largex2",
+     "device": "EEVEE NVIDIA A10G",
+     "load_seconds": 2.43,
+     "vram_mb": 2659,
+     "frames": 40,
+     "job": "6b2c5e821ba84414f28d574c",
+     "joined": 13.0
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-room",
+   "run": "20261223-2349-estimate-t4-small-d4a6",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "procs": {},
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 59.7,
+    "cost_usd": 0.0133,
+    "gpu_minutes": 0.92,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 32.4,
+    "last_frame_s": 59.0,
+    "quote": "5 frames at 1920x1080 rendered in 1m00s for $0.013 on 1 x t4-small (measured, 2026-12-23)."
+   },
+   "launched_at_second": 25.5,
+   "seconds_from_launch": {
+    "started": 8.7,
+    "updated": 60.1,
+    "first_worker": 9.5,
+    "first_frame": 32.4,
+    "last_frame": 59.0,
+    "finished": 59.7,
+    "ended": 59.7
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.66,
+     "vram_mb": 1678,
+     "frames": 5,
+     "job": "6b2c5e08b24e6835cb628841",
+     "joined": 9.5
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-room",
+   "run": "20261223-2355-isometric-room-34f4",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     12
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "t4-small",
+      12
+     ]
+    ],
+    "time_p50": 102.8,
+    "time_p90": 178.7,
+    "cost_p50": 0.16,
+    "cost_p90": 0.2267,
+    "measured": true,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 2.5,
+    "procs": {},
+    "availability": 0.81
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 124.4,
+    "cost_usd": 0.1748,
+    "gpu_minutes": 15.06,
+    "frames_rendered": 115,
+    "frames_reused": 5,
+    "first_frame_s": 26.0,
+    "last_frame_s": 121.5,
+    "quote": "115 frames at 1920x1080 rendered (5 more reused) in 2m04s for $0.175 on 12 x t4-small (measured, 2026-12-23)."
+   },
+   "launched_at_second": 35.0,
+   "seconds_from_launch": {
+    "started": 9.2,
+    "updated": 124.4,
+    "first_worker": 14.7,
+    "first_frame": 26.0,
+    "last_frame": 121.5,
+    "finished": 124.4,
+    "ended": 124.4
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.84,
+     "vram_mb": 1678,
+     "frames": 14,
+     "job": "6b2c5f7fb24e6835cb628c21",
+     "joined": 14.7
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 3.6,
+     "vram_mb": 1678,
+     "frames": 12,
+     "job": "6b2c5f7fb24e6835cb628c22",
+     "joined": 25.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.91,
+     "vram_mb": 1678,
+     "frames": 10,
+     "job": "6b2c5f7fb24e6835cb628c24",
+     "joined": 35.2
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.75,
+     "vram_mb": 1678,
+     "frames": 11,
+     "job": "6b2c5f7fb24e6835cb628c26",
+     "joined": 35.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.83,
+     "vram_mb": 1678,
+     "frames": 11,
+     "job": "6b2c5f7fb24e6835cb628c28",
+     "joined": 35.5
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.86,
+     "vram_mb": 1678,
+     "frames": 10,
+     "job": "6b2c5f7fb24e6835cb628c23",
+     "joined": 35.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.81,
+     "vram_mb": 1678,
+     "frames": 10,
+     "job": "6b2c5f7f1ba84414f28d59d1",
+     "joined": 48.3
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.98,
+     "vram_mb": 1678,
+     "frames": 8,
+     "job": "6b2c5f7f1ba84414f28d59d2",
+     "joined": 48.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.95,
+     "vram_mb": 1678,
+     "frames": 7,
+     "job": "6b2c5f7f1ba84414f28d59d3",
+     "joined": 54.2
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.82,
+     "vram_mb": 1678,
+     "frames": 8,
+     "job": "6b2c5f7f1ba84414f28d59d4",
+     "joined": 58.9
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.85,
+     "vram_mb": 1678,
+     "frames": 7,
+     "job": "6b2c5f80b24e6835cb628c2d",
+     "joined": 59.1
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.82,
+     "vram_mb": 1678,
+     "frames": 7,
+     "job": "6b2c5f801ba84414f28d59d9",
+     "joined": 59.5
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-room-b",
+   "run": "20261223-2357-isometric-room-b6e9",
+   "kind": "render",
+   "fleet": [
+    [
+     "t4-small",
+     10
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "t4-small",
+      10
+     ]
+    ],
+    "time_p50": 120.1,
+    "time_p90": 191.0,
+    "cost_p50": 0.1667,
+    "cost_p90": 0.2,
+    "measured": true,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 2.5,
+    "procs": {},
+    "availability": 0.82
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 113.1,
+    "cost_usd": 0.1348,
+    "gpu_minutes": 15.24,
+    "frames_rendered": 120,
+    "frames_reused": 0,
+    "first_frame_s": 24.9,
+    "last_frame_s": 110.5,
+    "quote": "120 frames at 1920x1080 rendered in 1m53s for $0.135 on 10 x t4-small (measured, 2026-12-23)."
+   },
+   "launched_at_second": 51.2,
+   "seconds_from_launch": {
+    "started": 9.2,
+    "updated": 113.1,
+    "first_worker": 13.4,
+    "first_frame": 24.9,
+    "last_frame": 110.5,
+    "finished": 113.1,
+    "ended": 113.1
+   },
+   "workers": [
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.91,
+     "vram_mb": 1678,
+     "frames": 13,
+     "job": "6b2c60071ba84414f28d5b0f",
+     "joined": 13.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.67,
+     "vram_mb": 1678,
+     "frames": 12,
+     "job": "6b2c6007b24e6835cb628d79",
+     "joined": 13.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.79,
+     "vram_mb": 1678,
+     "frames": 13,
+     "job": "6b2c60071ba84414f28d5b0e",
+     "joined": 13.6
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.84,
+     "vram_mb": 1678,
+     "frames": 12,
+     "job": "6b2c6007b24e6835cb628d76",
+     "joined": 14.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.84,
+     "vram_mb": 1678,
+     "frames": 13,
+     "job": "6b2c6007b24e6835cb628d7d",
+     "joined": 14.0
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.81,
+     "vram_mb": 1678,
+     "frames": 12,
+     "job": "6b2c6007b24e6835cb628d77",
+     "joined": 14.1
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.86,
+     "vram_mb": 1678,
+     "frames": 12,
+     "job": "6b2c60071ba84414f28d5b10",
+     "joined": 14.2
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.91,
+     "vram_mb": 1678,
+     "frames": 12,
+     "job": "6b2c6007b24e6835cb628d7a",
+     "joined": 14.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.78,
+     "vram_mb": 1678,
+     "frames": 14,
+     "job": "6b2c60071ba84414f28d5b14",
+     "joined": 14.4
+    },
+    {
+     "flavor": "t4-small",
+     "device": "OPTIX Tesla T4",
+     "load_seconds": 2.95,
+     "vram_mb": 1630,
+     "frames": 7,
+     "job": "6b2c60071ba84414f28d5b15",
+     "joined": 44.9
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-room-c",
+   "run": "20261224-0005-isometric-room-4474",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     5
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 1
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      5
+     ]
+    ],
+    "time_p50": 52.2,
+    "time_p90": 88.1,
+    "cost_p50": 0.275,
+    "cost_p90": 0.4583,
+    "measured": false,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 4.7,
+    "procs": {},
+    "availability": 0.86
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 49.5,
+    "cost_usd": 0.4593,
+    "gpu_minutes": 3.05,
+    "frames_rendered": 120,
+    "frames_reused": 0,
+    "first_frame_s": 20.0,
+    "last_frame_s": 45.8,
+    "quote": "120 frames at 1920x1080 rendered in 50s for $0.459 on 5 x rtx-pro-6000 (measured, 2026-12-24)."
+   },
+   "launched_at_second": 18.4,
+   "seconds_from_launch": {
+    "started": 9.3,
+    "updated": 49.5,
+    "first_worker": 14.8,
+    "first_frame": 20.0,
+    "last_frame": 45.8,
+    "finished": 49.5,
+    "ended": 49.5
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.37,
+     "vram_mb": 4787,
+     "frames": 25,
+     "job": "6b2c61c6b24e6835cb629268",
+     "joined": 14.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.34,
+     "vram_mb": 4739,
+     "frames": 24,
+     "job": "6b2c61c61ba84414f28d5f6b",
+     "joined": 14.9
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.45,
+     "vram_mb": 4787,
+     "frames": 25,
+     "job": "6b2c61c6b24e6835cb629267",
+     "joined": 15.3
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.42,
+     "vram_mb": 4739,
+     "frames": 22,
+     "job": "6b2c61c61ba84414f28d5f6c",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "OPTIX NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 2.31,
+     "vram_mb": 4739,
+     "frames": 24,
+     "job": "6b2c61c61ba84414f28d5f6a",
+     "joined": 16.2
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-roome",
+   "run": "20261223-2349-estimate-l4x1-2e64",
+   "kind": "estimate",
+   "fleet": [
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "procs": {},
+   "estimate": null,
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 274.9,
+    "cost_usd": 0.0267,
+    "gpu_minutes": 0.58,
+    "frames_rendered": 5,
+    "frames_reused": 0,
+    "first_frame_s": 254.4,
+    "last_frame_s": 257.2,
+    "quote": "5 frames at 1920x1080 rendered in 4m35s for $0.027 on 1 x l4x1 (measured, 2026-12-23)."
+   },
+   "launched_at_second": 25.3,
+   "seconds_from_launch": {
+    "started": 245.7,
+    "updated": 275.5,
+    "first_worker": 246.5,
+    "first_frame": 254.4,
+    "last_frame": 257.2,
+    "finished": 274.9,
+    "ended": 274.9
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.51,
+     "vram_mb": 1569,
+     "frames": 5,
+     "job": "6b2c5e08b24e6835cb62883f",
+     "joined": 246.5
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-roome",
+   "run": "20261224-0000-isometric-room-b9f3",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     5
+    ]
+   ],
+   "procs": {
+    "l4x1": 4
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "l4x1",
+      5
+     ]
+    ],
+    "time_p50": 61.9,
+    "time_p90": 88.6,
+    "cost_p50": 0.08,
+    "cost_p90": 0.1333,
+    "measured": true,
+    "pareto": true,
+    "coordinator": null,
+    "finish_s": 9.7,
+    "procs": {
+     "l4x1": 4
+    },
+    "availability": 0.86
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 57.3,
+    "cost_usd": 0.121,
+    "gpu_minutes": 2.85,
+    "frames_rendered": 235,
+    "frames_reused": 5,
+    "first_frame_s": 29.4,
+    "last_frame_s": 52.9,
+    "quote": "235 frames at 1920x1080 rendered (5 more reused) in 57s for $0.121 on 4 x l4x1 (4 Blenders each) (5 GPUs requested, the others came too late) (measured, 2026-12-24)."
+   },
+   "launched_at_second": 28.3,
+   "seconds_from_launch": {
+    "started": 15.2,
+    "updated": 57.3,
+    "first_worker": 20.2,
+    "first_frame": 29.4,
+    "last_frame": 52.9,
+    "finished": 57.3,
+    "ended": 57.3
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.63,
+     "vram_mb": 6324,
+     "frames": 15,
+     "job": "6b2c60aa1ba84414f28d5c85",
+     "joined": 20.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.67,
+     "vram_mb": 6324,
+     "frames": 17,
+     "job": "6b2c60aa1ba84414f28d5c85",
+     "joined": 20.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.68,
+     "vram_mb": 6324,
+     "frames": 19,
+     "job": "6b2c60aa1ba84414f28d5c85",
+     "joined": 20.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.67,
+     "vram_mb": 6324,
+     "frames": 15,
+     "job": "6b2c60aa1ba84414f28d5c85",
+     "joined": 20.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.55,
+     "vram_mb": 6324,
+     "frames": 15,
+     "job": "6b2c60aab24e6835cb628f6f",
+     "joined": 20.3
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.79,
+     "vram_mb": 6324,
+     "frames": 15,
+     "job": "6b2c60aab24e6835cb628f6f",
+     "joined": 20.3
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.75,
+     "vram_mb": 6324,
+     "frames": 15,
+     "job": "6b2c60aab24e6835cb628f6f",
+     "joined": 20.3
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.53,
+     "vram_mb": 6324,
+     "frames": 17,
+     "job": "6b2c60aab24e6835cb628f6f",
+     "joined": 20.3
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.68,
+     "vram_mb": 6283,
+     "frames": 17,
+     "job": "6b2c60aa1ba84414f28d5c84",
+     "joined": 20.5
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.58,
+     "vram_mb": 6283,
+     "frames": 14,
+     "job": "6b2c60aa1ba84414f28d5c84",
+     "joined": 20.5
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.39,
+     "vram_mb": 6283,
+     "frames": 17,
+     "job": "6b2c60aa1ba84414f28d5c84",
+     "joined": 20.5
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.64,
+     "vram_mb": 6283,
+     "frames": 16,
+     "job": "6b2c60aa1ba84414f28d5c84",
+     "joined": 20.5
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 4.46,
+     "vram_mb": 6238,
+     "frames": 10,
+     "job": "6b2c60aab24e6835cb628f71",
+     "joined": 26.6
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 4.39,
+     "vram_mb": 6238,
+     "frames": 10,
+     "job": "6b2c60aab24e6835cb628f71",
+     "joined": 26.6
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 4.39,
+     "vram_mb": 6238,
+     "frames": 11,
+     "job": "6b2c60aab24e6835cb628f71",
+     "joined": 26.6
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 4.38,
+     "vram_mb": 6238,
+     "frames": 12,
+     "job": "6b2c60aab24e6835cb628f71",
+     "joined": 26.6
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-roome-b",
+   "run": "20261224-0000-isometric-room-7ce2",
+   "kind": "render",
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     2
+    ]
+   ],
+   "procs": {
+    "rtx-pro-6000": 4
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "rtx-pro-6000",
+      2
+     ]
+    ],
+    "time_p50": 56.3,
+    "time_p90": 91.2,
+    "cost_p50": 0.0917,
+    "cost_p90": 0.1833,
+    "measured": false,
+    "pareto": false,
+    "coordinator": null,
+    "finish_s": 9.7,
+    "procs": {
+     "rtx-pro-6000": 4
+    },
+    "availability": 0.89
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 50.1,
+    "cost_usd": 0.1843,
+    "gpu_minutes": 1.17,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 23.4,
+    "last_frame_s": 45.6,
+    "quote": "240 frames at 1920x1080 rendered in 50s for $0.184 on 2 x rtx-pro-6000 (4 Blenders each) (measured, 2026-12-24)."
+   },
+   "launched_at_second": 26.5,
+   "seconds_from_launch": {
+    "started": 9.5,
+    "updated": 50.1,
+    "first_worker": 15.8,
+    "first_frame": 23.4,
+    "last_frame": 45.6,
+    "finished": 50.1,
+    "ended": 50.1
+   },
+   "workers": [
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 5.45,
+     "vram_mb": 7041,
+     "frames": 31,
+     "job": "6b2c60a3b24e6835cb628f58",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 5.18,
+     "vram_mb": 7041,
+     "frames": 34,
+     "job": "6b2c60a3b24e6835cb628f58",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 5.55,
+     "vram_mb": 7041,
+     "frames": 30,
+     "job": "6b2c60a3b24e6835cb628f58",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 5.22,
+     "vram_mb": 7041,
+     "frames": 30,
+     "job": "6b2c60a3b24e6835cb628f58",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 6.14,
+     "vram_mb": 6946,
+     "frames": 31,
+     "job": "6b2c60a31ba84414f28d5c68",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 6.17,
+     "vram_mb": 6946,
+     "frames": 27,
+     "job": "6b2c60a31ba84414f28d5c68",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 6.35,
+     "vram_mb": 6946,
+     "frames": 28,
+     "job": "6b2c60a31ba84414f28d5c68",
+     "joined": 15.8
+    },
+    {
+     "flavor": "rtx-pro-6000",
+     "device": "EEVEE NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "load_seconds": 6.13,
+     "vram_mb": 6946,
+     "frames": 29,
+     "job": "6b2c60a31ba84414f28d5c68",
+     "joined": 15.8
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "project": "core2-roome-c",
+   "run": "20261224-0004-isometric-room-f48e",
+   "kind": "render",
+   "fleet": [
+    [
+     "l4x1",
+     4
+    ]
+   ],
+   "procs": {
+    "l4x1": 4
+   },
+   "estimate": {
+    "fleet": [
+     [
+      "l4x1",
+      4
+     ]
+    ],
+    "time_p50": 68.5,
+    "time_p90": 107.3,
+    "cost_p50": 0.0533,
+    "cost_p90": 0.1067,
+    "measured": true,
+    "pareto": true,
+    "coordinator": null,
+    "finish_s": 9.9,
+    "procs": {
+     "l4x1": 4
+    },
+    "availability": 0.85
+   },
+   "actual": {
+    "status": "done",
+    "error": null,
+    "time_s": 52.4,
+    "cost_usd": 0.0538,
+    "gpu_minutes": 2.36,
+    "frames_rendered": 240,
+    "frames_reused": 0,
+    "first_frame_s": 22.6,
+    "last_frame_s": 44.5,
+    "quote": "240 frames at 1920x1080 rendered in 52s for $0.054 on 4 x l4x1 (4 Blenders each) (measured, 2026-12-24)."
+   },
+   "launched_at_second": 58.2,
+   "seconds_from_launch": {
+    "started": 9.2,
+    "updated": 52.4,
+    "first_worker": 13.7,
+    "first_frame": 22.6,
+    "last_frame": 44.5,
+    "finished": 52.4,
+    "ended": 52.4
+   },
+   "workers": [
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.94,
+     "vram_mb": 6243,
+     "frames": 16,
+     "job": "6b2c61b2b24e6835cb629206",
+     "joined": 13.7
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.94,
+     "vram_mb": 6283,
+     "frames": 14,
+     "job": "6b2c61b2b24e6835cb629206",
+     "joined": 13.7
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.94,
+     "vram_mb": 6283,
+     "frames": 15,
+     "job": "6b2c61b2b24e6835cb629206",
+     "joined": 13.7
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.94,
+     "vram_mb": 6283,
+     "frames": 13,
+     "job": "6b2c61b2b24e6835cb629206",
+     "joined": 13.7
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.67,
+     "vram_mb": 6283,
+     "frames": 16,
+     "job": "6b2c61b21ba84414f28d5f1a",
+     "joined": 14.1
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.48,
+     "vram_mb": 6283,
+     "frames": 14,
+     "job": "6b2c61b21ba84414f28d5f1a",
+     "joined": 14.1
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.7,
+     "vram_mb": 6283,
+     "frames": 16,
+     "job": "6b2c61b21ba84414f28d5f1a",
+     "joined": 14.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.3,
+     "vram_mb": 6283,
+     "frames": 18,
+     "job": "6b2c61b21ba84414f28d5f1a",
+     "joined": 14.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.83,
+     "vram_mb": 6324,
+     "frames": 13,
+     "job": "6b2c61b2b24e6835cb629205",
+     "joined": 14.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.76,
+     "vram_mb": 6324,
+     "frames": 13,
+     "job": "6b2c61b2b24e6835cb629205",
+     "joined": 14.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.79,
+     "vram_mb": 6324,
+     "frames": 16,
+     "job": "6b2c61b2b24e6835cb629205",
+     "joined": 14.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.8,
+     "vram_mb": 6324,
+     "frames": 13,
+     "job": "6b2c61b2b24e6835cb629205",
+     "joined": 14.2
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.44,
+     "vram_mb": 6283,
+     "frames": 17,
+     "job": "6b2c61b2b24e6835cb629204",
+     "joined": 14.4
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.43,
+     "vram_mb": 6283,
+     "frames": 15,
+     "job": "6b2c61b2b24e6835cb629204",
+     "joined": 14.5
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.74,
+     "vram_mb": 6283,
+     "frames": 16,
+     "job": "6b2c61b2b24e6835cb629204",
+     "joined": 14.5
+    },
+    {
+     "flavor": "l4x1",
+     "device": "EEVEE NVIDIA L4",
+     "load_seconds": 3.72,
+     "vram_mb": 6283,
+     "frames": 15,
+     "job": "6b2c61b2b24e6835cb629204",
+     "joined": 14.5
     }
    ]
   }
