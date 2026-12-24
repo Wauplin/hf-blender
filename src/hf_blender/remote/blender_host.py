@@ -22,7 +22,7 @@ from pathlib import Path
 
 import bpy
 
-from hf_blender.remote import physics
+from hf_blender.remote import meshes, physics
 
 STUCK_SECONDS = 60
 PRINTED_LINES = 100  # of build(ctx), kept for whoever launched the job
@@ -102,6 +102,7 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
     prepare_output(scene)
     check_scene(scene, shot)
     device = select_device(scene, allow_cpu)
+    visible = shot["only"] or list(range(scene.frame_start, scene.frame_end + 1))
     return {
         "frames": [scene.frame_start, scene.frame_end],
         "device": device,
@@ -111,7 +112,7 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
         "height": scene.render.resolution_y * scene.render.resolution_percentage // 100,
         "fps": round(scene.render.fps / scene.render.fps_base, 3),
         "samples": scene.cycles.samples if scene.render.engine == "CYCLES" else scene.eevee.taa_render_samples,
-        "warnings": physics.unbaked(scene),
+        "warnings": physics.unbaked(scene) + meshes.remeshed(scene, visible),
         "printed": printed,
     }
 

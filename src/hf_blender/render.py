@@ -401,6 +401,8 @@ def scene_warnings(name: str, info: dict | None) -> list[str]:
     return [
         f"{name} has {warning}. Each GPU jumps to its frames, where physics has not run: expect objects at rest or wrong. "
         "Bake it once with `hf blender bake`, see docs/simulation.md."
+        if "without a bake" in warning
+        else f"{name}: {warning}."
         for warning in (info or {}).get("warnings", [])
     ]
 

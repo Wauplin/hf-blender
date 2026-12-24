@@ -151,7 +151,7 @@ def build(ctx):
 
 - The first visible frame is always 101. Let motion run on before `ctx.start` and after `ctx.end`: transitions show those frames.
 - A mesh with new points in each frame (volume to mesh, liquids, remesh) gets streaks from the motion blur of Cycles, on some frames only:
-  set `obj.cycles.use_deform_motion = False` on it.
+  set `obj.cycles.use_deform_motion = False` on it. Every run names these objects when it first opens the scene.
 - Use `ctx.rng`, never unseeded randomness: each worker builds the scene for itself.
 - A file of `shots/` may import its neighbours (`import totem`). A shot is rendered again when its file, those files, its assets, the kit modules it uses,
   its duration, or the parts of film.toml it mentions (`palette`, `font`, `beats`) change.
