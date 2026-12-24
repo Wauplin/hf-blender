@@ -24,6 +24,7 @@ COORDINATOR_FLAVOR = "cpu-upgrade"
 LABEL = {"hf-blender": "1"}  # every job we start has it, and we never touch a job without it
 OURS = ("hf-blender", "group", "project", "run", "role", "launch")  # labels that HF_BLENDER_LABELS cannot change
 ACTIVE = ("RUNNING", "SCHEDULING")
+LARGE_LEAD_SECONDS = 30  # a larger coordinator than usual saves about that much
 LATE_SECONDS = 15  # how long a job whose creation got no reply may take to appear in the list
 
 
@@ -144,6 +145,22 @@ class Launcher:
         command = ["python3", "-m", "hf_blender.remote.coordinator", PROJECT_MOUNT, self.run, RUN_MOUNT]
         network = {"network_group": self.group, "network_aliases": ["coordinator"]}
         return self._start("coordinator", flavor, command, writes=True, more=volumes, **network)
+
+    def lead(self, flavor: str, on_progress: Callable[[str], None]) -> JobInfo:
+        """A running coordinator. Large CPU machines are sometimes all taken: after a short wait, the usual one does it."""
+        job = self.coordinator(flavor)
+        deadline = time.monotonic() + LARGE_LEAD_SECONDS if flavor != COORDINATOR_FLAVOR else None
+        while self.api.inspect_job(job_id=job.id).status.stage == "SCHEDULING":
+            if deadline and time.monotonic() > deadline:
+                on_progress(
+                    f"no {flavor} is free: the coordinator runs on {COORDINATOR_FLAVOR}, the video takes longer"
+                )
+                if left := _cancel(self.api, [job.id]):
+                    raise JobsLeft(_still_running(left))
+                return self.lead(COORDINATOR_FLAVOR, on_progress)
+            time.sleep(0.5)
+        self.wait_until_running(job)
+        return job
 
     def wait_until_running(self, job: JobInfo) -> None:
         """Workers must not start before the coordinator: a name that does not resolve yet is cached for 30 s."""

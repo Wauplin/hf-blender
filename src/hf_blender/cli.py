@@ -31,8 +31,11 @@ FAST_TIME_VALUE = 2.0  # dollars per minute of waiting, for --fast
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
-    args = parser.parse_args(argv)
-    args.typed = shlex.join(["hf", "blender", *(sys.argv[1:] if argv is None else argv)])
+    argv = sys.argv[1:] if argv is None else argv
+    cut = argv.index("--") if argv[:1] == ["run"] and "--" in argv else len(argv)
+    args = parser.parse_args(argv[:cut])
+    args.words = argv[cut + 1 :]  # the command of `run`
+    args.typed = shlex.join(["hf", "blender", *argv])
     try:
         return args.run(args) or 0
     except (UserError, RenderError) as error:
@@ -372,7 +375,7 @@ def cmd_run(args) -> None:
     env = dict(pair.partition("=")[::2] for pair in args.env)
     run = run_command(
         args.project,
-        args.words[1:] if args.words[:1] == ["--"] else args.words,
+        args.words,
         flavor=args.flavor,
         workers=args.workers,
         timeout=args.timeout,
@@ -900,7 +903,6 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
     sub.add_argument("--out", help="download what the jobs wrote in $OUT into this folder")
     sub.add_argument("--json", action="store_true")
-    sub.add_argument("words", nargs=argparse.REMAINDER, metavar="-- COMMAND", help="after --, what each job executes")
 
     sub = command("assemble", cmd_assemble, "A video from frames made elsewhere, with a sound file, in one CPU job")
     sub.add_argument(

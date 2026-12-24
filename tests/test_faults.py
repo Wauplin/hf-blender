@@ -512,3 +512,18 @@ def test_notes_written_during_the_update_of_a_page_are_kept(monkeypatch):
     fake = SimpleNamespace(read=pages.get, upload=pages.update)
     projects.update_project_page(fake, "p")
     assert b"new note" in pages["p/PROJECT.md"]
+
+
+def test_a_large_coordinator_that_does_not_come_is_replaced(no_waiting):
+    """A run used to fail after 5 minutes when no large CPU machine was free."""
+    hub, said = Hub(), []
+
+    def inspect(job_id):
+        job = hub.jobs[job_id]
+        waits = job.flavor == "cpu-performance" and job.status.stage != "CANCELED"
+        return SimpleNamespace(status=SimpleNamespace(stage="SCHEDULING" if waits else job.status.stage), url="")
+
+    hub.inspect_job = inspect
+    with jobs_api.Launch(hub) as launch:
+        job = jobs_api.Launcher(launch, "me/bucket", "p", "r", 600, 300).lead("cpu-performance", said.append)
+    assert job.flavor == "cpu-upgrade" and hub.running == [job.id] and "no cpu-performance" in said[0]

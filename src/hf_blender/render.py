@@ -30,6 +30,7 @@ RAMP_FRAMES = 8  # for each Blender process that a GPU may get without an estima
 ENGINES = {"CYCLES": "Cycles", "BLENDER_EEVEE": "EEVEE", "BLENDER_WORKBENCH": "Workbench"}
 PROGRESS_SECONDS = 15  # one line of progress that often, and at each change of stage
 ENDED = ("done", "failed", "stopped")
+MAX_LINKS = 4  # more: the address of their folder
 LEADS = ("coordinator", "run", "solo")  # roles of the job that says how a run goes. solo: before 24 December 2026
 
 
@@ -201,9 +202,8 @@ def render(
     try:
         with jobs_api.Launch(store.api) as launch:
             launcher = jobs_api.Launcher(launch, store.bucket, job.project, run_id, timeout, job.queue_timeout)
-            started = [launcher.coordinator(lead)]
+            started = [launcher.lead(lead, on_progress)]
             if left != 0:
-                launcher.wait_until_running(started[0])
                 if check:
                     on_progress("checking the scenes on CPU before starting GPUs")
                     left = run._wait_for_check(on_progress)
@@ -501,7 +501,10 @@ class Run:
     def links(self) -> list[str]:
         """What this run published for people, as links that open in a browser. The next run of its kind replaces the files."""
         result = (self.meta.get("actual") or {}).get("result") or {}
-        return [self.store.link(f"{self.project}/{path}") for path in result.get("latest", [])]
+        latest = result.get("latest", [])
+        if len(latest) > MAX_LINKS:
+            return [self.store.link(f"{self.project}/{latest[0].rpartition('/')[0]}", folder=True)]
+        return [self.store.link(f"{self.project}/{path}") for path in latest]
 
     def download(self, target: str | Path) -> list[Path]:
         """What the finish step made. The video of each shot stays in the bucket: the film holds them."""
@@ -584,10 +587,14 @@ def progress_line(state: dict | None, meta: dict) -> str:
         hint = f": {duration(waited)} so far, free; another --flavor may come sooner" if waited > 45 else ""
         return f"waiting for a machine ({flavors if len(meta['jobs']) == 1 else 'coordinator'}){hint}"
     frames, workers = state["frames"], state["workers"]
+    if meta.get("kind") == "assemble":
+        return f"assembling | ${state['spend_usd']:.4f}"
     parts = [state["stage"]]
     if frames["known"]:
         what = "frames that the stills need" if meta.get("kind") == "still" else "frames"
         parts.append(f"{frames['done']}/{frames['total']} {what}")
+    if meta.get("kind") == "run":
+        return " | ".join(parts + ([f"${state['spend_usd']:.3f}"] if state.get("spend_usd") else []))
     alive = sum(worker["alive"] for worker in workers)
     arrived = len({worker["job"] for worker in workers})  # a job may run several Blender processes
     processes = f" with {alive} Blenders" if len(workers) > arrived else ""

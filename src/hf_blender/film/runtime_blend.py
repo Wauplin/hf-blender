@@ -24,5 +24,6 @@ class BlendContext(FilmContext):
         self.engine = "eevee" if scene.render.engine == "BLENDER_EEVEE" else "cycles"
         self.start = self._film.get("first", FIRST_FRAME)
         self.end = self.start + self.frames - 1
+        self.frame_start, self.frame_end = self.start, self.end  # the names of docs/scenes.md, for scripts made before the film
         scene.frame_start, scene.frame_end = self.start, self.end
         scene.render.fps, scene.render.fps_base = self.fps, 1.0

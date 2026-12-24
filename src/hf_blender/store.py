@@ -60,9 +60,9 @@ class Store:
     def url(self, path: str = "") -> str:
         return f"hf://buckets/{self.bucket}/{path}"
 
-    def link(self, path: str) -> str:
+    def link(self, path: str, folder: bool = False) -> str:
         """Opens or plays in a browser where somebody who may read the bucket is logged in."""
-        return f"{self.api.endpoint}/buckets/{self.bucket}/resolve/{quote(path)}"
+        return f"{self.api.endpoint}/buckets/{self.bucket}/{'tree' if folder else 'resolve'}/{quote(path)}"
 
     def create(self) -> None:
         """Private, unless it exists already: then it stays as it is, see `private`."""

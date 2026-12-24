@@ -4,6 +4,7 @@ A probe is a one-GPU run at the final settings, so its frames are kept and reuse
 stored with the shot (`probe.json`): they are found again as long as the scene and settings do not change.
 """
 
+import math
 import time
 from collections import Counter
 from collections.abc import Callable
@@ -34,6 +35,7 @@ from .versions import find as find_versions
 
 EVERY_FRAME = "Every frame is already rendered: hf blender render only has to make the video, almost free."
 WORTH_ASKING = 0.1  # share of the frames to render from which obsolete ones stop a render
+STILL_SECONDS = 30  # of work for each GPU, at least, to share stills out
 USUAL_WORKERS, MAX_ROUGH_WORKERS = 8, 24  # without an estimate
 QUALITY_SAMPLES = {"draft": 16, "social": 64, "standard": 128, "high": 512}  # kit.render.QUALITY
 DEFAULT_FLAVORS = ("t4-small", "a10g-small", "l4x1")  # the first one available; T4: low price, good supply
@@ -362,6 +364,9 @@ def rough_fleet(
         goal = Goal(max_workers=MAX_ROUGH_WORKERS, procs=job.procs)
         found = plan_from(shots, replace(job, fleet=None), goal, store, quick=True, only=flavor)
         count, frames = found.plan.choice.workers, sum(shot.frames for shot in found.work)
+        if job.kind == "still":  # light pictures are not worth the minute that each GPU pays to start
+            seconds = sum(shot.frames * next(iter(shot.seconds.values())) for shot in found.work)
+            count = min(count, math.ceil(seconds / STILL_SECONDS))
         minutes = sum(shot.frames * next(iter(shot.seconds.values())) for shot in found.work) / 60
         engines = " and ".join(sorted({{"cycles": "Cycles", "eevee": "EEVEE"}[shot.engine] for shot in found.work}))
         why = (

@@ -65,8 +65,8 @@ def find(shots: list[ShotFiles], project: str, store: Store) -> dict[str, list[V
 def _version(shot: ShotFiles, key: str, project: str, store: Store) -> Version | None:
     folder = shot_dir(project, key)
     description = store.read_json(f"{folder}/shot.json")
-    if not description:
-        return None
+    if not description or (description.get("look") is None) != (shot.remote.get("look") is None):
+        return None  # a draft says nothing of the film
     stored = store.files(f"{folder}/")
     files = _files(shot, description, folder, stored, store)
     changed = changes(_identity(description, files), _identity(shot.remote, shot.remote["files"]))

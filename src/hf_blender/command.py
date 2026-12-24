@@ -82,7 +82,7 @@ def run_command(
         run = Run(store, project, run_id, meta | {"jobs": [job.id for job in started]}, prices)
         run.save()
     on_progress(
-        f"run {run_id}: {workers} x {flavor}, at most ${most:.2f} if it lasts until its timeout: {started[0].url}"
+        f"run {run_id}: {workers} x {flavor}, at most ${most:.3f} if it lasts until its timeout: {started[0].url}"
     )
     return run
 
