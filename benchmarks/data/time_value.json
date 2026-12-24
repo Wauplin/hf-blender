@@ -1,0 +1,1382 @@
+{
+ "note": "Extrapolated by the planner from the frame times of data/cost_table.json: no render.",
+ "totals": [
+  {
+   "time_value": 0.1,
+   "usd": 170.02,
+   "wait_min": 233
+  },
+  {
+   "time_value": 0.2,
+   "usd": 174.73,
+   "wait_min": 173
+  },
+  {
+   "time_value": 0.3,
+   "usd": 177.78,
+   "wait_min": 155
+  },
+  {
+   "time_value": 0.5,
+   "usd": 181.13,
+   "wait_min": 130
+  },
+  {
+   "time_value": 1.0,
+   "usd": 188.91,
+   "wait_min": 110
+  }
+ ],
+ "films": [
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.1,
+   "fleet": "1 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.068,
+   "wait_s": 58
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.2,
+   "fleet": "1 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.068,
+   "wait_s": 58
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.3,
+   "fleet": "1 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.068,
+   "wait_s": 58
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.5,
+   "fleet": "1 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.068,
+   "wait_s": 58
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 1.0,
+   "fleet": "2 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance",
+   "usd": 0.171,
+   "wait_s": 51
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.1,
+   "fleet": "1 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.107,
+   "wait_s": 106
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.2,
+   "fleet": "2 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.184,
+   "wait_s": 69
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.3,
+   "fleet": "2 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.184,
+   "wait_s": 69
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.5,
+   "fleet": "2 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.184,
+   "wait_s": 69
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 1.0,
+   "fleet": "4 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance",
+   "usd": 0.314,
+   "wait_s": 55
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.1,
+   "fleet": "3 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.32,
+   "wait_s": 108
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.2,
+   "fleet": "3 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.32,
+   "wait_s": 108
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.3,
+   "fleet": "4 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-xl",
+   "usd": 0.41,
+   "wait_s": 89
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.5,
+   "fleet": "4 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-xl",
+   "usd": 0.41,
+   "wait_s": 89
+  },
+  {
+   "film": "Motion graphics",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 1.0,
+   "fleet": "8 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance",
+   "usd": 0.691,
+   "wait_s": 64
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.1,
+   "fleet": "1 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.07,
+   "wait_s": 64
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.2,
+   "fleet": "1 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.07,
+   "wait_s": 64
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.3,
+   "fleet": "1 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.07,
+   "wait_s": 64
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.5,
+   "fleet": "1 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.07,
+   "wait_s": 64
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 1.0,
+   "fleet": "2 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance",
+   "usd": 0.175,
+   "wait_s": 54
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.1,
+   "fleet": "1 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.112,
+   "wait_s": 113
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.2,
+   "fleet": "2 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-xl",
+   "usd": 0.217,
+   "wait_s": 75
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.3,
+   "fleet": "2 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-xl",
+   "usd": 0.217,
+   "wait_s": 75
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.5,
+   "fleet": "4 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance",
+   "usd": 0.323,
+   "wait_s": 62
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 1.0,
+   "fleet": "4 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance",
+   "usd": 0.323,
+   "wait_s": 62
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.1,
+   "fleet": "2 x rtx-pro-6000 (4 Blenders each)",
+   "usd": 0.282,
+   "wait_s": 168
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.2,
+   "fleet": "4 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance",
+   "usd": 0.469,
+   "wait_s": 96
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.3,
+   "fleet": "4 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance",
+   "usd": 0.469,
+   "wait_s": 96
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.5,
+   "fleet": "4 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance",
+   "usd": 0.469,
+   "wait_s": 96
+  },
+  {
+   "film": "Motion graphics",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 1.0,
+   "fleet": "5 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance",
+   "usd": 0.522,
+   "wait_s": 90
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.1,
+   "fleet": "8 x t4-small",
+   "usd": 0.11,
+   "wait_s": 110
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.2,
+   "fleet": "14 x t4-small",
+   "usd": 0.149,
+   "wait_s": 82
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.3,
+   "fleet": "14 x t4-small",
+   "usd": 0.149,
+   "wait_s": 82
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.5,
+   "fleet": "14 x t4-small",
+   "usd": 0.149,
+   "wait_s": 82
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 1.0,
+   "fleet": "5 x rtx-pro-6000 (3 Blenders each), coordinator on cpu-xl",
+   "usd": 0.4,
+   "wait_s": 62
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.1,
+   "fleet": "14 x t4-small",
+   "usd": 0.269,
+   "wait_s": 152
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.2,
+   "fleet": "20 x t4-small",
+   "usd": 0.286,
+   "wait_s": 139
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.3,
+   "fleet": "5 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 0.459,
+   "wait_s": 88
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.5,
+   "fleet": "5 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 0.459,
+   "wait_s": 88
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 1.0,
+   "fleet": "6 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 0.551,
+   "wait_s": 80
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.1,
+   "fleet": "20 x t4-small",
+   "usd": 0.598,
+   "wait_s": 288
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.2,
+   "fleet": "6 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 0.859,
+   "wait_s": 153
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.3,
+   "fleet": "6 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 0.859,
+   "wait_s": 153
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.5,
+   "fleet": "10 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 1.074,
+   "wait_s": 109
+  },
+  {
+   "film": "Social ad",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 1.0,
+   "fleet": "14 x rtx-pro-6000 (3 Blenders each), coordinator on cpu-performance",
+   "usd": 1.347,
+   "wait_s": 87
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.1,
+   "fleet": "10 x t4-small",
+   "usd": 0.148,
+   "wait_s": 116
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.2,
+   "fleet": "20 x t4-small",
+   "usd": 0.195,
+   "wait_s": 93
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.3,
+   "fleet": "20 x t4-small",
+   "usd": 0.195,
+   "wait_s": 93
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.5,
+   "fleet": "20 x t4-small",
+   "usd": 0.195,
+   "wait_s": 93
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 1.0,
+   "fleet": "6 x rtx-pro-6000 (3 Blenders each), coordinator on cpu-performance",
+   "usd": 0.522,
+   "wait_s": 62
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.1,
+   "fleet": "14 x t4-small",
+   "usd": 0.336,
+   "wait_s": 202
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.2,
+   "fleet": "5 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 0.535,
+   "wait_s": 108
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.3,
+   "fleet": "6 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 0.567,
+   "wait_s": 100
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.5,
+   "fleet": "6 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 0.567,
+   "wait_s": 100
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 1.0,
+   "fleet": "8 x rtx-pro-6000 (3 Blenders each), coordinator on cpu-performance",
+   "usd": 0.797,
+   "wait_s": 78
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.1,
+   "fleet": "5 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 1.014,
+   "wait_s": 230
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.2,
+   "fleet": "8 x rtx-pro-6000 (3 Blenders each)",
+   "usd": 1.134,
+   "wait_s": 172
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.3,
+   "fleet": "8 x rtx-pro-6000 (3 Blenders each), coordinator on cpu-xl",
+   "usd": 1.194,
+   "wait_s": 155
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.5,
+   "fleet": "14 x rtx-pro-6000 (3 Blenders each), coordinator on cpu-performance",
+   "usd": 1.561,
+   "wait_s": 107
+  },
+  {
+   "film": "Social ad",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 1.0,
+   "fleet": "14 x rtx-pro-6000 (3 Blenders each), coordinator on cpu-performance",
+   "usd": 1.561,
+   "wait_s": 107
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.1,
+   "fleet": "2 x rtx-pro-6000",
+   "usd": 0.287,
+   "wait_s": 158
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.2,
+   "fleet": "4 x rtx-pro-6000",
+   "usd": 0.393,
+   "wait_s": 96
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.3,
+   "fleet": "5 x rtx-pro-6000",
+   "usd": 0.459,
+   "wait_s": 83
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.5,
+   "fleet": "2 x l40sx1 + 5 x rtx-pro-6000",
+   "usd": 0.489,
+   "wait_s": 73
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 1.0,
+   "fleet": "10 x rtx-pro-6000",
+   "usd": 0.689,
+   "wait_s": 58
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.1,
+   "fleet": "6 x rtx-pro-6000",
+   "usd": 0.864,
+   "wait_s": 160
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.2,
+   "fleet": "6 x rtx-pro-6000",
+   "usd": 0.864,
+   "wait_s": 160
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.3,
+   "fleet": "10 x rtx-pro-6000",
+   "usd": 1.08,
+   "wait_s": 110
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.5,
+   "fleet": "12 x rtx-pro-6000",
+   "usd": 1.166,
+   "wait_s": 98
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 1.0,
+   "fleet": "14 x rtx-pro-6000",
+   "usd": 1.284,
+   "wait_s": 88
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.1,
+   "fleet": "6 x rtx-pro-6000",
+   "usd": 2.016,
+   "wait_s": 410
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.2,
+   "fleet": "12 x rtx-pro-6000",
+   "usd": 2.365,
+   "wait_s": 227
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.3,
+   "fleet": "12 x rtx-pro-6000",
+   "usd": 2.365,
+   "wait_s": 227
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.5,
+   "fleet": "20 x rtx-pro-6000",
+   "usd": 2.752,
+   "wait_s": 148
+  },
+  {
+   "film": "Product shot",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 1.0,
+   "fleet": "2 x l40sx1 + 28 x rtx-pro-6000",
+   "usd": 2.995,
+   "wait_s": 115
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.1,
+   "fleet": "4 x rtx-pro-6000",
+   "usd": 0.607,
+   "wait_s": 168
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.2,
+   "fleet": "2 x l40sx1 + 5 x rtx-pro-6000",
+   "usd": 0.692,
+   "wait_s": 118
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.3,
+   "fleet": "8 x rtx-pro-6000",
+   "usd": 0.805,
+   "wait_s": 99
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.5,
+   "fleet": "8 x rtx-pro-6000",
+   "usd": 0.805,
+   "wait_s": 99
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 1.0,
+   "fleet": "10 x rtx-pro-6000",
+   "usd": 0.918,
+   "wait_s": 87
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.1,
+   "fleet": "8 x rtx-pro-6000",
+   "usd": 1.605,
+   "wait_s": 231
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.2,
+   "fleet": "8 x rtx-pro-6000",
+   "usd": 1.605,
+   "wait_s": 231
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.3,
+   "fleet": "14 x rtx-pro-6000",
+   "usd": 1.927,
+   "wait_s": 150
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.5,
+   "fleet": "14 x rtx-pro-6000",
+   "usd": 1.927,
+   "wait_s": 150
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 1.0,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 2.348,
+   "wait_s": 103
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.1,
+   "fleet": "10 x rtx-pro-6000",
+   "usd": 4.151,
+   "wait_s": 512
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.2,
+   "fleet": "2 x l40sx1 + 14 x rtx-pro-6000",
+   "usd": 4.337,
+   "wait_s": 345
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.3,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 4.833,
+   "wait_s": 240
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.5,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 4.833,
+   "wait_s": 240
+  },
+  {
+   "film": "Product shot",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 1.0,
+   "fleet": "2 x l40sx1 + 32 x rtx-pro-6000",
+   "usd": 5.172,
+   "wait_s": 184
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.1,
+   "fleet": "5 x rtx-pro-6000",
+   "usd": 0.97,
+   "wait_s": 220
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.2,
+   "fleet": "8 x rtx-pro-6000",
+   "usd": 1.125,
+   "wait_s": 151
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.3,
+   "fleet": "8 x rtx-pro-6000",
+   "usd": 1.125,
+   "wait_s": 151
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.5,
+   "fleet": "14 x rtx-pro-6000",
+   "usd": 1.414,
+   "wait_s": 102
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 1.0,
+   "fleet": "14 x rtx-pro-6000",
+   "usd": 1.414,
+   "wait_s": 102
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.1,
+   "fleet": "8 x rtx-pro-6000",
+   "usd": 2.57,
+   "wait_s": 386
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.2,
+   "fleet": "16 x rtx-pro-6000",
+   "usd": 2.965,
+   "wait_s": 215
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.3,
+   "fleet": "16 x rtx-pro-6000",
+   "usd": 2.965,
+   "wait_s": 215
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.5,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 3.341,
+   "wait_s": 158
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 1.0,
+   "fleet": "2 x l40sx1 + 32 x rtx-pro-6000",
+   "usd": 3.686,
+   "wait_s": 122
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.1,
+   "fleet": "2 x l40sx1 + 14 x rtx-pro-6000",
+   "usd": 7.118,
+   "wait_s": 581
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.2,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 7.707,
+   "wait_s": 399
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.3,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 7.707,
+   "wait_s": 399
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.5,
+   "fleet": "2 x l40sx1 + 32 x rtx-pro-6000",
+   "usd": 8.04,
+   "wait_s": 291
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 1.0,
+   "fleet": "2 x l40sx1 + 32 x rtx-pro-6000",
+   "usd": 8.04,
+   "wait_s": 291
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.1,
+   "fleet": "8 x rtx-pro-6000",
+   "usd": 1.894,
+   "wait_s": 277
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.2,
+   "fleet": "10 x rtx-pro-6000",
+   "usd": 1.994,
+   "wait_s": 231
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.3,
+   "fleet": "16 x rtx-pro-6000",
+   "usd": 2.305,
+   "wait_s": 160
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.5,
+   "fleet": "16 x rtx-pro-6000",
+   "usd": 2.305,
+   "wait_s": 160
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 1.0,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 2.681,
+   "wait_s": 121
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.1,
+   "fleet": "2 x l40sx1 + 14 x rtx-pro-6000",
+   "usd": 5.139,
+   "wait_s": 413
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.2,
+   "fleet": "2 x l40sx1 + 14 x rtx-pro-6000",
+   "usd": 5.139,
+   "wait_s": 413
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.3,
+   "fleet": "20 x rtx-pro-6000",
+   "usd": 5.503,
+   "wait_s": 328
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.5,
+   "fleet": "2 x l40sx1 + 28 x rtx-pro-6000",
+   "usd": 5.781,
+   "wait_s": 238
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 1.0,
+   "fleet": "2 x l40sx1 + 32 x rtx-pro-6000",
+   "usd": 6.063,
+   "wait_s": 214
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.1,
+   "fleet": "2 x l40sx1 + 14 x rtx-pro-6000",
+   "usd": 13.846,
+   "wait_s": 1156
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.2,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 14.608,
+   "wait_s": 781
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.3,
+   "fleet": "2 x l40sx1 + 32 x rtx-pro-6000",
+   "usd": 14.905,
+   "wait_s": 561
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.5,
+   "fleet": "2 x l40sx1 + 32 x rtx-pro-6000",
+   "usd": 14.905,
+   "wait_s": 561
+  },
+  {
+   "film": "Photoreal interior",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 1.0,
+   "fleet": "40 x rtx-pro-6000 + 2 x l40sx1",
+   "usd": 15.212,
+   "wait_s": 478
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.1,
+   "fleet": "8 x rtx-pro-6000",
+   "usd": 3.345,
+   "wait_s": 512
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.2,
+   "fleet": "16 x rtx-pro-6000",
+   "usd": 3.8,
+   "wait_s": 280
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.3,
+   "fleet": "16 x rtx-pro-6000",
+   "usd": 3.8,
+   "wait_s": 280
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 0.5,
+   "fleet": "20 x rtx-pro-6000",
+   "usd": 4.062,
+   "wait_s": 230
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 10,
+   "time_value": 1.0,
+   "fleet": "32 x rtx-pro-6000",
+   "usd": 4.559,
+   "wait_s": 164
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.1,
+   "fleet": "16 x rtx-pro-6000",
+   "usd": 9.67,
+   "wait_s": 759
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.2,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 10.061,
+   "wait_s": 532
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.3,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 10.061,
+   "wait_s": 532
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 0.5,
+   "fleet": "32 x rtx-pro-6000",
+   "usd": 10.289,
+   "wait_s": 401
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 30,
+   "time_value": 1.0,
+   "fleet": "32 x rtx-pro-6000",
+   "usd": 10.289,
+   "wait_s": 401
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.1,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 27.54,
+   "wait_s": 1493
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.2,
+   "fleet": "32 x rtx-pro-6000",
+   "usd": 27.591,
+   "wait_s": 1106
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.3,
+   "fleet": "32 x rtx-pro-6000",
+   "usd": 27.591,
+   "wait_s": 1106
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 0.5,
+   "fleet": "40 x rtx-pro-6000",
+   "usd": 27.797,
+   "wait_s": 916
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "720p",
+   "seconds": 90,
+   "time_value": 1.0,
+   "fleet": "50 x rtx-pro-6000",
+   "usd": 28.546,
+   "wait_s": 761
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.1,
+   "fleet": "14 x rtx-pro-6000",
+   "usd": 7.19,
+   "wait_s": 635
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.2,
+   "fleet": "20 x rtx-pro-6000",
+   "usd": 7.456,
+   "wait_s": 458
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.3,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 7.703,
+   "wait_s": 396
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 0.5,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 7.703,
+   "wait_s": 396
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 10,
+   "time_value": 1.0,
+   "fleet": "32 x rtx-pro-6000",
+   "usd": 8.048,
+   "wait_s": 308
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.1,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 20.178,
+   "wait_s": 1078
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.2,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 20.178,
+   "wait_s": 1078
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.3,
+   "fleet": "32 x rtx-pro-6000",
+   "usd": 20.448,
+   "wait_s": 806
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 0.5,
+   "fleet": "40 x rtx-pro-6000",
+   "usd": 20.605,
+   "wait_s": 672
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 30,
+   "time_value": 1.0,
+   "fleet": "50 x rtx-pro-6000",
+   "usd": 21.324,
+   "wait_s": 568
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.1,
+   "fleet": "24 x rtx-pro-6000",
+   "usd": 57.6,
+   "wait_s": 3115
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.2,
+   "fleet": "32 x rtx-pro-6000",
+   "usd": 57.362,
+   "wait_s": 2314
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.3,
+   "fleet": "32 x rtx-pro-6000",
+   "usd": 57.362,
+   "wait_s": 2314
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 0.5,
+   "fleet": "40 x rtx-pro-6000",
+   "usd": 57.389,
+   "wait_s": 1878
+  },
+  {
+   "film": "Fog, moving lights",
+   "size": "1080p",
+   "seconds": 90,
+   "time_value": 1.0,
+   "fleet": "50 x rtx-pro-6000",
+   "usd": 58.266,
+   "wait_s": 1569
+  }
+ ]
+}

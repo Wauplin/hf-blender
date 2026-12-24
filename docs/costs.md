@@ -10,11 +10,11 @@ At 24 fps, count 20% less.
 <!-- cost-table -->
 | | | **720p** | **1080p** | **4K** |
 |---|---|---|---|---|
-| **Motion graphics**<br>flat shapes, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.09&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.13&nbsp;(≤&nbsp;$0.17)&nbsp;1&nbsp;min<br>$0.21&nbsp;(≤&nbsp;$0.28)&nbsp;2&nbsp;min | $0.09&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.14&nbsp;(≤&nbsp;$0.14)&nbsp;2&nbsp;min<br>$0.22&nbsp;(≤&nbsp;$0.28)&nbsp;2&nbsp;min | $0.09&nbsp;(≤&nbsp;$0.12)&nbsp;2&nbsp;min<br>$0.34&nbsp;(≤&nbsp;$0.39)&nbsp;3&nbsp;min<br>$0.68&nbsp;(≤&nbsp;$0.81)&nbsp;3&nbsp;min |
-| **Social ad**<br>[SOLZU](../examples/films/social-ad), 10 shots, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.11&nbsp;(≤&nbsp;$0.13)&nbsp;2&nbsp;min<br>$0.27&nbsp;(≤&nbsp;$0.28)&nbsp;3&nbsp;min<br>$0.44&nbsp;(≤&nbsp;$0.54)&nbsp;4&nbsp;min | $0.15&nbsp;(≤&nbsp;$0.20)&nbsp;2&nbsp;min<br>$0.34&nbsp;(≤&nbsp;$0.38)&nbsp;3&nbsp;min<br>$0.59&nbsp;(≤&nbsp;$0.67)&nbsp;5&nbsp;min | $0.32&nbsp;(≤&nbsp;$0.38)&nbsp;3&nbsp;min<br>$0.94&nbsp;(≤&nbsp;$1.15)&nbsp;4&nbsp;min<br>$1.65&nbsp;(≤&nbsp;$1.93)&nbsp;6&nbsp;min |
-| **Product shot**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.29&nbsp;(≤&nbsp;$0.37)&nbsp;3&nbsp;min<br>$0.86&nbsp;(≤&nbsp;$1.10)&nbsp;3&nbsp;min<br>$1.43&nbsp;(≤&nbsp;$1.65)&nbsp;5&nbsp;min | $0.61&nbsp;(≤&nbsp;$0.74)&nbsp;3&nbsp;min<br>$1.61&nbsp;(≤&nbsp;$1.84)&nbsp;4&nbsp;min<br>$2.92&nbsp;(≤&nbsp;$3.21)&nbsp;6&nbsp;min | $2.01&nbsp;(≤&nbsp;$2.20)&nbsp;7&nbsp;min<br>$5.82&nbsp;(≤&nbsp;$6.40)&nbsp;8&nbsp;min<br>$11&nbsp;(≤&nbsp;$12)&nbsp;15&nbsp;min |
-| **Photoreal interior**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.97&nbsp;(≤&nbsp;$1.15)&nbsp;4&nbsp;min<br>$2.57&nbsp;(≤&nbsp;$2.94)&nbsp;6&nbsp;min<br>$4.81&nbsp;(≤&nbsp;$5.51)&nbsp;10&nbsp;min | $1.89&nbsp;(≤&nbsp;$2.20)&nbsp;5&nbsp;min<br>$5.14&nbsp;(≤&nbsp;$5.62)&nbsp;7&nbsp;min<br>$9.49&nbsp;(≤&nbsp;$11)&nbsp;13&nbsp;min | $6.60&nbsp;(≤&nbsp;$7.34)&nbsp;9&nbsp;min<br>$17&nbsp;(≤&nbsp;$20)&nbsp;24&nbsp;min<br>$35&nbsp;(≤&nbsp;$40)&nbsp;32&nbsp;min |
-| **Fog, moving lights**<br>Cycles, `high` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $3.35&nbsp;(≤&nbsp;$4.04)&nbsp;9&nbsp;min<br>$9.67&nbsp;(≤&nbsp;$11)&nbsp;13&nbsp;min<br>$19&nbsp;(≤&nbsp;$21)&nbsp;17&nbsp;min | $7.19&nbsp;(≤&nbsp;$8.21)&nbsp;11&nbsp;min<br>$20&nbsp;(≤&nbsp;$23)&nbsp;18&nbsp;min<br>$39&nbsp;(≤&nbsp;$43)&nbsp;35&nbsp;min | $26&nbsp;(≤&nbsp;$31)&nbsp;24&nbsp;min<br>$75&nbsp;(≤&nbsp;$88)&nbsp;68&nbsp;min<br>$149&nbsp;(≤&nbsp;$175)&nbsp;2.3&nbsp;h |
+| **Motion graphics**<br>flat shapes, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.07&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.18&nbsp;(≤&nbsp;$0.18)&nbsp;1&nbsp;min<br>$0.45&nbsp;(≤&nbsp;$0.61)&nbsp;1&nbsp;min | $0.07&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.32&nbsp;(≤&nbsp;$0.43)&nbsp;1&nbsp;min<br>$0.35&nbsp;(≤&nbsp;$0.37)&nbsp;1&nbsp;min | $0.25&nbsp;(≤&nbsp;$0.25)&nbsp;1&nbsp;min<br>$0.47&nbsp;(≤&nbsp;$0.55)&nbsp;2&nbsp;min<br>$0.68&nbsp;(≤&nbsp;$0.81)&nbsp;3&nbsp;min |
+| **Social ad**<br>[SOLZU](../examples/films/social-ad), 10 shots, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.15&nbsp;(≤&nbsp;$0.19)&nbsp;1&nbsp;min<br>$0.46&nbsp;(≤&nbsp;$0.51)&nbsp;1&nbsp;min<br>$0.78&nbsp;(≤&nbsp;$1.06)&nbsp;2&nbsp;min | $0.19&nbsp;(≤&nbsp;$0.27)&nbsp;2&nbsp;min<br>$0.57&nbsp;(≤&nbsp;$0.69)&nbsp;2&nbsp;min<br>$0.95&nbsp;(≤&nbsp;$1.15)&nbsp;2&nbsp;min | $0.60&nbsp;(≤&nbsp;$0.65)&nbsp;2&nbsp;min<br>$1.20&nbsp;(≤&nbsp;$1.50)&nbsp;2&nbsp;min<br>$2.18&nbsp;(≤&nbsp;$2.69)&nbsp;3&nbsp;min |
+| **Product shot**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.49&nbsp;(≤&nbsp;$0.58)&nbsp;1&nbsp;min<br>$1.17&nbsp;(≤&nbsp;$1.56)&nbsp;2&nbsp;min<br>$1.75&nbsp;(≤&nbsp;$2.16)&nbsp;3&nbsp;min | $0.80&nbsp;(≤&nbsp;$1.06)&nbsp;2&nbsp;min<br>$1.93&nbsp;(≤&nbsp;$2.20)&nbsp;2&nbsp;min<br>$3.62&nbsp;(≤&nbsp;$4.36)&nbsp;3&nbsp;min | $2.75&nbsp;(≤&nbsp;$3.12)&nbsp;2&nbsp;min<br>$6.35&nbsp;(≤&nbsp;$6.96)&nbsp;5&nbsp;min<br>$12&nbsp;(≤&nbsp;$14)&nbsp;7&nbsp;min |
+| **Photoreal interior**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $1.41&nbsp;(≤&nbsp;$1.88)&nbsp;2&nbsp;min<br>$3.34&nbsp;(≤&nbsp;$3.90)&nbsp;3&nbsp;min<br>$5.66&nbsp;(≤&nbsp;$6.57)&nbsp;4&nbsp;min | $2.31&nbsp;(≤&nbsp;$2.84)&nbsp;3&nbsp;min<br>$5.78&nbsp;(≤&nbsp;$6.67)&nbsp;4&nbsp;min<br>$11&nbsp;(≤&nbsp;$12)&nbsp;6&nbsp;min | $7.03&nbsp;(≤&nbsp;$7.70)&nbsp;6&nbsp;min<br>$19&nbsp;(≤&nbsp;$21)&nbsp;12&nbsp;min<br>$35&nbsp;(≤&nbsp;$39)&nbsp;23&nbsp;min |
+| **Fog, moving lights**<br>Cycles, `high` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $4.06&nbsp;(≤&nbsp;$4.59)&nbsp;4&nbsp;min<br>$10&nbsp;(≤&nbsp;$12)&nbsp;7&nbsp;min<br>$19&nbsp;(≤&nbsp;$22)&nbsp;10&nbsp;min | $7.70&nbsp;(≤&nbsp;$8.80)&nbsp;7&nbsp;min<br>$21&nbsp;(≤&nbsp;$23)&nbsp;11&nbsp;min<br>$39&nbsp;(≤&nbsp;$45)&nbsp;21&nbsp;min | $27&nbsp;(≤&nbsp;$32)&nbsp;18&nbsp;min<br>$75&nbsp;(≤&nbsp;$89)&nbsp;41&nbsp;min<br>$146&nbsp;(≤&nbsp;$175)&nbsp;80&nbsp;min |
 <!-- /cost-table -->
 
 - 480p, 10 s / 30 s *(extrapolated)*: motion graphics $0.05 / $0.10, social ad $0.12 / $0.22, product $0.19 / $0.43, interior $0.59 / $1.42, fog $1.73 / $4.82.
@@ -28,11 +28,11 @@ The fleets behind the 30 s lines. `estimate` lists all the others, down to one s
 <!-- fleet-table -->
 | 30 s of video | 720p | 1080p | 4K |
 |---|---|---|---|
-| Motion graphics | 4 x l4x1 (3 Blenders each) + 5 x t4-small | 1 x rtx-pro-6000 (4 Blenders each) | 2 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-xl |
-| Social ad | 14 x t4-small | 14 x t4-small | 5 x rtx-pro-6000 (3 Blenders each) |
-| Product shot | 6 x rtx-pro-6000 | 8 x rtx-pro-6000 | 2 x l40sx1 + 14 x rtx-pro-6000 |
-| Photoreal interior | 8 x rtx-pro-6000 | 2 x l40sx1 + 14 x rtx-pro-6000 | 2 x l40sx1 + 14 x rtx-pro-6000 |
-| Fog, moving lights | 16 x rtx-pro-6000 | 24 x rtx-pro-6000 | 24 x rtx-pro-6000 |
+| Motion graphics | 2 x rtx-pro-6000 (4 Blenders each) | 4 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance | 4 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-performance |
+| Social ad | 5 x rtx-pro-6000 (3 Blenders each) | 6 x rtx-pro-6000 (3 Blenders each) | 8 x rtx-pro-6000 (3 Blenders each), coordinator on cpu-performance |
+| Product shot | 12 x rtx-pro-6000 | 14 x rtx-pro-6000 | 2 x l40sx1 + 24 x rtx-pro-6000 |
+| Photoreal interior | 24 x rtx-pro-6000 | 2 x l40sx1 + 28 x rtx-pro-6000 | 2 x l40sx1 + 32 x rtx-pro-6000 |
+| Fog, moving lights | 32 x rtx-pro-6000 | 40 x rtx-pro-6000 | 40 x rtx-pro-6000 |
 <!-- /fleet-table -->
 
 ### Measured or extrapolated
@@ -57,17 +57,17 @@ Those with a preset or a size in their name were made at the settings of the tab
 | motion_graphics, EEVEE | 240 | 3 x rtx-pro-6000 (4 Blenders each) | 38s, $0.16 (≤ $0.28) | 41s, $0.28 | +68% | +8% |
 | isometric_room | 115 | 6 x rtx-pro-6000 | 49s, $0.39 (≤ $0.55) | 47s, $0.28 | -29% | -4% |
 | product | 115 | 3 x l40sx1 | 1m57s, $0.18 (≤ $0.24) | 2m04s, $0.21 | +17% | +5% |
-| product | 120 | 1 x rtx-pro-6000 | 2m52s, $0.18 (≤ $0.18) | 2m55s, $0.18 | +0% | +2% |
+| product | 120 | 1 x rtx-pro-6000 | 3m01s, $0.19 (≤ $0.19) | 2m55s, $0.18 | -1% | -3% |
 | forest_or_city | 115 | 8 x rtx-pro-6000 | 2m20s, $1.10 (≤ $1.29) | 2m35s, $1.10 | +0% | +10% |
 | glass_caustics | 115 | 5 x rtx-pro-6000 | 3m30s, $0.97 (≤ $1.15) | 3m36s, $0.92 | -5% | +3% |
 | interior | 115 | 8 x rtx-pro-6000 | 4m38s, $1.94 (≤ $2.20) | 4m44s, $1.84 | -5% | +2% |
-| motion_graphics, EEVEE, 720p | 900 | 1 x rtx-pro-6000 (4 Blenders each) | 1m28s, $0.11 (≤ $0.14) | 1m40s, $0.14 | +26% | +13% |
+| motion_graphics, EEVEE, 720p | 900 | 1 x rtx-pro-6000 (4 Blenders each) | 1m45s, $0.11 (≤ $0.14) | 1m40s, $0.14 | +28% | -5% |
 | product, `standard`, 1080p | 300 | 4 x rtx-pro-6000 | 2m46s, $0.61 (≤ $0.74) | 3m09s, $0.55 | -9% | +14% |
 | interior, `standard`, 720p | 300 | 5 x rtx-pro-6000 | 3m32s, $0.97 (≤ $1.15) | 3m32s, $0.92 | -5% | +0% |
 | product, `standard`, 4K | 90 | 4 x rtx-pro-6000 | 3m27s, $0.74 (≤ $0.83) | 3m45s, $0.74 | +0% | +9% |
-| how-it-works, a whole film, EEVEE, 1080p | 1135 | 1 x rtx-pro-6000 (4 Blenders each) | 2m06s, $0.14 (≤ $0.14) | 2m52s, $0.18 | +33% | +36% |
+| how-it-works, a whole film, EEVEE, 1080p | 1135 | 1 x rtx-pro-6000 (4 Blenders each) | 2m14s, $0.14 (≤ $0.14) | 2m52s, $0.18 | +32% | +28% |
 | product, `standard`, 720p | 300 | 2 x rtx-pro-6000 | 2m28s, $0.29 (≤ $0.37) | 2m54s, $0.28 | -4% | +17% |
-| motion_graphics, EEVEE, 4K | 300 | 1 x rtx-pro-6000 (4 Blenders each) | 1m41s, $0.14 (≤ $0.14) | 2m14s, $0.14 | +0% | +32% |
+| motion_graphics, EEVEE, 4K | 300 | 1 x rtx-pro-6000 (4 Blenders each) | 2m13s, $0.11 (≤ $0.14) | 2m14s, $0.14 | +24% | +0% |
 | how-it-works, a whole film, EEVEE, 720p | 1135 | 10 x t4-small (2 Blenders each) | 1m32s, $0.13 (≤ $0.13) | 2m34s, $0.12 | -10% | +68% |
 | how-it-works, a whole film, EEVEE, 480p | 1170 | 10 x t4-small | 1m34s, $0.13 (≤ $0.13) | 1m57s, $0.13 | +4% | +24% |
 | SOLZU, a whole film in 3 formats, EEVEE, 720p | 771 | 20 x t4-small | 2m07s, $0.27 (≤ $0.33) | 2m23s, $0.36 | +35% | +12% |

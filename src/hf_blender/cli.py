@@ -9,6 +9,7 @@ from collections import defaultdict
 from importlib.resources import files
 from pathlib import Path
 
+from huggingface_hub.errors import HfHubHTTPError
 from huggingface_hub.utils import get_session, hf_raise_for_status
 
 from . import __version__, cleanup, draft, hardware
@@ -38,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     args.typed = shlex.join(["hf", "blender", *argv])
     try:
         return args.run(args) or 0
-    except (UserError, RenderError) as error:
+    except (UserError, RenderError, HfHubHTTPError) as error:
         if getattr(args, "json", False):
             print(json.dumps({"error": str(error)}))
         print(f"Error: {error}", file=sys.stderr)

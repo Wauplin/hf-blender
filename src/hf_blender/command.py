@@ -131,8 +131,7 @@ def assemble(
             bucket, path = found.groups()
             if not any(file.lower().endswith(PICTURES) for file in Store(store.api, bucket).files(f"{path}/")):
                 raise UserError(f"{name}: no PNG or JPG in this folder.")
-            place = f"/frames-{number}"
-            volumes.append(Volume(type="bucket", source=bucket, path=path, mount_path=place, read_only=True))
+            place = f"{_mounted(bucket, volumes)}/{path}"
             if shot := re.fullmatch(rf"{project}/shots/([^/]+-[0-9a-f]{{8}})/frames", path):
                 shots[f"part-{number + 1}"] = shot[1]  # a cleanup then knows that this film uses them
         else:
@@ -160,13 +159,20 @@ def assemble(
     return run
 
 
+def _mounted(bucket: str, volumes: list) -> str:
+    """Where the job sees a bucket: one mount for all of its folders, a job may have 20 mounts at most."""
+    for volume in volumes:
+        if volume.source == bucket:
+            return volume.mount_path
+    volumes.append(Volume(type="bucket", source=bucket, mount_path=f"/bucket-{len(volumes)}", read_only=True))
+    return volumes[-1].mount_path
+
+
 def _audio(audio: str, uploads: dict, volumes: list, folder: str) -> str:
     """Where the job finds a sound file that is here or in a bucket."""
     if found := BUCKET_URL.fullmatch(audio):
         bucket, path = found.groups()
-        parent, _, name = path.rpartition("/")
-        volumes.append(Volume(type="bucket", source=bucket, path=parent or None, mount_path="/audio", read_only=True))
-        return f"/audio/{name}"
+        return f"{_mounted(bucket, volumes)}/{path}"
     path = Path(audio).expanduser()
     if not path.is_file():
         raise UserError(f"--audio {audio} does not exist.")
