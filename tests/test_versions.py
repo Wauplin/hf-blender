@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hf_blender import estimate, measure, spec, versions
-from hf_blender.estimate import Goal, prepare
+from hf_blender import estimate, measure, sizes, spec, versions
+from hf_blender.estimate import AllRendered, Goal, prepare
 from hf_blender.render import inspect_shots
 from hf_blender.spec import RenderJob, Settings, Shot, UserError
 from hf_blender.store import Store
@@ -146,6 +146,45 @@ def test_borrowed_times_follow_the_size(world):
     assert larger.info["width"] == 1280
     [shot, _] = inspect_shots(world.job(samples=64), world.store)
     assert versions.borrowed(shot, versions.find([shot], "p", world.store)["hero"]) is None
+
+
+def test_one_measurement_prices_every_size(world):
+    world.render()
+    job = world.job()
+    with pytest.raises(AllRendered) as done:
+        estimate.estimate(job, store=world.store)
+    prices = sizes.by_size(done.value.shots, job, Goal(), world.store)
+    assert [(p.name, p.width, p.height, p.current) for p in prices] == [
+        ("360p", 640, 360, True),
+        ("720p", 1280, 720, False),
+        ("1080p", 1920, 1080, False),
+        ("4K", 3840, 2160, False),
+    ]
+    assert prices[0].option.price < prices[1].option.price < prices[2].option.price < prices[3].option.price
+    assert "->360p" in sizes.table(prices) and "extrapolated" in sizes.table(prices)
+
+    larger = sizes.after_render(job, Goal(), world.store)  # what a finished proof says of the final
+    assert [p.name for p in larger] == ["720p", "1080p", "4K"]
+    [*_, line] = sizes.next_step(larger, lambda price: f"--size {price.width}x{price.height}")
+    assert line.startswith("4K would cost about $") and "at most $" in line and line.endswith("--size 3840x2160")
+
+
+def test_a_shot_without_times_has_no_price_at_other_sizes(world):
+    world.render(probe=False)
+    assert sizes.after_render(world.job(), Goal(), world.store) == []
+
+
+def test_a_larger_size_is_no_other_scene(world):
+    """The final after its proof: its error is the one of the change of size, not the one of a changed scene."""
+    world.render()
+    job = world.job(width=1280, height=720)
+    shots = inspect_shots(job, world.store)
+    found = versions.find(shots, "p", world.store)
+    assert versions.borrowed(shots[0], found["hero"]).probe["flavors"]["t4-small"]["error"] < 0.15
+    (world.scenes / "hero.py").write_text("from hf_blender import kit\nkit.light.studio(2)\n")
+    shots = inspect_shots(job, world.store)
+    found = versions.find(shots, "p", world.store)
+    assert versions.borrowed(shots[0], found["hero"]).probe["flavors"]["t4-small"]["error"] > 0.3
 
 
 def test_what_has_no_time_is_measured_alone(world, monkeypatch):

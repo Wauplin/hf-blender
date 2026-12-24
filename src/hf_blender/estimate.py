@@ -37,6 +37,14 @@ WORTH_ASKING = 0.1  # share of the frames to render from which obsolete ones sto
 DEFAULT_FLAVORS = ("t4-small", "a10g-small", "l4x1")  # the first one available; T4: low price, good supply
 
 
+class AllRendered(UserError):
+    """Nothing is left to estimate. `shots`: the finished ones."""
+
+    def __init__(self, shots: list[ShotFiles]):
+        super().__init__(EVERY_FRAME)
+        self.shots = shots
+
+
 @dataclass
 class Goal:
     deadline: float | None = None  # seconds, met at p90
@@ -53,6 +61,7 @@ class Estimate:
     source: str  # where the numbers come from, in words
     probes: list[Run] = field(default_factory=list)
     details: dict = field(default_factory=dict)  # probe.json of each shot
+    shots: list[ShotFiles] = field(default_factory=list)  # all of them, for the price at other sizes (sizes.py)
 
     @property
     def quote(self) -> str:
@@ -94,12 +103,15 @@ def estimate(
     store, goal = store or Store(), goal or Goal()
     shots = inspect_shots(job, store)
     if quick:
-        return plan_from(shots, job, goal, store, quick=True)
+        return replace(plan_from(shots, job, goal, store, quick=True), shots=shots)
+    finished = [shot for shot in shots if shot.missing == []]
+    if len(finished) == len(shots):
+        raise AllRendered(shots)
     known = {shot.remote["name"]: (shot.remote, shot.info) for shot in shots if shot.info}
     if len(known) == len(shots) and all((shot.probe or {}).get("flavors") for shot in shots):  # else its probe says it
         for line in describe(known):
             on_progress(line)
-    shots = [shot for shot in shots if shot.missing != []] or shots
+    shots = [shot for shot in shots if shot.missing != []]
     versions = find_versions(shots, job.project, store)
     old = outdated(shots, versions)
     for line in explain(shots, versions):
@@ -119,12 +131,13 @@ def estimate(
     flavors = flavors or [_known_flavor(shots) or default_flavor(store)]
     probes = _measure(job, shots, flavors, samples, store, on_progress)
     shots = _refreshed(job, shots, probes, store)
+    every = shots + [shot for shot in finished if shot not in shots]
     if not any(shot.missing for shot in shots):
-        raise UserError(EVERY_FRAME)
+        raise AllRendered(every)
     result = plan_from([shot for shot in shots if shot.missing != []], job, goal, store)
     if old and not keep_frames:
         result.plan.notes.append(_outdated_text(old, job, store, goal))
-    result.probes = probes
+    result.probes, result.shots = probes, every
     for run in probes:
         run.meta["estimate_result"] = result.to_dict()
         run.save()
@@ -193,7 +206,7 @@ def plan_from(
     work = [_quick_work(shot) if quick else _probed_work(shot) for shot in shots]
     work = [shot for shot in work if shot.frames]
     if not work:
-        raise UserError(EVERY_FRAME)
+        raise AllRendered(shots)
     flavors = list(hardware.flavors(store.api).values())
     if only:
         flavors = [flavor for flavor in flavors if flavor.name == only]

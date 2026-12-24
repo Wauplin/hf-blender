@@ -14,6 +14,7 @@ from hf_blender.planner import (
     fixed_share,
     frame_curve,
     make_plan,
+    resize_times,
     sample_frames,
     scaled_seconds,
     throughput_gain,
@@ -206,3 +207,15 @@ def test_never_above_the_budget_when_both_goals_cannot_be_met():
     plan = make_plan(work(), [L4, T4], budget=0.0001)
     assert "ABOVE" in plan.why
     assert make_plan(work(), [L4], time_value=1.0).goal == "a minute is worth $1"
+
+
+def test_times_at_another_size():
+    probe = {"mean_seconds": 1.0, "error": 0.02, "half_size_ratio": 0.64, "trial": {"procs": 4, "gain": 3.0}}
+    render = {**probe, "mean_seconds": 0.5, "from_render": True, "half_size_ratio": 0.5}
+    larger = resize_times({"t4-small": probe, "l4x1": render}, "cycles", 4.0)
+    assert larger["t4-small"]["mean_seconds"] == pytest.approx(2.5)  # half of a frame does not follow the pixels
+    assert larger["l4x1"]["mean_seconds"] == pytest.approx(1.25)  # a render did not measure that half: the probe did
+    assert larger["t4-small"]["error"] > 0.1 and larger["t4-small"]["trial"] is None
+    alone = resize_times({"l4x1": render}, "eevee", 9.0)["l4x1"]
+    assert alone["mean_seconds"] == pytest.approx(2.5) and alone["error"] > 0.2
+    assert resize_times({"t4-small": probe}, "cycles", 1.0) == {"t4-small": probe}

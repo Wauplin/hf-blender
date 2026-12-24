@@ -89,7 +89,7 @@ def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> Non
     add_frames_arguments(sub)
     sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
     sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
-    sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
+    sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k: files go to out/720p")
     sub.add_argument("--timeout", default="1h", help="hard limit of each job (default 1h)")
     sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
     sub.add_argument("--out", help="local folder (default: <film>/out)")
@@ -109,9 +109,30 @@ def _part(args, film) -> dict:
     return {"only": args.shot, "formats": args.format}
 
 
-def _part_folder(args) -> str:
-    """A part of a film does not replace the files of the whole one."""
-    return "-".join(args.shot) if args.shot else ""
+def _part_folder(args, film=None) -> str:
+    """A part of a film, or a film in another resolution than the one of film.toml, does not replace the files of the whole
+    one: out/, out/720p/, out/detail/, out/720p/detail/."""
+    other = film and args.resolution and spec.load(args.film).formats != film.formats
+    return "/".join(([args.resolution.lower()] if other else []) + (["-".join(args.shot)] if args.shot else []))
+
+
+def _finish_at(args, film, overrides):
+    """The post-production at another resolution, for the prices side by side."""
+
+    def finish(name: str):
+        changed = {**overrides, "resolution": name.lower()}
+        return render_job(spec.load(args.film, **changed), _project(args), overrides=changed, **_part(args, film)).finish
+
+    return finish
+
+
+def _larger(args, overrides) -> list[str]:
+    """--engine and the like for the next command, which renders the same film larger."""
+    words = [f"--{key} {value}" for key, value in overrides.items() if key != "resolution"]
+    words += [f"--project {args.project}"] if args.project else []
+    for flag, values in (("--shot", args.shot), ("--format", args.format)):
+        words += [f"{flag} {value}" for value in values or ()]
+    return words
 
 
 def cmd_init(args) -> None:
@@ -253,32 +274,45 @@ def still_frames(film, moments: str) -> list[int]:
 
 def cmd_estimate(args) -> None:
     from ..cli import make_goal, option_table
-    from ..estimate import estimate
+    from ..estimate import AllRendered, estimate
+    from ..sizes import by_size, table
+    from ..store import Store
 
     overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
     film = spec.load(args.film, **overrides)
     _say(f"Music: {soundtrack.check(film, timeline_module.build(film))}")
     job = render_job(film, _project(args), overrides=overrides, **_part(args, film))
     flavors = args.probe.split(",") if args.probe else None
-    options = {"quick": args.quick, "keep_frames": args.keep_frames, "on_progress": _say}
-    result = estimate(job, make_goal(args), flavors=flavors, **options)
+    store, goal = Store(), make_goal(args)
+    options = {"quick": args.quick, "keep_frames": args.keep_frames, "store": store, "on_progress": _say}
+    at_size = _finish_at(args, film, overrides)
+    try:
+        result = estimate(job, goal, flavors=flavors, **options)
+    except AllRendered as done:  # this size is finished: what would the others cost?
+        sizes = by_size(done.shots, job, goal, store, at_size)
+        _emit(args, {"rendered": True, "sizes": [s.to_dict() for s in sizes]}, "\n\n".join([str(done)] + [table(sizes)] * bool(sizes)))
+        return
+    sizes = by_size(result.shots, job, goal, store, at_size, quick=args.quick)
     plan = result.plan
     text = [option_table(plan.options, plan.choice), "", *(f"Note: {note}" for note in plan.notes)]
+    text += [table(sizes), ""] if sizes else []
     text += [f"{plan.verdict} ({plan.goal}): {plan.choice.text}. {plan.why}", result.quote]
-    _emit(args, result.to_dict(), "\n".join(text))
+    _emit(args, {**result.to_dict(), "sizes": [s.to_dict() for s in sizes]}, "\n".join(text))
 
 
 def cmd_render(args) -> None:
     from ..cli import make_goal
     from ..estimate import prepare
     from ..render import render
+    from ..sizes import after_render, next_step
     from ..store import Store
 
     overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
     film = spec.load(args.film, **overrides)
     _say(f"Music: {soundtrack.check(film, timeline_module.build(film))}")
     explicit = args.flavor and (args.workers or ":" in args.flavor)
-    job = render_job(film, _project(args), overrides=overrides, slug="film", timeout=args.timeout, command=args.typed,
+    slug = f"film-{args.resolution}" if args.resolution else "film"
+    job = render_job(film, _project(args), overrides=overrides, slug=slug, timeout=args.timeout, command=args.typed,
                      **_part(args, film))  # fmt: skip
     job.fleet = parse_fleet(args.flavor, args.workers) if explicit else None
     store = Store()
@@ -292,15 +326,19 @@ def cmd_render(args) -> None:
             args, {"project": run.project, **run.meta}, f"{run.url}\nFollow: hf blender status {run.project} {run.id}"
         )
         return
-    _finish(args, run, Path(args.out or film.root / "out" / _part_folder(args)))
+    sizes = after_render(job, make_goal(args), store, _finish_at(args, film, overrides))
+    more = " ".join(["", *_larger(args, overrides)])
+    lines = next_step(sizes, lambda size: f"hf blender film render {args.film}{more} --resolution {size.name.lower()}")
+    _finish(args, run, Path(args.out or film.root / "out" / _part_folder(args, film)), sizes, lines)
 
 
-def _finish(args, run, target: Path) -> None:
+def _finish(args, run, target: Path, sizes=(), lines=()) -> None:
     from ..cli import summary
 
     files = [str(path) for path in run.download(target)]
     look = "\n".join(files)
-    _emit(args, {**run.meta, "downloaded": files}, f"{summary(run)}\n{look}\nLook at contact.jpg before going on.")
+    data = {**run.meta, "downloaded": files, "larger": [size.to_dict() for size in sizes]}
+    _emit(args, data, "\n".join([summary(run), look, "Look at contact.jpg before going on.", *lines]))
 
 
 def _project(args) -> str:

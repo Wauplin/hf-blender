@@ -5,12 +5,13 @@ import shutil
 import textwrap
 import wave
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from hf_blender import spec as render_spec
 from hf_blender.film import catalog, formats, narrate, soundtrack, spec, timeline
-from hf_blender.film.cli import still_frames
+from hf_blender.film.cli import _part_folder, still_frames
 from hf_blender.film.shots import helpers, render_job, render_shots, still_job
 from hf_blender.film.units import BeatGrid, Time
 from hf_blender.spec import UserError
@@ -287,7 +288,9 @@ def test_sounds_follow_their_shot_and_change_no_frame(film, tmp_path):
     shots = shot("a", "4b") + shot("b", 2)
     audio = "[audio]\nbpm = 120\n"
     before = [s.key(s.settings) for s in render_shots(film(HEAD + audio + shots))]
-    sounds = '[[sound]]\ntype = "impact"\nshot = "b"\nat = "1b"\ngain = -3\n[[sound]]\nfile = "audio/crack.wav"\nat = 0.2\n'
+    sounds = (
+        '[[sound]]\ntype = "impact"\nshot = "b"\nat = "1b"\ngain = -3\n[[sound]]\nfile = "audio/crack.wav"\nat = 0.2\n'
+    )
     made = film(HEAD + audio + shots + sounds)
     built = timeline.build(made)
     assert [round(at, 3) for _, at in built.sounds] == [2.5, 0.2]
@@ -305,7 +308,10 @@ def test_captions_come_from_the_narration(film, tmp_path):
     (tmp_path / "captions.json").write_text(json.dumps(narration))
     head = HEAD + '[captions]\nfile = "captions.json"\nsize = 50\n'
     texts = film(head + shot("a", 3)).texts
-    assert [(t.style, t.text, t.at.value, t.size) for t in texts] == [("caption", "Hello there.", 0.3, 50), ("caption", "Bye.", 1.4, 50)]
+    assert [(t.style, t.text, t.at.value, t.size) for t in texts] == [
+        ("caption", "Hello there.", 0.3, 50),
+        ("caption", "Bye.", 1.4, 50),
+    ]
     assert texts[0].options["words"] == [["Hello", 0.1], ["there.", 0.5]]
     for wrong, problem in (("sizes = 3", "sizes"), ('text = "x"', "comes from the narration")):
         with pytest.raises(spec.FilmError, match=problem):
@@ -332,7 +338,9 @@ def words(*said: tuple[str, float, float]) -> str:
 
 def test_the_words_of_a_shot(film, tmp_path):
     (tmp_path / "audio").mkdir()
-    (tmp_path / "audio" / "captions.json").write_text(words(("Then", 0.9, 1.1), ("the", 1.2, 1.3), ("light.", 1.4, 2.4)))
+    (tmp_path / "audio" / "captions.json").write_text(
+        words(("Then", 0.9, 1.1), ("the", 1.2, 1.3), ("light.", 1.4, 2.4))
+    )
     scripts = {"b": "def build(ctx):\n    ctx.word('light')\n"}
     first, second = render_shots(film(HEAD + shot("a", 1.0) + shot("b", 2.0), scripts))
     assert "words" not in first.params["film"]
@@ -349,11 +357,16 @@ def test_a_part_of_the_film_has_the_frames_of_the_whole(film):
     for part in job.shots:
         full = whole[part.name]
         assert part.key(part.settings) == full.key(full.settings) and set(part.only) <= set(full.only)
-    assert job.finish.params["shots"] == ["b"] and job.finish.cpu_seconds < render_job(loaded, "p").finish.cpu_seconds / 4
+    assert (
+        job.finish.params["shots"] == ["b"] and job.finish.cpu_seconds < render_job(loaded, "p").finish.cpu_seconds / 4
+    )
     animatic = render_job(loaded, "p", step=5, only=["c"])
     assert [s.only for s in animatic.shots] == [[101, 106]] * 2
     line = timeline.build(loaded)
-    assert timeline.parts(line, ["a", "b"]) == [range(40)] and timeline.parts(line, ["c", "a"]) == [range(20), range(40, 50)]
+    assert timeline.parts(line, ["a", "b"]) == [range(40)] and timeline.parts(line, ["c", "a"]) == [
+        range(20),
+        range(40, 50),
+    ]
 
 
 def test_narration_lines_are_placed_on_shots(film, tmp_path):
@@ -362,7 +375,12 @@ def test_narration_lines_are_placed_on_shots(film, tmp_path):
     (tmp_path / "audio").mkdir()
     text = tmp_path / "audio" / "narration.txt"
     text.write_text("# a comment\na:0.5: Hello: you.\n\nb:0.25: Then the light.\n3: Bye.\nNo time here.\n")
-    assert narrate.placed_lines(loaded, line) == ["0.5: Hello: you.", "1.75: Then the light.", "3: Bye.", "No time here."]
+    assert narrate.placed_lines(loaded, line) == [
+        "0.5: Hello: you.",
+        "1.75: Then the light.",
+        "3: Bye.",
+        "No time here.",
+    ]
     text.write_text("ghost:1: Boo.\n9: Late.\n")
     with pytest.raises(UserError) as error:
         narrate.placed_lines(loaded, line)
@@ -382,3 +400,14 @@ def test_a_film_may_name_its_narration_before_it_is_spoken(tmp_path):
     with pytest.raises(spec.FilmError, match="film narrate` makes it"):
         spec.load(tmp_path)
     assert spec.load(tmp_path, narrating=True).title == "x"
+
+
+def test_another_resolution_has_its_own_folder(film):
+    folder = film(HEAD + shot("a", 1)).root
+
+    def place(resolution, shots=None):
+        args = SimpleNamespace(film=folder, resolution=resolution, shot=shots)
+        return _part_folder(args, spec.load(folder, **({"resolution": resolution} if resolution else {})))
+
+    assert place(None) == "" and place("1080p") == "" and place("720p") == "720p"
+    assert place("4k", ["a"]) == "4k/a" and place(None, ["a"]) == "a"

@@ -51,6 +51,14 @@ class ShotFiles:
     probe: dict | None
 
     @property
+    def size(self) -> tuple[int, int]:
+        """Width and height: what Blender said, else what was asked."""
+        if self.info:
+            return self.info["width"], self.info["height"]
+        settings = {"width": 1920, "height": 1080, **self.remote["defaults"], **self.remote["settings"]}
+        return settings["width"], settings["height"]
+
+    @property
     def missing(self) -> list[int] | None:
         """Frames left to render. None while the range is unknown."""
         span = self.remote["frames"] or (self.info or {}).get("frames")

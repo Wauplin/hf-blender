@@ -36,6 +36,13 @@ LATE_HANDICAP = 0.5  # how much worse a fleet looks when none of its GPUs starts
 MAX_PROCS = 4  # Blender processes on one GPU: more was not measured
 WORTH_A_PROCESS = 1.25  # expected throughput gain below which one process is enough
 FINISH_LAG = 20.0  # seconds from the first frame to the first complete series of frames (measured on one 4K film)
+# From one picture size to another, measured from 480p to 4K on five GPUs (docs/hardware.md):
+RESIZE_ERROR = 0.08  # relative error for e times more pixels: 6% from 720p to 1080p, 18% from 720p to 4K
+USUAL_FIXED = {
+    "cycles": 0.15,
+    "eevee": 0.5,
+}  # share of a frame that does not depend on its size, when nobody measured it
+GUESSED_ERROR = 0.15  # added to the error then
 DEFAULT_TIME_VALUE = 0.10  # dollars that one minute of waiting is worth, for the balanced choice
 
 
@@ -413,6 +420,27 @@ def fixed_share(half_size_ratio: float) -> float:
     """Share of a frame that does not depend on its size, from (time at half size / time at full size). A frame made
     only of GPU work gives 0.28, not 0.25."""
     return min(1.0, max(0.0, (half_size_ratio - 0.28) / 0.72))
+
+
+def resize_times(flavors: dict[str, dict], engine: str, grown: float) -> dict[str, dict]:
+    """The measurements of a shot ({flavor: measurement}, see remote/probe.py) for `grown` times the pixels.
+
+    A part of a frame does not depend on its size, the rest follows the pixels. The probe measures that part with a picture of
+    half the size; a render does not, so its times take the one of another GPU, or the usual one. See docs/hardware.md.
+    """
+    if abs(grown - 1) < 0.001:
+        return flavors
+    measured = [data for data in flavors.values() if not data.get("from_render")]
+    resized = {}
+    for name, times in flavors.items():
+        source = measured[0] if times.get("from_render") and measured else times
+        guessed = source.get("from_render")
+        fixed = USUAL_FIXED[engine] if guessed else fixed_share(source["half_size_ratio"])
+        error = math.hypot(times["error"], RESIZE_ERROR * abs(math.log(grown)), GUESSED_ERROR if guessed else 0)
+        # several Blenders help small pictures more: what was measured at one size says little of another
+        resized[name] = {**times, "mean_seconds": times["mean_seconds"] * (fixed + (1 - fixed) * grown)}
+        resized[name] |= {"error": error, "trial": None}
+    return resized
 
 
 def _lognormal(rng: random.Random, sigma: float) -> float:

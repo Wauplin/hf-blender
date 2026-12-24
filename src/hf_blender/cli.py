@@ -13,12 +13,13 @@ from . import __version__, hardware
 from . import jobs as jobs_api
 from .assets import recall_assets
 from .bake import bake
-from .estimate import DEFAULT_FLAVORS, Goal, default_flavor, estimate, prepare
+from .estimate import DEFAULT_FLAVORS, AllRendered, Goal, default_flavor, estimate, prepare
 from .film.cli import add_film_commands
 from .layout import slugify
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
 from .render import RenderError, Run, progress_line, render
+from .sizes import after_render, by_size, next_step, table
 from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames, python_tree
 from .store import Store
 
@@ -299,16 +300,25 @@ def cmd_still(args) -> None:
 def cmd_estimate(args) -> None:
     job = make_job(args)
     flavors = args.probe.split(",") if args.probe else None
-    result = estimate(
-        job,
-        make_goal(args),
-        flavors=flavors,
-        samples=args.samples_per_shot,
-        quick=args.quick,
-        keep_frames=args.keep_frames,
-        on_progress=say,
-    )
-    data = result.to_dict()
+    store, goal = Store(), make_goal(args)
+    try:
+        result = estimate(
+            job,
+            goal,
+            flavors=flavors,
+            samples=args.samples_per_shot,
+            quick=args.quick,
+            keep_frames=args.keep_frames,
+            store=store,
+            on_progress=say,
+        )
+    except AllRendered as done:  # this size is finished: what would the others cost?
+        sizes = by_size(done.shots, job, goal, store)
+        text = "\n\n".join([str(done)] + [table(sizes)] * bool(sizes))
+        emit(args, {"rendered": True, "sizes": [size.to_dict() for size in sizes]}, text)
+        return
+    sizes = by_size(result.shots, job, goal, store, quick=args.quick)
+    data = {**result.to_dict(), "sizes": [size.to_dict() for size in sizes]}
     if args.json:
         print(json.dumps(data, indent=1))
         return
@@ -324,6 +334,8 @@ def cmd_estimate(args) -> None:
     print()
     print(option_table(plan.options, plan.choice))
     print()
+    if sizes:
+        print(table(sizes), end="\n\n")
     for note in plan.notes:
         print(f"Note: {note}")
     print(f"{plan.verdict} ({plan.goal}): {plan.choice.text}. {plan.why}")
@@ -411,10 +423,13 @@ def cmd_render(args) -> None:
         frames = run.download_frames(args.frames_out)
         downloaded += map(str, frames)
         say(f"{len(frames)} frames in {args.frames_out}")
+    sizes = after_render(job, make_goal(args), store)
+    lines = next_step(sizes, lambda size: f"the same command with --size {size.width}x{size.height}")
+    data = {"outputs": run.outputs(), "frames": run.frame_folders(), "downloaded": downloaded}
     emit(
         args,
-        {**run.meta, "outputs": run.outputs(), "frames": run.frame_folders(), "downloaded": downloaded},
-        summary(run),
+        {**run.meta, **data, "larger": [size.to_dict() for size in sizes]},
+        "\n".join([summary(run), *lines]),
     )
 
 

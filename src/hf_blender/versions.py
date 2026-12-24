@@ -13,7 +13,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .layout import parse_frame_name, shot_dir
-from .planner import fixed_share
+from .planner import resize_times
 from .render import ShotFiles, listed
 from .spec import UNNAMED, changes, file_hash
 from .store import Store
@@ -190,10 +190,13 @@ def borrowed(shot: ShotFiles, versions: list[Version]) -> ShotFiles | None:
         )
         size = width * height / (info["width"] * info["height"])
         probe = deepcopy(version.probe)
+        probe["flavors"] = resize_times(probe["flavors"], "cycles" if info["engine"] == "CYCLES" else "eevee", size)
+        if any(what.partition(" ")[0] not in ("width", "height") for what in version.changed):
+            unsure = UNSURE["scene"]
+        else:  # the same scene, maybe at another size
+            unsure = UNSURE["framework"] if version.framework or not version.changed else 0
         for data in probe["flavors"].values():
-            fixed = fixed_share(data["half_size_ratio"])
-            data["mean_seconds"] *= fixed + (1 - fixed) * size
-            data["error"] = math.hypot(data["error"], UNSURE["scene" if version.changed else "framework"])
+            data["error"] = math.hypot(data["error"], unsure)
         probe["borrowed"] = version.changed or version.framework or ["hf-blender"]
         return replace(shot, probe=probe, info={**info, "width": width, "height": height})
     return None
