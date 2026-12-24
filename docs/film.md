@@ -10,6 +10,7 @@ hf blender film preview my-film     # animatic + contact sheet, about a cent for
 hf blender film still my-film --at 0.5,detail:1.2   # finished pictures at full quality, to judge the look
 hf blender film estimate my-film    # price and duration of every fleet; heavy shots: --probe rtx-pro-6000
 hf blender film render my-film      # only renders what changed
+hf blender film render my-film --resolution 720p             # the same film, smaller, in out/720p/, then the price in 1080p and 4K
 hf blender film render my-film --shot detail --format 9:16   # one shot in one format, with its sound, in out/detail/
 hf blender film narrate my-film     # speaks audio/narration.txt, see Narration
 ```
@@ -209,6 +210,9 @@ When two formats could give the crop, `crop = { "1:1" = "16:9" }` chooses one (b
   and says which shots, which file, and the price of rendering them again. Then choose:
   `--keep-frames` goes on with the finished ones, `--new-frames` renders them again. A shot kept with some frames missing gets
   those from the new version: look at it. When they are few (stills, frames of an estimate), it says so and goes on. `estimate` prints the same message, and takes `--keep-frames` too.
+
+- **You want another size.** `--resolution 720p` (or `4k`) replaces the one of film.toml for one command, and writes to `out/720p/`: the versions stay side by side. Every size renders its own frames. Times measured in one size
+  price the others without a new measurement, and the end of a render says what the larger ones would cost. [Proof, then commit](costs.md#proof-then-commit).
 
 ## What post costs
 

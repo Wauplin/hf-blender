@@ -20,6 +20,7 @@ Do the steps in order. Each one is cheap compared to the next, and catches what 
 
 **1. Brief.** You need: subject, message, length, format (16:9, 9:16, 1:1), where it will be seen, mood, budget. Ask at most one round of questions, only for what
 changes the film. Otherwise assume, and say what you assumed: 10 s, 1080p, 30 fps, 16:9 (9:16 for a social feed), under $3 for the whole project.
+For a phone, a feed or an approval, 720p is enough: half the price for heavy Cycles scenes, no real saving for light EEVEE ones (stay in 1080p). 480p: tests only.
 
 **2. Storyboard.** Write it before any code: one line per shot with its length, what is seen, what moves, the camera, the light, the words. 2 to 5 s per shot, **one idea and one main
 movement per shot**. Choose one palette, one or two fonts, one or two kinds of transition. For a precious brief, show it to the user first.
@@ -69,6 +70,7 @@ hf blender film estimate my-film                                   # heavy scene
 
 On a T4, about 3 minutes for a light film, **4 to 5 for a film in Cycles**: it renders a few frames of each shot. The last sentence is a quote: **repeat it to the user** ("about $0.31, at most $0.41, in about 1m40s"), with what was spent so far (`hf blender costs my-film`). Within the agreed budget, go on.
 Above it, stop and ask, with a cheaper option: see [references/optimisation.md](references/optimisation.md). `--budget 0.5` or `--deadline 5m` choose another fleet.
+It also prints 720p, 1080p and 4K side by side: show them when the size is still open.
 
 `--shot detail` and `--format 9:16` (one of the film's `formats`) work on `preview`, `estimate` and `render`: one part, with its sound.
 
@@ -79,6 +81,15 @@ hf blender film render my-film --max-usd 0.5                       # my-film/out
 ```
 
 It plans again at launch and may take other GPUs than the estimate: the cap holds. The cap is for this command alone: estimates and stills are not in it, and a second launch gets a new one. A long one: `--detach`, then the `Follow:` command that it prints, with `--wait`.
+
+**A 720p proof first**, when the final is in 4K, or when the user doubts a heavy film:
+
+```bash
+hf blender film render my-film --resolution 720p --max-usd 1      # my-film/out/720p/film.mp4, a finished film
+```
+
+It ends with `4K would cost about $X, at most $Y, in about Z` and the command. Show the film, repeat that price, **wait for the yes**, then run the command. Our test: proof $0.55, 4K announced $2.80, billed $2.94.
+Nothing is reused between sizes: before a 1080p final, a proof adds about half of its price, so skip it unless there is a doubt.
 
 **9. Look again.** Read `Delivery check` in the output, open `out/contact.jpg` and `out/poster.jpg`. Something wrong: fix that shot only, the others are reused. Words, grade, music: no
 frame is rendered again: a minute or more, under a cent (`--fast` takes a larger CPU).
@@ -122,13 +133,16 @@ Tell the user: the file, the real price and time, what you assumed, known flaws,
 | `standard` | 128 | the default of a final |
 | `high` | 512 | fog, interiors, hero shots: about 4 times the price |
 
+In 720p noise shows more: same preset for clean scenes, the next one for interiors, fog and forests (or render them in 1080p).
+
 **GPU.** Leave it to `estimate`. By hand: under 1 s per frame `t4-small` or `l4x1`; above 5 s `rtx-pro-6000`; never `a100-large` or `h200`.
 
 **One job or many.** More jobs save time and cost about one billed minute each: worth it while each still has 2 minutes of frames. Fleets of T4, L4, A10G or L40S often arrive incomplete,
 RTX PRO 6000 rarely. One frame never needs more than one GPU.
 
-**Price before anything exists** (10 s, 30 fps, 1080p, final render only): motion graphics about $0.10, social ad in EEVEE $0.15, product in Cycles $0.60, interior $1.70, fog at `high` $7.
-Twice the length, about twice the price; 4K about 3.5 times in Cycles. The whole project costs 2 to 10 times the final. [Table](https://github.com/Wauplin/hf-blender/blob/main/docs/costs.md).
+**Price before anything exists** (10 s, 30 fps, final render only, extrapolated), 720p / 1080p / 4K: motion graphics about $0.10 for each, social ad in EEVEE $0.11 / $0.15 / $0.32,
+product in Cycles $0.30 / $0.60 / $2, interior $1 / $1.90 / $6.60, fog at `high` $3.40 / $7.20 / $26.
+Twice the length, about twice the price. The whole project costs 2 to 10 times the final. [Table](https://github.com/Wauplin/hf-blender/blob/main/docs/costs.md).
 
 ## One scene, or a .blend
 

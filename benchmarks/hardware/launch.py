@@ -7,6 +7,7 @@ import base64
 import gzip
 import io
 import json
+import os
 import re
 import sys
 import tarfile
@@ -20,7 +21,7 @@ import plans
 
 HERE = Path(__file__).parent
 RAW = HERE / "raw"
-LABELS = {"hf-blender": "1", "agent": "hardware"}
+LABELS = {"hf-blender": "1", "agent": os.environ.get("BENCH_AGENT", "hardware")}
 IMAGE = "hf.co/spaces/Wauplin/hf-blender-runtime"
 ENDED = ("COMPLETED", "ERROR", "CANCELED", "DELETED")
 api = HfApi()
@@ -31,6 +32,7 @@ def payload():
     with tarfile.open(fileobj=b, mode="w") as t:
         for f in ("cell.py", "job.py"):
             t.add(HERE / f, f)
+        t.add(HERE.parents[1] / "src/hf_blender/kit/render.py", "render.py")
     return base64.b64encode(gzip.compress(b.getvalue())).decode()
 
 

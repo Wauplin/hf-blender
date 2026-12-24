@@ -8,29 +8,30 @@
 At 24 fps, count 20% less.
 
 <!-- cost-table -->
-| | | **10 s** | **30 s** | **60 s** |
+| | | **720p** | **1080p** | **4K** |
 |---|---|---|---|---|
-| **Motion graphics**<br>flat shapes, EEVEE | 720p<br>1080p<br>4K | $0.06&nbsp;(≤&nbsp;$0.08)&nbsp;1&nbsp;min<br>$0.09&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.09&nbsp;(≤&nbsp;$0.11)&nbsp;2&nbsp;min | $0.13&nbsp;(≤&nbsp;$0.17)&nbsp;1&nbsp;min<br>$0.18&nbsp;(≤&nbsp;$0.18)&nbsp;1&nbsp;min<br>$0.26&nbsp;(≤&nbsp;$0.31)&nbsp;3&nbsp;min | $0.22&nbsp;(≤&nbsp;$0.28)&nbsp;2&nbsp;min<br>$0.28&nbsp;(≤&nbsp;$0.28)&nbsp;2&nbsp;min<br>$0.50&nbsp;(≤&nbsp;$0.55)&nbsp;3&nbsp;min |
-| **Social ad**<br>[SOLZU](../examples/films/social-ad), 10 shots, EEVEE | 720p<br>1080p<br>4K | $0.13&nbsp;(≤&nbsp;$0.13)&nbsp;2&nbsp;min<br>$0.15&nbsp;(≤&nbsp;$0.20)&nbsp;2&nbsp;min<br>$0.32&nbsp;(≤&nbsp;$0.38)&nbsp;3&nbsp;min | $0.27&nbsp;(≤&nbsp;$0.28)&nbsp;3&nbsp;min<br>$0.34&nbsp;(≤&nbsp;$0.38)&nbsp;3&nbsp;min<br>$0.94&nbsp;(≤&nbsp;$1.15)&nbsp;4&nbsp;min | $0.44&nbsp;(≤&nbsp;$0.54)&nbsp;4&nbsp;min<br>$0.59&nbsp;(≤&nbsp;$0.67)&nbsp;5&nbsp;min<br>$1.65&nbsp;(≤&nbsp;$1.93)&nbsp;6&nbsp;min |
-| **Product shot**<br>Cycles, `standard` | 720p<br>1080p<br>4K | $0.29&nbsp;(≤&nbsp;$0.37)&nbsp;3&nbsp;min<br>$0.61&nbsp;(≤&nbsp;$0.74)&nbsp;3&nbsp;min<br>$1.97&nbsp;(≤&nbsp;$2.20)&nbsp;5&nbsp;min | $0.86&nbsp;(≤&nbsp;$1.10)&nbsp;3&nbsp;min<br>$1.61&nbsp;(≤&nbsp;$1.84)&nbsp;4&nbsp;min<br>$5.22&nbsp;(≤&nbsp;$5.97)&nbsp;11&nbsp;min | $1.44&nbsp;(≤&nbsp;$1.65)&nbsp;5&nbsp;min<br>$2.93&nbsp;(≤&nbsp;$3.21)&nbsp;6&nbsp;min<br>$10&nbsp;(≤&nbsp;$12)&nbsp;14&nbsp;min |
-| **Photoreal interior**<br>Cycles, `standard` | 720p<br>1080p<br>4K | $0.92&nbsp;(≤&nbsp;$1.10)&nbsp;3&nbsp;min<br>$1.67&nbsp;(≤&nbsp;$1.93)&nbsp;6&nbsp;min<br>$5.96&nbsp;(≤&nbsp;$6.88)&nbsp;12&nbsp;min | $2.40&nbsp;(≤&nbsp;$2.75)&nbsp;5&nbsp;min<br>$4.64&nbsp;(≤&nbsp;$5.05)&nbsp;10&nbsp;min<br>$18&nbsp;(≤&nbsp;$20)&nbsp;16&nbsp;min | $4.32&nbsp;(≤&nbsp;$5.05)&nbsp;9&nbsp;min<br>$9.11&nbsp;(≤&nbsp;$10)&nbsp;12&nbsp;min<br>$34&nbsp;(≤&nbsp;$39)&nbsp;31&nbsp;min |
-| **Fog, moving lights**<br>Cycles, `high` | 720p<br>1080p<br>4K | $3.36&nbsp;(≤&nbsp;$4.04)&nbsp;9&nbsp;min<br>$7.19&nbsp;(≤&nbsp;$8.21)&nbsp;11&nbsp;min<br>$26&nbsp;(≤&nbsp;$31)&nbsp;24&nbsp;min | $9.69&nbsp;(≤&nbsp;$11)&nbsp;13&nbsp;min<br>$20&nbsp;(≤&nbsp;$23)&nbsp;18&nbsp;min<br>$75&nbsp;(≤&nbsp;$87)&nbsp;68&nbsp;min | $19&nbsp;(≤&nbsp;$22)&nbsp;17&nbsp;min<br>$39&nbsp;(≤&nbsp;$43)&nbsp;35&nbsp;min<br>$147&nbsp;(≤&nbsp;$172)&nbsp;2.2&nbsp;h |
+| **Motion graphics**<br>flat shapes, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.09&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.13&nbsp;(≤&nbsp;$0.17)&nbsp;1&nbsp;min<br>$0.21&nbsp;(≤&nbsp;$0.28)&nbsp;2&nbsp;min | $0.09&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.14&nbsp;(≤&nbsp;$0.14)&nbsp;2&nbsp;min<br>$0.22&nbsp;(≤&nbsp;$0.28)&nbsp;2&nbsp;min | $0.09&nbsp;(≤&nbsp;$0.12)&nbsp;2&nbsp;min<br>$0.34&nbsp;(≤&nbsp;$0.39)&nbsp;3&nbsp;min<br>$0.68&nbsp;(≤&nbsp;$0.81)&nbsp;3&nbsp;min |
+| **Social ad**<br>[SOLZU](../examples/films/social-ad), 10 shots, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.11&nbsp;(≤&nbsp;$0.13)&nbsp;2&nbsp;min<br>$0.27&nbsp;(≤&nbsp;$0.28)&nbsp;3&nbsp;min<br>$0.44&nbsp;(≤&nbsp;$0.54)&nbsp;4&nbsp;min | $0.15&nbsp;(≤&nbsp;$0.20)&nbsp;2&nbsp;min<br>$0.34&nbsp;(≤&nbsp;$0.38)&nbsp;3&nbsp;min<br>$0.59&nbsp;(≤&nbsp;$0.67)&nbsp;5&nbsp;min | $0.32&nbsp;(≤&nbsp;$0.38)&nbsp;3&nbsp;min<br>$0.94&nbsp;(≤&nbsp;$1.15)&nbsp;4&nbsp;min<br>$1.65&nbsp;(≤&nbsp;$1.93)&nbsp;6&nbsp;min |
+| **Product shot**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.29&nbsp;(≤&nbsp;$0.37)&nbsp;3&nbsp;min<br>$0.86&nbsp;(≤&nbsp;$1.10)&nbsp;3&nbsp;min<br>$1.43&nbsp;(≤&nbsp;$1.65)&nbsp;5&nbsp;min | $0.61&nbsp;(≤&nbsp;$0.74)&nbsp;3&nbsp;min<br>$1.61&nbsp;(≤&nbsp;$1.84)&nbsp;4&nbsp;min<br>$2.92&nbsp;(≤&nbsp;$3.21)&nbsp;6&nbsp;min | $2.01&nbsp;(≤&nbsp;$2.20)&nbsp;7&nbsp;min<br>$5.82&nbsp;(≤&nbsp;$6.40)&nbsp;8&nbsp;min<br>$11&nbsp;(≤&nbsp;$12)&nbsp;15&nbsp;min |
+| **Photoreal interior**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.97&nbsp;(≤&nbsp;$1.15)&nbsp;4&nbsp;min<br>$2.57&nbsp;(≤&nbsp;$2.94)&nbsp;6&nbsp;min<br>$4.81&nbsp;(≤&nbsp;$5.51)&nbsp;10&nbsp;min | $1.89&nbsp;(≤&nbsp;$2.20)&nbsp;5&nbsp;min<br>$5.14&nbsp;(≤&nbsp;$5.62)&nbsp;7&nbsp;min<br>$9.49&nbsp;(≤&nbsp;$11)&nbsp;13&nbsp;min | $6.60&nbsp;(≤&nbsp;$7.34)&nbsp;9&nbsp;min<br>$17&nbsp;(≤&nbsp;$20)&nbsp;24&nbsp;min<br>$35&nbsp;(≤&nbsp;$40)&nbsp;32&nbsp;min |
+| **Fog, moving lights**<br>Cycles, `high` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $3.35&nbsp;(≤&nbsp;$4.04)&nbsp;9&nbsp;min<br>$9.67&nbsp;(≤&nbsp;$11)&nbsp;13&nbsp;min<br>$19&nbsp;(≤&nbsp;$21)&nbsp;17&nbsp;min | $7.19&nbsp;(≤&nbsp;$8.21)&nbsp;11&nbsp;min<br>$20&nbsp;(≤&nbsp;$23)&nbsp;18&nbsp;min<br>$39&nbsp;(≤&nbsp;$43)&nbsp;35&nbsp;min | $26&nbsp;(≤&nbsp;$31)&nbsp;24&nbsp;min<br>$75&nbsp;(≤&nbsp;$88)&nbsp;68&nbsp;min<br>$149&nbsp;(≤&nbsp;$175)&nbsp;2.3&nbsp;h |
 <!-- /cost-table -->
 
+- 480p, 10 s / 30 s *(extrapolated)*: motion graphics $0.05 / $0.10, social ad $0.12 / $0.22, product $0.19 / $0.43, interior $0.59 / $1.42, fog $1.73 / $4.82.
 - Fog at `standard` costs about a quarter of `high`, an interior at `high` about four times more: these scenes need samples to stop flickering
   ([presets](optimization.md#presets)).
 - A vertical 1080 x 1920 costs the same as 1920 x 1080. 1:1 cut out of 16:9 is free ([formats](film.md#several-aspect-ratios)).
 - The balance values one minute of your time at $0.10 (`--time-value`). `--budget` finds the fastest fleet under a price, `--deadline` the cheapest under a time. `render` refuses a `--budget` that no fleet meets.
 
-The fleets behind the middle column. `estimate` lists all the others, down to one small GPU:
+The fleets behind the 30 s lines. `estimate` lists all the others, down to one small GPU:
 
 <!-- fleet-table -->
 | 30 s of video | 720p | 1080p | 4K |
 |---|---|---|---|
-| Motion graphics | 4 x l4x1 (3 Blenders each) + 5 x t4-small | 2 x rtx-pro-6000 (4 Blenders each) | 4 x l4x1 (4 Blenders each) + 5 x t4-small (2 Blenders each), coordinator on cpu-xl |
+| Motion graphics | 4 x l4x1 (3 Blenders each) + 5 x t4-small | 1 x rtx-pro-6000 (4 Blenders each) | 2 x rtx-pro-6000 (4 Blenders each), coordinator on cpu-xl |
 | Social ad | 14 x t4-small | 14 x t4-small | 5 x rtx-pro-6000 (3 Blenders each) |
-| Product shot | 6 x rtx-pro-6000 | 8 x rtx-pro-6000 | 10 x rtx-pro-6000 |
-| Photoreal interior | 10 x rtx-pro-6000 | 10 x rtx-pro-6000 | 24 x rtx-pro-6000 |
+| Product shot | 6 x rtx-pro-6000 | 8 x rtx-pro-6000 | 2 x l40sx1 + 14 x rtx-pro-6000 |
+| Photoreal interior | 8 x rtx-pro-6000 | 2 x l40sx1 + 14 x rtx-pro-6000 | 2 x l40sx1 + 14 x rtx-pro-6000 |
 | Fog, moving lights | 16 x rtx-pro-6000 | 24 x rtx-pro-6000 | 24 x rtx-pro-6000 |
 <!-- /fleet-table -->
 
@@ -38,8 +39,8 @@ The fleets behind the middle column. `estimate` lists all the others, down to on
 
 | | |
 |---|---|
-| **Measured** (2026-12-23/24) | Seconds per frame at 1080p: product and interior on RTX PRO 6000 and L4, fog too, motion graphics on five GPUs, the social ad on a T4 (the 10 shots of [SOLZU](../examples/films/social-ad/README.md)). Price list, billing rule, start times, CPU time of post |
-| **Extrapolated** | 720p and 4K: a frame is a fixed part plus a part that grows with the pixels. This gives 720p frames within 4% of 11 measured scenes on average, 22% for the worst. Other GPUs: relative speeds of [hardware.md](hardware.md), about 20% error. Fleet, price and time: the planner behind `hf blender estimate`, on data of our own scenes |
+| **Measured** (2026-12-23/24) | Seconds per frame. At 480p, 720p, 1080p and 4K: product and interior on RTX PRO 6000 and L4, motion graphics on several GPUs. At 1080p only: fog on RTX PRO 6000 and L4, the social ad on a T4 (the 10 shots of [SOLZU](../examples/films/social-ad/README.md)). Price list, billing rule, start times, CPU time of post |
+| **Extrapolated** | Fog and the social ad in other sizes than 1080p: a frame is a fixed part plus a part that grows with the pixels ([error](hardware.md#from-480p-to-4k): 5 to 15%). Other GPUs: relative speeds of [hardware.md](hardware.md), about 20% error. Fleet, price and time: the planner behind `hf blender estimate`, on data of our own scenes |
 | **Not included** | Making the scene: stills, previews, estimates, versions that you throw away. See below |
 
 "Interior" can mean 6 s or 60 s per frame. The table gives the order of magnitude; the estimate gives the price.
@@ -47,7 +48,7 @@ The fleets behind the middle column. `estimate` lists all the others, down to on
 ### Checked against real runs
 
 The same method, from the tables of seconds per frame alone, against finished runs. It never sees what the run's own estimate measured.
-Four were made for this check, at the settings of the table; the last one is a film that has nothing to do with our benchmarks.
+Those with a preset or a size in their name were made at the settings of the table. How-it-works is a film that has nothing to do with our benchmarks.
 
 <!-- check-table -->
 | Real run | Frames | Fleet | Table method | Actual | Price error | Time error |
@@ -60,19 +61,67 @@ Four were made for this check, at the settings of the table; the last one is a f
 | forest_or_city | 115 | 8 x rtx-pro-6000 | 2m20s, $1.10 (≤ $1.29) | 2m35s, $1.10 | +0% | +10% |
 | glass_caustics | 115 | 5 x rtx-pro-6000 | 3m30s, $0.97 (≤ $1.15) | 3m36s, $0.92 | -5% | +3% |
 | interior | 115 | 8 x rtx-pro-6000 | 4m38s, $1.94 (≤ $2.20) | 4m44s, $1.84 | -5% | +2% |
-| motion_graphics, EEVEE, 720p | 900 | 1 x rtx-pro-6000 (4 Blenders each) | 1m38s, $0.14 (≤ $0.14) | 1m40s, $0.14 | +0% | +2% |
-| product, `standard`, 1080p | 300 | 4 x rtx-pro-6000 | 2m47s, $0.61 (≤ $0.74) | 3m09s, $0.55 | -9% | +13% |
-| interior, `standard`, 720p | 300 | 5 x rtx-pro-6000 | 3m08s, $0.92 (≤ $0.92) | 3m32s, $0.92 | +0% | +13% |
-| product, `standard`, 4K | 90 | 4 x rtx-pro-6000 | 3m11s, $0.74 (≤ $0.74) | 3m45s, $0.74 | +0% | +18% |
-| how-it-works, a whole film, EEVEE, 1080p | 1135 | 1 x rtx-pro-6000 (4 Blenders each) | 2m21s, $0.15 (≤ $0.18) | 2m52s, $0.18 | +23% | +22% |
+| motion_graphics, EEVEE, 720p | 900 | 1 x rtx-pro-6000 (4 Blenders each) | 1m28s, $0.11 (≤ $0.14) | 1m40s, $0.14 | +26% | +13% |
+| product, `standard`, 1080p | 300 | 4 x rtx-pro-6000 | 2m46s, $0.61 (≤ $0.74) | 3m09s, $0.55 | -9% | +14% |
+| interior, `standard`, 720p | 300 | 5 x rtx-pro-6000 | 3m32s, $0.97 (≤ $1.15) | 3m32s, $0.92 | -5% | +0% |
+| product, `standard`, 4K | 90 | 4 x rtx-pro-6000 | 3m27s, $0.74 (≤ $0.83) | 3m45s, $0.74 | +0% | +9% |
+| how-it-works, a whole film, EEVEE, 1080p | 1135 | 1 x rtx-pro-6000 (4 Blenders each) | 2m06s, $0.14 (≤ $0.14) | 2m52s, $0.18 | +33% | +36% |
+| product, `standard`, 720p | 300 | 2 x rtx-pro-6000 | 2m28s, $0.29 (≤ $0.37) | 2m54s, $0.28 | -4% | +17% |
+| motion_graphics, EEVEE, 4K | 300 | 1 x rtx-pro-6000 (4 Blenders each) | 1m41s, $0.14 (≤ $0.14) | 2m14s, $0.14 | +0% | +32% |
+| how-it-works, a whole film, EEVEE, 720p | 1135 | 10 x t4-small (2 Blenders each) | 1m32s, $0.13 (≤ $0.13) | 2m34s, $0.12 | -10% | +68% |
+| how-it-works, a whole film, EEVEE, 480p | 1170 | 10 x t4-small | 1m34s, $0.13 (≤ $0.13) | 1m57s, $0.13 | +4% | +24% |
+| SOLZU, a whole film in 3 formats, EEVEE, 720p | 771 | 20 x t4-small | 2m07s, $0.27 (≤ $0.33) | 2m23s, $0.36 | +35% | +12% |
 <!-- /check-table -->
 
-Prices of the four runs at our settings were within 9%, their times 2 to 18% longer than predicted. Small runs are off by more, in dollars by cents: a job that crosses
-a clock minute pays one more. The planner itself, fed by a real estimate, is checked on 36 runs by [`benchmarks/estimates.py`](../benchmarks/estimates.py):
+16 of the 18 cost less than their "at most". The Cycles runs at our presets were within 9% of the price, and up to 17% longer. Small EEVEE runs are off by more, in dollars by cents:
+a job that crosses a clock minute pays one more. The planner itself, fed by a real estimate, is checked on 36 runs by [`benchmarks/estimates.py`](../benchmarks/estimates.py):
 36 cost less than their "at most", 34 were done within it. Some of these runs also served to tune the planner, so this is not an independent test. A later film,
 [Paper Plane](../examples/films/paper-plane/README.md#real-numbers), stayed under its price in 3 renders of 3, but exceeded its time in 2 of 3 (by 2 and 5%).
+The nine films [below](#720p-1080p-or-4k) are independent: against the plan printed at launch, 8 stayed under the price (the other cost 17% more) and 6 within the time (the others took 8 to 15% longer).
+Against the quote of the `estimate` before it, 7 of 9 in price: short jobs at small sizes are where one more minute weighs most.
 
 Make this page again: `PYTHONPATH=src python3 benchmarks/cost_table.py --write` (1 minute, no job).
+
+## 720p, 1080p or 4K?
+
+**Heavy Cycles films: render 720p first.** It is a finished film, good enough for a feed, a phone or an approval, for about half the price of 1080p.
+**Light EEVEE films: render 1080p at once.** The saving is a few cents or nothing: each job pays its start and whole clock minutes, whatever the size.
+
+Whole films, 2026-12-24, real bills without the probe ([data](../benchmarks/data/lowres_films.json)). The 1080p ones are earlier renders of the same films, with other fleets:
+
+| Film | 480p | 720p | 1080p | 4K | 720p instead of 1080p |
+|---|---|---|---|---|---|
+| Space museum, 15 s, Cycles `standard` | $0.28, 2m46 | $0.55, 2m49 | $0.92, 3m12 | $2.94, 8m14 | **-40%** |
+| Paper Plane, 40 s, Cycles | | $3.49, 8m55 | $6.20, 13m37 | | **-44%** |
+| SOLZU, 14 s, 3 formats, Cycles | | $0.46, 2m36 | $1.47, 5m27 | | **-69%**, part of it from several Blenders per GPU |
+| Film of `film init`, 10 s, Cycles | | $0.18, 1m44 | $0.37, 1m50 | | **-50%** |
+| How it works, 39 s, EEVEE | $0.13, 1m57 | $0.12, 2m34 | $0.18, 2m52 | | -37%, 7 cents |
+| SOLZU, 3 formats, EEVEE | | $0.36, 2m23 | $0.30, 6m44; $0.38, 3m06 | | **none** |
+
+- A frame in 720p takes 0.45 to 0.5 of the time of 1080p in Cycles, 0.6 to 0.75 in EEVEE and in forests, whose cost is not in the pixels. 4K takes 3.6 to 4.6 times 1080p in Cycles, about 3 in EEVEE.
+- 480p saved half on the museum, and nothing on How it works. Keep it for tests of heavy scenes.
+- 720p with the same preset flickers more. In interiors, fog and forests take the next preset, or 1080p: then most of the saving is gone ([why](optimization.md#smaller-pictures)).
+
+### Proof, then commit
+
+```bash
+hf blender film render my-film --resolution 720p --max-usd 1     # my-film/out/720p/film.mp4
+hf blender film render my-film --resolution 4k --max-usd 4       # my-film/out/4k/film.mp4
+```
+
+The first command ends with the price of the larger sizes, computed from its own frames: no new measurement. On the space museum *(all measured)*:
+
+| | Announced | Real |
+|---|---|---|
+| Estimate, 5 frames per shot | | $0.14 |
+| Proof, 720p | $0.45 (≤ $0.55), 2m35s | $0.55, 2m49s |
+| Final, 4K, priced from the proof alone | $2.80 (≤ $3.21), 7m02s (≤ 8m20s) | $2.94, 8m14s |
+
+- The proof cost 19% of the 4K final, 23% with its estimate. It pays for itself when it avoids one bad 4K render in four or five.
+- **No frame is shared**: 4K renders everything again. A proof before a 1080p final costs about half of it: go straight to 1080p, unless you doubt the film.
+- The proof looks like the final: same light, bloom, motion blur and layout in the frames that we compared. Small differences: stars and other tiny points are a little larger, noise is stronger, and letters round to whole pixels, so
+  text is about 2% wider in 720p (4% in 480p) and a line at the limit can break elsewhere.
+- `estimate` shows 720p, 1080p and 4K side by side from one measurement. For a scene or a `.blend`: `--size 1280x720`.
 
 ## What `--max-usd` does
 
@@ -111,7 +160,7 @@ So multiply a final render by 2 for a simple piece, by 4 to 10 for one that you 
 3. **Finish text, grade and music for almost nothing.** They render no frame: 64 s and $0.001 for a 25 s film.
    `--fast` takes a larger CPU when the film is long: 56 s and $0.063 for one of 39 s.
 4. **Change one shot at a time.** The other ones are reused.
-5. **Lower the samples before the size**, and never below what stops the flicker: [optimization.md](optimization.md).
+5. **720p for a feed, a phone or an approval** of a heavy scene: about half of 1080p. For a 1080p file, lower the samples and not the size, never below what stops the flicker: [optimization.md](optimization.md).
 6. **Do not split small work.** Each job pays the clock minutes that it touches: 620 frames of SOLZU cost as much as 840.
 7. **EEVEE on a T4** for flat or stylised films: SOLZU cost $0.16 in EEVEE and $0.77 in Cycles for the vertical version, with faked drops and painted reflections. For metal, glass, interiors and forests it is not a saving
    but another, worse picture.

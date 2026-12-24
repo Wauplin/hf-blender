@@ -132,6 +132,26 @@ You lose the sharp light rays. With caustics off, glass shadows turn dark.
 - **Motion blur**: Cycles is right and nearly free. EEVEE with 1 step takes +15% and is approximate at fast edges; with 4 or more steps it evaluates the scene between frames, so anything that switches (numbers, visibility) shows double.
   Blur made in post and Blender's vector pass were not tested.
 
+## Smaller pictures
+
+720p is enough on a phone and in a feed. **It is not a way to hide noise**: the denoiser has fewer pixels to work with. Flicker at each picture's own size, by samples
+([data](../benchmarks/data/lowres_quality.json), 12 consecutive frames; under 0.5 clean, over 1 visible):
+
+| Cycles | 720p: 64 | 128 | 256 | 512 | 1080p: 64 | 128 | 256 | 480p: 128 |
+|---|---|---|---|---|---|---|---|---|
+| product | 0.25 | 0.19 | 0.14 | | 0.17 | 0.12 | 0.10 | |
+| isometric_room | 0.33 | 0.26 | 0.20 | | 0.24 | 0.18 | 0.15 | |
+| forest_or_city | 0.71 | 0.51 | 0.37 | | 0.46 | 0.33 | 0.24 | |
+| volumetrics | 1.13 | 0.85 | 0.70 | 0.57 | 0.75 | 0.59 | 0.45 | 1.16 |
+| interior | 0.93 | 0.71 | 0.55 | 0.44 | 0.66 | 0.50 | 0.39 | 1.00 |
+
+- **The same calm needs about twice the samples in 720p, 4 to 5 times in 480p**: as many samples for the whole picture. Then the render costs the same.
+- **Clean scenes** (product, room, motion graphics): keep the preset, 720p is half the price. EEVEE: 32 to 64 samples are enough.
+- **Interiors, fog, forests**: take the next preset in 720p, or render 1080p at the lower one. 720p `standard` and 1080p `social` cost and flicker about the same, and 1080p `social` reduced to 720p looks like 720p `standard`:
+  so 1080p is the better buy there, and 720p a proof.
+- **On a phone** (pictures reduced to the width of a phone screen, 128 samples), FLIP to the reference: 1080p 0.009 to 0.033, 720p 0.017 to 0.042, 480p 0.026 to 0.056. Hard to tell 720p from 1080p; 480p is softer.
+  On a full screen 720p is visibly softer. Captions of 1080p films stay readable in 720p and 480p.
+
 ## Files and encoding
 
 Saving one frame from Blender (seconds, MB), mean of 3 scenes at 1080p; 4K takes about 4 times more:
@@ -166,6 +186,12 @@ Encoding 48 frames at 1080p, 24 fps, on the 23 vCPU of `rtx-pro-6000`: frames pe
 - **8 bit bands in dark gradients, 10 bit does not** (contrast raised 5 times above). More bitrate or `aq-mode=3` did not remove it in H.264; light noise (`noise=alls=2`) breaks the edges of the bands. AV1 dropped some of the smallest stars.
 - **YouTube**: H.264 `medium` CRF 18 (`slow` gives the same size and SSIM, up to 2.3x slower), or 10-bit AV1 or HEVC for skies and fog. **Social**: H.264 CRF 20, 8 bit, plays everywhere. **Web**: SVT-AV1 preset 6, CRF 32, 10 bit
   (about 3.5x smaller than x264 CRF 18) with an H.264 CRF 23 fallback. We did not upload anything: these come from file measurements, not from what the sites do with them.
+- **720p**: x264 CRF 18 takes 2.8 Mbit/s (product, fog) to 8 (forest). Our films in 720p: 3 to 29 MB. Sites compress again, so send them the `youtube` file (CRF 18) rather than `social`.
+- **What sites accept** *(their documentation, read on 2026-12-24; we uploaded nothing)*: [YouTube](https://support.google.com/youtube/answer/1722171) advises 5 Mbit/s for 720p, 8 for 1080p, 35 to 45 for 4K.
+  [X](https://docs.x.com/x-api/media/quickstart/best-practices) recommends 1280x720 or 720x1280.
+  [Instagram Reels](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media): at most 1920 pixels wide, 23 to 60 fps, 300 MB.
+  [TikTok](https://developers.tiktok.com/doc/content-posting-api-media-requirements): 360 to 4096 pixels per side, 23 to 60 fps.
+  [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a548372): 256x144 to 4096x2304. Our 720p H.264 files fit all of them; YouTube and X advise more bits than our light scenes need.
 - 720p and 4K rank the same (`benchmarks/data/optimize_codecs.json`; 4K forest is incomplete). In 4K x264 medium does 27 to 31 fps, SVT-AV1 preset 6 about 14 to 17.
 - NVENC works on `rtx-pro-6000`. H.264 NVENC needs twice the bitrate; use it only when the encoder is the bottleneck, which rendering almost never lets happen.
 
@@ -197,4 +223,4 @@ One run per setting, one 12-frame window per scene, mostly slow cameras. Flicker
 ## Reproduce
 
 `benchmarks/optimize/`: `plans.py refs`, then `samples`, `denoise`, `paths`, `eevee`, `pixels`, `more`, `locked`, `reflections`, `presets`, `before`, `fast`, `uhd` (render jobs), `measure.py metrics|neural <scenes>`, `collect.py --sync` (table),
-`extra.py formats|tips|codecs|temporal|optix`, `sheet.py` (crops), `cost.py`. Data: `benchmarks/data/optimize_{sweep,codecs,formats,scene_tips}.json`. All of it cost $58.54 (235 jobs).
+`extra.py formats|tips|codecs|temporal|optix`, `sheet.py` (crops), `cost.py`. Sizes: `heights.py`. Data: `benchmarks/data/lowres_quality.json`, `benchmarks/data/optimize_{sweep,codecs,formats,scene_tips}.json`. All of it cost $58.54 (235 jobs).

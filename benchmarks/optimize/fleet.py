@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import pathlib
 import sys
 import time
@@ -13,7 +14,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 disable_progress_bars()
 api = HfApi()
 RUNTIME = "hf.co/spaces/Wauplin/hf-blender-runtime"
-BUCKET, ROOT = "Wauplin/blender-projects", "_bench/optimize"
+AGENT = os.environ.get("BENCH_AGENT", "optimize")
+BUCKET, ROOT = "Wauplin/blender-projects", f"_bench/{AGENT}"
 DONE = {"COMPLETED", "ERROR", "CANCELED", "DELETED"}
 
 
@@ -25,10 +27,10 @@ def push_code():
     return f"/b/code/{digest}"
 
 
-def start(name, command, flavor="rtx-pro-6000", timeout="20m", image=RUNTIME, env=None):
+def start(name, command, flavor="rtx-pro-6000", timeout="20m", image=RUNTIME, env=None, volumes=()):
     return api.run_job(image=image, command=["bash", "-c", command], flavor=flavor, timeout=timeout, env={"OMP_NUM_THREADS": "8", "PIP_BREAK_SYSTEM_PACKAGES": "1", **(env or {})},
-                       labels={"hf-blender": "1", "agent": "optimize", "name": f"opt-{name}"[:90]},
-                       volumes=[Volume(type="bucket", source=BUCKET, path=ROOT, mount_path="/b")])  # fmt: skip
+                       labels={"hf-blender": "1", "agent": AGENT, "name": f"opt-{name}"[:90]},
+                       volumes=[Volume(type="bucket", source=BUCKET, path=ROOT, mount_path="/b"), *volumes])  # fmt: skip
 
 
 def sweep(code, name, plan, flavor="rtx-pro-6000", timeout="20m"):
@@ -63,7 +65,7 @@ def wait(jobs, tail=12, prefix="OPT "):
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["stop"]:
-        for j in api.list_jobs(labels={"agent": "optimize"}):
+        for j in api.list_jobs(labels={"agent": AGENT}):
             if str(j.status.stage).split(".")[-1] not in DONE:
                 api.cancel_job(job_id=j.id)
                 print("cancelled", j.id)

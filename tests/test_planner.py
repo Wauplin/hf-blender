@@ -216,6 +216,7 @@ def test_times_at_another_size():
     assert larger["t4-small"]["mean_seconds"] == pytest.approx(2.5)  # half of a frame does not follow the pixels
     assert larger["l4x1"]["mean_seconds"] == pytest.approx(1.25)  # a render did not measure that half: the probe did
     assert larger["t4-small"]["error"] > 0.1 and larger["t4-small"]["trial"] is None
+    assert resize_times({"t4-small": probe}, "cycles", 2.25)["t4-small"]["trial"]["gain"] == 3.0
     alone = resize_times({"l4x1": render}, "eevee", 9.0)["l4x1"]
     assert alone["mean_seconds"] == pytest.approx(2.5) and alone["error"] > 0.2
     assert resize_times({"t4-small": probe}, "cycles", 1.0) == {"t4-small": probe}

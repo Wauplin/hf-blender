@@ -1,5 +1,5 @@
 {
- "about": "Runs of 2026-12-24 that check benchmarks/cost_table.py. The first four were made for it: benchmarks/scenes/preset.py with `hf blender render`, no estimate before. The last one is examples/films/how-it-works, a film that is not in the table: see how_it_works_runs.json.",
+ "about": "Runs of 2026-12-24 that check benchmarks/cost_table.py. The first four were made for it: benchmarks/scenes/preset.py with `hf blender render`, no estimate before. The fifth is examples/films/how-it-works in 1080p, a film that is not in the table: see how_it_works_runs.json. The others come from the tests of 720p, 480p and 4K: see lowres_films.json.",
  "runs": [
   {
    "case": "Motion graphics",
@@ -85,6 +85,91 @@
    "film": true,
    "time_s": 172,
    "cost_usd": 0.1833
+  },
+  {
+   "case": "Product shot",
+   "title": "product, `standard`, 720p",
+   "run": "20261224-0618-preset-79ca",
+   "frames": 300,
+   "megapixels": 0.9216,
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     2
+    ]
+   ],
+   "procs": 1,
+   "film": false,
+   "time_s": 173.7,
+   "cost_usd": 0.277
+  },
+  {
+   "case": "Motion graphics",
+   "title": "motion_graphics, EEVEE, 4K",
+   "run": "20261224-0618-preset-c11b",
+   "frames": 300,
+   "megapixels": 8.2944,
+   "fleet": [
+    [
+     "rtx-pro-6000",
+     1
+    ]
+   ],
+   "procs": 4,
+   "film": false,
+   "time_s": 133.5,
+   "cost_usd": 0.1375
+  },
+  {
+   "case": "Motion graphics",
+   "title": "how-it-works, a whole film, EEVEE, 720p",
+   "run": "20261224-0605-film-37d0",
+   "frames": 1135,
+   "megapixels": 0.9216,
+   "fleet": [
+    [
+     "t4-small",
+     10
+    ]
+   ],
+   "procs": 2,
+   "film": true,
+   "time_s": 154.5,
+   "cost_usd": 0.1153
+  },
+  {
+   "case": "Motion graphics",
+   "title": "how-it-works, a whole film, EEVEE, 480p",
+   "run": "20261224-0612-film-480p-646d",
+   "frames": 1170,
+   "megapixels": 0.40992,
+   "fleet": [
+    [
+     "t4-small",
+     10
+    ]
+   ],
+   "procs": 1,
+   "film": true,
+   "time_s": 117.4,
+   "cost_usd": 0.1348
+  },
+  {
+   "case": "Social ad",
+   "title": "SOLZU, a whole film in 3 formats, EEVEE, 720p",
+   "run": "20261224-0609-film-720p-51b4",
+   "frames": 771,
+   "megapixels": 0.9216,
+   "fleet": [
+    [
+     "t4-small",
+     20
+    ]
+   ],
+   "procs": 1,
+   "film": true,
+   "time_s": 142.7,
+   "cost_usd": 0.3615
   }
  ]
 }

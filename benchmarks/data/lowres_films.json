@@ -1,0 +1,391 @@
+{
+ "about": "Whole films at 480p, 720p and 4K, 2026-12-24, hf blender film render --resolution, jobs with the label agent=lowres. known_1080p: bills of earlier renders of the same films.",
+ "films": [
+  {
+   "film": "space-museum",
+   "look": "Cycles, standard",
+   "seconds": 15,
+   "known_1080p": {
+    "usd": 0.92,
+    "time_s": 192,
+    "from": "README.md"
+   },
+   "runs": [
+    {
+     "run": "20261224-0559-estimate-rtx-pro-6000-e149",
+     "what": "estimate",
+     "usd": 0.1375
+    },
+    {
+     "run": "20261224-0602-film-9b0b",
+     "what": "render",
+     "size": "1280x720",
+     "frames": 460,
+     "fleet": [
+      [
+       "rtx-pro-6000",
+       3
+      ]
+     ],
+     "procs": {
+      "rtx-pro-6000": 1
+     },
+     "usd": 0.552,
+     "time_s": 169.0,
+     "predicted": {
+      "usd": 0.45,
+      "usd_p90": 0.552,
+      "time_s": 154.6,
+      "time_s_p90": 170.0
+     },
+     "mp4_mb": 5.54
+    },
+    {
+     "run": "20261224-0606-film-4k-943b",
+     "what": "render",
+     "size": "3840x2160",
+     "frames": 480,
+     "fleet": [
+      [
+       "rtx-pro-6000",
+       8
+      ]
+     ],
+     "procs": {
+      "rtx-pro-6000": 1
+     },
+     "usd": 2.9383,
+     "time_s": 493.7,
+     "predicted": {
+      "usd": 2.8,
+      "usd_p90": 3.2128,
+      "time_s": 421.9,
+      "time_s_p90": 500.4
+     },
+     "mp4_mb": 53.51
+    },
+    {
+     "run": "20261224-0612-film-480p-67b6",
+     "what": "render",
+     "size": "854x480",
+     "frames": 480,
+     "fleet": [
+      [
+       "rtx-pro-6000",
+       2
+      ]
+     ],
+     "procs": {
+      "rtx-pro-6000": 1
+     },
+     "usd": 0.277,
+     "time_s": 165.8,
+     "predicted": {
+      "usd": 0.277,
+      "usd_p90": 0.2765,
+      "time_s": 126.8,
+      "time_s_p90": 144.7
+     },
+     "mp4_mb": 3.43
+    }
+   ]
+  },
+  {
+   "film": "paper-plane",
+   "look": "Cycles, social",
+   "seconds": 41,
+   "known_1080p": {
+    "usd": 6.2,
+    "time_s": 817,
+    "from": "examples/films/paper-plane/README.md, 984 frames"
+   },
+   "runs": [
+    {
+     "run": "20261224-0600-estimate-rtx-pro-6000-38a8",
+     "what": "estimate",
+     "usd": 0.4125
+    },
+    {
+     "run": "20261224-0609-film-720p-6fe5",
+     "what": "render",
+     "size": "1280x720",
+     "frames": 948,
+     "fleet": [
+      [
+       "rtx-pro-6000",
+       8
+      ]
+     ],
+     "procs": {
+      "rtx-pro-6000": 1
+     },
+     "usd": 3.4883,
+     "time_s": 534.5,
+     "predicted": {
+      "usd": 3.304,
+      "usd_p90": 3.6716,
+      "time_s": 495.2,
+      "time_s_p90": 539.7
+     },
+     "mp4_mb": 28.97
+    }
+   ]
+  },
+  {
+   "film": "social-ad, Cycles, 3 formats",
+   "look": "Cycles, social",
+   "seconds": 14,
+   "known_1080p": {
+    "usd": 1.47,
+    "time_s": 327,
+    "from": "examples/films/social-ad/README.md, 840 frames, one Blender per GPU"
+   },
+   "runs": [
+    {
+     "run": "20261224-0559-estimate-rtx-pro-6000-62f1",
+     "what": "estimate",
+     "usd": 0.2292
+    },
+    {
+     "run": "20261224-0559-estimate-rtx-pro-6000-cbae",
+     "what": "estimate",
+     "usd": 0.1833
+    },
+    {
+     "run": "20261224-0604-film-eee9",
+     "what": "render",
+     "size": "720x1280",
+     "frames": 771,
+     "fleet": [
+      [
+       "rtx-pro-6000",
+       5
+      ]
+     ],
+     "procs": {
+      "rtx-pro-6000": 4
+     },
+     "usd": 0.4598,
+     "time_s": 155.8,
+     "predicted": {
+      "usd": 0.519,
+      "usd_p90": 0.689,
+      "time_s": 124.5,
+      "time_s_p90": 137.4
+     },
+     "mp4_mb": 6.9
+    }
+   ]
+  },
+  {
+   "film": "social-ad, EEVEE, 3 formats",
+   "look": "EEVEE, social",
+   "seconds": 14,
+   "known_1080p": {
+    "usd": 0.297,
+    "time_s": 404,
+    "from": "examples/films/social-ad/README.md, 832 frames; an earlier one cost 0.375 in 186 s"
+   },
+   "runs": [
+    {
+     "run": "20261224-0559-estimate-t4-small-02df",
+     "what": "estimate",
+     "usd": 0.0333
+    },
+    {
+     "run": "20261224-0559-estimate-t4-small-6422",
+     "what": "estimate",
+     "usd": 0.04
+    },
+    {
+     "run": "20261224-0609-film-720p-51b4",
+     "what": "render",
+     "size": "720x1280",
+     "frames": 771,
+     "fleet": [
+      [
+       "t4-small",
+       20
+      ]
+     ],
+     "procs": {
+      "t4-small": 1
+     },
+     "usd": 0.3615,
+     "time_s": 142.7,
+     "predicted": {
+      "usd": 0.268,
+      "usd_p90": 0.3082,
+      "time_s": 121.6,
+      "time_s_p90": 270.6
+     },
+     "mp4_mb": 6.45
+    }
+   ]
+  },
+  {
+   "film": "totem (film init)",
+   "look": "Cycles, social",
+   "seconds": 10,
+   "known_1080p": {
+    "usd": 0.37,
+    "time_s": 110,
+    "from": "README.md"
+   },
+   "runs": [
+    {
+     "run": "20261224-0559-estimate-t4-small-b976",
+     "what": "estimate",
+     "usd": 0.0133
+    },
+    {
+     "run": "20261224-0604-film-a8dc",
+     "what": "render",
+     "size": "1280x720",
+     "frames": 314,
+     "fleet": [
+      [
+       "rtx-pro-6000",
+       2
+      ]
+     ],
+     "procs": {
+      "rtx-pro-6000": 4
+     },
+     "usd": 0.1848,
+     "time_s": 103.6,
+     "predicted": {
+      "usd": 0.184,
+      "usd_p90": 0.1848,
+      "time_s": 78.9,
+      "time_s_p90": 95.9
+     },
+     "mp4_mb": 3.0
+    }
+   ]
+  },
+  {
+   "film": "how-it-works",
+   "look": "EEVEE",
+   "seconds": 39,
+   "known_1080p": {
+    "usd": 0.183,
+    "time_s": 172,
+    "from": "examples/films/how-it-works/README.md"
+   },
+   "runs": [
+    {
+     "run": "20261224-0559-estimate-t4-small-0520",
+     "what": "estimate",
+     "usd": 0.02
+    },
+    {
+     "run": "20261224-0605-film-37d0",
+     "what": "render",
+     "size": "1280x720",
+     "frames": 1135,
+     "fleet": [
+      [
+       "t4-small",
+       10
+      ]
+     ],
+     "procs": {
+      "t4-small": 2
+     },
+     "usd": 0.1153,
+     "time_s": 154.5,
+     "predicted": {
+      "usd": 0.128,
+      "usd_p90": 0.1415,
+      "time_s": 93.9,
+      "time_s_p90": 175.3
+     },
+     "mp4_mb": 16.71
+    },
+    {
+     "run": "20261224-0612-film-480p-646d",
+     "what": "render",
+     "size": "854x480",
+     "frames": 1170,
+     "fleet": [
+      [
+       "t4-small",
+       10
+      ]
+     ],
+     "procs": {
+      "t4-small": 1
+     },
+     "usd": 0.1348,
+     "time_s": 117.4,
+     "predicted": {
+      "usd": 0.121,
+      "usd_p90": 0.1348,
+      "time_s": 84.7,
+      "time_s_p90": 160.5
+     },
+     "mp4_mb": 10.44
+    }
+   ]
+  },
+  {
+   "film": "product, benchmark scene",
+   "look": "Cycles, standard",
+   "seconds": 10,
+   "known_1080p": {
+    "usd": 0.552,
+    "time_s": 189,
+    "from": "benchmarks/data/cost_checks.json"
+   },
+   "runs": [
+    {
+     "run": "20261224-0618-preset-79ca",
+     "what": "render",
+     "size": "1280x720",
+     "frames": 300,
+     "fleet": [
+      [
+       "rtx-pro-6000",
+       2
+      ]
+     ],
+     "procs": {
+      "rtx-pro-6000": 1
+     },
+     "usd": 0.277,
+     "time_s": 173.7,
+     "predicted": null,
+     "mp4_mb": 4.14
+    }
+   ]
+  },
+  {
+   "film": "motion_graphics, benchmark scene",
+   "look": "EEVEE, standard",
+   "seconds": 10,
+   "known_1080p": null,
+   "runs": [
+    {
+     "run": "20261224-0618-preset-c11b",
+     "what": "render",
+     "size": "3840x2160",
+     "frames": 300,
+     "fleet": [
+      [
+       "rtx-pro-6000",
+       1
+      ]
+     ],
+     "procs": {
+      "rtx-pro-6000": 4
+     },
+     "usd": 0.1375,
+     "time_s": 133.5,
+     "predicted": null,
+     "mp4_mb": 47.51
+    }
+   ]
+  }
+ ]
+}

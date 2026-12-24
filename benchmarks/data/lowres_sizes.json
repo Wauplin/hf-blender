@@ -1,0 +1,8791 @@
+{
+ "about": "2026-12-24, Blender 5.2.6, presets social and standard of kit.render, tile_size 4096. Made by benchmarks/hardware/sizes.py",
+ "dollars": {
+  "sizes": 3.1,
+  "small_processes": 2.98
+ },
+ "seconds": [
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 16.713,
+    "720p": 19.226,
+    "1080p": 24.122
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 18.358,
+    "720p": 21.962,
+    "1080p": 30.035
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 9.151,
+    "720p": 10.09,
+    "1080p": 11.869,
+    "4k": 22.312
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 9.838,
+    "720p": 11.245,
+    "1080p": 14.259,
+    "4k": 30.728
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 10.594,
+    "720p": 13.064,
+    "1080p": 18.66,
+    "4k": 49.589
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 12.273,
+    "720p": 16.633,
+    "1080p": 26.014,
+    "4k": 77.936
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 4.923,
+    "720p": 6.027,
+    "1080p": 7.527,
+    "4k": 15.274
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 5.673,
+    "720p": 6.625,
+    "1080p": 9.149,
+    "4k": 21.633
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 22.553,
+    "720p": 29.025,
+    "1080p": 43.215
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "forest_or_city",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 26.724,
+    "720p": 36.948,
+    "1080p": 60.462
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.796,
+    "720p": 1.75,
+    "1080p": 3.895,
+    "4k": 15.978,
+    "720p-vertical": 1.553,
+    "1080p-vertical": 3.437
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 1.409,
+    "720p": 3.092,
+    "1080p": 6.83,
+    "4k": 27.416,
+    "720p-vertical": 2.617,
+    "1080p-vertical": 5.804
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.343,
+    "720p": 0.744,
+    "1080p": 1.636,
+    "4k": 7.047,
+    "720p-vertical": 0.653,
+    "1080p-vertical": 1.472
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.591,
+    "720p": 1.288,
+    "1080p": 2.822,
+    "4k": 11.6,
+    "720p-vertical": 1.099,
+    "1080p-vertical": 2.399
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.702,
+    "720p": 1.556,
+    "1080p": 3.497,
+    "4k": 14.532,
+    "720p-vertical": 1.392,
+    "1080p-vertical": 3.133
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 1.261,
+    "720p": 2.803,
+    "1080p": 6.272,
+    "4k": 25.018,
+    "720p-vertical": 2.389,
+    "1080p-vertical": 5.346
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.234,
+    "720p": 0.496,
+    "1080p": 1.066,
+    "4k": 4.844,
+    "720p-vertical": 0.438,
+    "1080p-vertical": 0.962
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.389,
+    "720p": 0.828,
+    "1080p": 1.77,
+    "4k": 7.514,
+    "720p-vertical": 0.702,
+    "1080p-vertical": 1.547
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 1.723,
+    "720p": 3.82,
+    "1080p": 8.532,
+    "4k": 34.231,
+    "720p-vertical": 3.328,
+    "1080p-vertical": 7.432
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "glass_caustics",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 3.101,
+    "720p": 6.841,
+    "1080p": 15.248,
+    "4k": 60.29,
+    "720p-vertical": 5.726,
+    "1080p-vertical": 12.761
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 1.962,
+    "720p": 4.704,
+    "1080p": 10.133
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 4.158,
+    "720p": 8.802,
+    "1080p": 19.256
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.798,
+    "720p": 2.11,
+    "1080p": 4.284,
+    "4k": 16.328
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 1.92,
+    "720p": 3.821,
+    "1080p": 8.125,
+    "4k": 31.151
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 2.604,
+    "720p": 6.169,
+    "1080p": 13.519,
+    "4k": 53.544
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 5.539,
+    "720p": 11.979,
+    "1080p": 26.5,
+    "4k": 104.991
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.7,
+    "720p": 1.923,
+    "1080p": 3.695,
+    "4k": 13.104
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 1.659,
+    "720p": 3.13,
+    "1080p": 6.431,
+    "4k": 24.463
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 5.99,
+    "720p": 13.901,
+    "1080p": 30.886
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "interior",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 12.463,
+    "720p": 27.444,
+    "1080p": 61.21
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.393,
+    "720p": 0.859,
+    "1080p": 1.891,
+    "4k": 7.684,
+    "720p-vertical": 0.837,
+    "1080p-vertical": 1.821
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.689,
+    "720p": 1.471,
+    "1080p": 3.183,
+    "4k": 12.368,
+    "720p-vertical": 1.394,
+    "1080p-vertical": 3.042
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.188,
+    "720p": 0.392,
+    "1080p": 0.855,
+    "4k": 3.763,
+    "720p-vertical": 0.389,
+    "1080p-vertical": 0.802
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.304,
+    "720p": 0.622,
+    "1080p": 1.329,
+    "4k": 5.527,
+    "720p-vertical": 0.597,
+    "1080p-vertical": 1.27
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.373,
+    "720p": 0.827,
+    "1080p": 1.864,
+    "4k": 7.663,
+    "720p-vertical": 0.804,
+    "1080p-vertical": 1.791
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.669,
+    "720p": 1.458,
+    "1080p": 3.221,
+    "4k": 12.64,
+    "720p-vertical": 1.409,
+    "1080p-vertical": 3.135
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.166,
+    "720p": 0.343,
+    "1080p": 0.664,
+    "4k": 3.188,
+    "720p-vertical": 0.304,
+    "1080p-vertical": 0.659
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.267,
+    "720p": 0.522,
+    "1080p": 1.074,
+    "4k": 4.603,
+    "720p-vertical": 0.486,
+    "1080p-vertical": 1.01
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.871,
+    "720p": 1.982,
+    "1080p": 4.389,
+    "4k": 17.213,
+    "720p-vertical": 1.93,
+    "1080p-vertical": 4.248
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 1.613,
+    "720p": 3.502,
+    "1080p": 7.652,
+    "4k": 29.558,
+    "720p-vertical": 3.397,
+    "1080p-vertical": 7.441
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.247,
+    "720p": 0.394,
+    "1080p": 0.624,
+    "4k": 1.972,
+    "720p-vertical": 0.362,
+    "1080p-vertical": 0.595
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.371,
+    "720p": 0.502,
+    "1080p": 0.789,
+    "4k": 2.357,
+    "720p-vertical": 0.536,
+    "1080p-vertical": 0.827
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.183,
+    "720p": 0.299,
+    "1080p": 0.397,
+    "4k": 1.383,
+    "720p-vertical": 0.292,
+    "1080p-vertical": 0.423
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.318,
+    "720p": 0.393,
+    "1080p": 0.558,
+    "4k": 1.634,
+    "720p-vertical": 0.395,
+    "1080p-vertical": 0.521
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.21,
+    "720p": 0.34,
+    "1080p": 0.514,
+    "4k": 1.797,
+    "720p-vertical": 0.315,
+    "1080p-vertical": 0.502
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.333,
+    "720p": 0.47,
+    "1080p": 0.76,
+    "4k": 2.45,
+    "720p-vertical": 0.493,
+    "1080p-vertical": 0.738
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.173,
+    "720p": 0.229,
+    "1080p": 0.329,
+    "4k": 1.094,
+    "720p-vertical": 0.226,
+    "1080p-vertical": 0.327
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.23,
+    "720p": 0.291,
+    "1080p": 0.417,
+    "4k": 1.31,
+    "720p-vertical": 0.304,
+    "1080p-vertical": 0.45
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.368,
+    "720p": 0.573,
+    "1080p": 0.968,
+    "4k": 3.466,
+    "720p-vertical": 0.525,
+    "1080p-vertical": 0.925
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.538,
+    "720p": 0.833,
+    "1080p": 1.391,
+    "4k": 4.671,
+    "720p-vertical": 0.774,
+    "1080p-vertical": 1.373
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.291,
+    "720p": 0.472,
+    "1080p": 0.875,
+    "4k": 3.856,
+    "720p-vertical": 0.479,
+    "1080p-vertical": 0.863
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.324,
+    "720p": 0.547,
+    "1080p": 1.026,
+    "4k": 4.385,
+    "720p-vertical": 0.54,
+    "1080p-vertical": 1.018
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.179,
+    "720p": 0.289,
+    "1080p": 0.504,
+    "4k": 2.463,
+    "720p-vertical": 0.274,
+    "1080p-vertical": 0.502
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.204,
+    "720p": 0.327,
+    "1080p": 0.571,
+    "4k": 2.668,
+    "720p-vertical": 0.307,
+    "1080p-vertical": 0.558
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.225,
+    "720p": 0.396,
+    "1080p": 0.782,
+    "4k": 3.678,
+    "720p-vertical": 0.403,
+    "1080p-vertical": 0.776
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.269,
+    "720p": 0.481,
+    "1080p": 0.95,
+    "4k": 4.271,
+    "720p-vertical": 0.48,
+    "1080p-vertical": 0.942
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.149,
+    "720p": 0.234,
+    "1080p": 0.41,
+    "4k": 2.154,
+    "720p-vertical": 0.224,
+    "1080p-vertical": 0.406
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.161,
+    "720p": 0.256,
+    "1080p": 0.464,
+    "4k": 2.377,
+    "720p-vertical": 0.252,
+    "1080p-vertical": 0.46
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.474,
+    "720p": 0.794,
+    "1080p": 1.647,
+    "4k": 6.91,
+    "720p-vertical": 0.786,
+    "1080p-vertical": 1.593
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.511,
+    "720p": 0.95,
+    "1080p": 1.958,
+    "4k": 8.194,
+    "720p-vertical": 0.958,
+    "1080p-vertical": 1.949
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.321,
+    "720p": 0.417,
+    "1080p": 0.518,
+    "4k": 1.491,
+    "720p-vertical": 0.393,
+    "1080p-vertical": 0.504
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.347,
+    "720p": 0.413,
+    "1080p": 0.544,
+    "4k": 1.55,
+    "720p-vertical": 0.422,
+    "1080p-vertical": 0.569
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.241,
+    "720p": 0.298,
+    "1080p": 0.43,
+    "4k": 1.206,
+    "720p-vertical": 0.308,
+    "1080p-vertical": 0.423
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.282,
+    "720p": 0.339,
+    "1080p": 0.406,
+    "4k": 1.237,
+    "720p-vertical": 0.309,
+    "1080p-vertical": 0.412
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.259,
+    "720p": 0.319,
+    "1080p": 0.434,
+    "4k": 1.314,
+    "720p-vertical": 0.329,
+    "1080p-vertical": 0.421
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.28,
+    "720p": 0.349,
+    "1080p": 0.494,
+    "4k": 1.46,
+    "720p-vertical": 0.342,
+    "1080p-vertical": 0.473
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.175,
+    "720p": 0.23,
+    "1080p": 0.293,
+    "4k": 0.929,
+    "720p-vertical": 0.201,
+    "1080p-vertical": 0.285
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.181,
+    "720p": 0.225,
+    "1080p": 0.308,
+    "4k": 0.984,
+    "720p-vertical": 0.217,
+    "1080p-vertical": 0.3
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.382,
+    "720p": 0.531,
+    "1080p": 0.66,
+    "4k": 2.018,
+    "720p-vertical": 0.471,
+    "1080p-vertical": 0.647
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.424,
+    "720p": 0.528,
+    "1080p": 0.763,
+    "4k": 2.162,
+    "720p-vertical": 0.533,
+    "1080p-vertical": 0.75
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.657,
+    "720p": 1.419,
+    "1080p": 3.133,
+    "4k": 12.978,
+    "720p-vertical": 1.407,
+    "1080p-vertical": 3.044
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 1.162,
+    "720p": 2.55,
+    "1080p": 5.6,
+    "4k": 22.99,
+    "720p-vertical": 2.452,
+    "1080p-vertical": 5.477
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.29,
+    "720p": 0.589,
+    "1080p": 1.272,
+    "4k": 5.55,
+    "720p-vertical": 0.591,
+    "1080p-vertical": 1.272
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.488,
+    "720p": 1.027,
+    "1080p": 2.24,
+    "4k": 9.311,
+    "720p-vertical": 0.994,
+    "1080p-vertical": 2.167
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.663,
+    "720p": 1.464,
+    "1080p": 3.253,
+    "4k": 13.599,
+    "720p-vertical": 1.452,
+    "1080p-vertical": 3.221
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 1.217,
+    "720p": 2.678,
+    "1080p": 6.008,
+    "4k": 24.691,
+    "720p-vertical": 2.639,
+    "1080p-vertical": 5.893
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.251,
+    "720p": 0.491,
+    "1080p": 1.059,
+    "4k": 4.63,
+    "720p-vertical": 0.485,
+    "1080p-vertical": 0.998
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.413,
+    "720p": 0.839,
+    "1080p": 1.764,
+    "4k": 7.454,
+    "720p-vertical": 0.801,
+    "1080p-vertical": 1.683
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 1.509,
+    "720p": 3.328,
+    "1080p": 7.418,
+    "4k": 30.048,
+    "720p-vertical": 3.268,
+    "1080p-vertical": 7.246
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 2.787,
+    "720p": 6.146,
+    "1080p": 13.713,
+    "4k": 54.931,
+    "720p-vertical": 5.97,
+    "1080p-vertical": 13.291
+   },
+   "frames": {
+    "480p": 4,
+    "720p": 4,
+    "1080p": 4,
+    "4k": 2,
+    "720p-vertical": 4,
+    "1080p-vertical": 4
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.292,
+    "720p": 0.438,
+    "1080p": 0.714,
+    "4k": 2.546,
+    "720p-vertical": 0.424,
+    "1080p-vertical": 0.71
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.504,
+    "720p": 0.652,
+    "1080p": 1.06,
+    "4k": 3.46,
+    "720p-vertical": 0.664,
+    "1080p-vertical": 1.065
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.19,
+    "720p": 0.281,
+    "1080p": 0.452,
+    "4k": 1.604,
+    "720p-vertical": 0.287,
+    "1080p-vertical": 0.429
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.312,
+    "720p": 0.44,
+    "1080p": 0.645,
+    "4k": 2.18,
+    "720p-vertical": 0.469,
+    "1080p-vertical": 0.629
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.256,
+    "720p": 0.408,
+    "1080p": 0.711,
+    "4k": 2.746,
+    "720p-vertical": 0.405,
+    "1080p-vertical": 0.706
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.438,
+    "720p": 0.671,
+    "1080p": 1.189,
+    "4k": 4.4,
+    "720p-vertical": 0.673,
+    "1080p-vertical": 1.173
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.165,
+    "720p": 0.241,
+    "1080p": 0.356,
+    "4k": 1.248,
+    "720p-vertical": 0.224,
+    "1080p-vertical": 0.393
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.269,
+    "720p": 0.377,
+    "1080p": 0.561,
+    "4k": 1.683,
+    "720p-vertical": 0.367,
+    "1080p-vertical": 0.517
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.472,
+    "720p": 0.804,
+    "1080p": 1.465,
+    "4k": 5.412,
+    "720p-vertical": 0.75,
+    "1080p-vertical": 1.402
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "product",
+   "engine": "eevee",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.758,
+    "720p": 1.26,
+    "1080p": 2.365,
+    "4k": 8.727,
+    "720p-vertical": 1.266,
+    "1080p-vertical": 2.359
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 3.526,
+    "720p": 7.047,
+    "1080p": 14.306
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 6.341,
+    "720p": 12.69,
+    "1080p": 26.91
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 1.496,
+    "720p": 3.054,
+    "1080p": 5.791,
+    "4k": 20.655
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 2.812,
+    "720p": 5.159,
+    "1080p": 10.418,
+    "4k": 38.698
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 3.624,
+    "720p": 7.857,
+    "1080p": 16.73,
+    "4k": 64.673
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 7.145,
+    "720p": 14.878,
+    "1080p": 32.485,
+    "4k": 127.418
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 1.321,
+    "720p": 2.602,
+    "1080p": 4.719,
+    "4k": 15.761
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 2.337,
+    "720p": 4.033,
+    "1080p": 7.849,
+    "4k": 28.384
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2,
+    "4k": 2
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 10.087,
+    "720p": 21.89,
+    "1080p": 47.816
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "cycles",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 19.843,
+    "720p": 42.582,
+    "1080p": 93.883
+   },
+   "frames": {
+    "480p": 2,
+    "720p": 2,
+    "1080p": 2
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "flavor": "a10g-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.955,
+    "720p": 1.282,
+    "1080p": 1.617,
+    "4k": 4.081,
+    "720p-vertical": 1.121,
+    "1080p-vertical": 1.556
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "flavor": "a10g-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 1.129,
+    "720p": 1.524,
+    "1080p": 2.305,
+    "4k": 6.281,
+    "720p-vertical": 1.479,
+    "1080p-vertical": 2.128
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "flavor": "l40sx1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.52,
+    "720p": 0.69,
+    "1080p": 0.952,
+    "4k": 2.731,
+    "720p-vertical": 0.607,
+    "1080p-vertical": 0.849
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "flavor": "l40sx1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.642,
+    "720p": 0.835,
+    "1080p": 1.315,
+    "4k": 3.886,
+    "720p-vertical": 0.802,
+    "1080p-vertical": 1.244
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "flavor": "l4x1",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.697,
+    "720p": 1.036,
+    "1080p": 1.7,
+    "4k": 5.218,
+    "720p-vertical": 0.911,
+    "1080p-vertical": 1.47
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "flavor": "l4x1",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.98,
+    "720p": 1.532,
+    "1080p": 2.756,
+    "4k": 9.08,
+    "720p-vertical": 1.394,
+    "1080p-vertical": 2.407
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "flavor": "rtx-pro-6000",
+   "preset": "social",
+   "seconds": {
+    "480p": 0.484,
+    "720p": 0.575,
+    "1080p": 0.802,
+    "4k": 2.099,
+    "720p-vertical": 0.544,
+    "1080p-vertical": 0.726
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "flavor": "rtx-pro-6000",
+   "preset": "standard",
+   "seconds": {
+    "480p": 0.558,
+    "720p": 0.714,
+    "1080p": 1.094,
+    "4k": 2.912,
+    "720p-vertical": 0.675,
+    "1080p-vertical": 0.958
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "flavor": "t4-small",
+   "preset": "social",
+   "seconds": {
+    "480p": 1.45,
+    "720p": 2.013,
+    "1080p": 3.34,
+    "4k": 9.11,
+    "720p-vertical": 1.688,
+    "1080p-vertical": 2.96
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  },
+  {
+   "scene": "volumetrics",
+   "engine": "eevee",
+   "flavor": "t4-small",
+   "preset": "standard",
+   "seconds": {
+    "480p": 1.829,
+    "720p": 2.832,
+    "1080p": 5.437,
+    "4k": 15.7,
+    "720p-vertical": 2.643,
+    "1080p-vertical": 4.704
+   },
+   "frames": {
+    "480p": 8,
+    "720p": 8,
+    "1080p": 8,
+    "4k": 2,
+    "720p-vertical": 8,
+    "1080p-vertical": 8
+   }
+  }
+ ],
+ "processes": [
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 3.13,
+   "gain": 0.98,
+   "usd_1000": 0.089,
+   "gpu_util": [
+    16
+   ],
+   "cpu_cores": 1.74,
+   "ram_mb": 1005,
+   "vram_mb": [
+    1268
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 4.8,
+   "gain": 1.51,
+   "usd_1000": 0.058,
+   "gpu_util": [
+    25
+   ],
+   "cpu_cores": 2.89,
+   "ram_mb": 1839,
+   "vram_mb": [
+    2532
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 3,
+   "fps": 3.98,
+   "gain": 1.25,
+   "usd_1000": 0.07,
+   "gpu_util": [
+    18
+   ],
+   "cpu_cores": 2.97,
+   "ram_mb": 2785,
+   "vram_mb": [
+    3796
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 2.63,
+   "gain": 0.99,
+   "usd_1000": 0.106,
+   "gpu_util": [
+    19
+   ],
+   "cpu_cores": 1.53,
+   "ram_mb": 930,
+   "vram_mb": [
+    1288
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 4.45,
+   "gain": 1.68,
+   "usd_1000": 0.062,
+   "gpu_util": [
+    41
+   ],
+   "cpu_cores": 2.89,
+   "ram_mb": 1850,
+   "vram_mb": [
+    2568
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 3,
+   "fps": 3.92,
+   "gain": 1.48,
+   "usd_1000": 0.071,
+   "gpu_util": [
+    31
+   ],
+   "cpu_cores": 2.96,
+   "ram_mb": 2810,
+   "vram_mb": [
+    3848
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.97,
+   "gain": 0.98,
+   "usd_1000": 0.141,
+   "gpu_util": [
+    13
+   ],
+   "cpu_cores": 1.55,
+   "ram_mb": 983,
+   "vram_mb": [
+    1324
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 3.17,
+   "gain": 1.57,
+   "usd_1000": 0.088,
+   "gpu_util": [
+    27
+   ],
+   "cpu_cores": 2.86,
+   "ram_mb": 1941,
+   "vram_mb": [
+    2640
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 2.97,
+   "gain": 1.47,
+   "usd_1000": 0.093,
+   "gpu_util": [
+    35
+   ],
+   "cpu_cores": 2.95,
+   "ram_mb": 2988,
+   "vram_mb": [
+    3956
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 5.97,
+   "gain": 0.99,
+   "usd_1000": 0.128,
+   "gpu_util": [
+    10
+   ],
+   "cpu_cores": 6.24,
+   "ram_mb": 1153,
+   "vram_mb": [
+    1289
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 11.11,
+   "gain": 1.84,
+   "usd_1000": 0.069,
+   "gpu_util": [
+    11
+   ],
+   "cpu_cores": 3.95,
+   "ram_mb": 2148,
+   "vram_mb": [
+    2562
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 19.46,
+   "gain": 3.23,
+   "usd_1000": 0.039,
+   "gpu_util": [
+    34
+   ],
+   "cpu_cores": 21.19,
+   "ram_mb": 4297,
+   "vram_mb": [
+    5122
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 6,
+   "fps": 19.68,
+   "gain": 3.27,
+   "usd_1000": 0.039,
+   "gpu_util": [
+    33
+   ],
+   "cpu_cores": 22.48,
+   "ram_mb": 6488,
+   "vram_mb": [
+    7683
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 8,
+   "fps": 18.94,
+   "gain": 3.14,
+   "usd_1000": 0.04,
+   "gpu_util": [
+    36
+   ],
+   "cpu_cores": 22.41,
+   "ram_mb": 8714,
+   "vram_mb": [
+    10532
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 4.59,
+   "gain": 0.98,
+   "usd_1000": 0.166,
+   "gpu_util": [
+    6
+   ],
+   "cpu_cores": 5.75,
+   "ram_mb": 1116,
+   "vram_mb": [
+    1307
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 9.75,
+   "gain": 2.08,
+   "usd_1000": 0.078,
+   "gpu_util": [
+    22
+   ],
+   "cpu_cores": 10.73,
+   "ram_mb": 2167,
+   "vram_mb": [
+    2598
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 15.74,
+   "gain": 3.36,
+   "usd_1000": 0.049,
+   "gpu_util": [
+    33
+   ],
+   "cpu_cores": 19.13,
+   "ram_mb": 4327,
+   "vram_mb": [
+    5272
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 6,
+   "fps": 18.35,
+   "gain": 3.92,
+   "usd_1000": 0.042,
+   "gpu_util": [
+    38
+   ],
+   "cpu_cores": 23.15,
+   "ram_mb": 6589,
+   "vram_mb": [
+    7967
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 8,
+   "fps": 17.82,
+   "gain": 3.8,
+   "usd_1000": 0.043,
+   "gpu_util": [
+    41
+   ],
+   "cpu_cores": 22.84,
+   "ram_mb": 8751,
+   "vram_mb": [
+    10485
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 3.27,
+   "gain": 0.96,
+   "usd_1000": 0.233,
+   "gpu_util": [
+    15
+   ],
+   "cpu_cores": 4.56,
+   "ram_mb": 1138,
+   "vram_mb": [
+    1339
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 6.37,
+   "gain": 1.88,
+   "usd_1000": 0.12,
+   "gpu_util": [
+    13
+   ],
+   "cpu_cores": 8.52,
+   "ram_mb": 2352,
+   "vram_mb": [
+    2663
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 11.71,
+   "gain": 3.45,
+   "usd_1000": 0.065,
+   "gpu_util": [
+    27
+   ],
+   "cpu_cores": 16.64,
+   "ram_mb": 4607,
+   "vram_mb": [
+    5403
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 15.09,
+   "gain": 4.44,
+   "usd_1000": 0.051,
+   "gpu_util": [
+    39
+   ],
+   "cpu_cores": 17.05,
+   "ram_mb": 6827,
+   "vram_mb": [
+    8062
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 8,
+   "fps": 15.31,
+   "gain": 4.51,
+   "usd_1000": 0.05,
+   "gpu_util": [
+    49
+   ],
+   "cpu_cores": 21.67,
+   "ram_mb": 9197,
+   "vram_mb": [
+    10723
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 5.32,
+   "gain": 1.01,
+   "usd_1000": 0.094,
+   "gpu_util": [
+    34
+   ],
+   "cpu_cores": 3.1,
+   "ram_mb": 1178,
+   "vram_mb": [
+    1415
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 8.64,
+   "gain": 1.64,
+   "usd_1000": 0.058,
+   "gpu_util": [
+    30
+   ],
+   "cpu_cores": 1.36,
+   "ram_mb": 1911,
+   "vram_mb": [
+    2734
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 13.51,
+   "gain": 2.56,
+   "usd_1000": 0.037,
+   "gpu_util": [
+    50
+   ],
+   "cpu_cores": 2.42,
+   "ram_mb": 3758,
+   "vram_mb": [
+    5278
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 6,
+   "fps": 15.17,
+   "gain": 2.87,
+   "usd_1000": 0.033,
+   "gpu_util": [
+    59
+   ],
+   "cpu_cores": 6.84,
+   "ram_mb": 5554,
+   "vram_mb": [
+    7917
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 3.47,
+   "gain": 0.98,
+   "usd_1000": 0.144,
+   "gpu_util": [
+    19
+   ],
+   "cpu_cores": 2.71,
+   "ram_mb": 972,
+   "vram_mb": [
+    1625
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 5.78,
+   "gain": 1.64,
+   "usd_1000": 0.086,
+   "gpu_util": [
+    32
+   ],
+   "cpu_cores": 4.86,
+   "ram_mb": 1935,
+   "vram_mb": [
+    3248
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 8.63,
+   "gain": 2.44,
+   "usd_1000": 0.058,
+   "gpu_util": [
+    44
+   ],
+   "cpu_cores": 3.99,
+   "ram_mb": 3765,
+   "vram_mb": [
+    6399
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 6,
+   "fps": 10.89,
+   "gain": 3.08,
+   "usd_1000": 0.046,
+   "gpu_util": [
+    61
+   ],
+   "cpu_cores": 7.12,
+   "ram_mb": 5474,
+   "vram_mb": [
+    9165
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 2.27,
+   "gain": 1.02,
+   "usd_1000": 0.22,
+   "gpu_util": [
+    20
+   ],
+   "cpu_cores": 2.6,
+   "ram_mb": 1025,
+   "vram_mb": [
+    1636
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 3.88,
+   "gain": 1.75,
+   "usd_1000": 0.129,
+   "gpu_util": [
+    12
+   ],
+   "cpu_cores": 4.26,
+   "ram_mb": 2026,
+   "vram_mb": [
+    3290
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 5.94,
+   "gain": 2.68,
+   "usd_1000": 0.084,
+   "gpu_util": [
+    54
+   ],
+   "cpu_cores": 5.91,
+   "ram_mb": 3888,
+   "vram_mb": [
+    6643
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 6.54,
+   "gain": 2.95,
+   "usd_1000": 0.076,
+   "gpu_util": [
+    57
+   ],
+   "cpu_cores": 5.4,
+   "ram_mb": 6055,
+   "vram_mb": [
+    10147
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 6.48,
+   "gain": 0.97,
+   "usd_1000": 0.118,
+   "gpu_util": [
+    23
+   ],
+   "cpu_cores": 5.86,
+   "ram_mb": 1238,
+   "vram_mb": [
+    1290
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 12.42,
+   "gain": 1.86,
+   "usd_1000": 0.062,
+   "gpu_util": [
+    25
+   ],
+   "cpu_cores": 3.26,
+   "ram_mb": 2038,
+   "vram_mb": [
+    2571
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 18.42,
+   "gain": 2.76,
+   "usd_1000": 0.041,
+   "gpu_util": [
+    50
+   ],
+   "cpu_cores": 16.87,
+   "ram_mb": 4052,
+   "vram_mb": [
+    5346
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 6,
+   "fps": 18.63,
+   "gain": 2.79,
+   "usd_1000": 0.041,
+   "gpu_util": [
+    55
+   ],
+   "cpu_cores": 15.63,
+   "ram_mb": 5902,
+   "vram_mb": [
+    7799
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 8,
+   "fps": 19.13,
+   "gain": 2.87,
+   "usd_1000": 0.04,
+   "gpu_util": [
+    60
+   ],
+   "cpu_cores": 20.82,
+   "ram_mb": 7785,
+   "vram_mb": [
+    10473
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 4.23,
+   "gain": 1.0,
+   "usd_1000": 0.181,
+   "gpu_util": [
+    17
+   ],
+   "cpu_cores": 5.12,
+   "ram_mb": 1045,
+   "vram_mb": [
+    1605
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 8.38,
+   "gain": 1.99,
+   "usd_1000": 0.091,
+   "gpu_util": [
+    37
+   ],
+   "cpu_cores": 9.59,
+   "ram_mb": 2066,
+   "vram_mb": [
+    3208
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 13.93,
+   "gain": 3.3,
+   "usd_1000": 0.055,
+   "gpu_util": [
+    52
+   ],
+   "cpu_cores": 16.18,
+   "ram_mb": 3913,
+   "vram_mb": [
+    6189
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 6,
+   "fps": 15.09,
+   "gain": 3.58,
+   "usd_1000": 0.051,
+   "gpu_util": [
+    73
+   ],
+   "cpu_cores": 19.81,
+   "ram_mb": 5869,
+   "vram_mb": [
+    9511
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 8,
+   "fps": 15.27,
+   "gain": 3.62,
+   "usd_1000": 0.05,
+   "gpu_util": [
+    68
+   ],
+   "cpu_cores": 20.71,
+   "ram_mb": 7720,
+   "vram_mb": [
+    12718
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 2.75,
+   "gain": 1.01,
+   "usd_1000": 0.278,
+   "gpu_util": [
+    14
+   ],
+   "cpu_cores": 4.13,
+   "ram_mb": 1096,
+   "vram_mb": [
+    1655
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 5.52,
+   "gain": 2.02,
+   "usd_1000": 0.138,
+   "gpu_util": [
+    43
+   ],
+   "cpu_cores": 8.31,
+   "ram_mb": 2152,
+   "vram_mb": [
+    3183
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 8.93,
+   "gain": 3.27,
+   "usd_1000": 0.086,
+   "gpu_util": [
+    53
+   ],
+   "cpu_cores": 13.78,
+   "ram_mb": 4244,
+   "vram_mb": [
+    6703
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 10.54,
+   "gain": 3.86,
+   "usd_1000": 0.072,
+   "gpu_util": [
+    69
+   ],
+   "cpu_cores": 15.98,
+   "ram_mb": 5886,
+   "vram_mb": [
+    10197
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 8,
+   "fps": 12.43,
+   "gain": 4.55,
+   "usd_1000": 0.061,
+   "gpu_util": [
+    74
+   ],
+   "cpu_cores": 19.12,
+   "ram_mb": 7648,
+   "vram_mb": [
+    13788
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 5.14,
+   "gain": 1.0,
+   "usd_1000": 0.097,
+   "gpu_util": [
+    52
+   ],
+   "cpu_cores": 2.42,
+   "ram_mb": 1158,
+   "vram_mb": [
+    1330
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 6,
+   "fps": 12.93,
+   "gain": 2.51,
+   "usd_1000": 0.039,
+   "gpu_util": [
+    81
+   ],
+   "cpu_cores": 3.18,
+   "ram_mb": 5612,
+   "vram_mb": [
+    8023
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 3.6,
+   "gain": 0.99,
+   "usd_1000": 0.139,
+   "gpu_util": [
+    40
+   ],
+   "cpu_cores": 2.41,
+   "ram_mb": 960,
+   "vram_mb": [
+    1602
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 5.54,
+   "gain": 1.53,
+   "usd_1000": 0.09,
+   "gpu_util": [
+    52
+   ],
+   "cpu_cores": 4.03,
+   "ram_mb": 1911,
+   "vram_mb": [
+    3312
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 7.15,
+   "gain": 1.98,
+   "usd_1000": 0.07,
+   "gpu_util": [
+    75
+   ],
+   "cpu_cores": 5.41,
+   "ram_mb": 3836,
+   "vram_mb": [
+    6529
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 6,
+   "fps": 7.99,
+   "gain": 2.21,
+   "usd_1000": 0.063,
+   "gpu_util": [
+    79
+   ],
+   "cpu_cores": 5.9,
+   "ram_mb": 5721,
+   "vram_mb": [
+    9914
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 2.25,
+   "gain": 0.98,
+   "usd_1000": 0.222,
+   "gpu_util": [
+    48
+   ],
+   "cpu_cores": 2.37,
+   "ram_mb": 1021,
+   "vram_mb": [
+    1742
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 3.66,
+   "gain": 1.6,
+   "usd_1000": 0.137,
+   "gpu_util": [
+    43
+   ],
+   "cpu_cores": 3.19,
+   "ram_mb": 1965,
+   "vram_mb": [
+    3654
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 4.63,
+   "gain": 2.03,
+   "usd_1000": 0.108,
+   "gpu_util": [
+    78
+   ],
+   "cpu_cores": 3.2,
+   "ram_mb": 4008,
+   "vram_mb": [
+    7423
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 4.88,
+   "gain": 2.14,
+   "usd_1000": 0.102,
+   "gpu_util": [
+    81
+   ],
+   "cpu_cores": 5.5,
+   "ram_mb": 5963,
+   "vram_mb": [
+    11581
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 3.51,
+   "gain": 0.99,
+   "usd_1000": 0.079,
+   "gpu_util": [
+    32
+   ],
+   "cpu_cores": 1.51,
+   "ram_mb": 1060,
+   "vram_mb": [
+    1909
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 6.09,
+   "gain": 1.72,
+   "usd_1000": 0.046,
+   "gpu_util": [
+    62
+   ],
+   "cpu_cores": 2.9,
+   "ram_mb": 1993,
+   "vram_mb": [
+    3808
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 3,
+   "fps": 5.24,
+   "gain": 1.48,
+   "usd_1000": 0.053,
+   "gpu_util": [
+    62
+   ],
+   "cpu_cores": 2.95,
+   "ram_mb": 2998,
+   "vram_mb": [
+    5697
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 2.13,
+   "gain": 1.0,
+   "usd_1000": 0.13,
+   "gpu_util": [
+    29
+   ],
+   "cpu_cores": 1.37,
+   "ram_mb": 1087,
+   "vram_mb": [
+    2131
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 3.6,
+   "gain": 1.68,
+   "usd_1000": 0.077,
+   "gpu_util": [
+    79
+   ],
+   "cpu_cores": 2.65,
+   "ram_mb": 2159,
+   "vram_mb": [
+    4236
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 3,
+   "fps": 3.3,
+   "gain": 1.54,
+   "usd_1000": 0.084,
+   "gpu_util": [
+    77
+   ],
+   "cpu_cores": 2.95,
+   "ram_mb": 3232,
+   "vram_mb": [
+    6339
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.15,
+   "gain": 0.98,
+   "usd_1000": 0.243,
+   "gpu_util": [
+    56
+   ],
+   "cpu_cores": 1.24,
+   "ram_mb": 1278,
+   "vram_mb": [
+    2631
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 1.82,
+   "gain": 1.56,
+   "usd_1000": 0.152,
+   "gpu_util": [
+    93
+   ],
+   "cpu_cores": 0.98,
+   "ram_mb": 2554,
+   "vram_mb": [
+    5214
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 1.66,
+   "gain": 1.42,
+   "usd_1000": 0.167,
+   "gpu_util": [
+    86
+   ],
+   "cpu_cores": 2.95,
+   "ram_mb": 3801,
+   "vram_mb": [
+    7795
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 5.33,
+   "gain": 0.97,
+   "usd_1000": 0.143,
+   "gpu_util": [
+    36
+   ],
+   "cpu_cores": 3.8,
+   "ram_mb": 1232,
+   "vram_mb": [
+    1395
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 13.93,
+   "gain": 2.54,
+   "usd_1000": 0.055,
+   "gpu_util": [
+    59
+   ],
+   "cpu_cores": 8.9,
+   "ram_mb": 4046,
+   "vram_mb": [
+    5318
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 6,
+   "fps": 14.62,
+   "gain": 2.66,
+   "usd_1000": 0.052,
+   "gpu_util": [
+    87
+   ],
+   "cpu_cores": 6.95,
+   "ram_mb": 5914,
+   "vram_mb": [
+    8027
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 8,
+   "fps": 13.71,
+   "gain": 2.5,
+   "usd_1000": 0.056,
+   "gpu_util": [
+    80
+   ],
+   "cpu_cores": 6.76,
+   "ram_mb": 7623,
+   "vram_mb": [
+    10319
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 4.24,
+   "gain": 1.0,
+   "usd_1000": 0.18,
+   "gpu_util": [
+    39
+   ],
+   "cpu_cores": 3.39,
+   "ram_mb": 1031,
+   "vram_mb": [
+    1564
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 6.75,
+   "gain": 1.59,
+   "usd_1000": 0.113,
+   "gpu_util": [
+    44
+   ],
+   "cpu_cores": 6.19,
+   "ram_mb": 2000,
+   "vram_mb": [
+    3119
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 9.67,
+   "gain": 2.27,
+   "usd_1000": 0.079,
+   "gpu_util": [
+    83
+   ],
+   "cpu_cores": 9.85,
+   "ram_mb": 3948,
+   "vram_mb": [
+    6427
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 6,
+   "fps": 10.99,
+   "gain": 2.58,
+   "usd_1000": 0.07,
+   "gpu_util": [
+    96
+   ],
+   "cpu_cores": 10.43,
+   "ram_mb": 5882,
+   "vram_mb": [
+    9877
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 8,
+   "fps": 11.2,
+   "gain": 2.63,
+   "usd_1000": 0.068,
+   "gpu_util": [
+    92
+   ],
+   "cpu_cores": 10.02,
+   "ram_mb": 7773,
+   "vram_mb": [
+    12449
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 2.6,
+   "gain": 1.0,
+   "usd_1000": 0.294,
+   "gpu_util": [
+    37
+   ],
+   "cpu_cores": 3.09,
+   "ram_mb": 1086,
+   "vram_mb": [
+    1845
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 4.12,
+   "gain": 1.58,
+   "usd_1000": 0.185,
+   "gpu_util": [
+    59
+   ],
+   "cpu_cores": 4.21,
+   "ram_mb": 2077,
+   "vram_mb": [
+    3439
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 5.93,
+   "gain": 2.28,
+   "usd_1000": 0.129,
+   "gpu_util": [
+    77
+   ],
+   "cpu_cores": 7.03,
+   "ram_mb": 4185,
+   "vram_mb": [
+    7071
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 7.19,
+   "gain": 2.76,
+   "usd_1000": 0.106,
+   "gpu_util": [
+    89
+   ],
+   "cpu_cores": 9.19,
+   "ram_mb": 6152,
+   "vram_mb": [
+    10477
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 8,
+   "fps": 7.44,
+   "gain": 2.86,
+   "usd_1000": 0.103,
+   "gpu_util": [
+    96
+   ],
+   "cpu_cores": 11.13,
+   "ram_mb": 8204,
+   "vram_mb": [
+    14268
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 6.76,
+   "gain": 0.99,
+   "usd_1000": 0.113,
+   "gpu_util": [
+    32
+   ],
+   "cpu_cores": 6.59,
+   "ram_mb": 1238,
+   "vram_mb": [
+    4041
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 12.27,
+   "gain": 1.8,
+   "usd_1000": 0.062,
+   "gpu_util": [
+    44
+   ],
+   "cpu_cores": 11.88,
+   "ram_mb": 2308,
+   "vram_mb": [
+    8081
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 17.99,
+   "gain": 2.64,
+   "usd_1000": 0.042,
+   "gpu_util": [
+    64
+   ],
+   "cpu_cores": 19.76,
+   "ram_mb": 4567,
+   "vram_mb": [
+    16168
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 6,
+   "fps": 19.2,
+   "gain": 2.82,
+   "usd_1000": 0.04,
+   "gpu_util": [
+    85
+   ],
+   "cpu_cores": 21.82,
+   "ram_mb": 6773,
+   "vram_mb": [
+    24257
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 8,
+   "fps": 17.64,
+   "gain": 2.59,
+   "usd_1000": 0.043,
+   "gpu_util": [
+    77
+   ],
+   "cpu_cores": 21.0,
+   "ram_mb": 8940,
+   "vram_mb": [
+    32322
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 4.17,
+   "gain": 0.97,
+   "usd_1000": 0.183,
+   "gpu_util": [
+    22
+   ],
+   "cpu_cores": 4.51,
+   "ram_mb": 1255,
+   "vram_mb": [
+    4251
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 8.05,
+   "gain": 1.87,
+   "usd_1000": 0.095,
+   "gpu_util": [
+    58
+   ],
+   "cpu_cores": 9.55,
+   "ram_mb": 2448,
+   "vram_mb": [
+    8517
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 10.54,
+   "gain": 2.44,
+   "usd_1000": 0.072,
+   "gpu_util": [
+    91
+   ],
+   "cpu_cores": 13.93,
+   "ram_mb": 4886,
+   "vram_mb": [
+    17010
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 6,
+   "fps": 11.08,
+   "gain": 2.57,
+   "usd_1000": 0.069,
+   "gpu_util": [
+    93
+   ],
+   "cpu_cores": 15.93,
+   "ram_mb": 7211,
+   "vram_mb": [
+    25543
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 8,
+   "fps": 11.47,
+   "gain": 2.66,
+   "usd_1000": 0.067,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 18.45,
+   "ram_mb": 9619,
+   "vram_mb": [
+    34002
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 2.32,
+   "gain": 0.99,
+   "usd_1000": 0.33,
+   "gpu_util": [
+    36
+   ],
+   "cpu_cores": 3.44,
+   "ram_mb": 1464,
+   "vram_mb": [
+    4727
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 4.66,
+   "gain": 1.99,
+   "usd_1000": 0.164,
+   "gpu_util": [
+    59
+   ],
+   "cpu_cores": 6.7,
+   "ram_mb": 2876,
+   "vram_mb": [
+    9497
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 5.58,
+   "gain": 2.38,
+   "usd_1000": 0.137,
+   "gpu_util": [
+    93
+   ],
+   "cpu_cores": 9.92,
+   "ram_mb": 5702,
+   "vram_mb": [
+    18948
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 5.77,
+   "gain": 2.46,
+   "usd_1000": 0.132,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 11.81,
+   "ram_mb": 8470,
+   "vram_mb": [
+    28439
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 8,
+   "fps": 5.76,
+   "gain": 2.46,
+   "usd_1000": 0.133,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 13.77,
+   "ram_mb": 11258,
+   "vram_mb": [
+    37886
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 4.08,
+   "gain": 1.0,
+   "usd_1000": 0.123,
+   "gpu_util": [
+    16
+   ],
+   "cpu_cores": 2.45,
+   "ram_mb": 1111,
+   "vram_mb": [
+    1327
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 7.05,
+   "gain": 1.72,
+   "usd_1000": 0.071,
+   "gpu_util": [
+    24
+   ],
+   "cpu_cores": 3.91,
+   "ram_mb": 2073,
+   "vram_mb": [
+    2645
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 10.81,
+   "gain": 2.64,
+   "usd_1000": 0.046,
+   "gpu_util": [
+    35
+   ],
+   "cpu_cores": 2.06,
+   "ram_mb": 4208,
+   "vram_mb": [
+    5274
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 6,
+   "fps": 11.97,
+   "gain": 2.93,
+   "usd_1000": 0.042,
+   "gpu_util": [
+    35
+   ],
+   "cpu_cores": 5.35,
+   "ram_mb": 6308,
+   "vram_mb": [
+    7911
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 3.36,
+   "gain": 1.0,
+   "usd_1000": 0.149,
+   "gpu_util": [
+    16
+   ],
+   "cpu_cores": 2.34,
+   "ram_mb": 1065,
+   "vram_mb": [
+    1343
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 6.0,
+   "gain": 1.78,
+   "usd_1000": 0.083,
+   "gpu_util": [
+    30
+   ],
+   "cpu_cores": 4.29,
+   "ram_mb": 2115,
+   "vram_mb": [
+    2677
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 9.34,
+   "gain": 2.77,
+   "usd_1000": 0.054,
+   "gpu_util": [
+    31
+   ],
+   "cpu_cores": 6.35,
+   "ram_mb": 4199,
+   "vram_mb": [
+    5345
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 6,
+   "fps": 10.73,
+   "gain": 3.18,
+   "usd_1000": 0.047,
+   "gpu_util": [
+    40
+   ],
+   "cpu_cores": 7.29,
+   "ram_mb": 6365,
+   "vram_mb": [
+    8426
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 2.49,
+   "gain": 0.98,
+   "usd_1000": 0.201,
+   "gpu_util": [
+    10
+   ],
+   "cpu_cores": 2.22,
+   "ram_mb": 1123,
+   "vram_mb": [
+    1379
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 4.63,
+   "gain": 1.82,
+   "usd_1000": 0.108,
+   "gpu_util": [
+    31
+   ],
+   "cpu_cores": 3.94,
+   "ram_mb": 2205,
+   "vram_mb": [
+    2749
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 7.25,
+   "gain": 2.85,
+   "usd_1000": 0.069,
+   "gpu_util": [
+    33
+   ],
+   "cpu_cores": 6.11,
+   "ram_mb": 4420,
+   "vram_mb": [
+    5508
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 8.69,
+   "gain": 3.42,
+   "usd_1000": 0.058,
+   "gpu_util": [
+    41
+   ],
+   "cpu_cores": 7.21,
+   "ram_mb": 6642,
+   "vram_mb": [
+    8229
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 2.6,
+   "gain": 1.0,
+   "usd_1000": 0.043,
+   "gpu_util": [
+    22
+   ],
+   "cpu_cores": 1.8,
+   "ram_mb": 1017,
+   "vram_mb": [
+    1201
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 3.81,
+   "gain": 1.46,
+   "usd_1000": 0.029,
+   "gpu_util": [
+    36
+   ],
+   "cpu_cores": 2.81,
+   "ram_mb": 1870,
+   "vram_mb": [
+    2389
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 3,
+   "fps": 3.5,
+   "gain": 1.35,
+   "usd_1000": 0.032,
+   "gpu_util": [
+    25
+   ],
+   "cpu_cores": 2.93,
+   "ram_mb": 2824,
+   "vram_mb": [
+    3583
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 3.37,
+   "gain": 1.29,
+   "usd_1000": 0.033,
+   "gpu_util": [
+    32
+   ],
+   "cpu_cores": 0.2,
+   "ram_mb": 3751,
+   "vram_mb": [
+    4778
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 2.17,
+   "gain": 0.98,
+   "usd_1000": 0.051,
+   "gpu_util": [
+    20
+   ],
+   "cpu_cores": 1.47,
+   "ram_mb": 934,
+   "vram_mb": [
+    1217
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 3.82,
+   "gain": 1.73,
+   "usd_1000": 0.029,
+   "gpu_util": [
+    40
+   ],
+   "cpu_cores": 2.68,
+   "ram_mb": 1869,
+   "vram_mb": [
+    2426
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 3,
+   "fps": 3.07,
+   "gain": 1.39,
+   "usd_1000": 0.036,
+   "gpu_util": [
+    36
+   ],
+   "cpu_cores": 2.92,
+   "ram_mb": 2847,
+   "vram_mb": [
+    3635
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 2.94,
+   "gain": 1.33,
+   "usd_1000": 0.038,
+   "gpu_util": [
+    32
+   ],
+   "cpu_cores": 2.94,
+   "ram_mb": 3823,
+   "vram_mb": [
+    5391
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.58,
+   "gain": 1.0,
+   "usd_1000": 0.07,
+   "gpu_util": [
+    25
+   ],
+   "cpu_cores": 1.34,
+   "ram_mb": 972,
+   "vram_mb": [
+    1253
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 2.71,
+   "gain": 1.72,
+   "usd_1000": 0.041,
+   "gpu_util": [
+    43
+   ],
+   "cpu_cores": 2.52,
+   "ram_mb": 1928,
+   "vram_mb": [
+    2498
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 2.97,
+   "gain": 1.88,
+   "usd_1000": 0.037,
+   "gpu_util": [
+    46
+   ],
+   "cpu_cores": 2.84,
+   "ram_mb": 2918,
+   "vram_mb": [
+    3744
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 2.55,
+   "gain": 1.61,
+   "usd_1000": 0.044,
+   "gpu_util": [
+    35
+   ],
+   "cpu_cores": 2.94,
+   "ram_mb": 3947,
+   "vram_mb": [
+    4990
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 4.35,
+   "gain": 0.98,
+   "usd_1000": 0.051,
+   "gpu_util": [
+    39
+   ],
+   "cpu_cores": 2.3,
+   "ram_mb": 1191,
+   "vram_mb": [
+    1487
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 7.51,
+   "gain": 1.69,
+   "usd_1000": 0.03,
+   "gpu_util": [
+    77
+   ],
+   "cpu_cores": 4.08,
+   "ram_mb": 2223,
+   "vram_mb": [
+    2968
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 3,
+   "fps": 7.72,
+   "gain": 1.74,
+   "usd_1000": 0.029,
+   "gpu_util": [
+    78
+   ],
+   "cpu_cores": 4.81,
+   "ram_mb": 3325,
+   "vram_mb": [
+    4464
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 7.85,
+   "gain": 1.77,
+   "usd_1000": 0.028,
+   "gpu_util": [
+    95
+   ],
+   "cpu_cores": 5.65,
+   "ram_mb": 4424,
+   "vram_mb": [
+    5947
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 2.51,
+   "gain": 0.99,
+   "usd_1000": 0.089,
+   "gpu_util": [
+    39
+   ],
+   "cpu_cores": 1.89,
+   "ram_mb": 1209,
+   "vram_mb": [
+    1715
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 3.77,
+   "gain": 1.49,
+   "usd_1000": 0.059,
+   "gpu_util": [
+    87
+   ],
+   "cpu_cores": 3.22,
+   "ram_mb": 2387,
+   "vram_mb": [
+    3408
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 3,
+   "fps": 3.8,
+   "gain": 1.5,
+   "usd_1000": 0.059,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 4.14,
+   "ram_mb": 3570,
+   "vram_mb": [
+    5094
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 3.75,
+   "gain": 1.49,
+   "usd_1000": 0.059,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 4.96,
+   "ram_mb": 4765,
+   "vram_mb": [
+    6795
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.24,
+   "gain": 0.99,
+   "usd_1000": 0.179,
+   "gpu_util": [
+    78
+   ],
+   "cpu_cores": 1.57,
+   "ram_mb": 1411,
+   "vram_mb": [
+    2217
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 1.74,
+   "gain": 1.39,
+   "usd_1000": 0.127,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 2.74,
+   "ram_mb": 2786,
+   "vram_mb": [
+    4386
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 1.68,
+   "gain": 1.34,
+   "usd_1000": 0.132,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 3.64,
+   "ram_mb": 4153,
+   "vram_mb": [
+    6596
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 1.67,
+   "gain": 1.33,
+   "usd_1000": 0.133,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 4.54,
+   "ram_mb": 5515,
+   "vram_mb": [
+    8719
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 5.88,
+   "gain": 0.98,
+   "usd_1000": 0.13,
+   "gpu_util": [
+    56
+   ],
+   "cpu_cores": 2.73,
+   "ram_mb": 1088,
+   "vram_mb": [
+    4055
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 7.45,
+   "gain": 1.24,
+   "usd_1000": 0.103,
+   "gpu_util": [
+    95
+   ],
+   "cpu_cores": 4.47,
+   "ram_mb": 1999,
+   "vram_mb": [
+    8107
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 6.96,
+   "gain": 1.15,
+   "usd_1000": 0.11,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 6.24,
+   "ram_mb": 3961,
+   "vram_mb": [
+    16210
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 6,
+   "fps": 6.65,
+   "gain": 1.1,
+   "usd_1000": 0.115,
+   "gpu_util": [
+    93
+   ],
+   "cpu_cores": 7.88,
+   "ram_mb": 5852,
+   "vram_mb": [
+    24323
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 8,
+   "fps": 6.98,
+   "gain": 1.16,
+   "usd_1000": 0.109,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 10.28,
+   "ram_mb": 7780,
+   "vram_mb": [
+    32426
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 2.52,
+   "gain": 0.9,
+   "usd_1000": 0.303,
+   "gpu_util": [
+    54
+   ],
+   "cpu_cores": 1.86,
+   "ram_mb": 1098,
+   "vram_mb": [
+    4285
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 3.91,
+   "gain": 1.4,
+   "usd_1000": 0.195,
+   "gpu_util": [
+    82
+   ],
+   "cpu_cores": 3.53,
+   "ram_mb": 2173,
+   "vram_mb": [
+    8523
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 3.76,
+   "gain": 1.35,
+   "usd_1000": 0.203,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 5.54,
+   "ram_mb": 4269,
+   "vram_mb": [
+    17064
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 6,
+   "fps": 3.75,
+   "gain": 1.34,
+   "usd_1000": 0.204,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 7.6,
+   "ram_mb": 6407,
+   "vram_mb": [
+    25605
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 8,
+   "fps": 3.75,
+   "gain": 1.35,
+   "usd_1000": 0.204,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 9.41,
+   "ram_mb": 8517,
+   "vram_mb": [
+    34102
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.47,
+   "gain": 1.01,
+   "usd_1000": 0.519,
+   "gpu_util": [
+    64
+   ],
+   "cpu_cores": 1.84,
+   "ram_mb": 1298,
+   "vram_mb": [
+    4787
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 1.96,
+   "gain": 1.35,
+   "usd_1000": 0.389,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 3.11,
+   "ram_mb": 2577,
+   "vram_mb": [
+    9523
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 1.91,
+   "gain": 1.31,
+   "usd_1000": 0.401,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 5.08,
+   "ram_mb": 5104,
+   "vram_mb": [
+    18994
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 1.9,
+   "gain": 1.3,
+   "usd_1000": 0.402,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 7.06,
+   "ram_mb": 7591,
+   "vram_mb": [
+    28465
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 8,
+   "fps": 1.91,
+   "gain": 1.31,
+   "usd_1000": 0.401,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 7.71,
+   "ram_mb": 10130,
+   "vram_mb": [
+    37938
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 5.71,
+   "gain": 0.99,
+   "usd_1000": 0.088,
+   "gpu_util": [
+    23
+   ],
+   "cpu_cores": 2.82,
+   "ram_mb": 1194,
+   "vram_mb": [
+    3153
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 10.28,
+   "gain": 1.78,
+   "usd_1000": 0.049,
+   "gpu_util": [
+    36
+   ],
+   "cpu_cores": 4.87,
+   "ram_mb": 2216,
+   "vram_mb": [
+    6303
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 13.09,
+   "gain": 2.27,
+   "usd_1000": 0.038,
+   "gpu_util": [
+    59
+   ],
+   "cpu_cores": 6.33,
+   "ram_mb": 4424,
+   "vram_mb": [
+    12610
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 6,
+   "fps": 14.39,
+   "gain": 2.5,
+   "usd_1000": 0.035,
+   "gpu_util": [
+    87
+   ],
+   "cpu_cores": 7.37,
+   "ram_mb": 6661,
+   "vram_mb": [
+    18911
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 3.69,
+   "gain": 1.0,
+   "usd_1000": 0.135,
+   "gpu_util": [
+    28
+   ],
+   "cpu_cores": 2.35,
+   "ram_mb": 1206,
+   "vram_mb": [
+    3381
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 6.58,
+   "gain": 1.78,
+   "usd_1000": 0.076,
+   "gpu_util": [
+    58
+   ],
+   "cpu_cores": 4.07,
+   "ram_mb": 2396,
+   "vram_mb": [
+    6721
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 7.6,
+   "gain": 2.06,
+   "usd_1000": 0.066,
+   "gpu_util": [
+    90
+   ],
+   "cpu_cores": 5.76,
+   "ram_mb": 4754,
+   "vram_mb": [
+    13436
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 6,
+   "fps": 8.17,
+   "gain": 2.21,
+   "usd_1000": 0.061,
+   "gpu_util": [
+    91
+   ],
+   "cpu_cores": 7.01,
+   "ram_mb": 7133,
+   "vram_mb": [
+    20167
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 2.0,
+   "gain": 0.98,
+   "usd_1000": 0.25,
+   "gpu_util": [
+    39
+   ],
+   "cpu_cores": 1.95,
+   "ram_mb": 1408,
+   "vram_mb": [
+    3885
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 3.63,
+   "gain": 1.77,
+   "usd_1000": 0.138,
+   "gpu_util": [
+    80
+   ],
+   "cpu_cores": 3.51,
+   "ram_mb": 2784,
+   "vram_mb": [
+    7717
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 4.13,
+   "gain": 2.02,
+   "usd_1000": 0.121,
+   "gpu_util": [
+    94
+   ],
+   "cpu_cores": 5.33,
+   "ram_mb": 5577,
+   "vram_mb": [
+    15382
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 4.2,
+   "gain": 2.05,
+   "usd_1000": 0.119,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 6.78,
+   "ram_mb": 8345,
+   "vram_mb": [
+    23097
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 3.96,
+   "gain": 0.98,
+   "usd_1000": 0.056,
+   "gpu_util": [
+    20
+   ],
+   "cpu_cores": 2.32,
+   "ram_mb": 1119,
+   "vram_mb": [
+    1250
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 6.94,
+   "gain": 1.72,
+   "usd_1000": 0.032,
+   "gpu_util": [
+    32
+   ],
+   "cpu_cores": 3.78,
+   "ram_mb": 2081,
+   "vram_mb": [
+    2499
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 3,
+   "fps": 8.62,
+   "gain": 2.14,
+   "usd_1000": 0.026,
+   "gpu_util": [
+    46
+   ],
+   "cpu_cores": 5.29,
+   "ram_mb": 3125,
+   "vram_mb": [
+    3747
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 10.33,
+   "gain": 2.56,
+   "usd_1000": 0.022,
+   "gpu_util": [
+    50
+   ],
+   "cpu_cores": 5.97,
+   "ram_mb": 4192,
+   "vram_mb": [
+    5012
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 3.26,
+   "gain": 0.99,
+   "usd_1000": 0.068,
+   "gpu_util": [
+    21
+   ],
+   "cpu_cores": 2.26,
+   "ram_mb": 1063,
+   "vram_mb": [
+    1273
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 5.78,
+   "gain": 1.76,
+   "usd_1000": 0.038,
+   "gpu_util": [
+    34
+   ],
+   "cpu_cores": 3.93,
+   "ram_mb": 2131,
+   "vram_mb": [
+    2531
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 3,
+   "fps": 7.64,
+   "gain": 2.32,
+   "usd_1000": 0.029,
+   "gpu_util": [
+    53
+   ],
+   "cpu_cores": 5.2,
+   "ram_mb": 3214,
+   "vram_mb": [
+    3802
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 8.79,
+   "gain": 2.67,
+   "usd_1000": 0.025,
+   "gpu_util": [
+    62
+   ],
+   "cpu_cores": 5.97,
+   "ram_mb": 4290,
+   "vram_mb": [
+    5066
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 2.42,
+   "gain": 0.99,
+   "usd_1000": 0.092,
+   "gpu_util": [
+    27
+   ],
+   "cpu_cores": 2.01,
+   "ram_mb": 1110,
+   "vram_mb": [
+    1309
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 4.46,
+   "gain": 1.83,
+   "usd_1000": 0.05,
+   "gpu_util": [
+    36
+   ],
+   "cpu_cores": 3.71,
+   "ram_mb": 2215,
+   "vram_mb": [
+    2609
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 5.87,
+   "gain": 2.41,
+   "usd_1000": 0.038,
+   "gpu_util": [
+    56
+   ],
+   "cpu_cores": 5.13,
+   "ram_mb": 3404,
+   "vram_mb": [
+    4349
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "motion_graphics",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 6.61,
+   "gain": 2.71,
+   "usd_1000": 0.034,
+   "gpu_util": [
+    56
+   ],
+   "cpu_cores": 5.61,
+   "ram_mb": 4515,
+   "vram_mb": [
+    5210
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 2.51,
+   "gain": 1.0,
+   "usd_1000": 0.111,
+   "gpu_util": [
+    66
+   ],
+   "cpu_cores": 1.16,
+   "ram_mb": 925,
+   "vram_mb": [
+    1925
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 2.73,
+   "gain": 1.08,
+   "usd_1000": 0.102,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 2.19,
+   "ram_mb": 1722,
+   "vram_mb": [
+    3836
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 3,
+   "fps": 2.55,
+   "gain": 1.01,
+   "usd_1000": 0.109,
+   "gpu_util": [
+    93
+   ],
+   "cpu_cores": 1.79,
+   "ram_mb": 2588,
+   "vram_mb": [
+    5747
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 1.19,
+   "gain": 1.0,
+   "usd_1000": 0.233,
+   "gpu_util": [
+    71
+   ],
+   "cpu_cores": 1.13,
+   "ram_mb": 950,
+   "vram_mb": [
+    2145
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 1.28,
+   "gain": 1.08,
+   "usd_1000": 0.216,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 2.15,
+   "ram_mb": 1883,
+   "vram_mb": [
+    4264
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 3,
+   "fps": 1.23,
+   "gain": 1.03,
+   "usd_1000": 0.227,
+   "gpu_util": [
+    96
+   ],
+   "cpu_cores": 2.94,
+   "ram_mb": 2844,
+   "vram_mb": [
+    6383
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 0.55,
+   "gain": 1.0,
+   "usd_1000": 0.503,
+   "gpu_util": [
+    81
+   ],
+   "cpu_cores": 1.12,
+   "ram_mb": 1142,
+   "vram_mb": [
+    2647
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 0.6,
+   "gain": 1.09,
+   "usd_1000": 0.465,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 2.07,
+   "ram_mb": 2276,
+   "vram_mb": [
+    5242
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 0.58,
+   "gain": 1.05,
+   "usd_1000": 0.48,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 1.59,
+   "ram_mb": 3411,
+   "vram_mb": [
+    7837
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 2.08,
+   "gain": 0.99,
+   "usd_1000": 0.053,
+   "gpu_util": [
+    55
+   ],
+   "cpu_cores": 1.76,
+   "ram_mb": 983,
+   "vram_mb": [
+    1204
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 2.73,
+   "gain": 1.3,
+   "usd_1000": 0.041,
+   "gpu_util": [
+    57
+   ],
+   "cpu_cores": 2.35,
+   "ram_mb": 1635,
+   "vram_mb": [
+    2413
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 3,
+   "fps": 2.05,
+   "gain": 0.97,
+   "usd_1000": 0.054,
+   "gpu_util": [
+    60
+   ],
+   "cpu_cores": 0.64,
+   "ram_mb": 2452,
+   "vram_mb": [
+    3637
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 1.75,
+   "gain": 0.83,
+   "usd_1000": 0.063,
+   "gpu_util": [
+    55
+   ],
+   "cpu_cores": 2.92,
+   "ram_mb": 3244,
+   "vram_mb": [
+    4876
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 1.31,
+   "gain": 1.0,
+   "usd_1000": 0.085,
+   "gpu_util": [
+    69
+   ],
+   "cpu_cores": 1.61,
+   "ram_mb": 821,
+   "vram_mb": [
+    1476
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 1.38,
+   "gain": 1.05,
+   "usd_1000": 0.081,
+   "gpu_util": [
+    69
+   ],
+   "cpu_cores": 2.59,
+   "ram_mb": 1664,
+   "vram_mb": [
+    2993
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 3,
+   "fps": 1.59,
+   "gain": 1.2,
+   "usd_1000": 0.07,
+   "gpu_util": [
+    80
+   ],
+   "cpu_cores": 2.21,
+   "ram_mb": 2470,
+   "vram_mb": [
+    4476
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 1.52,
+   "gain": 1.15,
+   "usd_1000": 0.073,
+   "gpu_util": [
+    78
+   ],
+   "cpu_cores": 2.77,
+   "ram_mb": 3234,
+   "vram_mb": [
+    5972
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 0.69,
+   "gain": 1.0,
+   "usd_1000": 0.162,
+   "gpu_util": [
+    62
+   ],
+   "cpu_cores": 1.56,
+   "ram_mb": 891,
+   "vram_mb": [
+    1793
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 0.76,
+   "gain": 1.11,
+   "usd_1000": 0.146,
+   "gpu_util": [
+    78
+   ],
+   "cpu_cores": 1.64,
+   "ram_mb": 1716,
+   "vram_mb": [
+    3465
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 0.83,
+   "gain": 1.21,
+   "usd_1000": 0.135,
+   "gpu_util": [
+    80
+   ],
+   "cpu_cores": 1.23,
+   "ram_mb": 2528,
+   "vram_mb": [
+    4864
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 0.89,
+   "gain": 1.3,
+   "usd_1000": 0.125,
+   "gpu_util": [
+    81
+   ],
+   "cpu_cores": 2.67,
+   "ram_mb": 3328,
+   "vram_mb": [
+    6268
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 2.5,
+   "gain": 1.0,
+   "usd_1000": 0.044,
+   "gpu_util": [
+    35
+   ],
+   "cpu_cores": 2.19,
+   "ram_mb": 1002,
+   "vram_mb": [
+    1217
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 2.64,
+   "gain": 1.06,
+   "usd_1000": 0.042,
+   "gpu_util": [
+    36
+   ],
+   "cpu_cores": 1.21,
+   "ram_mb": 1676,
+   "vram_mb": [
+    2431
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 3,
+   "fps": 2.35,
+   "gain": 0.94,
+   "usd_1000": 0.047,
+   "gpu_util": [
+    31
+   ],
+   "cpu_cores": 2.9,
+   "ram_mb": 2508,
+   "vram_mb": [
+    3648
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 2.12,
+   "gain": 0.85,
+   "usd_1000": 0.052,
+   "gpu_util": [
+    33
+   ],
+   "cpu_cores": 2.95,
+   "ram_mb": 3318,
+   "vram_mb": [
+    4857
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 1.64,
+   "gain": 0.98,
+   "usd_1000": 0.068,
+   "gpu_util": [
+    39
+   ],
+   "cpu_cores": 1.42,
+   "ram_mb": 796,
+   "vram_mb": [
+    1425
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 1.85,
+   "gain": 1.1,
+   "usd_1000": 0.06,
+   "gpu_util": [
+    44
+   ],
+   "cpu_cores": 2.78,
+   "ram_mb": 1665,
+   "vram_mb": [
+    2857
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 3,
+   "fps": 1.84,
+   "gain": 1.1,
+   "usd_1000": 0.06,
+   "gpu_util": [
+    40
+   ],
+   "cpu_cores": 2.87,
+   "ram_mb": 2477,
+   "vram_mb": [
+    4284
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 1.83,
+   "gain": 1.09,
+   "usd_1000": 0.061,
+   "gpu_util": [
+    43
+   ],
+   "cpu_cores": 2.9,
+   "ram_mb": 3289,
+   "vram_mb": [
+    5708
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.03,
+   "gain": 0.99,
+   "usd_1000": 0.108,
+   "gpu_util": [
+    40
+   ],
+   "cpu_cores": 2.0,
+   "ram_mb": 899,
+   "vram_mb": [
+    1657
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 1.25,
+   "gain": 1.2,
+   "usd_1000": 0.089,
+   "gpu_util": [
+    52
+   ],
+   "cpu_cores": 1.08,
+   "ram_mb": 1753,
+   "vram_mb": [
+    3065
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 1.25,
+   "gain": 1.21,
+   "usd_1000": 0.089,
+   "gpu_util": [
+    51
+   ],
+   "cpu_cores": 2.83,
+   "ram_mb": 2638,
+   "vram_mb": [
+    4712
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 1.24,
+   "gain": 1.2,
+   "usd_1000": 0.089,
+   "gpu_util": [
+    54
+   ],
+   "cpu_cores": 2.92,
+   "ram_mb": 3429,
+   "vram_mb": [
+    6112
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 3.79,
+   "gain": 1.0,
+   "usd_1000": 0.059,
+   "gpu_util": [
+    56
+   ],
+   "cpu_cores": 2.05,
+   "ram_mb": 1174,
+   "vram_mb": [
+    1260
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 5.16,
+   "gain": 1.37,
+   "usd_1000": 0.043,
+   "gpu_util": [
+    57
+   ],
+   "cpu_cores": 1.26,
+   "ram_mb": 1886,
+   "vram_mb": [
+    2505
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 3,
+   "fps": 5.68,
+   "gain": 1.51,
+   "usd_1000": 0.039,
+   "gpu_util": [
+    73
+   ],
+   "cpu_cores": 0.8,
+   "ram_mb": 2838,
+   "vram_mb": [
+    3837
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 5.78,
+   "gain": 1.53,
+   "usd_1000": 0.038,
+   "gpu_util": [
+    88
+   ],
+   "cpu_cores": 4.31,
+   "ram_mb": 3769,
+   "vram_mb": [
+    5174
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 2.4,
+   "gain": 0.99,
+   "usd_1000": 0.093,
+   "gpu_util": [
+    60
+   ],
+   "cpu_cores": 1.98,
+   "ram_mb": 972,
+   "vram_mb": [
+    1532
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 3.15,
+   "gain": 1.3,
+   "usd_1000": 0.071,
+   "gpu_util": [
+    82
+   ],
+   "cpu_cores": 3.44,
+   "ram_mb": 1940,
+   "vram_mb": [
+    3144
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 3,
+   "fps": 3.4,
+   "gain": 1.41,
+   "usd_1000": 0.065,
+   "gpu_util": [
+    92
+   ],
+   "cpu_cores": 3.21,
+   "ram_mb": 2854,
+   "vram_mb": [
+    4700
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 3.61,
+   "gain": 1.49,
+   "usd_1000": 0.062,
+   "gpu_util": [
+    96
+   ],
+   "cpu_cores": 3.83,
+   "ram_mb": 3787,
+   "vram_mb": [
+    6183
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.35,
+   "gain": 1.0,
+   "usd_1000": 0.165,
+   "gpu_util": [
+    62
+   ],
+   "cpu_cores": 1.99,
+   "ram_mb": 1031,
+   "vram_mb": [
+    1742
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 1.69,
+   "gain": 1.25,
+   "usd_1000": 0.132,
+   "gpu_util": [
+    84
+   ],
+   "cpu_cores": 3.04,
+   "ram_mb": 2043,
+   "vram_mb": [
+    3358
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 1.93,
+   "gain": 1.43,
+   "usd_1000": 0.115,
+   "gpu_util": [
+    96
+   ],
+   "cpu_cores": 1.44,
+   "ram_mb": 2969,
+   "vram_mb": [
+    5071
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 1.91,
+   "gain": 1.42,
+   "usd_1000": 0.116,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 2.96,
+   "ram_mb": 3986,
+   "vram_mb": [
+    7084
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 2.39,
+   "gain": 1.0,
+   "usd_1000": 0.046,
+   "gpu_util": [
+    40
+   ],
+   "cpu_cores": 1.38,
+   "ram_mb": 1064,
+   "vram_mb": [
+    942
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 3.52,
+   "gain": 1.47,
+   "usd_1000": 0.032,
+   "gpu_util": [
+    82
+   ],
+   "cpu_cores": 2.62,
+   "ram_mb": 2006,
+   "vram_mb": [
+    1872
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 3,
+   "fps": 3.32,
+   "gain": 1.39,
+   "usd_1000": 0.033,
+   "gpu_util": [
+    84
+   ],
+   "cpu_cores": 2.94,
+   "ram_mb": 3017,
+   "vram_mb": [
+    2802
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 2.73,
+   "gain": 1.14,
+   "usd_1000": 0.041,
+   "gpu_util": [
+    70
+   ],
+   "cpu_cores": 2.07,
+   "ram_mb": 4009,
+   "vram_mb": [
+    3745
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 1.22,
+   "gain": 1.0,
+   "usd_1000": 0.091,
+   "gpu_util": [
+    55
+   ],
+   "cpu_cores": 1.25,
+   "ram_mb": 1089,
+   "vram_mb": [
+    1164
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 1.81,
+   "gain": 1.49,
+   "usd_1000": 0.061,
+   "gpu_util": [
+    94
+   ],
+   "cpu_cores": 2.38,
+   "ram_mb": 2176,
+   "vram_mb": [
+    2304
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 3,
+   "fps": 1.61,
+   "gain": 1.33,
+   "usd_1000": 0.069,
+   "gpu_util": [
+    92
+   ],
+   "cpu_cores": 2.92,
+   "ram_mb": 3244,
+   "vram_mb": [
+    3440
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 1.39,
+   "gain": 1.14,
+   "usd_1000": 0.08,
+   "gpu_util": [
+    79
+   ],
+   "cpu_cores": 2.93,
+   "ram_mb": 4316,
+   "vram_mb": [
+    4581
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 0.61,
+   "gain": 0.99,
+   "usd_1000": 0.181,
+   "gpu_util": [
+    71
+   ],
+   "cpu_cores": 1.15,
+   "ram_mb": 1278,
+   "vram_mb": [
+    1666
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 0.8,
+   "gain": 1.3,
+   "usd_1000": 0.139,
+   "gpu_util": [
+    96
+   ],
+   "cpu_cores": 0.84,
+   "ram_mb": 2542,
+   "vram_mb": [
+    3282
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 0.74,
+   "gain": 1.2,
+   "usd_1000": 0.15,
+   "gpu_util": [
+    92
+   ],
+   "cpu_cores": 2.94,
+   "ram_mb": 3802,
+   "vram_mb": [
+    4940
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "motion_graphics",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 0.66,
+   "gain": 1.07,
+   "usd_1000": 0.169,
+   "gpu_util": [
+    80
+   ],
+   "cpu_cores": 1.99,
+   "ram_mb": 5078,
+   "vram_mb": [
+    6597
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 3.99,
+   "gain": 0.99,
+   "usd_1000": 0.191,
+   "gpu_util": [
+    71
+   ],
+   "cpu_cores": 2.21,
+   "ram_mb": 1091,
+   "vram_mb": [
+    4045
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 4.44,
+   "gain": 1.1,
+   "usd_1000": 0.172,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 3.52,
+   "ram_mb": 1996,
+   "vram_mb": [
+    8095
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 4.26,
+   "gain": 1.06,
+   "usd_1000": 0.179,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 5.44,
+   "ram_mb": 3956,
+   "vram_mb": [
+    16166
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 6,
+   "fps": 4.27,
+   "gain": 1.06,
+   "usd_1000": 0.179,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 6.11,
+   "ram_mb": 5870,
+   "vram_mb": [
+    24253
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 8,
+   "fps": 4.22,
+   "gain": 1.05,
+   "usd_1000": 0.181,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 9.14,
+   "ram_mb": 7678,
+   "vram_mb": [
+    32330
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 1.98,
+   "gain": 0.98,
+   "usd_1000": 0.385,
+   "gpu_util": [
+    72
+   ],
+   "cpu_cores": 1.81,
+   "ram_mb": 1070,
+   "vram_mb": [
+    4251
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 2.35,
+   "gain": 1.16,
+   "usd_1000": 0.325,
+   "gpu_util": [
+    95
+   ],
+   "cpu_cores": 3.03,
+   "ram_mb": 2119,
+   "vram_mb": [
+    8521
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 2.24,
+   "gain": 1.1,
+   "usd_1000": 0.341,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 4.95,
+   "ram_mb": 4173,
+   "vram_mb": [
+    17018
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 6,
+   "fps": 2.23,
+   "gain": 1.1,
+   "usd_1000": 0.342,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 5.62,
+   "ram_mb": 6302,
+   "vram_mb": [
+    25493
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 8,
+   "fps": 2.25,
+   "gain": 1.11,
+   "usd_1000": 0.339,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 9.02,
+   "ram_mb": 8385,
+   "vram_mb": [
+    34034
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.0,
+   "gain": 0.99,
+   "usd_1000": 0.762,
+   "gpu_util": [
+    74
+   ],
+   "cpu_cores": 1.54,
+   "ram_mb": 1291,
+   "vram_mb": [
+    4775
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 1.12,
+   "gain": 1.1,
+   "usd_1000": 0.685,
+   "gpu_util": [
+    95
+   ],
+   "cpu_cores": 2.61,
+   "ram_mb": 2575,
+   "vram_mb": [
+    9453
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 1.09,
+   "gain": 1.08,
+   "usd_1000": 0.701,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 3.13,
+   "ram_mb": 5037,
+   "vram_mb": [
+    18950
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 1.1,
+   "gain": 1.09,
+   "usd_1000": 0.692,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 6.68,
+   "ram_mb": 7501,
+   "vram_mb": [
+    28397
+   ]
+  },
+  {
+   "flavor": "rtx-pro-6000",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 8,
+   "fps": 1.1,
+   "gain": 1.09,
+   "usd_1000": 0.696,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 8.54,
+   "ram_mb": 9924,
+   "vram_mb": [
+    37892
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 2.69,
+   "gain": 0.99,
+   "usd_1000": 0.083,
+   "gpu_util": [
+    81
+   ],
+   "cpu_cores": 1.38,
+   "ram_mb": 1056,
+   "vram_mb": [
+    1511
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 2.83,
+   "gain": 1.05,
+   "usd_1000": 0.078,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 2.37,
+   "ram_mb": 1944,
+   "vram_mb": [
+    3008
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 3,
+   "fps": 2.75,
+   "gain": 1.01,
+   "usd_1000": 0.081,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 3.33,
+   "ram_mb": 2909,
+   "vram_mb": [
+    4506
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 2.7,
+   "gain": 1.0,
+   "usd_1000": 0.082,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 4.26,
+   "ram_mb": 3864,
+   "vram_mb": [
+    6003
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 1.24,
+   "gain": 0.99,
+   "usd_1000": 0.179,
+   "gpu_util": [
+    88
+   ],
+   "cpu_cores": 1.27,
+   "ram_mb": 1074,
+   "vram_mb": [
+    1731
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 1.26,
+   "gain": 1.0,
+   "usd_1000": 0.176,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 2.26,
+   "ram_mb": 2102,
+   "vram_mb": [
+    3414
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 3,
+   "fps": 1.24,
+   "gain": 0.99,
+   "usd_1000": 0.179,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 3.23,
+   "ram_mb": 3153,
+   "vram_mb": [
+    5142
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 1.23,
+   "gain": 0.98,
+   "usd_1000": 0.181,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 4.16,
+   "ram_mb": 4193,
+   "vram_mb": [
+    6847
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 0.55,
+   "gain": 1.0,
+   "usd_1000": 0.403,
+   "gpu_util": [
+    87
+   ],
+   "cpu_cores": 1.21,
+   "ram_mb": 1270,
+   "vram_mb": [
+    2233
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 0.57,
+   "gain": 1.03,
+   "usd_1000": 0.391,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 2.2,
+   "ram_mb": 2506,
+   "vram_mb": [
+    4414
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 0.56,
+   "gain": 1.02,
+   "usd_1000": 0.394,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 1.77,
+   "ram_mb": 3741,
+   "vram_mb": [
+    6596
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 0.56,
+   "gain": 1.01,
+   "usd_1000": 0.399,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 2.75,
+   "ram_mb": 4982,
+   "vram_mb": [
+    8825
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 5.29,
+   "gain": 1.0,
+   "usd_1000": 0.094,
+   "gpu_util": [
+    68
+   ],
+   "cpu_cores": 1.74,
+   "ram_mb": 1059,
+   "vram_mb": [
+    3165
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 6.83,
+   "gain": 1.29,
+   "usd_1000": 0.073,
+   "gpu_util": [
+    87
+   ],
+   "cpu_cores": 2.94,
+   "ram_mb": 1945,
+   "vram_mb": [
+    6327
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 6.26,
+   "gain": 1.18,
+   "usd_1000": 0.08,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 4.61,
+   "ram_mb": 3849,
+   "vram_mb": [
+    12650
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 6,
+   "fps": 6.19,
+   "gain": 1.17,
+   "usd_1000": 0.081,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 6.33,
+   "ram_mb": 5780,
+   "vram_mb": [
+    18975
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 2.63,
+   "gain": 1.0,
+   "usd_1000": 0.19,
+   "gpu_util": [
+    73
+   ],
+   "cpu_cores": 1.6,
+   "ram_mb": 1069,
+   "vram_mb": [
+    3373
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 3.28,
+   "gain": 1.24,
+   "usd_1000": 0.153,
+   "gpu_util": [
+    96
+   ],
+   "cpu_cores": 2.7,
+   "ram_mb": 2109,
+   "vram_mb": [
+    6743
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 3.13,
+   "gain": 1.19,
+   "usd_1000": 0.16,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 3.2,
+   "ram_mb": 4203,
+   "vram_mb": [
+    13516
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 6,
+   "fps": 3.13,
+   "gain": 1.19,
+   "usd_1000": 0.16,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 6.32,
+   "ram_mb": 6279,
+   "vram_mb": [
+    20243
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.25,
+   "gain": 1.0,
+   "usd_1000": 0.4,
+   "gpu_util": [
+    74
+   ],
+   "cpu_cores": 1.5,
+   "ram_mb": 1265,
+   "vram_mb": [
+    3897
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 1.56,
+   "gain": 1.25,
+   "usd_1000": 0.321,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 2.6,
+   "ram_mb": 2505,
+   "vram_mb": [
+    7743
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 1.49,
+   "gain": 1.19,
+   "usd_1000": 0.337,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 4.42,
+   "ram_mb": 4995,
+   "vram_mb": [
+    15434
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 1.5,
+   "gain": 1.2,
+   "usd_1000": 0.334,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 4.83,
+   "ram_mb": 7474,
+   "vram_mb": [
+    23181
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 3.6,
+   "gain": 0.99,
+   "usd_1000": 0.077,
+   "gpu_util": [
+    40
+   ],
+   "cpu_cores": 2.06,
+   "ram_mb": 989,
+   "vram_mb": [
+    1273
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 4.21,
+   "gain": 1.16,
+   "usd_1000": 0.066,
+   "gpu_util": [
+    43
+   ],
+   "cpu_cores": 2.8,
+   "ram_mb": 1647,
+   "vram_mb": [
+    2534
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 3,
+   "fps": 3.31,
+   "gain": 0.91,
+   "usd_1000": 0.084,
+   "gpu_util": [
+    34
+   ],
+   "cpu_cores": 1.76,
+   "ram_mb": 2480,
+   "vram_mb": [
+    3962
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 2.6,
+   "gain": 1.0,
+   "usd_1000": 0.107,
+   "gpu_util": [
+    38
+   ],
+   "cpu_cores": 2.09,
+   "ram_mb": 839,
+   "vram_mb": [
+    1531
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 2.92,
+   "gain": 1.12,
+   "usd_1000": 0.095,
+   "gpu_util": [
+    23
+   ],
+   "cpu_cores": 2.86,
+   "ram_mb": 1649,
+   "vram_mb": [
+    3009
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 3,
+   "fps": 3.18,
+   "gain": 1.22,
+   "usd_1000": 0.087,
+   "gpu_util": [
+    36
+   ],
+   "cpu_cores": 2.94,
+   "ram_mb": 2463,
+   "vram_mb": [
+    4597
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.65,
+   "gain": 1.0,
+   "usd_1000": 0.169,
+   "gpu_util": [
+    31
+   ],
+   "cpu_cores": 1.98,
+   "ram_mb": 890,
+   "vram_mb": [
+    1635
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 2.02,
+   "gain": 1.23,
+   "usd_1000": 0.137,
+   "gpu_util": [
+    38
+   ],
+   "cpu_cores": 1.16,
+   "ram_mb": 1732,
+   "vram_mb": [
+    3274
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 2.29,
+   "gain": 1.39,
+   "usd_1000": 0.121,
+   "gpu_util": [
+    34
+   ],
+   "cpu_cores": 2.89,
+   "ram_mb": 2596,
+   "vram_mb": [
+    4901
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 4.52,
+   "gain": 0.99,
+   "usd_1000": 0.049,
+   "gpu_util": [
+    30
+   ],
+   "cpu_cores": 2.77,
+   "ram_mb": 1181,
+   "vram_mb": [
+    1290
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 7.23,
+   "gain": 1.58,
+   "usd_1000": 0.031,
+   "gpu_util": [
+    46
+   ],
+   "cpu_cores": 4.08,
+   "ram_mb": 1926,
+   "vram_mb": [
+    2541
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 3,
+   "fps": 9.21,
+   "gain": 2.02,
+   "usd_1000": 0.024,
+   "gpu_util": [
+    64
+   ],
+   "cpu_cores": 0.72,
+   "ram_mb": 2860,
+   "vram_mb": [
+    3789
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 4,
+   "fps": 10.23,
+   "gain": 2.24,
+   "usd_1000": 0.022,
+   "gpu_util": [
+    66
+   ],
+   "cpu_cores": 1.78,
+   "ram_mb": 3769,
+   "vram_mb": [
+    5119
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 3.01,
+   "gain": 1.0,
+   "usd_1000": 0.074,
+   "gpu_util": [
+    40
+   ],
+   "cpu_cores": 2.7,
+   "ram_mb": 971,
+   "vram_mb": [
+    1461
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 4.85,
+   "gain": 1.61,
+   "usd_1000": 0.046,
+   "gpu_util": [
+    57
+   ],
+   "cpu_cores": 4.4,
+   "ram_mb": 1923,
+   "vram_mb": [
+    2998
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 3,
+   "fps": 5.94,
+   "gain": 1.98,
+   "usd_1000": 0.037,
+   "gpu_util": [
+    78
+   ],
+   "cpu_cores": 5.14,
+   "ram_mb": 2856,
+   "vram_mb": [
+    4461
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 4,
+   "fps": 6.88,
+   "gain": 2.29,
+   "usd_1000": 0.032,
+   "gpu_util": [
+    75
+   ],
+   "cpu_cores": 5.68,
+   "ram_mb": 3755,
+   "vram_mb": [
+    5917
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.93,
+   "gain": 0.99,
+   "usd_1000": 0.115,
+   "gpu_util": [
+    44
+   ],
+   "cpu_cores": 2.55,
+   "ram_mb": 1041,
+   "vram_mb": [
+    1604
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 2.98,
+   "gain": 1.53,
+   "usd_1000": 0.075,
+   "gpu_util": [
+    65
+   ],
+   "cpu_cores": 1.32,
+   "ram_mb": 1997,
+   "vram_mb": [
+    3202
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 3.46,
+   "gain": 1.78,
+   "usd_1000": 0.064,
+   "gpu_util": [
+    71
+   ],
+   "cpu_cores": 4.93,
+   "ram_mb": 3056,
+   "vram_mb": [
+    4808
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "isometric_room",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 4.22,
+   "gain": 2.17,
+   "usd_1000": 0.053,
+   "gpu_util": [
+    83
+   ],
+   "cpu_cores": 5.29,
+   "ram_mb": 3988,
+   "vram_mb": [
+    6530
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 1,
+   "fps": 3.27,
+   "gain": 1.0,
+   "usd_1000": 0.085,
+   "gpu_util": [
+    53
+   ],
+   "cpu_cores": 1.83,
+   "ram_mb": 958,
+   "vram_mb": [
+    1275
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 2,
+   "fps": 4.79,
+   "gain": 1.46,
+   "usd_1000": 0.058,
+   "gpu_util": [
+    54
+   ],
+   "cpu_cores": 2.33,
+   "ram_mb": 1606,
+   "vram_mb": [
+    2589
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "480p",
+   "procs": 3,
+   "fps": 3.98,
+   "gain": 1.22,
+   "usd_1000": 0.07,
+   "gpu_util": [
+    52
+   ],
+   "cpu_cores": 1.68,
+   "ram_mb": 2406,
+   "vram_mb": [
+    3914
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 1,
+   "fps": 2.35,
+   "gain": 0.99,
+   "usd_1000": 0.118,
+   "gpu_util": [
+    48
+   ],
+   "cpu_cores": 1.71,
+   "ram_mb": 816,
+   "vram_mb": [
+    1605
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 2,
+   "fps": 2.75,
+   "gain": 1.16,
+   "usd_1000": 0.101,
+   "gpu_util": [
+    46
+   ],
+   "cpu_cores": 2.66,
+   "ram_mb": 1625,
+   "vram_mb": [
+    3200
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "720p",
+   "procs": 3,
+   "fps": 2.8,
+   "gain": 1.18,
+   "usd_1000": 0.099,
+   "gpu_util": [
+    54
+   ],
+   "cpu_cores": 2.8,
+   "ram_mb": 2438,
+   "vram_mb": [
+    4799
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 1.44,
+   "gain": 1.01,
+   "usd_1000": 0.193,
+   "gpu_util": [
+    43
+   ],
+   "cpu_cores": 1.8,
+   "ram_mb": 864,
+   "vram_mb": [
+    1708
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 1.96,
+   "gain": 1.37,
+   "usd_1000": 0.142,
+   "gpu_util": [
+    70
+   ],
+   "cpu_cores": 2.51,
+   "ram_mb": 1699,
+   "vram_mb": [
+    3274
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "eevee",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 1.92,
+   "gain": 1.34,
+   "usd_1000": 0.145,
+   "gpu_util": [
+    63
+   ],
+   "cpu_cores": 2.78,
+   "ram_mb": 2564,
+   "vram_mb": [
+    5553
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 3.44,
+   "gain": 0.99,
+   "usd_1000": 0.146,
+   "gpu_util": [
+    69
+   ],
+   "cpu_cores": 1.52,
+   "ram_mb": 1031,
+   "vram_mb": [
+    3155
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 3.87,
+   "gain": 1.12,
+   "usd_1000": 0.129,
+   "gpu_util": [
+    95
+   ],
+   "cpu_cores": 2.6,
+   "ram_mb": 1882,
+   "vram_mb": [
+    6315
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 3.63,
+   "gain": 1.05,
+   "usd_1000": 0.138,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 3.2,
+   "ram_mb": 3766,
+   "vram_mb": [
+    12620
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 6,
+   "fps": 3.6,
+   "gain": 1.04,
+   "usd_1000": 0.139,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 6.34,
+   "ram_mb": 5605,
+   "vram_mb": [
+    18915
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 1.69,
+   "gain": 0.99,
+   "usd_1000": 0.297,
+   "gpu_util": [
+    66
+   ],
+   "cpu_cores": 1.39,
+   "ram_mb": 1042,
+   "vram_mb": [
+    3363
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 1.82,
+   "gain": 1.07,
+   "usd_1000": 0.274,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 2.4,
+   "ram_mb": 2060,
+   "vram_mb": [
+    6723
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 1.78,
+   "gain": 1.05,
+   "usd_1000": 0.281,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 3.03,
+   "ram_mb": 4091,
+   "vram_mb": [
+    13464
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 6,
+   "fps": 1.78,
+   "gain": 1.05,
+   "usd_1000": 0.28,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 6.2,
+   "ram_mb": 6132,
+   "vram_mb": [
+    20195
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 0.79,
+   "gain": 0.99,
+   "usd_1000": 0.634,
+   "gpu_util": [
+    81
+   ],
+   "cpu_cores": 1.32,
+   "ram_mb": 1239,
+   "vram_mb": [
+    3887
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 0.84,
+   "gain": 1.05,
+   "usd_1000": 0.598,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 2.3,
+   "ram_mb": 2441,
+   "vram_mb": [
+    7721
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 0.84,
+   "gain": 1.06,
+   "usd_1000": 0.595,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 2.82,
+   "ram_mb": 4849,
+   "vram_mb": [
+    15342
+   ]
+  },
+  {
+   "flavor": "l40sx1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 6,
+   "fps": 0.84,
+   "gain": 1.06,
+   "usd_1000": 0.597,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 4.7,
+   "ram_mb": 7270,
+   "vram_mb": [
+    23053
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 1.57,
+   "gain": 0.99,
+   "usd_1000": 0.142,
+   "gpu_util": [
+    88
+   ],
+   "cpu_cores": 1.23,
+   "ram_mb": 1034,
+   "vram_mb": [
+    1499
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 1.53,
+   "gain": 0.97,
+   "usd_1000": 0.145,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 2.22,
+   "ram_mb": 1878,
+   "vram_mb": [
+    2984
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 3,
+   "fps": 1.5,
+   "gain": 0.94,
+   "usd_1000": 0.149,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 1.95,
+   "ram_mb": 2812,
+   "vram_mb": [
+    4470
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 1.47,
+   "gain": 0.93,
+   "usd_1000": 0.151,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 4.18,
+   "ram_mb": 3744,
+   "vram_mb": [
+    5957
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 0.7,
+   "gain": 0.99,
+   "usd_1000": 0.317,
+   "gpu_util": [
+    93
+   ],
+   "cpu_cores": 1.15,
+   "ram_mb": 1044,
+   "vram_mb": [
+    1719
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 0.67,
+   "gain": 0.95,
+   "usd_1000": 0.33,
+   "gpu_util": [
+    96
+   ],
+   "cpu_cores": 0.84,
+   "ram_mb": 2059,
+   "vram_mb": [
+    3412
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 3,
+   "fps": 0.68,
+   "gain": 0.96,
+   "usd_1000": 0.327,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 1.84,
+   "ram_mb": 3070,
+   "vram_mb": [
+    5108
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 0.67,
+   "gain": 0.95,
+   "usd_1000": 0.33,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 4.09,
+   "ram_mb": 4084,
+   "vram_mb": [
+    6777
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 0.32,
+   "gain": 0.99,
+   "usd_1000": 0.704,
+   "gpu_util": [
+    92
+   ],
+   "cpu_cores": 1.11,
+   "ram_mb": 1236,
+   "vram_mb": [
+    2223
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 0.31,
+   "gain": 0.96,
+   "usd_1000": 0.727,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 0.69,
+   "ram_mb": 2430,
+   "vram_mb": [
+    4392
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 0.3,
+   "gain": 0.94,
+   "usd_1000": 0.746,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 3.09,
+   "ram_mb": 3660,
+   "vram_mb": [
+    6562
+   ]
+  },
+  {
+   "flavor": "l4x1",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 0.29,
+   "gain": 0.92,
+   "usd_1000": 0.758,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 2.74,
+   "ram_mb": 4866,
+   "vram_mb": [
+    8729
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 1.5,
+   "gain": 0.99,
+   "usd_1000": 0.185,
+   "gpu_util": [
+    81
+   ],
+   "cpu_cores": 1.1,
+   "ram_mb": 892,
+   "vram_mb": [
+    1913
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 1.51,
+   "gain": 1.0,
+   "usd_1000": 0.183,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 2.14,
+   "ram_mb": 1655,
+   "vram_mb": [
+    3812
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 3,
+   "fps": 1.45,
+   "gain": 0.96,
+   "usd_1000": 0.191,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 2.95,
+   "ram_mb": 2485,
+   "vram_mb": [
+    5711
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 0.71,
+   "gain": 1.0,
+   "usd_1000": 0.393,
+   "gpu_util": [
+    87
+   ],
+   "cpu_cores": 1.08,
+   "ram_mb": 915,
+   "vram_mb": [
+    2111
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 0.7,
+   "gain": 0.99,
+   "usd_1000": 0.397,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 2.09,
+   "ram_mb": 1813,
+   "vram_mb": [
+    4220
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 3,
+   "fps": 0.68,
+   "gain": 0.96,
+   "usd_1000": 0.41,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 1.65,
+   "ram_mb": 2737,
+   "vram_mb": [
+    6369
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 0.32,
+   "gain": 1.0,
+   "usd_1000": 0.868,
+   "gpu_util": [
+    88
+   ],
+   "cpu_cores": 1.07,
+   "ram_mb": 1104,
+   "vram_mb": [
+    2635
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 0.31,
+   "gain": 0.98,
+   "usd_1000": 0.886,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 2.06,
+   "ram_mb": 2189,
+   "vram_mb": [
+    5218
+   ]
+  },
+  {
+   "flavor": "a10g-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 0.31,
+   "gain": 0.98,
+   "usd_1000": 0.887,
+   "gpu_util": [
+    96
+   ],
+   "cpu_cores": 2.91,
+   "ram_mb": 3303,
+   "vram_mb": [
+    7845
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 1.14,
+   "gain": 0.99,
+   "usd_1000": 0.097,
+   "gpu_util": [
+    84
+   ],
+   "cpu_cores": 1.1,
+   "ram_mb": 927,
+   "vram_mb": [
+    956
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 1.13,
+   "gain": 0.99,
+   "usd_1000": 0.098,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 2.11,
+   "ram_mb": 1736,
+   "vram_mb": [
+    1898
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 3,
+   "fps": 1.11,
+   "gain": 0.96,
+   "usd_1000": 0.1,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 1.71,
+   "ram_mb": 2600,
+   "vram_mb": [
+    2840
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 0.93,
+   "gain": 0.81,
+   "usd_1000": 0.119,
+   "gpu_util": [
+    83
+   ],
+   "cpu_cores": 1.95,
+   "ram_mb": 3474,
+   "vram_mb": [
+    3783
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 0.53,
+   "gain": 0.99,
+   "usd_1000": 0.211,
+   "gpu_util": [
+    88
+   ],
+   "cpu_cores": 1.07,
+   "ram_mb": 952,
+   "vram_mb": [
+    1176
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 0.52,
+   "gain": 0.99,
+   "usd_1000": 0.212,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 2.08,
+   "ram_mb": 1896,
+   "vram_mb": [
+    2326
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 3,
+   "fps": 0.52,
+   "gain": 0.98,
+   "usd_1000": 0.215,
+   "gpu_util": [
+    95
+   ],
+   "cpu_cores": 1.61,
+   "ram_mb": 2855,
+   "vram_mb": [
+    3498
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 0.44,
+   "gain": 0.84,
+   "usd_1000": 0.25,
+   "gpu_util": [
+    85
+   ],
+   "cpu_cores": 1.98,
+   "ram_mb": 3805,
+   "vram_mb": [
+    4643
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 0.24,
+   "gain": 1.0,
+   "usd_1000": 0.471,
+   "gpu_util": [
+    87
+   ],
+   "cpu_cores": 1.07,
+   "ram_mb": 1143,
+   "vram_mb": [
+    1678
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 0.24,
+   "gain": 1.0,
+   "usd_1000": 0.468,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 0.67,
+   "ram_mb": 2284,
+   "vram_mb": [
+    3304
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 0.24,
+   "gain": 0.99,
+   "usd_1000": 0.471,
+   "gpu_util": [
+    97
+   ],
+   "cpu_cores": 1.67,
+   "ram_mb": 3426,
+   "vram_mb": [
+    4930
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "isometric_room",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 0.2,
+   "gain": 0.86,
+   "usd_1000": 0.546,
+   "gpu_util": [
+    86
+   ],
+   "cpu_cores": 2.05,
+   "ram_mb": 4567,
+   "vram_mb": [
+    6557
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 1,
+   "fps": 0.66,
+   "gain": 1.0,
+   "usd_1000": 0.168,
+   "gpu_util": [
+    89
+   ],
+   "cpu_cores": 1.06,
+   "ram_mb": 900,
+   "vram_mb": [
+    944
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 2,
+   "fps": 0.62,
+   "gain": 0.93,
+   "usd_1000": 0.18,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 2.07,
+   "ram_mb": 1664,
+   "vram_mb": [
+    1874
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 3,
+   "fps": 0.61,
+   "gain": 0.92,
+   "usd_1000": 0.183,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 2.93,
+   "ram_mb": 2495,
+   "vram_mb": [
+    2796
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "480p",
+   "procs": 4,
+   "fps": 0.54,
+   "gain": 0.82,
+   "usd_1000": 0.205,
+   "gpu_util": [
+    86
+   ],
+   "cpu_cores": 1.96,
+   "ram_mb": 3319,
+   "vram_mb": [
+    3739
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 1,
+   "fps": 0.3,
+   "gain": 0.99,
+   "usd_1000": 0.376,
+   "gpu_util": [
+    92
+   ],
+   "cpu_cores": 1.05,
+   "ram_mb": 918,
+   "vram_mb": [
+    1166
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 2,
+   "fps": 0.28,
+   "gain": 0.94,
+   "usd_1000": 0.397,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 0.68,
+   "ram_mb": 1835,
+   "vram_mb": [
+    2302
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 3,
+   "fps": 0.28,
+   "gain": 0.93,
+   "usd_1000": 0.4,
+   "gpu_util": [
+    99
+   ],
+   "cpu_cores": 2.92,
+   "ram_mb": 2745,
+   "vram_mb": [
+    3442
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "720p",
+   "procs": 4,
+   "fps": 0.25,
+   "gain": 0.83,
+   "usd_1000": 0.447,
+   "gpu_util": [
+    88
+   ],
+   "cpu_cores": 1.03,
+   "ram_mb": 3648,
+   "vram_mb": [
+    4583
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 1,
+   "fps": 0.13,
+   "gain": 1.0,
+   "usd_1000": 0.826,
+   "gpu_util": [
+    95
+   ],
+   "cpu_cores": 1.04,
+   "ram_mb": 1109,
+   "vram_mb": [
+    1666
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 2,
+   "fps": 0.12,
+   "gain": 0.93,
+   "usd_1000": 0.892,
+   "gpu_util": [
+    100
+   ],
+   "cpu_cores": 0.71,
+   "ram_mb": 2210,
+   "vram_mb": [
+    3282
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 3,
+   "fps": 0.12,
+   "gain": 0.91,
+   "usd_1000": 0.906,
+   "gpu_util": [
+    98
+   ],
+   "cpu_cores": 1.68,
+   "ram_mb": 3307,
+   "vram_mb": [
+    4902
+   ]
+  },
+  {
+   "flavor": "t4-small",
+   "scene": "product",
+   "engine": "cycles",
+   "size": "1080p",
+   "procs": 4,
+   "fps": 0.11,
+   "gain": 0.83,
+   "usd_1000": 0.994,
+   "gpu_util": [
+    90
+   ],
+   "cpu_cores": 2.0,
+   "ram_mb": 4424,
+   "vram_mb": [
+    6511
+   ]
+  }
+ ],
+ "resize_check": {
+  "cycles": {
+   "1080p>720p": {
+    "rms": 0.046,
+    "bias": -0.035,
+    "cases": 70
+   },
+   "720p>1080p": {
+    "rms": 0.051,
+    "bias": 0.033,
+    "cases": 70
+   },
+   "1080p>480p": {
+    "rms": 0.08,
+    "bias": -0.061,
+    "cases": 70
+   },
+   "720p>4k": {
+    "rms": 0.133,
+    "bias": -0.013,
+    "cases": 58
+   },
+   "1080p>4k": {
+    "rms": 0.121,
+    "bias": -0.045,
+    "cases": 58
+   }
+  },
+  "eevee": {
+   "1080p>720p": {
+    "rms": 0.064,
+    "bias": -0.051,
+    "cases": 40
+   },
+   "720p>1080p": {
+    "rms": 0.125,
+    "bias": 0.089,
+    "cases": 40
+   },
+   "720p>4k": {
+    "rms": 0.151,
+    "bias": 0.068,
+    "cases": 40
+   },
+   "1080p>4k": {
+    "rms": 0.124,
+    "bias": -0.057,
+    "cases": 40
+   },
+   "1080p>480p": {
+    "rms": 0.045,
+    "bias": -0.037,
+    "cases": 40
+   }
+  }
+ },
+ "gain_check": {
+  "2": {
+   "rms": 0.14,
+   "bias": -0.03
+  },
+  "3": {
+   "rms": 0.21,
+   "bias": -0.0
+  },
+  "4": {
+   "rms": 0.24,
+   "bias": -0.05
+  },
+  "6": {
+   "rms": 0.3,
+   "bias": -0.07
+  },
+  "8": {
+   "rms": 0.22,
+   "bias": -0.02
+  }
+ }
+}

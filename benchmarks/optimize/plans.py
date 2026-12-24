@@ -227,7 +227,35 @@ def uhd(scene):
     yield [cy("clip16", 64, _frames=[49, 72], render__image_settings__color_depth="16")]
 
 
+HEIGHTS = {1080: [1920, 1080], 720: [1280, 720], 480: [854, 480]}
+
+
+def heights():
+    """The light of our presets with other sample counts, at 480p, 720p and 1080p: compared by sizes.py. BENCH_AGENT=lowres: its own folder."""
+    code, jobs = fleet.push_code(), {}
+
+    def kit(name, n, noise=0.0, **options):
+        return cy(name, 1, _pre=KIT + f'kit.quality("standard"); scene.cycles.samples = {n}; scene.cycles.use_adaptive_sampling = {noise > 0}; scene.cycles.adaptive_threshold = {noise or 0.01}', **options)
+
+    for scene in ("product", "isometric_room", "interior", "volumetrics", "forest_or_city"):
+        for height, res in HEIGHTS.items():
+            counts = (64, 128, 256) if height == 1080 else (32, 64, 128, 256, 512)
+            plan = {"scene": scene, "res": res, "frames": F, "variants": [kit(f"s{height}_n{n}", n) for n in counts]}
+            jobs[f"heights-{scene}-{height}"] = plan
+            if height < 1080:  # the reference at 1080p is the one of `refs`
+                ref = kit(f"s{height}_ref", 2048)
+                ref["pre"] += "; scene.cycles.use_animated_seed = True"
+                jobs[f"heights-{scene}-{height}-ref"] = {**plan, "variants": [ref]}
+    for scene in ("motion_graphics", "isometric_room", "product"):
+        for height, res in HEIGHTS.items():
+            variants = [ee(f"s{height}_e{n}", _pre=KIT + f"kit.eevee({n})") for n in (16, 32, 64, 128, 512)]
+            jobs[f"heights-{scene}-{height}-eevee"] = {"scene": scene, "res": res, "frames": F, "variants": variants}
+    fleet.wait({name: fleet.sweep(code, name, plan, timeout="40m") for name, plan in jobs.items()})
+
+
 def main():
+    if sys.argv[1] == "heights":
+        return heights()
     group = globals()[sys.argv[1]]
     scenes = sys.argv[2].split(",") if len(sys.argv) > 2 else SCENES
     code = fleet.push_code()

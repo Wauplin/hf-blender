@@ -83,6 +83,26 @@ Three frames each on `rtx-pro-6000` and `l4x1`. Exponents of `time ~ pixels^a` f
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="img/hardware-scaling-dark.png"><img alt="Time of a frame against picture size and samples" src="img/hardware-scaling-light.png"></picture>
 
+## From 480p to 4K
+
+Seconds per frame on `rtx-pro-6000` with our `standard` preset (3 to 5 frames, one Blender, [`lowres_sizes.json`](../benchmarks/data/lowres_sizes.json) has all GPUs):
+
+| | 480p | 720p | 1080p | 4K | 720p / 1080p | 4K / 1080p |
+|---|---|---|---|---|---|---|
+| product | 0.41 | 0.84 | 1.76 | 7.45 | 0.48 | 4.2 |
+| isometric_room | 0.27 | 0.52 | 1.07 | 4.60 | 0.49 | 4.3 |
+| glass_caustics | 0.39 | 0.83 | 1.77 | 7.51 | 0.47 | 4.2 |
+| interior | 1.66 | 3.13 | 6.43 | 24.5 | 0.49 | 3.8 |
+| volumetrics | 2.34 | 4.03 | 7.85 | 28.4 | 0.51 | 3.6 |
+| forest_or_city | 5.67 | 6.63 | 9.15 | 21.6 | 0.72 | 2.4 |
+| motion_graphics, EEVEE | 0.18 | 0.23 | 0.31 | 0.98 | 0.74 | 3.2 |
+| product, EEVEE | 0.27 | 0.38 | 0.56 | 1.68 | 0.68 | 3.0 |
+
+- **One size predicts the others**: a fixed part plus a part per pixel, from the frame and its half-size ratio that every estimate measures. Error (rms): Cycles 720p to 1080p 5%, 720p to 4K 14%; EEVEE 13% and 15%.
+  This is how `estimate` shows three sizes, and `render` the price of the next one.
+- **Small pictures do not call for more Blenders per GPU.** We expected 6 to 8 at 480p; the CPU is the limit, not the GPU. Four remain right on `l40sx1` and `rtx-pro-6000` (6 to 8 add 10 to 30% at best, in EEVEE), two on `t4-small`
+  and `a10g-small`, one or two for Cycles products and rooms.
+
 ## How many frames to sample
 
 11 ordinary shots of 120 frames and 3 where the subject leaves the picture on purpose (glass: 1.1 to 8.0 s per frame), every frame timed. Error of the mean frame time from k evenly spaced frames (first and last included), over 400 random parts of 40 to 120 frames of each shot:
@@ -109,7 +129,7 @@ Frames per second of the whole GPU against one process:
 | Cycles isometric_room | x0.90 | x0.93 | x0.99 | x1.01 |
 | Cycles forest_or_city | x0.90 | x0.93 | x1.16 | x1.45 |
 
-- Worth it **when one process keeps the GPU under about 50% busy**: 2 processes on small GPUs, 4 on `l40sx1` and `rtx-pro-6000` (more was not tried). Useless when the GPU is busy. VRAM and RAM add up: up to 25 GB for four `forest_or_city`.
+- Worth it **when one process keeps the GPU under about 50% busy**: 2 processes on small GPUs, 4 on `l40sx1` and `rtx-pro-6000` (6 and 8 add little, [also in small sizes](#from-480p-to-4k)). Useless when the GPU is busy. VRAM and RAM add up: up to 25 GB for four `forest_or_city`.
 - With four processes, an `rtx-pro-6000` renders EEVEE motion graphics for about $0.07 per 1000 frames, a T4 with two for $0.05: simple scenes become cheap on every GPU.
 - `hf blender estimate` tries it on the probed GPU when a frame takes less than 2 s, predicts it for the others from their overhead, CPU and memory (17% rms error on this table), and `hf blender render` applies it:
   `--procs auto` by default, `--procs N` to decide yourself. A process that runs out of memory leaves its frames to the others.

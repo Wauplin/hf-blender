@@ -3,8 +3,9 @@
     PYTHONPATH=src python3 benchmarks/cost_table.py            # print the tables and the check against real runs
     PYTHONPATH=src python3 benchmarks/cost_table.py --write    # also update them in README.md, docs/costs.md and data/cost_table.json
 
-Measured: seconds per frame at 1080p on the GPUs of `CASES` (benchmarks/data). Extrapolated: other sizes and GPUs
-(planner.scaled_seconds), and the fleet, time and price (planner.make_plan, the code behind `hf blender estimate`, with its
+Measured: seconds per frame on five GPUs at every size (motion graphics, product, interior: data/lowres_sizes.json), at 1080p on
+one or two GPUs (social ad, fog). Extrapolated: the other sizes of these two (planner.resize_times) and their other GPUs
+(planner.scaled_seconds), and for all the fleet, time and price (planner.make_plan, the code behind `hf blender estimate`, with its
 default balance). `check()` predicts finished runs in the same way, without what their own probe measured.
 """
 
@@ -16,7 +17,7 @@ from statistics import mean
 
 from hf_blender import hardware
 from hf_blender.film.shots import ENCODE_CPU, LAST_SECONDS, LOOK_CPU
-from hf_blender.planner import ShotWork, duration, evaluate, make_plan
+from hf_blender.planner import ShotWork, duration, evaluate, make_plan, resize_times
 from hf_blender.spec import Finish
 
 ROOT = Path(__file__).parent.parent
@@ -32,6 +33,7 @@ def read(name: str):
     return json.loads((DATA / name).read_text())
 
 
+LOWRES = {(r["scene"], r["engine"], r["preset"], r["flavor"]): r["seconds"] for r in read("lowres_sizes.json")["seconds"]}
 SUMMARY, SWEEP, RUNS = read("hardware_summary.json"), read("optimize_sweep.json"), read("estimates.json")
 MATRIX = {(m["scene"], m["engine"], m["flavor"]): m for m in SUMMARY["matrix"] if m.get("size") == "1080p"}
 FIXED = {(law["scene"], law["engine"], law["flavor"]): law["fixed_share"] for law in SUMMARY["laws"]}
@@ -65,6 +67,8 @@ def social_ad() -> list[ShotWork]:
     return [ShotWork(**shot) for shot in shots]
 
 
+# What was measured at every size, and at which preset
+PRESETS = {"Motion graphics": "standard", "Product shot": "standard", "Photoreal interior": "standard"}
 # (what, how it is rendered, measured shots)
 CASES = [
     ("Motion graphics", "flat shapes, EEVEE", [bench("motion_graphics", "eevee")]),
@@ -85,22 +89,17 @@ def flavors() -> list[hardware.Flavor]:
     return found
 
 
-def resize(shot: ShotWork, megapixels: float) -> ShotWork:
-    """The same shot at another size, on the GPUs where it was measured. Cycles: overhead + scene update + pixels, like the
-    planner. EEVEE: the share of a frame that does not depend on its size, measured for each scene."""
+def resize(shot: ShotWork, megapixels: float, preset: str | None = None) -> ShotWork:
+    """The same shot at another size: as measured when `preset` was, else as the planner does it."""
     grown = megapixels / shot.megapixels
-
-    def seconds(flavor: str, at_1080p: float) -> float:
-        if shot.engine == "eevee":
-            share = FIXED.get((shot.name, "eevee", flavor), shot.fixed)
-            return at_1080p * (share + (1 - share) * grown)
-        fixed = KNOWN["flavors"][flavor]["overhead"]["cycles"]
-        update = min(shot.fixed * at_1080p, at_1080p - fixed)
-        gpu = max(at_1080p - fixed - update, 0.1 * at_1080p)
-        return fixed * (0.2 + 0.8 * grown) + update + gpu * grown
-
-    values = {**vars(shot), "megapixels": megapixels, "seconds": {f: seconds(f, s) for f, s in shot.seconds.items()}}
-    return ShotWork(**values | ({} if grown == 1 else {"trials": {}, "error": 0.1}))
+    [name] = [name.lower() for name, size in SIZES.items() if abs(size - megapixels) < 0.02] or [""]
+    measured = {f: LOWRES[key][name] for f in GPUS if (key := (shot.name, shot.engine, preset, f)) in LOWRES and name in LOWRES[key]}
+    if measured:
+        return ShotWork(**{**vars(shot), "megapixels": megapixels, "seconds": measured, "trials": shot.trials if grown == 1 else {}, "error": 0.05})
+    probe = {"error": shot.error, "half_size_ratio": 0.28 + 0.72 * shot.fixed, "trial": None}
+    resized = resize_times({f: {**probe, "mean_seconds": seconds} for f, seconds in shot.seconds.items()}, shot.engine, grown)
+    values = {**vars(shot), "megapixels": megapixels, "seconds": {f: times["mean_seconds"] for f, times in resized.items()}}
+    return ShotWork(**values | ({} if grown == 1 else {"trials": {}, "error": max(times["error"] for times in resized.values())}))
 
 
 def post(megapixels: float, frames: int) -> Finish:
@@ -108,9 +107,9 @@ def post(megapixels: float, frames: int) -> Finish:
     return Finish(cpu_seconds=(LOOK_CPU + ENCODE_CPU) * megapixels * frames, last_seconds=LAST_SECONDS)
 
 
-def cell(shots: list[ShotWork], megapixels: float, seconds: int) -> dict:
+def cell(shots: list[ShotWork], megapixels: float, seconds: int, preset: str | None = None) -> dict:
     frames, known = seconds * FPS, sum(shot.frames for shot in shots)
-    work = [resize(shot, megapixels) for shot in shots]
+    work = [resize(shot, megapixels, preset) for shot in shots]
     for shot in work:
         shot.frames = round(frames * shot.frames / known) if known else frames
     machines = [hardware.Coordinator(name, **machine) for name, machine in RUNS["coordinators"].items()]
@@ -158,7 +157,7 @@ def check() -> list[dict]:
     path = DATA / "cost_checks.json"  # runs made for this table, at its own settings: see the file
     for run in json.loads(path.read_text())["runs"] if path.exists() else []:
         case = next(shots for what, _, shots in CASES if what == run["case"])
-        work = [resize(shot, run["megapixels"]) for shot in case]
+        work = [resize(shot, run["megapixels"], PRESETS.get(run["case"])) for shot in case]
         known = sum(shot.frames for shot in work)
         for shot in work:
             shot.frames = round(run["frames"] * shot.frames / known) if known else run["frames"]
@@ -181,15 +180,16 @@ def minutes(seconds: float) -> str:
 
 
 def price_table(cells: dict, links: str) -> str:
-    lines = ["| | | " + " | ".join(f"**{s} s**" for s in LENGTHS) + " |", "|---|---|" + "---|" * len(LENGTHS)]
+    """The sizes side by side; the lengths under each other."""
+    lines = ["| | | " + " | ".join(f"**{size}**" for size in SIZES) + " |", "|---|---|" + "---|" * len(SIZES)]
     for what, how, _ in CASES:
         how = how.replace("](examples/", f"]({links}examples/")
-        row = [f"**{what}**<br>{how}", "<br>".join(SIZES)]
-        for length in LENGTHS:
-            some = [cells[what][size][str(length)] for size in SIZES]
+        row = [f"**{what}**<br>{how}", "<br>".join(f"{s} s" for s in LENGTHS)]
+        for size in SIZES:
+            some = [cells[what][size][str(length)] for length in LENGTHS]
             prices = [f"{usd(c['usd'])} (≤ {usd(c['usd_p90'])}) {minutes(c['seconds'])}" for c in some]
             row.append("<br>".join(line.replace(" ", "&nbsp;") for line in prices))  # narrow screens scroll instead of wrapping
-        lines.append("| " + " | ".join(row) + " |")
+        lines.append("| " + " | ".join(row).replace("10 s<br>30 s<br>60 s", "10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s") + " |")
     return "\n".join(lines)
 
 
@@ -219,7 +219,7 @@ def put(path: Path, name: str, text: str) -> None:
 
 
 def main(write: bool) -> None:
-    cells = {what: {size: {str(s): cell(shots, mp, s) for s in LENGTHS} for size, mp in SIZES.items()} for what, _, shots in CASES}
+    cells = {what: {size: {str(s): cell(shots, mp, s, PRESETS.get(what)) for s in LENGTHS} for size, mp in SIZES.items()} for what, _, shots in CASES}
     rows, sizes = check(), frame_seconds_check()
     print(price_table(cells, ""), fleet_table(cells), check_table(rows), sep="\n\n")
     print("\n720p rule against measured frames:", ", ".join(f"{s} {e} {rule / real - 1:+.0%}" for s, e, _, rule, real in sizes))

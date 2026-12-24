@@ -437,9 +437,9 @@ def resize_times(flavors: dict[str, dict], engine: str, grown: float) -> dict[st
         guessed = source.get("from_render")
         fixed = USUAL_FIXED[engine] if guessed else fixed_share(source["half_size_ratio"])
         error = math.hypot(times["error"], RESIZE_ERROR * abs(math.log(grown)), GUESSED_ERROR if guessed else 0)
-        # several Blenders help small pictures more: what was measured at one size says little of another
-        resized[name] = {**times, "mean_seconds": times["mean_seconds"] * (fixed + (1 - fixed) * grown)}
-        resized[name] |= {"error": error, "trial": None}
+        resized[name] = {**times, "mean_seconds": times["mean_seconds"] * (fixed + (1 - fixed) * grown), "error": error}
+        if abs(math.log(grown)) > 1:  # from 480p to 1080p, several Blenders on a GPU help as much; 4K was not measured
+            resized[name]["trial"] = None
     return resized
 
 

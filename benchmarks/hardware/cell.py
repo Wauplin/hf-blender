@@ -92,7 +92,17 @@ def main():
     for step in A["steps"]:
         r.resolution_x, r.resolution_y = step["res"]
         r.resolution_percentage = 100
-        if A["engine"] == "cycles":
+        if "preset" in step:  # one of our quality presets, instead of samples and threshold
+            sys.path.insert(0, "/tmp/hw")
+            import render as kit_render
+
+            if A["engine"] == "cycles":
+                kit_render.quality(step["preset"], caustics=step.get("caustics"))
+                s.cycles.tile_size = 4096
+                step |= {"samples": s.cycles.samples, "threshold": round(s.cycles.adaptive_threshold, 4)}
+            else:
+                step["samples"] = kit_render.eevee_quality(step["preset"])
+        elif A["engine"] == "cycles":
             s.cycles.samples = step["samples"]
             s.cycles.use_adaptive_sampling = step["threshold"] > 0
             s.cycles.adaptive_threshold = step["threshold"] or 0.01

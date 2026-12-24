@@ -167,3 +167,46 @@ def tiles2():
                 blocks.append(b | {"block": f"{scene}-cycles-tile{tile}"})
         jobs.append(dict(name=flavor, flavor=flavor, timeout="20m", blocks=blocks))
     return jobs
+
+
+# ---- 480p, 720p, 1080p and 4K at our presets (2026-12-24): docs/hardware.md, "Small and large pictures"
+
+SIZES = {"480p": [854, 480], "720p": [1280, 720], "1080p": HD, "4k": RES["4k"], "720p-vertical": [720, 1280], "1080p-vertical": [1080, 1920]}
+FIVE = ("t4-small", "l4x1", "a10g-small", "l40sx1", "rtx-pro-6000")
+
+
+def sizes():
+    """The same frames at each size, `social` and `standard`, in one Blender per scene."""
+    jobs = []
+    groups = {"light": ["motion_graphics", "isometric_room", "product", "glass_caustics"], "forest": ["forest_or_city"], "interior": ["interior"], "volumetrics": ["volumetrics"]}
+    for flavor in FIVE:
+        big = flavor in ("l4x1", "l40sx1", "rtx-pro-6000")
+        for name, scenes in (*groups.items(), ("eevee", EEVEE[:3] + EEVEE[4:])):
+            blocks = []
+            for scene in scenes:
+                light = name in ("light", "eevee")
+                names = [n for n in SIZES if (n != "4k" or big or light) and ("vertical" not in n or light)]
+                steps = []
+                for preset in ("social", "standard"):
+                    for n in names:
+                        count = (8 if scene == "motion_graphics" or name == "eevee" else 4) if light and n != "4k" else 2
+                        step = dict(tag=f"{preset}-{n}", preset=preset, res=SIZES[n], samples=0, threshold=0, frames=SPREAD[:count])
+                        steps.append(step | ({"caustics": True} if scene == "glass_caustics" else {}))
+                engine = "eevee" if name == "eevee" else "cycles"
+                blocks.append(cell(scene, engine) | {"steps": steps})
+            jobs.append(dict(name=f"{flavor}-{name}", flavor=flavor, timeout="40m", blocks=blocks))
+    return jobs
+
+
+def small_processes():
+    """Several Blenders on one GPU, by size: a small frame leaves the GPU idle for longer."""
+    jobs, counts = [], {"t4-small": (1, 2, 3, 4), "l4x1": (1, 2, 3, 4), "a10g-small": (1, 2, 3), "l40sx1": (1, 2, 4, 6), "rtx-pro-6000": (1, 2, 4, 6, 8)}
+    for flavor, tried in counts.items():
+        for scene, engine in (("motion_graphics", "eevee"), ("isometric_room", "eevee"), ("product", "eevee"), ("motion_graphics", "cycles"), ("product", "cycles"), ("isometric_room", "cycles")):
+            blocks = []
+            for n in ("480p", "720p", "1080p"):
+                for procs in tried:
+                    step = dict(tag=f"social-{n}", preset="social", res=SIZES[n], samples=0, threshold=0, frames=SPREAD[:8], rounds=2, budget_s=25, min_frames=5)
+                    blocks.append(cell(scene, engine, procs=procs) | {"block": f"{scene}-{engine}-{n}-x{procs}", "steps": [step]})
+            jobs.append(dict(name=f"{flavor}-{scene}-{engine}", flavor=flavor, timeout="25m", blocks=blocks))
+    return jobs
