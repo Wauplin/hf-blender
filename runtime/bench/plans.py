@@ -67,5 +67,22 @@ def baked():
 
 def start_cold(): return start("start-cold")
 
+SPACE, REGISTRY = "hf.co/spaces/Wauplin/hf-blender-runtime", "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
+# Two builds of the same Dockerfile that no machine has seen, so both are cold (deleted since)
+COLD = dict(space="hf.co/spaces/Wauplin/hfb-tmp-cold-a", registry="cr.hf.co/wauplin/hf-blender-runtime:cold-test")
+EMPTY = [dict(name="blender_empty_scene", sh="blender -b --factory-startup --python-expr 'print(1)' >/dev/null")]
+FOUR = ["t4-small", "l4x1", "rtx-pro-6000", "cpu-upgrade"]
+
+def registry_cold(tag="cold"): return [dict(flavor=f, tag=f"{tag}-{n}", image=i, timeout="4m", steps=EMPTY) for f in FOUR for _ in range(4) for n, i in COLD.items()]
+
+def registry_warm(): return registry_cold("warm")
+
+def registry_render(): return [dict(flavor=f, tag=f"render-{n}", image=i, volumes=BUCKET, steps=[
+    dict(name="eevee", args=V, cfg={**EE, "frames": 2, "out": f"/cache/registry/{f}-{n}-eevee-"}),
+    dict(name="optix", cfg={**CY, "frames": 2, "out": f"/cache/registry/{f}-{n}-optix-"})])
+    for f in FOUR[:3] for n, i in (("space", SPACE), ("registry", REGISTRY), ("space2", SPACE))]
+
+def registry_fleet(): return [dict(flavor="rtx-pro-6000", tag="fleet-registry", image=REGISTRY, timeout="4m", steps=[dict(name="eevee", args=V, cfg={**EE, "frames": 1})]) for _ in range(10)]
+
 if __name__ == "__main__":
     for n in sys.argv[1:]: launch(n, globals()[n]())

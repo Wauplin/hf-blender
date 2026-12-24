@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from huggingface_hub import HfApi
 
 HERE = pathlib.Path(__file__).parent; DATA = HERE.parents[1] / "benchmarks/data"; api = HfApi()
-IMAGE = "hf.co/spaces/Wauplin/hf-blender-runtime"
+IMAGE = "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
 
 
 def payload():

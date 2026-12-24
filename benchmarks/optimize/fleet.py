@@ -13,7 +13,7 @@ from huggingface_hub.utils import disable_progress_bars
 HERE = pathlib.Path(__file__).resolve().parent
 disable_progress_bars()
 api = HfApi()
-RUNTIME = "hf.co/spaces/Wauplin/hf-blender-runtime"
+RUNTIME = "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
 AGENT = os.environ.get("BENCH_AGENT", "optimize")
 BUCKET, ROOT = "Wauplin/blender-projects", f"_bench/{AGENT}"
 DONE = {"COMPLETED", "ERROR", "CANCELED", "DELETED"}

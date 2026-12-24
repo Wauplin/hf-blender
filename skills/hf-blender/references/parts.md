@@ -2,7 +2,7 @@
 
 | Part | How |
 |---|---|
-| **The image**, with your own script | `hf jobs run --flavor t4-small --timeout 10m -l hf-blender=1 -v hf://buckets/<user>/<bucket>:/data hf.co/spaces/Wauplin/hf-blender-runtime blender -b --factory-startup --gpu-backend vulkan -P /data/scene.py`. Cycles must be told to use the GPU. [runtime](https://github.com/Wauplin/hf-blender/blob/main/runtime/README.md) |
+| **The image**, with your own script | `hf jobs run --flavor t4-small --timeout 10m -l hf-blender=1 -v hf://buckets/<user>/<bucket>:/data cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1 blender -b --factory-startup --gpu-backend vulkan -P /data/scene.py`. Cycles must be told to use the GPU. [runtime](https://github.com/Wauplin/hf-blender/blob/main/runtime/README.md) |
 | **The fleet**, with your own `.blend` | `hf blender render scene.blend` |
 | **The fleet, without a video** | `--finish none`: frames only. `--finish my_step.py:function`: your own last step |
 | **EXR for a compositor** | `--format exr --finish none` |

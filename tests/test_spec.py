@@ -1,10 +1,11 @@
 import hashlib
 import json
+import re
 from datetime import datetime
 
 import pytest
 
-from hf_blender import spec
+from hf_blender import jobs, spec
 from hf_blender.layout import frame_name, new_run_id, parse_frame_name, slugify
 from hf_blender.render import trim_fleet
 from hf_blender.spec import RenderJob, Settings, Shot, UserError, kit_modules, parse_duration, parse_fleet, parse_frames
@@ -149,8 +150,20 @@ def surroundings() -> str:
 def test_what_surrounds_the_scenes_did_not_change_silently():
     """Failed? If finished frames would now look different, give spec.ENVIRONMENT a new name. Then write the new hash."""
     assert (spec.ENVIRONMENT, surroundings()) == ("blender-5.2.6", "e177f6794fba")
-    dockerfile = spec.PACKAGE.parent.parent / "runtime" / "space" / "Dockerfile"
+    dockerfile = spec.PACKAGE.parent.parent / "runtime" / "image" / "Dockerfile"
     assert f"BLENDER_VERSION={spec.ENVIRONMENT.split('-')[1]}" in dockerfile.read_text()
+
+
+def test_the_default_image_is_pinned_and_keeps_finished_frames(folder, monkeypatch):
+    """Frames are found again by ENVIRONMENT, not by the address of our image: moving it to another registry renders nothing again."""
+    version, digest = re.fullmatch(r"cr\.hf\.co/[a-z0-9/-]+:([\d.]+)-\d+@sha256:([0-9a-f]{64})", jobs.DEFAULT_IMAGE).groups()
+    assert digest and spec.ENVIRONMENT == f"blender-{version}"
+    monkeypatch.setattr(jobs, "IMAGE", jobs.DEFAULT_IMAGE)
+    here = Shot(folder / "scene.py").remote(Settings())
+    assert here["environment"] == "blender-5.2.6"
+    monkeypatch.setattr(jobs, "DEFAULT_IMAGE", "registry.example/moved:1")
+    monkeypatch.setattr(jobs, "IMAGE", "registry.example/moved:1")
+    assert Shot(folder / "scene.py").remote(Settings())["key"] == here["key"]
 
 
 def test_another_environment_makes_other_frames(folder, monkeypatch):

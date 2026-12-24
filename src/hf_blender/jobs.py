@@ -14,7 +14,11 @@ from .billing import STATUS_LAG_SECONDS, billed_minutes
 from .layout import PROJECT_MOUNT, RUN_MOUNT, run_dir
 from .spec import UserError
 
-DEFAULT_IMAGE = "hf.co/spaces/Wauplin/hf-blender-runtime"
+# Pinned by digest: a new image cannot change frames unless we choose it here (then see spec.ENVIRONMENT).
+DEFAULT_IMAGE = (
+    "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1"
+    "@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
+)
 IMAGE = os.environ.get("HF_BLENDER_IMAGE") or DEFAULT_IMAGE
 COORDINATOR_FLAVOR = "cpu-upgrade"
 LABEL = {"hf-blender": "1"}  # every job we start has it, and we never touch a job without it

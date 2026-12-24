@@ -9,6 +9,8 @@ from collections import defaultdict
 from importlib.resources import files
 from pathlib import Path
 
+from huggingface_hub.utils import get_session, hf_raise_for_status
+
 from . import __version__, cleanup, hardware
 from . import jobs as jobs_api
 from .assets import recall_assets
@@ -225,7 +227,7 @@ def doctor_checks(store: Store) -> list[tuple]:
         ("bucket", lambda: store.folders() and store.bucket or store.bucket),
         ("private", lambda: _private(store)),
         ("jobs", lambda: f"{len(jobs_api.list_jobs(store.api, active=True))} active hf-blender job(s)"),
-        ("image", lambda: f"{jobs_api.IMAGE} is {_image_stage(store)}"),
+        ("image", lambda: f"{jobs_api.IMAGE} is {_image_state(store)}"),
         (
             "gpus",
             lambda: ", ".join(f.name for f in hardware.flavors(store.api).values() if f.availability == "available"),
@@ -268,13 +270,15 @@ def _private(store: Store) -> str:
     return f"only you can read {store.bucket}"
 
 
-def _image_stage(store: Store) -> str:
-    if not jobs_api.IMAGE.startswith("hf.co/spaces/"):
+def _image_state(store: Store) -> str:
+    found = re.match(r"cr\.hf\.co/([^/:@]+/[^/:@]+)", jobs_api.IMAGE)
+    if not found:
         return "a custom image (not checked)"
-    stage = store.api.space_info(jobs_api.IMAGE.removeprefix("hf.co/spaces/")).runtime.stage
-    if stage in ("BUILD_ERROR", "CONFIG_ERROR", "NO_APP_FILE"):
-        raise UserError(f"{jobs_api.IMAGE} is broken ({stage}): set HF_BLENDER_IMAGE to another image.")
-    return stage.lower()
+    reply = get_session().get(f"{store.api.endpoint}/api/containers/{found[1]}", headers=store.api._build_hf_headers())
+    if reply.status_code == 404:
+        raise UserError(f"{jobs_api.IMAGE} is not there, or you cannot read it: unset HF_BLENDER_IMAGE.")
+    hf_raise_for_status(reply)
+    return "published" + (" (private)" if reply.json().get("private") else "")
 
 
 def cmd_still(args) -> None:

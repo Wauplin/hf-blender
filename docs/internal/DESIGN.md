@@ -8,7 +8,7 @@ price and duration BEFORE paying, and never leave a job running. Opinionated def
 Real measured numbers only: each number states measured / extrapolated, with date, scene, flavor and settings. Never hype beyond data.
 
 ## Layers (each usable without the ones above)
-1. **runtime**: public Docker image `hf.co/spaces/Wauplin/hf-blender-runtime`: Blender LTS + ffmpeg + python libs (numpy, pillow, opencv-headless) + warm kernels if useful.
+1. **runtime**: public Docker image `cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1`: Blender LTS + ffmpeg + python libs (numpy, pillow, opencv-headless) + warm kernels if useful.
 2. **render**: any `.blend` or Python scene -> frames, on a fleet (`hf blender render`).
 3. **plan**: `hf blender estimate` renders sampled frames as a probe job, fits a cost/time model, prints a table of flavor x jobs with Pareto front, recommends one (`--deadline`, `--budget`, default balanced).
 4. **film**: `film.toml` + one Python file per shot + post (transitions, text overlays, audio, encode) (`hf blender film ...`).

@@ -39,10 +39,11 @@ RUN ln -s /opt/blender/blender /usr/local/bin/blender \
     && blender --version && python3 -c "import numpy, PIL, cv2, scipy, soundfile, huggingface_hub" \
     && ffmpeg -hide_banner -encoders | grep -E 'libx264|libx265'
 # Shader and kernel caches of every HF GPU (EEVEE first frame 21 s -> 4 s on T4) and Cycles CUDA kernels for A100/H200
-# (first frame 4+ min -> seconds). Made by runtime/bench/merge_cache.py, stored only in the Space repo.
-ADD warm-cache.tar.gz /
+# (first frame 4+ min -> seconds). Made by runtime/bench/merge_cache.py.
+ARG WARM_CACHE=https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/runtime/warm-cache-5.2.6-1.tar.gz
+ARG WARM_CACHE_SHA256=351e891eea6780875f9fb8c223b1bca948a732dde4188328f0c4f87b0d79297d
+RUN curl -fsSL --retry 3 -o /tmp/c.tar.gz "$WARM_CACHE" && echo "$WARM_CACHE_SHA256  /tmp/c.tar.gz" | sha256sum -c - \
+    && tar -xzf /tmp/c.tar.gz -C / --no-same-owner && rm /tmp/c.tar.gz
 # HF Jobs always inject NVIDIA's graphics libraries; other hosts need the capabilities variable
 ENV NVIDIA_DRIVER_CAPABILITIES=all PYTHONUNBUFFERED=1
-COPY web /srv/web
-EXPOSE 7860
-CMD ["python3", "-m", "http.server", "7860", "--directory", "/srv/web"]
+CMD ["blender", "--version"]

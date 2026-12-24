@@ -131,7 +131,7 @@ A shot is found again by the hash of its content: **a new version only pays for 
 | A `.blend` | `hf blender render scene.blend`: a video, nothing else to learn |
 | One Python scene | the same, with a [`build(ctx)`](docs/scenes.md) |
 | A simulation | [`hf blender bake`](docs/simulation.md), once on a CPU |
-| Your own scripts | the Docker image [`hf.co/spaces/Wauplin/hf-blender-runtime`](runtime): Blender, ffmpeg, warm caches |
+| Your own scripts | the Docker image [`cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1`](runtime): Blender, ffmpeg, warm caches |
 | Rendered frames | the [post-production](docs/film.md#use-only-one-part) alone |
 | A silent video | the [soundtrack maker](docs/audio.md) alone |
 

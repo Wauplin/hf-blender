@@ -22,7 +22,7 @@ import plans
 HERE = Path(__file__).parent
 RAW = HERE / "raw"
 LABELS = {"hf-blender": "1", "agent": os.environ.get("BENCH_AGENT", "hardware")}
-IMAGE = "hf.co/spaces/Wauplin/hf-blender-runtime"
+IMAGE = "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
 ENDED = ("COMPLETED", "ERROR", "CANCELED", "DELETED")
 api = HfApi()
 

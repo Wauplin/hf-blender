@@ -1,9 +1,10 @@
-"""Merges the per-flavor caches made by `plans.py cache_make` into runtime/space/warm-cache.tar.gz (kept in the Space, not in Git).
+"""Merges the per-flavor caches made by `plans.py cache_make` into runtime/warm-cache.tar.gz (not in Git: upload it to a public bucket and
+give its address and sha256 to runtime/image/Dockerfile).
 python3 merge_cache.py <folder with cache-<flavor>.tar and kernel_sm_80/90.cubin.zst>. Paths of NVIDIA's caches are keyed by GPU and driver, so they
 live side by side; the OptiX sqlite databases are merged. Re-make it when HF Jobs change driver (a stale cache is only ignored)."""
 import pathlib, shutil, sqlite3, sys, tarfile, tempfile
 
-src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(__file__).parents[1] / "space/warm-cache.tar.gz"
+src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(__file__).parents[1] / "warm-cache.tar.gz"
 tmp = pathlib.Path(tempfile.mkdtemp()); root = tmp / "out"; home = root / "root"; home.mkdir(parents=True)
 db = None
 for f in sorted(src.glob("cache-*.tar")):
