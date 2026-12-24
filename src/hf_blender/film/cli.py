@@ -62,6 +62,7 @@ def add_film_commands(commands, add_goal_arguments) -> None:
     add_goal_arguments(sub)
     sub.add_argument("--project")
     sub.add_argument("--quick", action="store_true", help="rough rule of thumb, no job")
+    sub.add_argument("--probe", help="GPU to measure on, or several like t4-small,rtx-pro-6000 (one job each)")
     sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
     sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
     sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
@@ -203,7 +204,8 @@ def cmd_estimate(args) -> None:
 
     overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
     job = render_job(spec.load(args.film, **overrides), _project(args), overrides=overrides)
-    result = estimate(job, make_goal(args), quick=args.quick, on_progress=_say)
+    flavors = args.probe.split(",") if args.probe else None
+    result = estimate(job, make_goal(args), flavors=flavors, quick=args.quick, on_progress=_say)
     plan = result.plan
     text = [option_table(plan.options, plan.choice), "", *(f"Note: {note}" for note in plan.notes)]
     text += [f"Recommended ({plan.goal}): {plan.choice.text}. {plan.why}", result.quote]

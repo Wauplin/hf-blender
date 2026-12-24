@@ -15,6 +15,9 @@ hf blender film render my-film      # only renders what changed
 The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/preview/contact.jpg` before paying for the render. Times and framing are right in the
 animatic; light and materials are close (EEVEE instead of Cycles).
 
+`estimate` measures every shot of every rendered format on one inexpensive GPU, one after the other. For a film in Cycles with many
+shots this can take more than half an hour; `--probe rtx-pro-6000` is faster and dearer (20 shots: 16 minutes, $0.73).
+
 ## film.toml
 
 ```toml
