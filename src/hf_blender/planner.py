@@ -160,9 +160,11 @@ def evaluate(
     finish: Finish | None = None,
     coordinator: Coordinator | None = None,
     procs: int | None = None,
+    second: float | None = None,
 ) -> Option:
     """Time and cost of rendering `work` on a fleet. Without `coordinator`, a single worker also does the finish step.
-    `procs`: Blender processes per GPU (default: the best number)."""
+    `procs`: Blender processes per GPU (default: the best number). `second`: where in a clock minute the run is launched,
+    when it is launched now; it decides whether short jobs pay for one minute or two."""
     names = [(flavor.name, count) for flavor, count in fleet]
     rng = random.Random(str(names))  # same question, same answer
     fixed = data()["seconds"]
@@ -209,7 +211,7 @@ def evaluate(
             tail = _draw(rng, fixed["finish"]) + encoding * (1 - 1 / lanes)
         times.append(end + tail)
         tails.append(tail)
-        clock = rng.uniform(0, 60)  # where in a clock minute the run starts, which billing depends on
+        clock = rng.uniform(0, 60) if second is None else second
         gpu_end = clock + end + (tail if solo else 0) + _draw(rng, fixed["leave"])
         bills = [
             billed_minutes(clock + start, gpu_end) * job.price for start, job in zip(starts, arrived) if start < end
@@ -239,14 +241,15 @@ def evaluate_all(
     finish: Finish | None = None,
     coordinators: Sequence[Coordinator] = (),
     procs: int | None = None,
+    second: float | None = None,
 ) -> list[Option]:
     """The fleet with the usual coordinator, then with larger ones when the finish step would keep us waiting."""
-    usual = evaluate(work, fleet, finish=finish, procs=procs)
+    usual = evaluate(work, fleet, finish=finish, procs=procs, second=second)
     if not finish or not finish.cpu_seconds or usual.finish_s < 1.5 * finish.last_seconds:
         return [usual]
     single = sum(count for _, count in fleet) == 1  # then even a small separate coordinator frees the GPU earlier
     others = coordinators if single else coordinators[1:]
-    return [usual, *(evaluate(work, fleet, finish=finish, coordinator=c, procs=procs) for c in others)]
+    return [usual, *(evaluate(work, fleet, finish=finish, coordinator=c, procs=procs, second=second) for c in others)]
 
 
 def finish_alone(finish: Finish, coordinators: Sequence[Coordinator], time_value: float) -> Coordinator:
@@ -406,6 +409,7 @@ def make_plan(
     finish: Finish | None = None,
     coordinators: Sequence[Coordinator] = (),
     procs: int | None = None,
+    second: float | None = None,
 ) -> Plan:
     """Evaluate every flavor and count, mark the Pareto front, choose for the goal (balanced by default)."""
     frames = sum(shot.frames for shot in work)
@@ -414,7 +418,7 @@ def make_plan(
     limit = min(max_workers, frames, 99)
     counts = sorted({c for c in WORKER_COUNTS if c <= limit} | {limit})
     fleets = [[(flavor, count)] for flavor in usable for count in counts] + mixed_fleets(work, usable, counts)
-    options = [option for fleet in fleets for option in evaluate_all(work, fleet, finish, coordinators, procs)]
+    options = [option for fleet in fleets for option in evaluate_all(work, fleet, finish, coordinators, procs, second)]
     mark_pareto(options)
     notes = []
     if skipped := [f.name for f in flavors if f.vram_gb < need]:

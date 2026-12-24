@@ -153,9 +153,16 @@ def default_flavor(store: Store) -> str:
 
 
 def plan_from(
-    shots: list[ShotFiles], job: RenderJob, goal: Goal, store: Store, quick: bool = False, only: str | None = None
+    shots: list[ShotFiles],
+    job: RenderJob,
+    goal: Goal,
+    store: Store,
+    quick: bool = False,
+    only: str | None = None,
+    second: float | None = None,
 ) -> Estimate:
-    """Plan from the probes in the bucket (or rules of thumb with `quick`). `only`: consider a single flavor."""
+    """Plan from the probes in the bucket (or rules of thumb with `quick`). `only`: consider a single flavor. `second`:
+    see planner.evaluate."""
     work = [_quick_work(shot) if quick else _probed_work(shot) for shot in shots]
     work = [shot for shot in work if shot.frames]
     if not work:
@@ -167,6 +174,7 @@ def plan_from(
             raise UserError(f"No speed data for {only}: give --workers yourself. Known: hf blender hardware")
     options = {"time_value": goal.time_value} if goal.time_value is not None else {}
     options |= {"finish": job.finish, "coordinators": hardware.coordinators(store.api), "procs": goal.procs}
+    options["second"] = second
     plan = make_plan(work, flavors, goal.max_workers, goal.deadline, goal.budget, **options)
     if quick:
         plan.notes.insert(0, "ROUGH: rules of thumb, nothing was measured; can be wrong by 3 times or more.")
@@ -255,12 +263,12 @@ def choose_fleet(
             return job.fleet, None, "No speed data for this GPU type: no estimate."
         work = [work for shot in shots if (work := _probed_work(shot)).frames]
         fleet = [(known[name], count) for name, count in job.fleet]
-        options = evaluate_all(work, fleet, job.finish, hardware.coordinators(store.api), job.procs)
+        options = evaluate_all(work, fleet, job.finish, hardware.coordinators(store.api), job.procs, time.time() % 60)
         option = min(options, key=lambda o: burden(o, time_value))
         job.coordinator = job.coordinator or option.coordinator
         return job.fleet, option, _expected(option)
     if probed:
-        result = plan_from(shots, job, goal, store, only=flavor)
+        result = plan_from(shots, job, goal, store, only=flavor, second=time.time() % 60)
         choice = result.plan.choice
         job.coordinator = job.coordinator or choice.coordinator
         return choice.fleet, choice, f"{_expected(choice)} {result.plan.why}"

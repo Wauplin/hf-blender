@@ -181,3 +181,8 @@ def test_prefers_what_starts():
     assert evaluate([ShotWork(**{**vars(work()[0]), "seconds": both})], [(late, 4)]).availability < 0.4
     plan = make_plan([ShotWork(**{**vars(work()[0]), "seconds": both})], [late, L4])
     assert dict(plan.choice.fleet).keys() == {"l4x1"} and plan.choice.availability > 0.9
+
+
+def test_the_launch_second_decides_how_many_minutes_short_jobs_pay():
+    early, late = (evaluate(work(frames=20, seconds=1.0), [(L4, 1)], second=second) for second in (2, 45))
+    assert late.cost_p50 == pytest.approx(2 * early.cost_p50, abs=1e-3)
