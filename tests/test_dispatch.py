@@ -10,9 +10,13 @@ from hf_blender.remote.dispatch import Dispatcher
 class SimulatedWorker:
     """`seconds` per frame; `dies_at`: vanishes silently; `stuck_on` / `fails_on`: frames that hang / raise."""
 
-    def __init__(self, name, seconds=1.0, start=0.0, load=3.0, dies_at=None, stuck_on=(), fails_on=(), flavor="l4x1"):
+    def __init__(
+        self, name, seconds=1.0, start=0.0, load=3.0, dies_at=None, stuck_on=(), fails_on=(), flavor="l4x1", first=None
+    ):
         self.name, self.seconds, self.start, self.load, self.flavor = name, seconds, start, load, flavor
         self.dies_at, self.stuck_on, self.fails_on = dies_at, set(stuck_on), set(fails_on)
+        self.first, self.compiled = first or seconds, set()  # seconds of the first frame of a shot
+        self.restarts = 0
         self.loaded = None
         self.rendered = []
         self.loads = []
@@ -68,6 +72,8 @@ class Simulation:
             return
         if order == "restart" and worker.hung:
             shot, frame = worker.hung
+            worker.restarts += 1
+            worker.compiled.clear()
             worker.hung = worker.loaded = None
             self.dispatcher.frame_failed(worker.name, shot, frame, "restarted")
             self.next(worker)
@@ -104,15 +110,19 @@ class Simulation:
         if frame in worker.stuck_on:
             worker.hung = (shot, frame)
             return
-        self.at(self.now + worker.seconds, self.end_render, worker, shot, frame)
+        seconds = worker.seconds if shot in worker.compiled else worker.first
+        worker.compiled.add(shot)
+        worker.hung = (shot, frame) if seconds > 5 else None  # it can be stopped
+        self.at(self.now + seconds, self.end_render, worker, shot, frame, seconds, worker.restarts)
 
-    def end_render(self, worker, shot, frame):
-        if self.gone(worker):
+    def end_render(self, worker, shot, frame, seconds, restarts):
+        if self.gone(worker) or restarts != worker.restarts:
             return
+        worker.hung = None
         if frame in worker.fails_on:
             self.dispatcher.frame_failed(worker.name, shot, frame, "CUDA out of memory")
         else:
-            self.dispatcher.rendered(worker.name, shot, frame, worker.seconds)
+            self.dispatcher.rendered(worker.name, shot, frame, seconds)
             worker.rendered.append((shot, frame))
             self.at(self.now + 0.3, self.store, shot, frame)
         self.next(worker)
@@ -279,3 +289,77 @@ def test_fast_upload_does_not_lose_frames_on_exit():
     simulation = Simulation({"a": frames(3)}, [SimulatedWorker("w0")])
     simulation.run()
     assert simulation.stored == [("a", 1), ("a", 2), ("a", 3)]
+
+
+def test_a_first_frame_that_compiles_its_kernels_is_not_stopped():
+    """60 s for the first frame of a shot, about 6 s for the next ones, like a real film on 23 GPUs: near its end, workers
+    that changed shot were stopped again and again. Nobody is, and nobody renders the same twice."""
+    workers = [SimulatedWorker(f"w{i}", seconds=4 + i / 3, first=60, load=3) for i in range(12)]
+    shots = {f"s{number}": frames(30 + 11 * number) for number in range(8)}
+    simulation = Simulation(shots, workers)
+    simulation.run()
+    check_complete(simulation, shots)
+    assert simulation.dispatcher.reissued == 0 and not any(w.restarts for w in workers)
+
+
+def test_a_slow_stretch_of_a_shot_is_not_stopped():
+    now = [0.0]
+    dispatcher = Dispatcher({"a": frames(100)}, clock=lambda: now[0])
+    dispatcher.register("w", "gpu")
+    for seconds in (30, 5, 40, 5, 5, 5, 5, 5):  # the 40 s frame is one of this shot
+        frame = dispatcher.next("w")["frame"]
+        dispatcher.loaded("w", "a", 1)
+        now[0] += seconds
+        dispatcher.rendered("w", "a", frame, seconds)
+        dispatcher.mark_done("a", frame)
+    dispatcher.next("w")
+    dispatcher.mark_done("a", dispatcher.workers["w"].current[1])  # even when somebody else has it
+    now[0] += 45
+    assert dispatcher.heartbeat("w") == "ok"
+    now[0] += 30
+    assert dispatcher.heartbeat("w") == "restart"
+
+
+def crash_everywhere(dispatcher, names, times):
+    for _ in range(times):
+        for name in names:
+            order = dispatcher.next(name)
+            if order["do"] == "render":
+                dispatcher.load_crashed(name, order["shot"], order["frame"], "code -9")
+
+
+def test_a_shot_that_one_worker_cannot_open_goes_to_the_others():
+    dispatcher = Dispatcher({"a": frames(10)}, expected_workers=2)
+    for name in ("bad", "good"):
+        dispatcher.register(name, "gpu")
+    order = dispatcher.next("good")
+    dispatcher.loaded("good", "a", 1)
+    crash_everywhere(dispatcher, ["bad"], 1)
+    assert not dispatcher.error and dispatcher.next("bad")["do"] != "render"  # it leaves the shot to the other one
+    dispatcher.rendered("good", "a", order["frame"], 1.0)
+    dispatcher.mark_done("a", order["frame"])
+    dispatcher.worker_left("good")
+    dispatcher.register("late", "gpu")
+    crash_everywhere(dispatcher, ["late"], 5)
+    assert not dispatcher.error
+    crash_everywhere(dispatcher, ["late"], 3)  # nobody else is left, and that has an end
+    assert "nobody can open it any more" in dispatcher.error
+
+
+def test_a_shot_that_nobody_can_open_ends_the_run():
+    dispatcher = Dispatcher({"a": frames(500)}, expected_workers=4)
+    names = [f"w{i}" for i in range(4)]
+    for name in names:
+        dispatcher.register(name, "gpu")
+    crash_everywhere(dispatcher, names, 1)
+    assert "a cannot be rendered, nobody could open it:\ncode -9" in dispatcher.error
+
+
+def test_a_load_that_we_stopped_ourselves_counts_for_nothing():
+    dispatcher = Dispatcher({"a": [1, 2]}, expected_workers=1)
+    dispatcher.register("w", "gpu")
+    frame = dispatcher.next("w")["frame"]
+    dispatcher.mark_done("a", frame)  # by another worker
+    for _ in range(5):
+        dispatcher.load_crashed("w", "a", frame, "code -9")
+    assert not dispatcher.error and dispatcher.next("w")["do"] == "render"

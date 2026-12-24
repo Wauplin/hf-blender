@@ -104,6 +104,14 @@ def test_blender_crash_is_survived(run):
     assert "Segmentation fault" in log.read_text()
 
 
+def test_a_blender_killed_while_it_opens_a_scene_is_survived(run):
+    state, _ = run(frames=[1, 12], delay=0.05, options={"procs": {"local": 3}}, dies_loading=2)
+    assert state["status"] == "done" and state["frames"]["done"] == 12
+    state, project = run("r2", frames=[1, 14], options={"procs": {"local": 3}}, dies_loading=99)
+    assert state["status"] == "failed" and "nobody could open it" in state["error"] and "code -9" in state["error"]
+    assert state["frames"]["done"] == 12 and state["missing"] == {"a": [13, 14]}
+
+
 def test_several_processes_share_a_gpu(run):
     state, _ = run(frames=[1, 40], delay=0.05, options={"procs": {"local": 3}}, crash_at=7)
     assert state["status"] == "done" and state["frames"]["done"] == 40

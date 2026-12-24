@@ -8,7 +8,9 @@ Rules, in the order they matter:
 - A frame that takes far longer than expected is given to a second worker; the first result wins.
 - A frame is never in flight without a reason: when its worker does something else, or when its image does not arrive, it
   is given again.
+- A Blender that just started, or that opens another kind of scene, may need a minute for its first frame: it gets that time.
 - A failed frame is tried again, by another worker if possible, at most `max_attempts` times; then the run fails.
+- When Blender dies while it opens a shot, others try. The run fails only for a shot that nobody could open.
 """
 
 import time
@@ -34,6 +36,8 @@ class Worker:
     last: tuple[str, int] | None = None
     spare: bool = False
     seconds: dict[str, list[float]] = field(default_factory=lambda: defaultdict(list))  # shot -> frame times
+    firsts: dict[str, list[float]] = field(default_factory=lambda: defaultdict(list))  # the same, of first frames
+    warm: set[str] = field(default_factory=set)  # shots that its Blender process has rendered
     load_seconds: list[float] = field(default_factory=list)
     frames: int = 0
     note: str = ""
@@ -79,6 +83,9 @@ class Dispatcher:
         self.done: dict[str, set[int]] = {shot: set() for shot in shots}
         self.attempts: dict[tuple[str, int], int] = defaultdict(int)
         self.failed_on: dict[tuple[str, int], set[str]] = defaultdict(set)
+        self.crashes: dict[str, set[str]] = defaultdict(set)  # shot -> workers whose Blender died while opening it
+        self.opened: set[str] = set()  # shots that some worker could open
+        self.crash_count: dict[str, int] = defaultdict(int)  # since somebody opened it
         self.reissued = 0
         self.error: str | None = None
 
@@ -120,13 +127,16 @@ class Dispatcher:
         worker = self._see(worker_id)
         worker.loaded, worker.loading = shot, None
         worker.load_seconds.append(seconds)
+        self.opened.add(shot)
+        self.crash_count[shot] = 0
         if worker.current and worker.current[0] == shot:
             worker.since = self.clock()  # loading does not count as rendering time
 
     def rendered(self, worker_id: str, shot: str, frame: int, seconds: float) -> None:
         """Rendered; the image is on its way (`mark_done` once stored)."""
         worker = self._see(worker_id)
-        worker.seconds[shot].append(seconds)
+        (worker.seconds if shot in worker.warm else worker.firsts)[shot].append(seconds)
+        worker.warm.add(shot)
         worker.frames += 1
         if copy := self.in_flight.get((shot, frame), {}).get(worker_id):
             copy.rendered = self.clock()
@@ -138,7 +148,24 @@ class Dispatcher:
         if worker.current == (shot, frame):
             worker.current = None
         worker.loaded = None if worker.loading else worker.loaded
+        worker.warm.clear()  # its Blender may be a new one
         self._give_back(worker_id, (shot, frame), error)
+
+    def load_crashed(self, worker_id: str, shot: str, frame: int | None, error: str) -> None:
+        """Blender died while it opened a shot (not a Python error of the scene). `frame`: the one it was wanted for."""
+        worker = self._see(worker_id)
+        worker.loaded, worker.loading, worker.current = None, None, None
+        worker.warm.clear()
+        if frame is not None and frame in self.done[shot]:  # we stopped it ourselves: nobody needs this frame any more
+            return self._give_back(worker_id, (shot, frame), error)
+        self.crashes[shot].add(worker_id)
+        self.crash_count[shot] += 1
+        opened = shot in self.opened  # then the scene is probably fine: more patience, not without end
+        if self.crash_count[shot] >= self.max_attempts * (3 if opened else 1):
+            who = "nobody can open it any more" if opened else "nobody could open it"
+            return self.fail(f"{shot} cannot be rendered, {who}:\n{error}")
+        if frame is not None:
+            self._give_back(worker_id, (shot, frame), error)
 
     def worker_left(self, worker_id: str, note: str = "", blame: bool = True) -> None:
         """The worker ended (well or not), or stopped answering. Its unfinished frames are available again. `blame`:
@@ -231,7 +258,7 @@ class Dispatcher:
         if worker.loaded in self.unknown:  # cannot happen when the worker reports the range with `loaded`
             return {"do": "wait", "seconds": 0.5}
         loading = [w.loading for w in self.alive()]
-        shot = min(sorted(self.unknown), key=loading.count)
+        shot = min(sorted(self.unknown), key=lambda s: (self._avoids(worker, s), loading.count(s)))
         worker.loading = shot
         return {"do": "load", "shot": shot}
 
@@ -242,8 +269,14 @@ class Dispatcher:
             on_it = sum(1 for w in self.alive() if w is not worker and shot in (w.loaded, w.loading))
             return len(self.pending[shot]) / (1 + on_it)
 
-        shots = sorted((s for s in self.pending if self.pending[s]), key=need, reverse=True)
+        wanted = (s for s in self.pending if self.pending[s] and not self._avoids(worker, s))
+        shots = sorted(wanted, key=need, reverse=True)
         return sorted(shots, key=lambda shot: shot != worker.loaded)
+
+    def _avoids(self, worker: Worker, shot: str) -> bool:
+        """Its Blender died on this shot, and somebody else may do better."""
+        crashed = self.crashes[shot]
+        return worker.id in crashed and any(w.id not in crashed for w in self.alive())
 
     def _worth_it(self, worker: Worker, shot: str) -> bool:
         """Would the frame be ready before the others are through with this shot?"""
@@ -258,6 +291,8 @@ class Dispatcher:
         in_flight = sum(len(copies) for (s, _), copies in self.in_flight.items() if s == shot)
         others_need = (len(self.pending[shot]) + 0.5 * in_flight) / rates
         load = 0.0 if worker.loaded == shot else self._expected_load(worker)
+        if shot not in worker.warm and (firsts := self._firsts(shot)):
+            load += max(0.0, median(firsts) - (self._expected(worker, shot) or 0))
         return load + (self._expected(worker, shot) or 0) <= 1.2 * others_need
 
     def _pick_frame(self, worker: Worker, shot: str) -> int | None:
@@ -284,7 +319,12 @@ class Dispatcher:
         """The most overdue frame of another worker, if it is late enough to be worth paying twice."""
         late = []
         for key, copies in self.in_flight.items():
-            if len(copies) != 1 or worker.id in copies or worker.id in self.failed_on[key]:
+            if (
+                len(copies) != 1
+                or worker.id in copies
+                or worker.id in self.failed_on[key]
+                or self._avoids(worker, key[0])
+            ):
                 continue
             owner = self.workers[next(iter(copies))]
             if owner.current == key and (lateness := self._lateness(owner)) > 1:
@@ -297,11 +337,18 @@ class Dispatcher:
         expected = self._expected(worker, shot)
         if expected is None:
             return 0.0
+        slowest = max((t for w in self.workers.values() for t in w.seconds.get(shot, ())), default=0.0)
+        if shot not in worker.warm:
+            expected = max([2 * expected, *self._firsts(shot)])
         if worker.loaded != shot:
             expected += self._expected_load(worker)
-        if not worker.seconds.get(shot):
-            expected *= 2  # first frame: warm-up
-        return (self.clock() - worker.since) / max(2.5 * expected, expected + 10)
+        return (self.clock() - worker.since) / max(2.5 * expected, expected + 10, 1.5 * slowest)
+
+    def _firsts(self, shot: str) -> list[float]:
+        """Seconds of the first frames of this shot, else of all shots. The render kernels are compiled in them: 60 s
+        instead of 5 s, unless the process rendered a similar scene before."""
+        found = [t for w in self.workers.values() for t in w.firsts.get(shot, ())]
+        return found or [t for w in self.workers.values() for times in w.firsts.values() for t in times]
 
     def _assign(self, worker: Worker, shot: str, frame: int) -> dict:
         self.pending[shot].discard(frame)
@@ -332,7 +379,9 @@ class Dispatcher:
             return median(times[-5:])
         same = [t for w in self.workers.values() if w.flavor == worker.flavor for t in w.seconds.get(shot, ())]
         everyone = [t for w in self.workers.values() for t in w.seconds.get(shot, ())]
-        return median(same or everyone) if everyone else None
+        firsts = [t for w in self.workers.values() for t in w.firsts.get(shot, ())]
+        found = same or everyone or firsts
+        return median(found) if found else None
 
     def _expected_load(self, worker: Worker) -> float:
         times = worker.load_seconds or [t for w in self.workers.values() for t in w.load_seconds]

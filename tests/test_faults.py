@@ -168,6 +168,37 @@ def test_a_worker_whose_coordinator_was_stopped_leaves(tmp_path):
     assert time.monotonic() - started < 5
 
 
+def test_only_the_frame_that_is_late_is_stopped(tmp_path, monkeypatch):
+    """The order to restart may arrive when the worker already opens the next shot: that one must not be killed."""
+    monkeypatch.setenv("HFB_WORK", str(tmp_path))
+    monkeypatch.setattr(work, "HEARTBEAT_SECONDS", 0)
+    worker = work.Worker("http://127.0.0.1:9", tmp_path, "r", "w", work.Gpu())
+    orders = iter(
+        [
+            {"do": "restart", "shot": "a", "frame": 7, "why": "is late"},
+            {"do": "restart", "shot": "b", "frame": 1, "why": ""},
+        ]
+    )
+    killed = []
+
+    def answer(path):
+        killed.append(worker.restarted)
+        return next(orders, {"do": "exit"})
+
+    monkeypatch.setattr(worker.coordinator, "call", answer)
+    worker.doing = ("b", 1)
+    worker._heartbeat()
+    assert killed == [False, False, True]
+
+
+def test_a_failure_says_how_to_finish():
+    state = {"frames": {"done": 2588, "total": 2592}, "missing": {"a": [4, 5, 6], "b": [9]}}
+    text = render.how_to_finish(state, "hf blender film render x")
+    assert "2588 of 2592 frames are finished and saved. Missing: a 4-6, b 9 (4)." in text
+    assert text.endswith("run this again:\n  hf blender film render x")
+    assert render.how_to_finish({"frames": {"done": 0, "total": 9}}, "x") == ""
+
+
 # ---- money
 
 

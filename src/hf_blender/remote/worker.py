@@ -278,6 +278,8 @@ class Worker:
         self.loaded: str | None = None
         self.warm: set[str] = set()
         self.stopping = self.dismissed = False
+        self.doing: tuple[str, int] | None = None  # the frame at work, loading included
+        self.lock = threading.Lock()  # for `doing`, and to stop Blender only while it still does that
         self.restarted = False
         self.surplus = False  # set by Ramp: leave after this frame
         self.steady: list[tuple[str, float, int]] = []  # (shot, seconds, processes on the GPU), without first frames
@@ -312,8 +314,8 @@ class Worker:
                 self.gpu.count(-1)
             self.blender.kill()
 
-    def load(self, name: str) -> bool:
-        """Bring the shot in memory. False: it failed and the coordinator knows."""
+    def load(self, name: str, frame: int | None = None) -> bool:
+        """Bring the shot in memory, for this frame. False: it failed and the coordinator knows."""
         if self.loaded == name:
             return True
         shot, started = self.shots[name], time.monotonic()
@@ -326,11 +328,13 @@ class Worker:
         try:
             answer = self.blender.ask(cmd="load", shot=shot, folder=str(folder), allow_cpu=self.options["allow_cpu"])
         except BlenderDied as error:
-            answer = {"ok": False, "kind": "scene", "error": str(error)}
+            answer = {"ok": False, "kind": "crash", "error": str(error)}  # maybe this machine: others will try
+            self.cool_down()
         if not answer["ok"]:
             self.leave_if_crowded(name, None, answer)
+            self.explain_restart(answer)
             log(f"{name}: {answer['error']}")
-            self.report("load_failed", name, None, answer)
+            self.report("load_failed", name, frame, answer)
             return False
         self.loaded = name
         if self.options["on_request"]:  # a probe opens shot after shot: each has its own peak
@@ -342,8 +346,33 @@ class Worker:
         return True
 
     def render(self, name: str, frame: int) -> None:
-        if not self.load(name):
-            return
+        with self.lock:
+            self.doing = name, frame
+        if self.load(name, frame):
+            self.render_loaded(name, frame)
+        self.work_ended()
+
+    def work_ended(self) -> None:
+        with self.lock:
+            self.doing = None
+        if self.restarted:  # stopped at the very moment it was ready
+            self.restarted, self.loaded = False, None
+        if self.blender.killed:
+            self.blender.process.wait()  # the next command must start a new one
+            self.cool_down()
+
+    def cool_down(self) -> None:
+        """The next Blender process starts from nothing."""
+        if self.warm:
+            self.gpu.count(-1)
+            self.warm.clear()
+
+    def explain_restart(self, answer: dict) -> None:
+        if self.restarted:
+            self.restarted = False
+            answer["error"] = "Took too long: Blender was restarted. " + answer["error"]
+
+    def render_loaded(self, name: str, frame: int) -> None:
         shot = self.shots[name]
         path = self.work / f"{name}-{frame}.{shot['settings'].get('format', 'png')}"
         first = name not in self.warm
@@ -356,11 +385,10 @@ class Worker:
         except BlenderDied as error:
             answer = {"ok": False, "kind": "render", "error": str(error)}
             self.loaded = None
+            self.cool_down()
         if not answer["ok"]:
             self.leave_if_crowded(name, frame, answer)
-            if self.restarted:
-                self.restarted = False
-                answer["error"] = "Took too long: Blender was restarted. " + answer["error"]
+            self.explain_restart(answer)
             log(f"{name} frame {frame} failed: {answer['error']}")
             self.report("frame_failed", name, frame, answer)
             return
@@ -462,15 +490,19 @@ class Worker:
         while not self.stopping:
             time.sleep(HEARTBEAT_SECONDS)
             try:
-                order = self.coordinator.call("heartbeat")["do"]
+                answer = self.coordinator.call("heartbeat")
+                order = answer["do"]
             except Exception as error:
                 log(f"coordinator lost ({error}): stopping")
                 self.blender.kill()
                 os._exit(0)
             if order == "restart":
-                log("this frame is hopeless: restarting Blender")
-                self.restarted = True
-                self.blender.kill()
+                with self.lock:
+                    if self.doing != (answer["shot"], answer["frame"]):
+                        continue  # it was done in between
+                    log(f"{answer['shot']} frame {answer['frame']} {answer['why']}: restarting Blender")
+                    self.restarted = True
+                    self.blender.kill()
             elif order == "exit" and not self.stopping:
                 log(f"{self.name}: the run is over")
                 self.dismissed = True

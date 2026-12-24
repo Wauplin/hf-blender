@@ -170,6 +170,11 @@ class Coordinator:
                 answer, self.trial_order = {"do": "trial", **self.trial_order}, None
         elif path == "heartbeat":
             answer = {"do": self.dispatcher.heartbeat(worker)}
+            if answer["do"] == "restart":
+                shot, frame = self.dispatcher.workers[worker].current
+                done = frame in self.dispatcher.done[shot]
+                answer |= {"shot": shot, "frame": frame}
+                answer["why"] = "was finished by another worker" if done else "takes far too long"
         elif path == "trial":
             self.trials[shot] = json.loads(body)
         elif path == "crowded":
@@ -183,7 +188,7 @@ class Coordinator:
         elif path == "rendered":
             self._rendered(worker, shot, frame, json.loads(body))
         elif path in ("frame_failed", "load_failed"):
-            self._failed(worker, shot, frame, json.loads(body))
+            self._failed(path, worker, shot, frame, json.loads(body))
         if not self.dispatcher.workers[worker].alive:
             self.workers[worker].setdefault("ended", time.time())
         return answer
@@ -246,15 +251,18 @@ class Coordinator:
             self.changed.notify_all()
         return {}
 
-    def _failed(self, worker: str, shot: str, frame: int | None, report: dict) -> None:
-        where = shot if frame is None else f"{shot} frame {frame}"
+    def _failed(self, what: str, worker: str, shot: str, frame: int | None, report: dict) -> None:
+        where = f"{shot}, while opening it" if what == "load_failed" else f"{shot} frame {frame}"
         self.log(f"worker {worker}: {where} failed ({report['kind']}): {report['error']}")
         logs = self.run_folder / "logs"
         logs.mkdir(parents=True, exist_ok=True)
-        name = f"error-{shot}-{'load' if frame is None else frame}-{worker}.log"
+        name = f"error-{shot}-{'load' if what == 'load_failed' else frame}-{worker}.log"
         (logs / name).write_text(f"{where}\n{report['error']}\n\n--- Blender log\n{report['log']}\n")
         if report["kind"] == "scene":
             self.dispatcher.fail(f"{shot} cannot be rendered:\n{report['error']}")
+        elif report["kind"] == "crash":
+            tail = "\n".join(report["log"].splitlines()[-15:])
+            self.dispatcher.load_crashed(worker, shot, frame, f"{report['error']}\n--- Blender log ({name})\n{tail}")
         elif report["kind"] == "gpu":
             self.dispatcher.worker_left(worker, report["error"])
         else:
@@ -455,12 +463,16 @@ class Coordinator:
                     for name in self.shots
                 },
                 "finish": self.result,
+                "missing": self._missing(done) if self.stage in ("failed", "stopped") else {},
             }
             text = json.dumps(state)
         try:
             (self.run_folder / "state.json").write_text(text)
         except OSError as error:
             self.log(f"cannot write state.json: {error}")
+
+    def _missing(self, done: dict[str, set[int]]) -> dict[str, list[int]]:
+        return {name: left for name in self.shots if (left := sorted(set(self.wanted[name]) - done[name]))}
 
     @staticmethod
     def _read_json(path: Path) -> dict:

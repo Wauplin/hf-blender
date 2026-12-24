@@ -22,6 +22,7 @@ from .hardware import check_flavors
 from .layout import new_run_id, parse_frame_name, run_dir, shot_dir
 from .planner import MAX_PROCS, Option, duration, procs_note
 from .projects import update_project_page
+from .remote.finish import ranges
 from .spec import RenderJob, UserError
 from .store import Store
 
@@ -421,8 +422,7 @@ class Run:
                 ]
                 tail += list(self.store.api.fetch_job_logs(job_id=lead[0].id, tail=15))
             reason = "The coordinator ended without a result.\n" + "\n".join(tail)
-        done = state.get("frames", {}).get("done")
-        saved = f"\n{done} finished frame(s) are saved: the same command renders only the rest." if done else ""
+        saved = how_to_finish(state, self.meta.get("command"))
         raise RenderError(f"{reason}{saved}\nFiles and logs: {self.url}", self)
 
     def frame_folders(self) -> dict[str, str]:
@@ -455,6 +455,19 @@ class Run:
 
     def download(self, target: str | Path) -> list[Path]:
         return self.store.download(f"{self.folder}/out", Path(target))
+
+
+def how_to_finish(state: dict, command: str | None) -> str:
+    """After a failure: what is saved, what is missing, and what to type."""
+    frames = state.get("frames", {})
+    if not frames.get("done"):
+        return ""
+    text = f"\n{frames['done']} of {frames['total']} frames are finished and saved."
+    if missing := state.get("missing"):
+        count = sum(map(len, missing.values()))
+        text += f" Missing: {listed([f'{name} {ranges(numbers)}' for name, numbers in missing.items()])} ({count})."
+    again = f"run this again:\n  {command}" if command else "run the same command again."
+    return f"{text} To render only the rest, {again}"
 
 
 def describe(shots: dict[str, tuple[dict, dict]]) -> list[str]:
