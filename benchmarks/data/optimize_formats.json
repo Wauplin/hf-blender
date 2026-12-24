@@ -1,0 +1,1202 @@
+[
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.081,
+  "mb": 6.23
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 15,
+  "codec": null,
+  "save_s": 0.181,
+  "mb": 3.83
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 50,
+  "codec": null,
+  "save_s": 0.26,
+  "mb": 3.68
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 1.387,
+  "mb": 3.59
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.161,
+  "mb": 12.46
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 15,
+  "codec": null,
+  "save_s": 0.503,
+  "mb": 10.87
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 50,
+  "codec": null,
+  "save_s": 0.644,
+  "mb": 10.74
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.689,
+  "mb": 10.73
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "NONE",
+  "save_s": 0.013,
+  "mb": 12.46
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.01,
+  "mb": 7.61
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "PIZ",
+  "save_s": 0.009,
+  "mb": 5.79
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAA",
+  "save_s": 0.05,
+  "mb": 3.16
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAB",
+  "save_s": 0.071,
+  "mb": 3.08
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "32",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.019,
+  "mb": 21.31
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.024,
+  "mb": 0.63
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 95,
+  "codec": null,
+  "save_s": 0.027,
+  "mb": 0.93
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 0.03,
+  "mb": 1.87
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.258,
+  "mb": 0.55
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 1.038,
+  "mb": 2.89
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "format": "TIFF",
+  "depth": "16",
+  "level": null,
+  "codec": null,
+  "save_s": 0.058,
+  "mb": 10.8
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.383,
+  "mb": 24.93
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 15,
+  "codec": null,
+  "save_s": 0.763,
+  "mb": 15.08
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 50,
+  "codec": null,
+  "save_s": 1.096,
+  "mb": 14.44
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 6.479,
+  "mb": 14.04
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.868,
+  "mb": 49.85
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 15,
+  "codec": null,
+  "save_s": 2.241,
+  "mb": 43.19
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 50,
+  "codec": null,
+  "save_s": 2.789,
+  "mb": 42.65
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 90,
+  "codec": null,
+  "save_s": 3.025,
+  "mb": 42.63
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "NONE",
+  "save_s": 0.03,
+  "mb": 49.8
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.034,
+  "mb": 29.58
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "PIZ",
+  "save_s": 0.022,
+  "mb": 22.58
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAA",
+  "save_s": 0.065,
+  "mb": 11.98
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAB",
+  "save_s": 0.166,
+  "mb": 11.79
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "32",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.1,
+  "mb": 82.86
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.148,
+  "mb": 2.35
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 95,
+  "codec": null,
+  "save_s": 0.145,
+  "mb": 3.52
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 0.161,
+  "mb": 7.18
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 1.05,
+  "mb": 2.12
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 6.516,
+  "mb": 11.1
+ },
+ {
+  "scene": "forest_or_city",
+  "size": "3840x2160",
+  "format": "TIFF",
+  "depth": "16",
+  "level": null,
+  "codec": null,
+  "save_s": 0.4,
+  "mb": 42.45
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.073,
+  "mb": 6.23
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 15,
+  "codec": null,
+  "save_s": 0.157,
+  "mb": 2.31
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 50,
+  "codec": null,
+  "save_s": 0.244,
+  "mb": 2.09
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 6.517,
+  "mb": 1.9
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.141,
+  "mb": 12.46
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 15,
+  "codec": null,
+  "save_s": 0.355,
+  "mb": 7.38
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 50,
+  "codec": null,
+  "save_s": 0.473,
+  "mb": 6.99
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 90,
+  "codec": null,
+  "save_s": 1.868,
+  "mb": 6.89
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "NONE",
+  "save_s": 0.009,
+  "mb": 12.46
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.008,
+  "mb": 4.04
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "PIZ",
+  "save_s": 0.01,
+  "mb": 3.52
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAA",
+  "save_s": 0.049,
+  "mb": 1.27
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAB",
+  "save_s": 0.05,
+  "mb": 1.21
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "32",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.012,
+  "mb": 11.8
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.02,
+  "mb": 0.25
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 95,
+  "codec": null,
+  "save_s": 0.021,
+  "mb": 0.38
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 0.024,
+  "mb": 0.93
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.183,
+  "mb": 0.16
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 1.038,
+  "mb": 1.32
+ },
+ {
+  "scene": "product",
+  "size": "1920x1080",
+  "format": "TIFF",
+  "depth": "16",
+  "level": null,
+  "codec": null,
+  "save_s": 0.075,
+  "mb": 6.1
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.326,
+  "mb": 24.93
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 15,
+  "codec": null,
+  "save_s": 0.64,
+  "mb": 8.32
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 50,
+  "codec": null,
+  "save_s": 0.991,
+  "mb": 7.38
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 27.763,
+  "mb": 6.65
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.71,
+  "mb": 49.85
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 15,
+  "codec": null,
+  "save_s": 1.515,
+  "mb": 27.26
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 50,
+  "codec": null,
+  "save_s": 2.021,
+  "mb": 25.64
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 90,
+  "codec": null,
+  "save_s": 8.254,
+  "mb": 25.2
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "NONE",
+  "save_s": 0.036,
+  "mb": 49.8
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.021,
+  "mb": 14.38
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "PIZ",
+  "save_s": 0.018,
+  "mb": 12.06
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAA",
+  "save_s": 0.066,
+  "mb": 3.81
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAB",
+  "save_s": 0.115,
+  "mb": 3.67
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "32",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.067,
+  "mb": 42.53
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.144,
+  "mb": 0.73
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 95,
+  "codec": null,
+  "save_s": 0.145,
+  "mb": 1.16
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 0.147,
+  "mb": 3.19
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.73,
+  "mb": 0.38
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 5.25,
+  "mb": 4.66
+ },
+ {
+  "scene": "product",
+  "size": "3840x2160",
+  "format": "TIFF",
+  "depth": "16",
+  "level": null,
+  "codec": null,
+  "save_s": 0.408,
+  "mb": 22.07
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.071,
+  "mb": 6.23
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 15,
+  "codec": null,
+  "save_s": 0.146,
+  "mb": 1.96
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 50,
+  "codec": null,
+  "save_s": 0.24,
+  "mb": 1.73
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 7.447,
+  "mb": 1.54
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.142,
+  "mb": 12.46
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 15,
+  "codec": null,
+  "save_s": 0.384,
+  "mb": 8.15
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 50,
+  "codec": null,
+  "save_s": 0.551,
+  "mb": 7.97
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "PNG",
+  "depth": "16",
+  "level": 90,
+  "codec": null,
+  "save_s": 1.962,
+  "mb": 7.89
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "NONE",
+  "save_s": 0.009,
+  "mb": 12.46
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.01,
+  "mb": 3.99
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "PIZ",
+  "save_s": 0.008,
+  "mb": 2.96
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAA",
+  "save_s": 0.043,
+  "mb": 0.69
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAB",
+  "save_s": 0.042,
+  "mb": 0.65
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "OPEN_EXR",
+  "depth": "32",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.012,
+  "mb": 12.47
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.02,
+  "mb": 0.13
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 95,
+  "codec": null,
+  "save_s": 0.02,
+  "mb": 0.22
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 0.023,
+  "mb": 0.7
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.168,
+  "mb": 0.06
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 0.965,
+  "mb": 1.13
+ },
+ {
+  "scene": "volumetrics",
+  "size": "1920x1080",
+  "format": "TIFF",
+  "depth": "16",
+  "level": null,
+  "codec": null,
+  "save_s": 0.079,
+  "mb": 6.8
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.338,
+  "mb": 24.93
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 15,
+  "codec": null,
+  "save_s": 0.624,
+  "mb": 7.54
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 50,
+  "codec": null,
+  "save_s": 1.031,
+  "mb": 6.62
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 30.021,
+  "mb": 5.89
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 0,
+  "codec": null,
+  "save_s": 0.734,
+  "mb": 49.85
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 15,
+  "codec": null,
+  "save_s": 1.68,
+  "mb": 31.55
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 50,
+  "codec": null,
+  "save_s": 2.312,
+  "mb": 30.7
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "PNG",
+  "depth": "16",
+  "level": 90,
+  "codec": null,
+  "save_s": 8.642,
+  "mb": 30.37
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "NONE",
+  "save_s": 0.029,
+  "mb": 49.8
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.019,
+  "mb": 14.97
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "PIZ",
+  "save_s": 0.022,
+  "mb": 10.93
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAA",
+  "save_s": 0.048,
+  "mb": 2.34
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "16",
+  "level": null,
+  "codec": "DWAB",
+  "save_s": 0.091,
+  "mb": 2.25
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "OPEN_EXR",
+  "depth": "32",
+  "level": null,
+  "codec": "ZIP",
+  "save_s": 0.074,
+  "mb": 46.22
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.121,
+  "mb": 0.44
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 95,
+  "codec": null,
+  "save_s": 0.118,
+  "mb": 0.78
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "JPEG",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 0.131,
+  "mb": 2.64
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 90,
+  "codec": null,
+  "save_s": 0.691,
+  "mb": 0.2
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "WEBP",
+  "depth": "8",
+  "level": 100,
+  "codec": null,
+  "save_s": 4.354,
+  "mb": 4.34
+ },
+ {
+  "scene": "volumetrics",
+  "size": "3840x2160",
+  "format": "TIFF",
+  "depth": "16",
+  "level": null,
+  "codec": null,
+  "save_s": 0.402,
+  "mb": 25.83
+ }
+]

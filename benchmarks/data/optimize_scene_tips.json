@@ -1,0 +1,308 @@
+[
+ {
+  "test": "instancing",
+  "case": "linked objects",
+  "first_s": 2.23,
+  "next_s": 0.78,
+  "sync_next_s": 0.01,
+  "vram_mb": 4695,
+  "note": "400 x 251904 triangles"
+ },
+ {
+  "test": "instancing",
+  "case": "real copies",
+  "first_s": 5.76,
+  "next_s": 2.94,
+  "sync_next_s": 2.1,
+  "vram_mb": 9975,
+  "note": "400 x 251904 triangles"
+ },
+ {
+  "test": "many objects",
+  "case": "20,000 linked objects",
+  "first_s": 3.49,
+  "next_s": 1.07,
+  "sync_next_s": 0.12,
+  "vram_mb": 4691,
+  "note": ""
+ },
+ {
+  "test": "many objects",
+  "case": "20,000 linked objects, joined in one mesh",
+  "first_s": 1.55,
+  "next_s": 0.95,
+  "sync_next_s": 0.01,
+  "vram_mb": 4695,
+  "note": ""
+ },
+ {
+  "test": "many objects",
+  "case": "geometry nodes instances on points",
+  "first_s": 1.61,
+  "next_s": 0.99,
+  "sync_next_s": 0.06,
+  "vram_mb": 4691,
+  "note": ""
+ },
+ {
+  "test": "overhead",
+  "case": "ground, one sphere, 64 samples",
+  "first_s": 1.08,
+  "next_s": 0.45,
+  "sync_next_s": 0.0,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "overhead",
+  "case": "the same, 1 sample",
+  "first_s": 0.72,
+  "next_s": 0.12,
+  "sync_next_s": 0.0,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "subdivision",
+  "case": "level 2, rigid",
+  "first_s": 1.98,
+  "next_s": 0.52,
+  "sync_next_s": 0.0,
+  "vram_mb": 4681,
+  "note": "15488 triangles"
+ },
+ {
+  "test": "subdivision",
+  "case": "level 4, rigid",
+  "first_s": 1.17,
+  "next_s": 0.51,
+  "sync_next_s": 0.01,
+  "vram_mb": 4695,
+  "note": "247808 triangles"
+ },
+ {
+  "test": "subdivision",
+  "case": "level 6, rigid",
+  "first_s": 1.5,
+  "next_s": 0.56,
+  "sync_next_s": 0.05,
+  "vram_mb": 4871,
+  "note": "3964928 triangles"
+ },
+ {
+  "test": "subdivision",
+  "case": "level 7, rigid",
+  "first_s": 2.54,
+  "next_s": 0.85,
+  "sync_next_s": 0.28,
+  "vram_mb": 5419,
+  "note": "15859712 triangles"
+ },
+ {
+  "test": "subdivision",
+  "case": "level 2, deforming",
+  "first_s": 1.15,
+  "next_s": 0.52,
+  "sync_next_s": 0.01,
+  "vram_mb": 4681,
+  "note": "15488 triangles"
+ },
+ {
+  "test": "subdivision",
+  "case": "level 4, deforming",
+  "first_s": 1.16,
+  "next_s": 0.6,
+  "sync_next_s": 0.03,
+  "vram_mb": 4695,
+  "note": "247808 triangles"
+ },
+ {
+  "test": "subdivision",
+  "case": "level 6, deforming",
+  "first_s": 1.48,
+  "next_s": 0.79,
+  "sync_next_s": 0.27,
+  "vram_mb": 4871,
+  "note": "3964928 triangles"
+ },
+ {
+  "test": "subdivision",
+  "case": "level 7, deforming",
+  "first_s": 2.53,
+  "next_s": 2.05,
+  "sync_next_s": 1.51,
+  "vram_mb": 5419,
+  "note": "15859712 triangles"
+ },
+ {
+  "test": "lights",
+  "case": "1 lights, light tree on",
+  "first_s": 1.23,
+  "next_s": 0.66,
+  "sync_next_s": 0.0,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "lights",
+  "case": "1 lights, light tree off",
+  "first_s": 1.21,
+  "next_s": 0.63,
+  "sync_next_s": 0.0,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "lights",
+  "case": "16 lights, light tree on",
+  "first_s": 1.31,
+  "next_s": 0.71,
+  "sync_next_s": 0.0,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "lights",
+  "case": "16 lights, light tree off",
+  "first_s": 1.23,
+  "next_s": 0.62,
+  "sync_next_s": 0.0,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "lights",
+  "case": "128 lights, light tree on",
+  "first_s": 1.63,
+  "next_s": 1.06,
+  "sync_next_s": 0.01,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "lights",
+  "case": "128 lights, light tree off",
+  "first_s": 1.57,
+  "next_s": 0.97,
+  "sync_next_s": 0.01,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "lights",
+  "case": "1024 lights, light tree on",
+  "first_s": 4.08,
+  "next_s": 3.38,
+  "sync_next_s": 0.02,
+  "vram_mb": 4683,
+  "note": ""
+ },
+ {
+  "test": "lights",
+  "case": "1024 lights, light tree off",
+  "first_s": 3.96,
+  "next_s": 3.27,
+  "sync_next_s": 0.01,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "hair",
+  "case": "50000 strands, ribbons",
+  "first_s": 3.13,
+  "next_s": 1.5,
+  "sync_next_s": 0.01,
+  "vram_mb": 4695,
+  "note": ""
+ },
+ {
+  "test": "hair",
+  "case": "500000 strands, ribbons",
+  "first_s": 4.17,
+  "next_s": 2.83,
+  "sync_next_s": 0.09,
+  "vram_mb": 4805,
+  "note": ""
+ },
+ {
+  "test": "hair",
+  "case": "50000 strands, thick",
+  "first_s": 2.86,
+  "next_s": 1.21,
+  "sync_next_s": 0.01,
+  "vram_mb": 4707,
+  "note": ""
+ },
+ {
+  "test": "hair",
+  "case": "500000 strands, thick",
+  "first_s": 3.44,
+  "next_s": 2.34,
+  "sync_next_s": 0.03,
+  "vram_mb": 4911,
+  "note": ""
+ },
+ {
+  "test": "textures",
+  "case": "8 textures of 8192 px, limit OFF",
+  "first_s": 4.18,
+  "next_s": 0.59,
+  "sync_next_s": 0.0,
+  "vram_mb": 6729,
+  "note": ""
+ },
+ {
+  "test": "textures",
+  "case": "8 textures of 8192 px, limit 4096",
+  "first_s": 3.82,
+  "next_s": 0.61,
+  "sync_next_s": 0.0,
+  "vram_mb": 5193,
+  "note": ""
+ },
+ {
+  "test": "textures",
+  "case": "8 textures of 8192 px, limit 2048",
+  "first_s": 3.61,
+  "next_s": 0.59,
+  "sync_next_s": 0.0,
+  "vram_mb": 4809,
+  "note": ""
+ },
+ {
+  "test": "textures",
+  "case": "8 textures of 8192 px, limit 1024",
+  "first_s": 3.58,
+  "next_s": 0.6,
+  "sync_next_s": 0.0,
+  "vram_mb": 4713,
+  "note": ""
+ },
+ {
+  "test": "leaves",
+  "case": "alpha cards",
+  "first_s": 1.59,
+  "next_s": 1.08,
+  "sync_next_s": 0.01,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "leaves",
+  "case": "alpha cards, 2 transparent bounces",
+  "first_s": 1.35,
+  "next_s": 0.85,
+  "sync_next_s": 0.01,
+  "vram_mb": 4681,
+  "note": ""
+ },
+ {
+  "test": "leaves",
+  "case": "real outline geometry",
+  "first_s": 1.24,
+  "next_s": 0.73,
+  "sync_next_s": 0.01,
+  "vram_mb": 4685,
+  "note": ""
+ }
+]

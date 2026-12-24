@@ -7,17 +7,24 @@ render.motion_blur(0.5)
 
 import bpy
 
-# Cycles with adaptive sampling and OpenImageDenoise. `samples` is a ceiling: `noise` decides, pixel by pixel.
+# Cycles with OpenImageDenoise. Only the samples change, so a draft has the light and the colours of the final film. Measured on
+# six scenes in docs/optimization.md: samples are the knob that matters, fewer bounces make a scene darker and save under 10%,
+# and `noise` (adaptive sampling) only stops pixels that are already clean.
 QUALITY = {
-    "draft": {"samples": 32, "noise": 0.1, "bounces": 4, "glossy": 2, "transmission": 4, "clamp": 4.0},
-    "social": {"samples": 96, "noise": 0.03, "bounces": 6, "glossy": 4, "transmission": 8, "clamp": 8.0},
-    "standard": {"samples": 192, "noise": 0.015, "bounces": 8, "glossy": 4, "transmission": 10, "clamp": 10.0},
-    "high": {"samples": 768, "noise": 0.006, "bounces": 12, "glossy": 8, "transmission": 16, "clamp": 0.0},
+    "draft": {"samples": 16, "noise": 0.05},
+    "social": {"samples": 64, "noise": 0.02},
+    "standard": {"samples": 128, "noise": 0.01},
+    "high": {"samples": 512, "noise": 0.005},
 }
+BOUNCES = {"max_bounces": 12, "diffuse_bounces": 6, "glossy_bounces": 6, "transmission_bounces": 12, "transparent_max_bounces": 16}
 
 
-def quality(name="standard", scene=None):
-    """Cycles at one of the four presets."""
+def quality(name="standard", scene=None, caustics=None):
+    """Cycles at one of the four presets.
+
+    `caustics` lets light through glass and off metal draw bright patterns: needed for glass (its shadow is black without), more
+    noise elsewhere. Off by default, on in "high".
+    """
     preset = QUALITY[name]
     scene = scene or bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -25,15 +32,17 @@ def quality(name="standard", scene=None):
     cycles.samples = preset["samples"]
     cycles.use_adaptive_sampling, cycles.adaptive_threshold = True, preset["noise"]
     cycles.use_denoising, cycles.denoiser = True, "OPENIMAGEDENOISE"
-    cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    cycles.denoising_input_passes, cycles.denoising_prefilter = "RGB_ALBEDO_NORMAL", "ACCURATE"
+    cycles.denoising_quality = "HIGH"
     cycles.denoising_use_gpu = True
-    cycles.max_bounces, cycles.diffuse_bounces = preset["bounces"], min(preset["bounces"], 4)
-    cycles.glossy_bounces, cycles.transmission_bounces = preset["glossy"], preset["transmission"]
-    cycles.transparent_max_bounces = 8
-    cycles.sample_clamp_indirect = preset["clamp"]
-    cycles.caustics_reflective = cycles.caustics_refractive = name == "high"
-    # A new noise pattern on each frame reads as grain; a fixed one sticks to the lens.
-    cycles.use_animated_seed = True
+    for limit, value in BOUNCES.items():
+        setattr(cycles, limit, value)
+    cycles.sample_clamp_indirect = 10.0
+    cycles.blur_glossy = 1.0  # soft caustics; sharp ones flicker, even at 4096 samples
+    cycles.caustics_reflective = cycles.caustics_refractive = name == "high" if caustics is None else caustics
+    # The denoiser leaves faint blotches. With a new seed on each frame they boil; with a fixed one they stay in place:
+    # 15% less flicker with a moving camera, half with a still one, for the same picture and time.
+    cycles.use_animated_seed = False
     return preset
 
 
@@ -43,12 +52,13 @@ def eevee(samples=48, scene=None, shadows=True):
     scene.render.engine = "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = samples
     scene.eevee.use_raytracing = True
+    scene.eevee.ray_tracing_options.trace_max_roughness = 1.0  # rough surfaces too: closer to Cycles, at no cost
     scene.eevee.use_shadows = shadows
 
 
 def eevee_quality(name="standard", scene=None):
     """EEVEE at one of the four presets: samples smooth edges, soft shadows, reflections and depth of field."""
-    samples = {"draft": 16, "social": 48, "standard": 64, "high": 128}[name]
+    samples = {"draft": 16, "social": 32, "standard": 64, "high": 128}[name]
     eevee(samples, scene)
     return samples
 
