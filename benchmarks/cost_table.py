@@ -181,13 +181,14 @@ def minutes(seconds: float) -> str:
 
 
 def price_table(cells: dict, links: str) -> str:
-    lines = ["| | | " + " | ".join(f"**{s} s of video**" for s in LENGTHS) + " |", "|---|---|" + "---|" * len(LENGTHS)]
+    lines = ["| | | " + " | ".join(f"**{s} s**" for s in LENGTHS) + " |", "|---|---|" + "---|" * len(LENGTHS)]
     for what, how, _ in CASES:
         how = how.replace("](examples/", f"]({links}examples/")
         row = [f"**{what}**<br>{how}", "<br>".join(SIZES)]
         for length in LENGTHS:
             some = [cells[what][size][str(length)] for size in SIZES]
-            row.append("<br>".join(f"{usd(c['usd'])} (≤ {usd(c['usd_p90'])}), {minutes(c['seconds'])}" for c in some))
+            prices = [f"{usd(c['usd'])} (≤ {usd(c['usd_p90'])}) {minutes(c['seconds'])}" for c in some]
+            row.append("<br>".join(line.replace(" ", "&nbsp;") for line in prices))  # narrow screens scroll instead of wrapping
         lines.append("| " + " | ".join(row) + " |")
     return "\n".join(lines)
 

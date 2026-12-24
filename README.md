@@ -30,8 +30,8 @@ npx skills add Wauplin/hf-blender             # the skill, for any agent
 **Or do it yourself.** Three commands to a first video:
 
 ```bash
-hf blender film init my-film                  # a small film that works as it is, ready to edit
-hf blender film estimate my-film              # measures 15 frames, prints price and time of every fleet
+hf blender film init my-film                  # a small film, ready to edit
+hf blender film estimate my-film              # measures 15 frames, prints the prices
 hf blender film render my-film --max-usd 1    # my-film/out/film.mp4
 ```
 
@@ -43,8 +43,7 @@ Every picture links to the full video. Times and prices are those of the final r
 
 | | |
 |---|---|
-| [![A can of citrus drink slams into a pool of juice](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-highlight-v2.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4) | [![A small totem builds itself, then a garden of them](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/first-film-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/first-film-1.mp4)<br>**[The film of `film init`](src/hf_blender/film/templates/totem)**, 10 s: 1m50s, $0.37<br><br>[![Twelve transitions](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions-preview.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions.mp4)<br>**[Every transition](examples/transitions)**, 25 s: 4m41s, $0.92<br>The same with new post-production only: 64 s, $0.001 |
-| **[Social ad](examples/films/social-ad)**, 14 s in 9:16, 1:1 and 16:9<br>[EEVEE](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-eevee-9x16-v2.mp4): 6m44s, $0.30 for the three<br>[Cycles](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4): 5m27s, $1.47 for the three | [![Glass tubes of light: hours of daylight in nine cities](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/daylight-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/daylight-1.mp4)<br>**[Daylight](examples/loops/daylight.py)**, a chart in glass, 5 s: 9m11s, $0.27 |
+| [![A can of citrus drink slams into a pool of juice](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-highlight-v2.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4)<br>**[Social ad](examples/films/social-ad)**, 14 s in 9:16, 1:1 and 16:9<br>[EEVEE](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-eevee-9x16-v2.mp4): 6m44s, $0.30 for the three<br>[Cycles](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4): 5m27s, $1.47 for the three | [![A small totem builds itself, then a garden of them](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/first-film-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/first-film-1.mp4)<br>**[The film of `film init`](src/hf_blender/film/templates/totem)**, 10 s: 1m50s, $0.37<br><br>[![Twelve transitions](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions-preview.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions.mp4)<br>**[Every transition](examples/transitions)**, 25 s: 4m41s, $0.92<br>The same with new post-production only: 64 s, $0.001<br><br>[![Glass tubes of light: hours of daylight in nine cities](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/daylight-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/daylight-1.mp4)<br>**[Daylight](examples/loops/daylight.py)**, a chart in glass, 5 s: 9m11s, $0.27 |
 | [![Marbles bounce on the beat](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/marbles-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/marbles-1.mp4)<br>**[Marbles](examples/loops/marbles.py)**, rigid bodies: 2m59s, $0.08 | [![A silk skirt turns](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/twirl-1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/twirl-1.mp4)<br>**[Twirl](examples/loops/twirl.py)**, cloth: 1m42s, $0.28 |
 
 Heavier scenes, a [benchmark](benchmarks/scenes) each. The price is that of a 5 s shot in 1080p; the stills have more samples than the shots.
@@ -55,16 +54,16 @@ Heavier scenes, a [benchmark](benchmarks/scenes) each. The price is that of a 5 
 
 ## What will it cost?
 
-One final render at 30 fps, with the default balance between price and waiting: **about (≤ at most), time from launch to video**.
+One final render of a 10, 30 or 60 s video at 30 fps, with the default balance between price and waiting: **about (≤ at most) time from launch to video**.
 
 <!-- cost-table -->
-| | | **10 s of video** | **30 s of video** | **60 s of video** |
+| | | **10 s** | **30 s** | **60 s** |
 |---|---|---|---|---|
-| **Motion graphics**<br>flat shapes, EEVEE | 720p<br>1080p<br>4K | $0.06 (≤ $0.08), 1 min<br>$0.09 (≤ $0.09), 1 min<br>$0.09 (≤ $0.11), 2 min | $0.13 (≤ $0.17), 1 min<br>$0.18 (≤ $0.18), 1 min<br>$0.26 (≤ $0.31), 3 min | $0.22 (≤ $0.28), 2 min<br>$0.28 (≤ $0.28), 2 min<br>$0.50 (≤ $0.55), 3 min |
-| **Social ad**<br>[SOLZU](examples/films/social-ad), 10 shots, EEVEE | 720p<br>1080p<br>4K | $0.13 (≤ $0.13), 2 min<br>$0.15 (≤ $0.20), 2 min<br>$0.32 (≤ $0.38), 3 min | $0.27 (≤ $0.28), 3 min<br>$0.34 (≤ $0.38), 3 min<br>$0.94 (≤ $1.15), 4 min | $0.44 (≤ $0.54), 4 min<br>$0.59 (≤ $0.67), 5 min<br>$1.65 (≤ $1.93), 6 min |
-| **Product shot**<br>Cycles, `standard` | 720p<br>1080p<br>4K | $0.29 (≤ $0.37), 3 min<br>$0.61 (≤ $0.74), 3 min<br>$1.97 (≤ $2.20), 5 min | $0.86 (≤ $1.10), 3 min<br>$1.61 (≤ $1.84), 4 min<br>$5.22 (≤ $5.97), 11 min | $1.44 (≤ $1.65), 5 min<br>$2.93 (≤ $3.21), 6 min<br>$10 (≤ $12), 14 min |
-| **Photoreal interior**<br>Cycles, `standard` | 720p<br>1080p<br>4K | $0.92 (≤ $1.10), 3 min<br>$1.67 (≤ $1.93), 6 min<br>$5.96 (≤ $6.88), 12 min | $2.40 (≤ $2.75), 5 min<br>$4.64 (≤ $5.05), 10 min<br>$18 (≤ $20), 16 min | $4.32 (≤ $5.05), 9 min<br>$9.11 (≤ $10), 12 min<br>$34 (≤ $39), 31 min |
-| **Fog, moving lights**<br>Cycles, `high` | 720p<br>1080p<br>4K | $3.36 (≤ $4.04), 9 min<br>$7.19 (≤ $8.21), 11 min<br>$26 (≤ $31), 24 min | $9.69 (≤ $11), 13 min<br>$20 (≤ $23), 18 min<br>$75 (≤ $87), 68 min | $19 (≤ $22), 17 min<br>$39 (≤ $43), 35 min<br>$147 (≤ $172), 2.2 h |
+| **Motion graphics**<br>flat shapes, EEVEE | 720p<br>1080p<br>4K | $0.06&nbsp;(≤&nbsp;$0.08)&nbsp;1&nbsp;min<br>$0.09&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.09&nbsp;(≤&nbsp;$0.11)&nbsp;2&nbsp;min | $0.13&nbsp;(≤&nbsp;$0.17)&nbsp;1&nbsp;min<br>$0.18&nbsp;(≤&nbsp;$0.18)&nbsp;1&nbsp;min<br>$0.26&nbsp;(≤&nbsp;$0.31)&nbsp;3&nbsp;min | $0.22&nbsp;(≤&nbsp;$0.28)&nbsp;2&nbsp;min<br>$0.28&nbsp;(≤&nbsp;$0.28)&nbsp;2&nbsp;min<br>$0.50&nbsp;(≤&nbsp;$0.55)&nbsp;3&nbsp;min |
+| **Social ad**<br>[SOLZU](examples/films/social-ad), 10 shots, EEVEE | 720p<br>1080p<br>4K | $0.13&nbsp;(≤&nbsp;$0.13)&nbsp;2&nbsp;min<br>$0.15&nbsp;(≤&nbsp;$0.20)&nbsp;2&nbsp;min<br>$0.32&nbsp;(≤&nbsp;$0.38)&nbsp;3&nbsp;min | $0.27&nbsp;(≤&nbsp;$0.28)&nbsp;3&nbsp;min<br>$0.34&nbsp;(≤&nbsp;$0.38)&nbsp;3&nbsp;min<br>$0.94&nbsp;(≤&nbsp;$1.15)&nbsp;4&nbsp;min | $0.44&nbsp;(≤&nbsp;$0.54)&nbsp;4&nbsp;min<br>$0.59&nbsp;(≤&nbsp;$0.67)&nbsp;5&nbsp;min<br>$1.65&nbsp;(≤&nbsp;$1.93)&nbsp;6&nbsp;min |
+| **Product shot**<br>Cycles, `standard` | 720p<br>1080p<br>4K | $0.29&nbsp;(≤&nbsp;$0.37)&nbsp;3&nbsp;min<br>$0.61&nbsp;(≤&nbsp;$0.74)&nbsp;3&nbsp;min<br>$1.97&nbsp;(≤&nbsp;$2.20)&nbsp;5&nbsp;min | $0.86&nbsp;(≤&nbsp;$1.10)&nbsp;3&nbsp;min<br>$1.61&nbsp;(≤&nbsp;$1.84)&nbsp;4&nbsp;min<br>$5.22&nbsp;(≤&nbsp;$5.97)&nbsp;11&nbsp;min | $1.44&nbsp;(≤&nbsp;$1.65)&nbsp;5&nbsp;min<br>$2.93&nbsp;(≤&nbsp;$3.21)&nbsp;6&nbsp;min<br>$10&nbsp;(≤&nbsp;$12)&nbsp;14&nbsp;min |
+| **Photoreal interior**<br>Cycles, `standard` | 720p<br>1080p<br>4K | $0.92&nbsp;(≤&nbsp;$1.10)&nbsp;3&nbsp;min<br>$1.67&nbsp;(≤&nbsp;$1.93)&nbsp;6&nbsp;min<br>$5.96&nbsp;(≤&nbsp;$6.88)&nbsp;12&nbsp;min | $2.40&nbsp;(≤&nbsp;$2.75)&nbsp;5&nbsp;min<br>$4.64&nbsp;(≤&nbsp;$5.05)&nbsp;10&nbsp;min<br>$18&nbsp;(≤&nbsp;$20)&nbsp;16&nbsp;min | $4.32&nbsp;(≤&nbsp;$5.05)&nbsp;9&nbsp;min<br>$9.11&nbsp;(≤&nbsp;$10)&nbsp;12&nbsp;min<br>$34&nbsp;(≤&nbsp;$39)&nbsp;31&nbsp;min |
+| **Fog, moving lights**<br>Cycles, `high` | 720p<br>1080p<br>4K | $3.36&nbsp;(≤&nbsp;$4.04)&nbsp;9&nbsp;min<br>$7.19&nbsp;(≤&nbsp;$8.21)&nbsp;11&nbsp;min<br>$26&nbsp;(≤&nbsp;$31)&nbsp;24&nbsp;min | $9.69&nbsp;(≤&nbsp;$11)&nbsp;13&nbsp;min<br>$20&nbsp;(≤&nbsp;$23)&nbsp;18&nbsp;min<br>$75&nbsp;(≤&nbsp;$87)&nbsp;68&nbsp;min | $19&nbsp;(≤&nbsp;$22)&nbsp;17&nbsp;min<br>$39&nbsp;(≤&nbsp;$43)&nbsp;35&nbsp;min<br>$147&nbsp;(≤&nbsp;$172)&nbsp;2.2&nbsp;h |
 <!-- /cost-table -->
 
 - **Measured**: seconds per frame at 1080p, on scenes of ours. **Extrapolated**: 720p, 4K, fleets, prices and times. Thirteen real runs [check it](docs/costs.md#checked-against-real-runs).
@@ -105,7 +104,7 @@ Everything lives in one private bucket, `<you>/blender-projects`:
 my-film/
   PROJECT.md                what it is, its last run, how to go on
   shots/hero-1a2b3c4d/      source, assets and frames of one version of a shot
-  runs/20261224-0140-film/  one iteration: source, settings, real time and price, video, contact sheet, logs
+  runs/20261224-0140-film/  one iteration: source, real price, video, logs
 ```
 
 A shot is found again by the hash of its content: **a new version only pays for the shots that changed**, and new text, grade or music renders nothing in 3D.
