@@ -164,7 +164,8 @@ So multiply a final render by 2 for a simple piece, by 4 to 10 for one that you 
 6. **Do not split small work.** Each job pays the clock minutes that it touches: 620 frames of SOLZU cost as much as 840.
 7. **EEVEE on a T4** for flat or stylised films: SOLZU cost $0.16 in EEVEE and $0.77 in Cycles for the vertical version, with faked drops and painted reflections. For metal, glass, interiors and forests it is not a saving
    but another, worse picture.
-8. **Set `--max-usd`** on every render ([what it covers](#what---max-usd-does)), and end with `hf blender status`: it must say that nothing is running.
+8. **Do not render on CPUs to save money.** A `cpu-upgrade` costs $0.03/h, but 10 s of a product shot cost $0.34 on 99 of them (11 min), against $0.20 on one L4 (14 min) and $0.37 on two RTX PRO 6000 (3 min) ([measured](hardware.md#rendering-on-cpus)).
+9. **Set `--max-usd`** on every render ([what it covers](#what---max-usd-does)), and end with `hf blender status`: it must say that nothing is running.
 
 Finished? `hf blender clean my-film --dry-run`, or the [studio](https://wauplin-hf-blender-studio.static.hf.space), says how much space the frames take and what rendering them again would cost.
 `hf blender costs` reads the real bills back, per project; `hf blender costs my-film` per run.

@@ -93,7 +93,7 @@ One final render of a 10, 30 or 60 s video at 30 fps, with the default balance b
 
 1. Light frames (under 1 s): `t4-small`, $0.40/h, several at once.
 2. Heavy frames (over 5 s): `rtx-pro-6000`, $2.75/h, 2.8 to 4.6 times faster than an L4 and the only fast GPU that comes in tens.
-3. Never `a100-large` or `h200`: no ray tracing cores, slower than an `l40sx1` and dearer.
+3. Never `a100-large` or `h200`: no ray tracing cores, slower than an `l40sx1` and dearer. Nor CPU jobs, from $0.01/h: the whole render costs about the same as on one GPU, or more ([measured](docs/hardware.md#rendering-on-cpus)).
 4. Each started clock minute of each job is billed. More GPUs save time, and cost about one minute each.
 5. The GPUs that are free at that moment are the main uncertainty in the time. You do not choose any of this: [`estimate`](docs/hardware.md) does.
 

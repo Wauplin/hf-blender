@@ -9,7 +9,8 @@
     "coordinators: CPU machines for the coordinator, the first one by default. cores: how many times faster than one core (one of cpu-upgrade under full load) they finish film frames, measured at 4K (benchmarks/data/film_post.json).",
     "processes: see planner.throughput_gain, fitted on the several-Blenders-per-GPU runs of docs/hardware.md.",
     "seconds: fixed times of a run, as p50 and p90.",
-    "Only single-GPU flavors are planned: a multi-GPU flavor costs at least as much as the same number of single GPUs, and is rarely free."
+    "Only single-GPU flavors are planned: a multi-GPU flavor costs at least as much as the same number of single GPUs, and is rarely free.",
+    "CPU flavors are not planned: a render on them costs about as much as on one GPU, or more (docs/hardware.md#rendering-on-cpus)."
   ],
   "updated": "2026-12-23",
   "reference": "l4x1",

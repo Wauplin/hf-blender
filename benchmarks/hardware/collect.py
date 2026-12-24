@@ -11,7 +11,7 @@ sys.path.insert(0, str(HERE.parents[1] / "src"))
 from hf_blender.billing import STATUS_LAG_SECONDS, billed_minutes  # noqa: E402
 
 PRICES = {  # dollars per hour, `hf jobs hardware`, 2026-12-23
-    "cpu-upgrade": 0.03, "cpu-performance": 1.9, "cpu-xl": 1.0, "t4-small": 0.4, "t4-medium": 0.6, "l4x1": 0.8, "a10g-small": 1.0, "a10g-large": 1.5,
+    "cpu-basic": 0.01, "cpu-upgrade": 0.03, "cpu-performance": 1.9, "cpu-xl": 1.0, "t4-small": 0.4, "t4-medium": 0.6, "l4x1": 0.8, "a10g-small": 1.0, "a10g-large": 1.5,
     "a10g-largex2": 3.0, "a10g-largex4": 5.0, "l40sx1": 1.8, "l40sx4": 8.3, "rtx-pro-6000": 2.75, "rtx-pro-6000x2": 5.5, "a100-large": 2.5, "h200": 5.0,
 }  # fmt: skip
 PLANS = ["matrix", "cpu", "scaling", "shots", "sweep", "processes", "multigpu", "tiles", "denoise", "tiles2"]

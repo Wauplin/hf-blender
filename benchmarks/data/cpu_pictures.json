@@ -1,0 +1,218 @@
+[
+ {
+  "scene": "motion_graphics",
+  "frame": 1,
+  "fleet": "light-gpu-cheapest",
+  "against": "light-gpu-balanced",
+  "psnr_db": 61.8,
+  "mean_difference": 0.04,
+  "brightness_difference": 0.0
+ },
+ {
+  "scene": "motion_graphics",
+  "frame": 1,
+  "fleet": "light-upgrade-99",
+  "against": "light-gpu-balanced",
+  "psnr_db": 58.0,
+  "mean_difference": 0.09,
+  "brightness_difference": 0.01
+ },
+ {
+  "scene": "motion_graphics",
+  "frame": 1,
+  "fleet": "light-basic-99",
+  "against": "light-gpu-balanced",
+  "psnr_db": 58.0,
+  "mean_difference": 0.09,
+  "brightness_difference": 0.01
+ },
+ {
+  "scene": "motion_graphics",
+  "frame": 120,
+  "fleet": "light-gpu-cheapest",
+  "against": "light-gpu-balanced",
+  "psnr_db": 50.7,
+  "mean_difference": 0.09,
+  "brightness_difference": 0.0
+ },
+ {
+  "scene": "motion_graphics",
+  "frame": 120,
+  "fleet": "light-upgrade-99",
+  "against": "light-gpu-balanced",
+  "psnr_db": 51.5,
+  "mean_difference": 0.09,
+  "brightness_difference": 0.01
+ },
+ {
+  "scene": "motion_graphics",
+  "frame": 120,
+  "fleet": "light-basic-99",
+  "against": "light-gpu-balanced",
+  "psnr_db": 51.5,
+  "mean_difference": 0.09,
+  "brightness_difference": 0.01
+ },
+ {
+  "scene": "motion_graphics",
+  "frame": 240,
+  "fleet": "light-gpu-cheapest",
+  "against": "light-gpu-balanced",
+  "psnr_db": 62.5,
+  "mean_difference": 0.04,
+  "brightness_difference": 0.0
+ },
+ {
+  "scene": "motion_graphics",
+  "frame": 240,
+  "fleet": "light-upgrade-99",
+  "against": "light-gpu-balanced",
+  "psnr_db": 36.6,
+  "mean_difference": 0.23,
+  "brightness_difference": -0.15
+ },
+ {
+  "scene": "motion_graphics",
+  "frame": 240,
+  "fleet": "light-basic-99",
+  "against": "light-gpu-balanced",
+  "psnr_db": 38.5,
+  "mean_difference": 0.2,
+  "brightness_difference": -0.12
+ },
+ {
+  "scene": "product",
+  "frame": 1,
+  "fleet": "medium-gpu-cheapest",
+  "against": "medium-gpu-balanced",
+  "psnr_db": 63.9,
+  "mean_difference": 0.03,
+  "brightness_difference": -0.0
+ },
+ {
+  "scene": "product",
+  "frame": 1,
+  "fleet": "medium-upgrade-99",
+  "against": "medium-gpu-balanced",
+  "psnr_db": 58.2,
+  "mean_difference": 0.08,
+  "brightness_difference": -0.04
+ },
+ {
+  "scene": "product",
+  "frame": 1,
+  "fleet": "medium-basic-99",
+  "against": "medium-gpu-balanced",
+  "psnr_db": 58.2,
+  "mean_difference": 0.08,
+  "brightness_difference": -0.04
+ },
+ {
+  "scene": "product",
+  "frame": 120,
+  "fleet": "medium-gpu-cheapest",
+  "against": "medium-gpu-balanced",
+  "psnr_db": 64.1,
+  "mean_difference": 0.03,
+  "brightness_difference": -0.0
+ },
+ {
+  "scene": "product",
+  "frame": 120,
+  "fleet": "medium-upgrade-99",
+  "against": "medium-gpu-balanced",
+  "psnr_db": 59.3,
+  "mean_difference": 0.07,
+  "brightness_difference": -0.04
+ },
+ {
+  "scene": "product",
+  "frame": 120,
+  "fleet": "medium-basic-99",
+  "against": "medium-gpu-balanced",
+  "psnr_db": 59.3,
+  "mean_difference": 0.07,
+  "brightness_difference": -0.04
+ },
+ {
+  "scene": "product",
+  "frame": 240,
+  "fleet": "medium-gpu-cheapest",
+  "against": "medium-gpu-balanced",
+  "psnr_db": 63.9,
+  "mean_difference": 0.03,
+  "brightness_difference": -0.0
+ },
+ {
+  "scene": "product",
+  "frame": 240,
+  "fleet": "medium-upgrade-99",
+  "against": "medium-gpu-balanced",
+  "psnr_db": 58.6,
+  "mean_difference": 0.07,
+  "brightness_difference": -0.04
+ },
+ {
+  "scene": "product",
+  "frame": 240,
+  "fleet": "medium-basic-99",
+  "against": "medium-gpu-balanced",
+  "psnr_db": 58.6,
+  "mean_difference": 0.07,
+  "brightness_difference": -0.04
+ },
+ {
+  "scene": "forest_or_city",
+  "frame": 1,
+  "fleet": "forest-720p-upgrade-99",
+  "against": "forest-720p-gpu-balanced",
+  "psnr_db": 53.4,
+  "mean_difference": 0.19,
+  "brightness_difference": -0.03
+ },
+ {
+  "scene": "forest_or_city",
+  "frame": 1,
+  "fleet": "forest-720p-basic-99",
+  "against": "forest-720p-gpu-balanced",
+  "psnr_db": 53.4,
+  "mean_difference": 0.19,
+  "brightness_difference": -0.03
+ },
+ {
+  "scene": "forest_or_city",
+  "frame": 120,
+  "fleet": "forest-720p-upgrade-99",
+  "against": "forest-720p-gpu-balanced",
+  "psnr_db": 53.4,
+  "mean_difference": 0.19,
+  "brightness_difference": -0.03
+ },
+ {
+  "scene": "forest_or_city",
+  "frame": 120,
+  "fleet": "forest-720p-basic-99",
+  "against": "forest-720p-gpu-balanced",
+  "psnr_db": 53.4,
+  "mean_difference": 0.19,
+  "brightness_difference": -0.03
+ },
+ {
+  "scene": "forest_or_city",
+  "frame": 240,
+  "fleet": "forest-720p-upgrade-99",
+  "against": "forest-720p-gpu-balanced",
+  "psnr_db": 53.6,
+  "mean_difference": 0.18,
+  "brightness_difference": -0.03
+ },
+ {
+  "scene": "forest_or_city",
+  "frame": 240,
+  "fleet": "forest-720p-basic-99",
+  "against": "forest-720p-gpu-balanced",
+  "psnr_db": 53.6,
+  "mean_difference": 0.18,
+  "brightness_difference": -0.03
+ }
+]

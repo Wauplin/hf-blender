@@ -54,8 +54,7 @@ Median of 4 to 24 frames spread over the shot, the same frames on every GPU, one
 - The p90 of a frame is within 10% of its median (motion_graphics: 22%, `h200`: 20%). The first frame of a worker takes 0.5 to 6 s more, opening the `.blend` 0.1 to 3 s.
 - GPU use on `rtx-pro-6000`: 15 to 54% on the simple scenes, over 90% on the heavy ones. RAM: 1 to 2.6 GB, 6 GB for `forest_or_city`. Memory per card in the raw data.
 - `a100-large`: product 5.1 s, EEVEE motion 0.59 s. `h200`: 3.3 s and 1.09 s. Two cells each.
-- **CPU**: `cpu-upgrade` ($0.03/h) costs about as much per frame as the best GPU (0.8 to 1.7 times, `interior` excepted), but is very slow. `motion_graphics` at 1080p: 10.2 s, $0.085 per 1000 frames, below every GPU in Cycles. At 640x360: product 18 s, glass 77 s, volumetrics 179 s,
-  so about 2.5, 11 and 27 min at 1080p *(extrapolated, 9 times the pixels)*. `interior` did not finish four such small frames in 10 min on any CPU. `cpu-performance` and `cpu-xl` cost 12 to 24 times more per frame than `cpu-upgrade`. EEVEE needs a GPU: 12 to 26 s per frame of motion graphics.
+- **CPUs** cost 13 to 40 times less per hour than a T4, and a frame there costs about the same or more: [below](#rendering-on-cpus).
 
 **From one GPU to another.** One speed factor per GPU predicts the time on another GPU with 30% error (rms, Cycles; 27% EEVEE) on scenes it was not fitted on, up to 2.9 times wrong. The planner instead splits a frame
 in overhead (0.24 to 0.39 s at 1080p) + scene update (CPU) + GPU work: 20% and 17%. The numbers are in [`hardware.json`](../src/hf_blender/data/hardware.json). To do better, probe the GPU that you will use: `--probe rtx-pro-6000`.
@@ -116,6 +115,61 @@ Five is the default. Random frames are much worse on varying shots (32% at k = 5
 Our shots change smoothly: an effect that starts abruptly needs more samples.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="img/hardware-sampling-dark.png"><img alt="Error of the estimate against the number of sampled frames" src="img/hardware-sampling-light.png"></picture>
+
+## Rendering on CPUs
+
+**Not worth it.** A small CPU job costs 13 to 40 times less per hour than a T4, but a frame takes at least 18 times longer than on the best GPU. In real renders a single GPU cost 28% and 41% less than the cheapest CPU fleet on a light and a medium scene.
+On the scene that suits CPUs best, 99 of them saved 2 cents of 50 and took nearly twice as long. So `estimate` does not propose them.
+
+Measured on 2026-12-24, real frames at both sizes, Cycles with OpenImageDenoise. Dollars per 1000 frames, without start or minute rounding, against the best GPU for that scene (several Blenders on it where that was measured).
+
+Preset `social` (64 samples), 1080p, seconds per frame of one Blender:
+
+| | cpu-basic, 2 vCPU, $0.01/h | cpu-upgrade, 8, $0.03 | cpu-xl, 16, $1.00 | cpu-performance, 32, $1.90 | Best GPU |
+|---|---|---|---|---|---|
+| motion_graphics | 52 ($0.14) | 35 ($0.29) | 11.2 ($3.11) | 6.6 ($3.46) | `l40sx1` x6 Blenders: 0.57 ($0.12) |
+| isometric_room | 167 ($0.47) | 69 ($0.58) | 32 ($8.84) | 15.2 ($8.02) | `l40sx1` x2 Blenders: 0.82 ($0.32) |
+| product | 392 ($1.09) | 211 ($1.76) | 70 ($19.41) | 36 ($19.14) | `l40sx1` x4 Blenders: 1.27 ($0.59) |
+| glass_caustics | 327 ($0.91) | 119 ($0.99) | 64 ($17.80) | 30 ($15.70) | `l4x1`: 3.4 ($0.75) |
+| volumetrics | 1204 ($3.35) | 509 ($4.24) | 200 ($55) | 92 ($48) | `l40sx1`: 5.5 ($2.73) |
+| forest_or_city | 1560 ($4.33) | 524 ($4.36) | 274 ($76) | 107 ($57) | `rtx-pro-6000` x4 Blenders: 7.0 ($2.98) |
+| interior | over 100 min | 1749 ($14.57) | 795 ($221) | 362 ($191) | `l40sx1`: 3.9 ($1.95) |
+
+Price of a frame on the best CPU, best GPU = 1:
+
+| | 1080p, table settings | 1080p, 64 samples | 1080p, 32 | 720p, table settings | 720p, 64 samples | 720p, 32 |
+|---|---|---|---|---|---|---|
+| motion_graphics | 1.14 | 1.22 | 1.16 | 0.98 | 1.07 | 1.05 |
+| isometric_room | 1.19 | 1.43 | 1.02 | 1.16 | 1.40 | 1.06 |
+| product | 1.67 | 1.79 | 1.20 | 1.60 | 1.34 | 1.33 |
+| glass_caustics | 1.12 | 1.21 | 1.00 | 1.13 | 1.10 | 1.09 |
+| volumetrics | 1.19 | 1.22 | **0.89** | **0.91** | **0.78** | **0.68** |
+| forest_or_city | 1.25 | 1.44 | 0.95 | **0.67** | **0.80** | **0.50** |
+| interior | not finished | 7.4 | 4.0 | 7.2 | 6.4 | 3.4 |
+
+- Bold: cheaper on a CPU. Only fog and the 48,000 trees, mostly in 720p. There a frame still takes 18 to 160 times longer. Table settings: samples of the [table above](#seconds-per-frame), noise threshold 0.02.
+- One to four frames per cell, as many as fit in the time; a comparison uses the same frames on both sides. Over N min: stopped before its first frame. "Not finished": 15 min on `cpu-xl` and `cpu-performance`, 100 min on the two others.
+- **`cpu-xl` and `cpu-performance` cost 11 to 36 times more per frame** than the cheaper of the two small ones, for 1.6 to 7 times the speed of `cpu-upgrade`. Never render on them.
+- **`cpu-upgrade` seems to share its machine**: the same `product` frames took 103 s in a busy moment and 69 s later, and Blender got 4 to 8 of its 8 cores. `cpu-basic` was steadier.
+- **RAM is no limit**: 1.3 to 3.3 GB, 5.4 to 6.7 GB for the forest, one Blender per machine.
+- **Levers**: threads beyond the vCPU, two Blenders on `cpu-upgrade` or tiles of 512 px change the price by -20 to +40%. The denoiser takes more than half of a light frame (17.0 s, 7.3 s without).
+- **Same picture** as on a GPU: 51 to 59 dB, invisible, where two GPU types give 51 to 64 dB. One exception: where two surfaces touch exactly, the CPU showed the other one, a thin line in `motion_graphics` (37 dB). Do not mix CPUs and GPUs in one shot.
+- **EEVEE** on a CPU: 12 to 26 s per frame of motion graphics in 1080p, $0.21 per 1000 frames at best against $0.09 on a T4.
+
+**The whole bill.** The same 240 frames (10 s) with `hf blender render`, preset `social`, from launch to video, dollars billed by the Hub:
+
+| | Cheapest GPU fleet | Usual GPU fleet | 99 x `cpu-basic` | 99 x `cpu-upgrade` |
+|---|---|---|---|---|
+| motion_graphics, 1080p | 1 x `t4-small`, 2 Blenders: $0.047, 6m02s | 1 x `rtx-pro-6000`, 4 Blenders: $0.138, 1m19s | $0.065, 6m04s | $0.106, 2m43s |
+| product, 1080p | 1 x `l4x1`: $0.200, 13m50s | 2 x `rtx-pro-6000`: $0.369, 3m11s | $0.342, 38m03s | $0.337, 11m15s |
+| forest_or_city, 720p | 1 x `rtx-pro-6000`, 4 Blenders: $0.504, 9m26s | 4 x `rtx-pro-6000`, 4 Blenders each: $0.736, 3m41s | $0.502, 59m29s | $0.488, 17m20s |
+
+- **Which one is the cheapest?** Light and medium scenes: one small GPU. The forest in 720p: CPUs and one GPU cost the same, within 3%, for a wait of 17 min to 1 h instead of 9 min.
+  The advantage of the table above (0.80) is lost to loading, first frames and stragglers. Fog was not rendered as a fleet; at 0.68 to 0.78 per frame it might save a little.
+- **With a deadline**, 99 x `cpu-upgrade` fall between our two GPU fleets, in time and in price. For the same time, the planner finds GPUs for less *(calculated, not run)*: 5 x `t4-small` for the light shot, 1m44s and $0.08; 3 x `l40sx1` for the product, 4m20s and $0.23.
+- **More CPU machines cost more**: 20 x `cpu-upgrade` made the light shot for $0.065 in 5m46s, 99 for $0.106 in 2m43s. Each one loads the scene, and they slow each other down.
+- **All 99 CPU machines started, every time**: half within 9 to 24 s, the last after 25 to 80 s. This is their one advantage: use them when no GPU comes, with `--flavor cpu-upgrade --workers 20`. There is no `estimate` for it: try with `--frames 1-3` first.
+- Reproduce: plans `cpu_*` and `gpu_*` of `benchmarks/hardware/plans.py`, then `cpu.py`, `cpu_fleets.py`, `cpu_pictures.py`. Data: `benchmarks/data/cpu_{frames.csv,summary.json,fleets.json,pictures.json}`.
 
 ## Several Blenders on one GPU
 

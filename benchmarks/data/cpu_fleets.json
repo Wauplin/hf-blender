@@ -1,0 +1,389 @@
+[
+ {
+  "name": "light-gpu-balanced",
+  "scene": "motion_graphics",
+  "size": "1920x1080",
+  "run": "20261224-0919-fleet-6944",
+  "fleet": "rtx-pro-6000:1",
+  "procs": 4,
+  "status": "done",
+  "frames": 240,
+  "time_s": 78.6,
+  "first_frame_s": 31.1,
+  "last_frame_s": 73.7,
+  "cost_usd": 0.0917,
+  "hub_usd": 0.1375,
+  "jobs_started": 1,
+  "queue_s": {
+   "median": 6.1,
+   "max": 6.1
+  },
+  "worker_frames": {
+   "60": 2,
+   "59": 1,
+   "61": 1
+  },
+  "load_s": 5.6
+ },
+ {
+  "name": "light-gpu-cheapest",
+  "scene": "motion_graphics",
+  "size": "1920x1080",
+  "run": "20261224-0919-fleet-ebd1",
+  "fleet": "t4-small:1",
+  "procs": 2,
+  "status": "done",
+  "frames": 240,
+  "time_s": 362.0,
+  "first_frame_s": 47.2,
+  "last_frame_s": 339.6,
+  "cost_usd": 0.0467,
+  "hub_usd": 0.0467,
+  "jobs_started": 1,
+  "queue_s": {
+   "median": 17.4,
+   "max": 17.4
+  },
+  "worker_frames": {
+   "120": 2
+  },
+  "load_s": 6.3
+ },
+ {
+  "name": "medium-gpu-balanced",
+  "scene": "product",
+  "size": "1920x1080",
+  "run": "20261224-0919-fleet-b2f3",
+  "fleet": "rtx-pro-6000:2",
+  "procs": 1,
+  "status": "done",
+  "frames": 240,
+  "time_s": 190.8,
+  "first_frame_s": 48.8,
+  "last_frame_s": 185.3,
+  "cost_usd": 0.3687,
+  "hub_usd": 0.3687,
+  "jobs_started": 2,
+  "queue_s": {
+   "median": 5.6,
+   "max": 5.6
+  },
+  "worker_frames": {
+   "122": 1,
+   "118": 1
+  },
+  "load_s": 4.8
+ },
+ {
+  "name": "medium-gpu-cheapest",
+  "scene": "product",
+  "size": "1920x1080",
+  "run": "20261224-0919-fleet-e16e",
+  "fleet": "l4x1:1",
+  "procs": 1,
+  "status": "done",
+  "frames": 240,
+  "time_s": 830.0,
+  "first_frame_s": 30.5,
+  "last_frame_s": 826.7,
+  "cost_usd": 0.2,
+  "hub_usd": 0.2,
+  "jobs_started": 1,
+  "queue_s": {
+   "median": 5.9,
+   "max": 5.9
+  },
+  "worker_frames": {
+   "240": 1
+  },
+  "load_s": 4.0
+ },
+ {
+  "name": "light-upgrade-99",
+  "scene": "motion_graphics",
+  "size": "1920x1080",
+  "run": "20261224-0924-fleet-b10b",
+  "fleet": "cpu-upgrade:99",
+  "procs": 1,
+  "status": "done",
+  "frames": 240,
+  "time_s": 163.2,
+  "first_frame_s": 53.3,
+  "last_frame_s": 159.0,
+  "cost_usd": 0.1075,
+  "hub_usd": 0.1065,
+  "jobs_started": 99,
+  "queue_s": {
+   "median": 22.0,
+   "max": 48.6
+  },
+  "worker_frames": {
+   "4": 12,
+   "2": 36,
+   "3": 18,
+   "5": 3,
+   "6": 3,
+   "7": 1,
+   "1": 26
+  },
+  "load_s": 6.5
+ },
+ {
+  "name": "light-basic-99",
+  "scene": "motion_graphics",
+  "size": "1920x1080",
+  "run": "20261224-0924-fleet-a629",
+  "fleet": "cpu-basic:99",
+  "procs": 1,
+  "status": "done",
+  "frames": 240,
+  "time_s": 363.5,
+  "first_frame_s": 89.1,
+  "last_frame_s": 358.8,
+  "cost_usd": 0.0653,
+  "hub_usd": 0.065,
+  "jobs_started": 99,
+  "queue_s": {
+   "median": 23.5,
+   "max": 80.1
+  },
+  "worker_frames": {
+   "2": 60,
+   "3": 22,
+   "4": 8,
+   "6": 1,
+   "5": 2,
+   "1": 6
+  },
+  "load_s": 4.5
+ },
+ {
+  "name": "light-upgrade-20",
+  "scene": "motion_graphics",
+  "size": "1920x1080",
+  "run": "20261224-1009-fleet-f0d4",
+  "fleet": "cpu-upgrade:20",
+  "procs": 1,
+  "status": "done",
+  "frames": 240,
+  "time_s": 345.9,
+  "first_frame_s": 51.4,
+  "last_frame_s": 340.0,
+  "cost_usd": 0.0645,
+  "hub_usd": 0.0645,
+  "jobs_started": 20,
+  "queue_s": {
+   "median": 6.1,
+   "max": 7.1
+  },
+  "worker_frames": {
+   "13": 4,
+   "10": 5,
+   "18": 1,
+   "12": 5,
+   "14": 1,
+   "9": 1,
+   "15": 1,
+   "11": 2
+  },
+  "load_s": 6.3
+ },
+ {
+  "name": "medium-upgrade-99",
+  "scene": "product",
+  "size": "1920x1080",
+  "run": "20261224-0931-fleet-c57d",
+  "fleet": "cpu-upgrade:99",
+  "procs": 1,
+  "status": "done",
+  "frames": 240,
+  "time_s": 674.9,
+  "first_frame_s": 129.6,
+  "last_frame_s": 671.8,
+  "cost_usd": 0.3385,
+  "hub_usd": 0.3365,
+  "jobs_started": 99,
+  "queue_s": {
+   "median": 11.4,
+   "max": 35.6
+  },
+  "worker_frames": {
+   "2": 56,
+   "1": 11,
+   "3": 17,
+   "5": 4,
+   "4": 10,
+   "6": 1
+  },
+  "load_s": 4.9
+ },
+ {
+  "name": "medium-basic-99",
+  "scene": "product",
+  "size": "1920x1080",
+  "run": "20261224-0931-fleet-1965",
+  "fleet": "cpu-basic:99",
+  "procs": 1,
+  "status": "done",
+  "frames": 240,
+  "time_s": 2282.6,
+  "first_frame_s": 419.2,
+  "last_frame_s": 2278.5,
+  "cost_usd": 0.3421,
+  "hub_usd": 0.3421,
+  "jobs_started": 99,
+  "queue_s": {
+   "median": 8.5,
+   "max": 41.0
+  },
+  "worker_frames": {
+   "2": 60,
+   "5": 3,
+   "1": 8,
+   "3": 17,
+   "4": 10,
+   "6": 1
+  },
+  "load_s": 3.9
+ },
+ {
+  "name": "forest-gpu-balanced",
+  "scene": "forest_or_city",
+  "size": "1920x1080",
+  "run": "20261224-0929-fleet-6dd7",
+  "fleet": "rtx-pro-6000:6",
+  "procs": 4,
+  "status": "done",
+  "frames": 240,
+  "time_s": 242.2,
+  "first_frame_s": 85.8,
+  "last_frame_s": 234.2,
+  "cost_usd": 1.1025,
+  "hub_usd": 1.1025,
+  "jobs_started": 6,
+  "queue_s": {
+   "median": 6.7,
+   "max": 7.7
+  },
+  "worker_frames": {
+   "10": 9,
+   "12": 1,
+   "11": 4,
+   "13": 1,
+   "9": 9
+  },
+  "load_s": 15.4
+ },
+ {
+  "name": "forest-720p-gpu-balanced",
+  "scene": "forest_or_city",
+  "size": "1280x720",
+  "run": "20261224-0933-fleet-177c",
+  "fleet": "rtx-pro-6000:4",
+  "procs": 4,
+  "status": "done",
+  "frames": 240,
+  "time_s": 221.3,
+  "first_frame_s": 79.8,
+  "last_frame_s": 216.9,
+  "cost_usd": 0.7358,
+  "hub_usd": 0.7358,
+  "jobs_started": 4,
+  "queue_s": {
+   "median": 6.8,
+   "max": 7.1
+  },
+  "worker_frames": {
+   "17": 3,
+   "16": 2,
+   "13": 1,
+   "14": 6,
+   "15": 4
+  },
+  "load_s": 15.5
+ },
+ {
+  "name": "forest-720p-gpu-cheapest",
+  "scene": "forest_or_city",
+  "size": "1280x720",
+  "run": "20261224-0933-fleet-8259",
+  "fleet": "rtx-pro-6000:1",
+  "procs": 4,
+  "status": "done",
+  "frames": 240,
+  "time_s": 565.9,
+  "first_frame_s": 45.4,
+  "last_frame_s": 563.8,
+  "cost_usd": 0.5042,
+  "hub_usd": 0.5042,
+  "jobs_started": 1,
+  "queue_s": {
+   "median": 6.9,
+   "max": 6.9
+  },
+  "worker_frames": {
+   "59": 2,
+   "62": 1,
+   "60": 1
+  },
+  "load_s": 16.7
+ },
+ {
+  "name": "forest-720p-upgrade-99",
+  "scene": "forest_or_city",
+  "size": "1280x720",
+  "run": "20261224-0942-fleet-91ae",
+  "fleet": "cpu-upgrade:99",
+  "procs": 1,
+  "status": "done",
+  "frames": 240,
+  "time_s": 1039.5,
+  "first_frame_s": 214.2,
+  "last_frame_s": 1036.3,
+  "cost_usd": 0.491,
+  "hub_usd": 0.488,
+  "jobs_started": 99,
+  "queue_s": {
+   "median": 8.9,
+   "max": 25.0
+  },
+  "worker_frames": {
+   "2": 58,
+   "3": 22,
+   "5": 4,
+   "1": 8,
+   "4": 6,
+   "6": 1
+  },
+  "load_s": 16.9
+ },
+ {
+  "name": "forest-720p-basic-99",
+  "scene": "forest_or_city",
+  "size": "1280x720",
+  "run": "20261224-1009-fleet-a8f8",
+  "fleet": "cpu-basic:99",
+  "procs": 1,
+  "status": "done",
+  "frames": 240,
+  "time_s": 3569.3,
+  "first_frame_s": 639.2,
+  "last_frame_s": 3564.3,
+  "cost_usd": 0.5019,
+  "hub_usd": 0.5018,
+  "jobs_started": 99,
+  "queue_s": {
+   "median": 13.4,
+   "max": 37.1
+  },
+  "worker_frames": {
+   "2": 62,
+   "4": 8,
+   "3": 19,
+   "1": 6,
+   "5": 3,
+   "6": 1
+  },
+  "load_s": 17.8
+ }
+]

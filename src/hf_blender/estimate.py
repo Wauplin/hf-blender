@@ -100,6 +100,13 @@ def estimate(
 ) -> Estimate:
     """Probe what was not measured yet, then plan. `flavors`: where to probe. `keep_frames`: see `prepare`."""
     job.validate()
+    if unknown := [name for name in flavors or () if name not in hardware.data()["flavors"]]:  # before paying for it
+        hint = "A render on CPUs costs about as much as on one GPU, or more (docs/hardware.md). "
+        raise UserError(
+            f"No speed data for {', '.join(unknown)}: the planner cannot use a probe there. "
+            f"{hint if any(name.startswith('cpu') for name in unknown) else ''}"
+            f"Without an estimate: hf blender render --flavor {unknown[0]} --workers N. Known: hf blender hardware"
+        )
     store, goal = store or Store(), goal or Goal()
     shots = inspect_shots(job, store)
     if quick:

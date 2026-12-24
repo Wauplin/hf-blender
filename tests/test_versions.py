@@ -239,3 +239,9 @@ def test_many_shots_never_ask_for_too_many_gpus():
     batches = measure.share(shots, {}, 5, lambda shot: 10, worth=180)
     assert len(batches) == measure.MAX_JOBS and sum(map(len, batches)) == 40
     assert max(map(len, batches)) - min(map(len, batches)) <= 1
+
+
+def test_a_probe_that_no_plan_can_use_is_refused_before_paying(world, monkeypatch):
+    monkeypatch.setattr(estimate, "measure", lambda *_: pytest.fail("a job was started"))
+    with pytest.raises(UserError, match="No speed data for cpu-upgrade.*--flavor cpu-upgrade --workers N"):
+        estimate.estimate(world.job(), flavors=["t4-small", "cpu-upgrade"], store=world.store)

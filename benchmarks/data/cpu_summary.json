@@ -1,0 +1,3370 @@
+{
+ "about": "2026-12-24, Blender 5.2.6, Cycles, OpenImageDenoise. full: samples of docs/hardware.md, noise threshold 0.02; social: our preset, 64 samples; spp32: the same with 32. Made by benchmarks/hardware/cpu.py",
+ "prices_usd_per_hour": {
+  "cpu-basic": 0.01,
+  "cpu-upgrade": 0.03,
+  "cpu-xl": 1.0,
+  "cpu-performance": 1.9,
+  "t4-small": 0.4,
+  "l4x1": 0.8,
+  "a10g-small": 1.0,
+  "l40sx1": 1.8,
+  "rtx-pro-6000": 2.75
+ },
+ "dollars_spent": {
+  "cpu_hd": 4.13,
+  "cpu_presets": 2.72,
+  "cpu_levers": 0.77,
+  "gpu_presets": 0.65,
+  "gpu_720p": 0.27,
+  "gpu_several": 0.69
+ },
+ "frames": [
+  {
+   "setting": "full",
+   "size": "1080p",
+   "scene": "motion_graphics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 23.5,
+     "frames": 4,
+     "slowest_s": 24.3,
+     "usd_1000": 0.065,
+     "ram_mb": 2515,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 14.8,
+     "frames": 4,
+     "slowest_s": 16.4,
+     "usd_1000": 0.123,
+     "ram_mb": 2535,
+     "cores_used": 6.42
+    },
+    "cpu-xl": {
+     "s": 7.5,
+     "frames": 4,
+     "slowest_s": 7.9,
+     "usd_1000": 2.084,
+     "ram_mb": 2511,
+     "cores_used": 13.45
+    },
+    "cpu-performance": {
+     "s": 3.9,
+     "frames": 4,
+     "slowest_s": 4.3,
+     "usd_1000": 2.042,
+     "ram_mb": 2640,
+     "cores_used": 28.45
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 0.96,
+     "frames": 24,
+     "usd_1000": 0.107,
+     "blenders": 2,
+     "usd_1000_several": 0.059
+    },
+    "l4x1": {
+     "s": 0.49,
+     "frames": 24,
+     "usd_1000": 0.11,
+     "blenders": 3,
+     "usd_1000_several": 0.057
+    },
+    "a10g-small": {
+     "s": 0.58,
+     "frames": 24,
+     "usd_1000": 0.161,
+     "blenders": 3,
+     "usd_1000_several": 0.091
+    },
+    "l40sx1": {
+     "s": 0.37,
+     "frames": 24,
+     "usd_1000": 0.187,
+     "blenders": 4,
+     "usd_1000_several": 0.069
+    },
+    "rtx-pro-6000": {
+     "s": 0.33,
+     "frames": 24,
+     "usd_1000": 0.249,
+     "blenders": 4,
+     "usd_1000_several": 0.07
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 4,
+   "cpu_over_gpu_seconds": 47,
+   "cpu_over_gpu_price": 1.14
+  },
+  {
+   "setting": "full",
+   "size": "1080p",
+   "scene": "isometric_room",
+   "cpu": {
+    "cpu-basic": {
+     "s": 312.7,
+     "frames": 2,
+     "slowest_s": 324.9,
+     "usd_1000": 0.869,
+     "ram_mb": 2401,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 127.2,
+     "frames": 4,
+     "slowest_s": 137.3,
+     "usd_1000": 1.06,
+     "ram_mb": 2431,
+     "cores_used": 7.34
+    },
+    "cpu-xl": {
+     "s": 58.3,
+     "frames": 2,
+     "slowest_s": 58.8,
+     "usd_1000": 16.195,
+     "ram_mb": 2408,
+     "cores_used": 15.77
+    },
+    "cpu-performance": {
+     "s": 27.9,
+     "frames": 4,
+     "slowest_s": 29.9,
+     "usd_1000": 14.702,
+     "ram_mb": 2516,
+     "cores_used": 31.13
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 8.41,
+     "frames": 16,
+     "usd_1000": 0.934
+    },
+    "l4x1": {
+     "s": 3.39,
+     "frames": 16,
+     "usd_1000": 0.754
+    },
+    "a10g-small": {
+     "s": 3.41,
+     "frames": 16,
+     "usd_1000": 0.948
+    },
+    "l40sx1": {
+     "s": 1.47,
+     "frames": 16,
+     "usd_1000": 0.734
+    },
+    "rtx-pro-6000": {
+     "s": 1.25,
+     "frames": 16,
+     "usd_1000": 0.951
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 2,
+   "cpu_over_gpu_seconds": 215,
+   "cpu_over_gpu_price": 1.19
+  },
+  {
+   "setting": "full",
+   "size": "1080p",
+   "scene": "product",
+   "cpu": {
+    "cpu-basic": {
+     "s": 516.6,
+     "frames": 1,
+     "slowest_s": 516.6,
+     "usd_1000": 1.435,
+     "ram_mb": 2240,
+     "cores_used": null
+    },
+    "cpu-upgrade": {
+     "s": 241.2,
+     "frames": 2,
+     "slowest_s": 250.5,
+     "usd_1000": 2.01,
+     "ram_mb": 2243,
+     "cores_used": 6.42
+    },
+    "cpu-xl": {
+     "s": 93.5,
+     "frames": 2,
+     "slowest_s": 94.9,
+     "usd_1000": 25.97,
+     "ram_mb": 2271,
+     "cores_used": 15.75
+    },
+    "cpu-performance": {
+     "s": 45.4,
+     "frames": 3,
+     "slowest_s": 45.9,
+     "usd_1000": 23.975,
+     "ram_mb": 2468,
+     "cores_used": 31.44
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 9.97,
+     "frames": 16,
+     "usd_1000": 1.108
+    },
+    "l4x1": {
+     "s": 4.29,
+     "frames": 16,
+     "usd_1000": 0.952
+    },
+    "a10g-small": {
+     "s": 4.12,
+     "frames": 16,
+     "usd_1000": 1.143
+    },
+    "l40sx1": {
+     "s": 1.7,
+     "frames": 16,
+     "usd_1000": 0.85
+    },
+    "rtx-pro-6000": {
+     "s": 1.35,
+     "frames": 16,
+     "usd_1000": 1.032
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 301,
+   "cpu_over_gpu_price": 1.67
+  },
+  {
+   "setting": "full",
+   "size": "1080p",
+   "scene": "forest_or_city",
+   "cpu": {
+    "cpu-basic": {
+     "s": 1938.1,
+     "frames": 1,
+     "slowest_s": 1938.1,
+     "usd_1000": 5.383,
+     "ram_mb": 6320,
+     "cores_used": null
+    },
+    "cpu-upgrade": {
+     "s": 763.2,
+     "frames": 1,
+     "slowest_s": 763.2,
+     "usd_1000": 6.36,
+     "ram_mb": 6431,
+     "cores_used": null
+    },
+    "cpu-xl": {
+     "s": 374.9,
+     "frames": 1,
+     "slowest_s": 374.9,
+     "usd_1000": 104.135,
+     "ram_mb": 6430,
+     "cores_used": null
+    },
+    "cpu-performance": {
+     "s": 134.0,
+     "frames": 1,
+     "slowest_s": 134.0,
+     "usd_1000": 70.712,
+     "ram_mb": 6481,
+     "cores_used": null
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 50.42,
+     "frames": 4,
+     "usd_1000": 5.602
+    },
+    "l4x1": {
+     "s": 21.64,
+     "frames": 6,
+     "usd_1000": 4.808
+    },
+    "a10g-small": {
+     "s": 26.35,
+     "frames": 6,
+     "usd_1000": 7.319
+    },
+    "l40sx1": {
+     "s": 12.54,
+     "frames": 10,
+     "usd_1000": 6.269,
+     "blenders": 4,
+     "usd_1000_several": 5.367
+    },
+    "rtx-pro-6000": {
+     "s": 7.76,
+     "frames": 10,
+     "usd_1000": 5.924,
+     "blenders": 4,
+     "usd_1000_several": 4.189
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "rtx-pro-6000",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 242,
+   "cpu_over_gpu_price": 1.25
+  },
+  {
+   "setting": "full",
+   "size": "1080p",
+   "scene": "glass_caustics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 2773.8,
+     "frames": 1,
+     "slowest_s": 2773.8,
+     "usd_1000": 7.705,
+     "ram_mb": 2206,
+     "cores_used": null
+    },
+    "cpu-upgrade": {
+     "s": 802.2,
+     "frames": 1,
+     "slowest_s": 802.2,
+     "usd_1000": 6.685,
+     "ram_mb": 2194,
+     "cores_used": null
+    },
+    "cpu-xl": {
+     "s": 439.8,
+     "frames": 1,
+     "slowest_s": 439.8,
+     "usd_1000": 122.165,
+     "ram_mb": 2156,
+     "cores_used": null
+    },
+    "cpu-performance": {
+     "s": 219.3,
+     "frames": 1,
+     "slowest_s": 219.3,
+     "usd_1000": 115.754,
+     "ram_mb": 2174,
+     "cores_used": null
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 69.49,
+     "frames": 4,
+     "usd_1000": 7.721
+    },
+    "l4x1": {
+     "s": 28.74,
+     "frames": 6,
+     "usd_1000": 6.387
+    },
+    "a10g-small": {
+     "s": 30.8,
+     "frames": 6,
+     "usd_1000": 8.555
+    },
+    "l40sx1": {
+     "s": 13.54,
+     "frames": 10,
+     "usd_1000": 6.77
+    },
+    "rtx-pro-6000": {
+     "s": 8.05,
+     "frames": 10,
+     "usd_1000": 6.151
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "rtx-pro-6000",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 103,
+   "cpu_over_gpu_price": 1.12
+  },
+  {
+   "setting": "full",
+   "size": "1080p",
+   "scene": "interior",
+   "cpu": {
+    "cpu-basic": {
+     "did_not_finish_in_min": 100,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 801
+    },
+    "cpu-upgrade": {
+     "did_not_finish_in_min": 100,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 808
+    },
+    "cpu-xl": {
+     "did_not_finish_in_min": 15,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 688
+    },
+    "cpu-performance": {
+     "did_not_finish_in_min": 15,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 715
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 173.38,
+     "frames": 4,
+     "usd_1000": 19.265
+    },
+    "l4x1": {
+     "s": 71.74,
+     "frames": 6,
+     "usd_1000": 15.941
+    },
+    "a10g-small": {
+     "s": 53.44,
+     "frames": 6,
+     "usd_1000": 14.845
+    },
+    "l40sx1": {
+     "s": 21.71,
+     "frames": 10,
+     "usd_1000": 10.857
+    },
+    "rtx-pro-6000": {
+     "s": 17.1,
+     "frames": 10,
+     "usd_1000": 13.06
+    }
+   },
+   "best_cpu": null,
+   "best_gpu": "l40sx1"
+  },
+  {
+   "setting": "full",
+   "size": "1080p",
+   "scene": "volumetrics",
+   "cpu": {
+    "cpu-basic": {
+     "did_not_finish_in_min": 100,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 1331
+    },
+    "cpu-upgrade": {
+     "s": 2037.5,
+     "frames": 1,
+     "slowest_s": 2037.5,
+     "usd_1000": 16.979,
+     "ram_mb": 2949,
+     "cores_used": null
+    },
+    "cpu-xl": {
+     "did_not_finish_in_min": 15,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 1430
+    },
+    "cpu-performance": {
+     "s": 501.3,
+     "frames": 1,
+     "slowest_s": 501.3,
+     "usd_1000": 264.555,
+     "ram_mb": 3181,
+     "cores_used": null
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 265.34,
+     "frames": 4,
+     "usd_1000": 29.482
+    },
+    "l4x1": {
+     "s": 94.31,
+     "frames": 6,
+     "usd_1000": 20.958
+    },
+    "a10g-small": {
+     "s": 75.32,
+     "frames": 6,
+     "usd_1000": 20.921
+    },
+    "l40sx1": {
+     "s": 28.32,
+     "frames": 10,
+     "usd_1000": 14.158
+    },
+    "rtx-pro-6000": {
+     "s": 20.59,
+     "frames": 10,
+     "usd_1000": 15.731
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 72,
+   "cpu_over_gpu_price": 1.19
+  },
+  {
+   "setting": "full",
+   "size": "720p",
+   "scene": "motion_graphics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 10.4,
+     "frames": 4,
+     "slowest_s": 11.3,
+     "usd_1000": 0.029,
+     "ram_mb": 1475,
+     "cores_used": 1.98
+    },
+    "cpu-upgrade": {
+     "s": 7.5,
+     "frames": 4,
+     "slowest_s": 7.9,
+     "usd_1000": 0.062,
+     "ram_mb": 1469,
+     "cores_used": 6.32
+    },
+    "cpu-xl": {
+     "s": 3.8,
+     "frames": 4,
+     "slowest_s": 4.1,
+     "usd_1000": 1.044,
+     "ram_mb": 1487,
+     "cores_used": 13.0
+    },
+    "cpu-performance": {
+     "s": 1.8,
+     "frames": 4,
+     "slowest_s": 2.1,
+     "usd_1000": 0.956,
+     "ram_mb": 1561,
+     "cores_used": 27.9
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 0.51,
+     "frames": 3,
+     "usd_1000": 0.057,
+     "blenders": 2,
+     "usd_1000_several": 0.03
+    },
+    "l4x1": {
+     "s": 0.31,
+     "frames": 3,
+     "usd_1000": 0.068,
+     "blenders": 3,
+     "usd_1000_several": 0.03
+    },
+    "l40sx1": {
+     "s": 0.22,
+     "frames": 3,
+     "usd_1000": 0.108
+    },
+    "rtx-pro-6000": {
+     "s": 0.2,
+     "frames": 3,
+     "usd_1000": 0.15,
+     "blenders": 4,
+     "usd_1000_several": 0.042
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "t4-small",
+   "shared_frames": 3,
+   "cpu_over_gpu_seconds": 21,
+   "cpu_over_gpu_price": 0.98
+  },
+  {
+   "setting": "full",
+   "size": "720p",
+   "scene": "isometric_room",
+   "cpu": {
+    "cpu-basic": {
+     "s": 147.9,
+     "frames": 3,
+     "slowest_s": 154.9,
+     "usd_1000": 0.411,
+     "ram_mb": 1369,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 83.2,
+     "frames": 4,
+     "slowest_s": 95.0,
+     "usd_1000": 0.693,
+     "ram_mb": 1385,
+     "cores_used": 4.55
+    },
+    "cpu-xl": {
+     "s": 26.1,
+     "frames": 4,
+     "slowest_s": 28.4,
+     "usd_1000": 7.246,
+     "ram_mb": 1401,
+     "cores_used": 15.49
+    },
+    "cpu-performance": {
+     "s": 12.8,
+     "frames": 4,
+     "slowest_s": 13.5,
+     "usd_1000": 6.733,
+     "ram_mb": 1435,
+     "cores_used": 30.95
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 3.88,
+     "frames": 3,
+     "usd_1000": 0.431
+    },
+    "l4x1": {
+     "s": 1.63,
+     "frames": 3,
+     "usd_1000": 0.361
+    },
+    "l40sx1": {
+     "s": 0.71,
+     "frames": 3,
+     "usd_1000": 0.354
+    },
+    "rtx-pro-6000": {
+     "s": 0.65,
+     "frames": 3,
+     "usd_1000": 0.493
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 3,
+   "cpu_over_gpu_seconds": 209,
+   "cpu_over_gpu_price": 1.16
+  },
+  {
+   "setting": "full",
+   "size": "720p",
+   "scene": "product",
+   "cpu": {
+    "cpu-basic": {
+     "s": 230.1,
+     "frames": 2,
+     "slowest_s": 230.2,
+     "usd_1000": 0.639,
+     "ram_mb": 1251,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 98.5,
+     "frames": 4,
+     "slowest_s": 110.5,
+     "usd_1000": 0.821,
+     "ram_mb": 1340,
+     "cores_used": 6.36
+    },
+    "cpu-xl": {
+     "s": 37.1,
+     "frames": 3,
+     "slowest_s": 39.7,
+     "usd_1000": 10.306,
+     "ram_mb": 1338,
+     "cores_used": 15.93
+    },
+    "cpu-performance": {
+     "s": 20.3,
+     "frames": 4,
+     "slowest_s": 21.0,
+     "usd_1000": 10.692,
+     "ram_mb": 1424,
+     "cores_used": 31.25
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 4.5,
+     "frames": 3,
+     "usd_1000": 0.5
+    },
+    "l4x1": {
+     "s": 1.98,
+     "frames": 3,
+     "usd_1000": 0.44
+    },
+    "l40sx1": {
+     "s": 0.8,
+     "frames": 3,
+     "usd_1000": 0.398
+    },
+    "rtx-pro-6000": {
+     "s": 0.66,
+     "frames": 3,
+     "usd_1000": 0.506
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 2,
+   "cpu_over_gpu_seconds": 287,
+   "cpu_over_gpu_price": 1.6
+  },
+  {
+   "setting": "full",
+   "size": "720p",
+   "scene": "forest_or_city",
+   "cpu": {
+    "cpu-basic": {
+     "s": 768.6,
+     "frames": 1,
+     "slowest_s": 768.6,
+     "usd_1000": 2.135,
+     "ram_mb": 5390,
+     "cores_used": null
+    },
+    "cpu-upgrade": {
+     "s": 287.8,
+     "frames": 2,
+     "slowest_s": 312.9,
+     "usd_1000": 2.398,
+     "ram_mb": 6259,
+     "cores_used": 7.33
+    },
+    "cpu-xl": {
+     "s": 171.0,
+     "frames": 1,
+     "slowest_s": 171.0,
+     "usd_1000": 47.502,
+     "ram_mb": 5460,
+     "cores_used": null
+    },
+    "cpu-performance": {
+     "s": 62.9,
+     "frames": 2,
+     "slowest_s": 63.7,
+     "usd_1000": 33.205,
+     "ram_mb": 6297,
+     "cores_used": 30.05
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 32.68,
+     "frames": 3,
+     "usd_1000": 3.631
+    },
+    "l4x1": {
+     "s": 14.4,
+     "frames": 2,
+     "usd_1000": 3.2
+    },
+    "l40sx1": {
+     "s": 10.21,
+     "frames": 3,
+     "usd_1000": 5.106
+    },
+    "rtx-pro-6000": {
+     "s": 5.98,
+     "frames": 3,
+     "usd_1000": 4.567
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 54,
+   "cpu_over_gpu_price": 0.67
+  },
+  {
+   "setting": "full",
+   "size": "720p",
+   "scene": "glass_caustics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 1125.4,
+     "frames": 1,
+     "slowest_s": 1125.4,
+     "usd_1000": 3.126,
+     "ram_mb": 1242,
+     "cores_used": null
+    },
+    "cpu-upgrade": {
+     "s": 382.0,
+     "frames": 2,
+     "slowest_s": 384.7,
+     "usd_1000": 3.184,
+     "ram_mb": 1247,
+     "cores_used": 7.85
+    },
+    "cpu-xl": {
+     "s": 195.6,
+     "frames": 1,
+     "slowest_s": 195.6,
+     "usd_1000": 54.324,
+     "ram_mb": 1253,
+     "cores_used": null
+    },
+    "cpu-performance": {
+     "s": 94.6,
+     "frames": 2,
+     "slowest_s": 96.0,
+     "usd_1000": 49.904,
+     "ram_mb": 1302,
+     "cores_used": 31.55
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 31.53,
+     "frames": 3,
+     "usd_1000": 3.503
+    },
+    "l4x1": {
+     "s": 12.67,
+     "frames": 2,
+     "usd_1000": 2.816
+    },
+    "l40sx1": {
+     "s": 6.15,
+     "frames": 3,
+     "usd_1000": 3.076
+    },
+    "rtx-pro-6000": {
+     "s": 3.82,
+     "frames": 3,
+     "usd_1000": 2.92
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 91,
+   "cpu_over_gpu_price": 1.13
+  },
+  {
+   "setting": "full",
+   "size": "720p",
+   "scene": "interior",
+   "cpu": {
+    "cpu-basic": {
+     "did_not_finish_in_min": 100,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 591
+    },
+    "cpu-upgrade": {
+     "s": 4164.8,
+     "frames": 1,
+     "slowest_s": 4164.8,
+     "usd_1000": 34.707,
+     "ram_mb": 1327,
+     "cores_used": null
+    },
+    "cpu-xl": {
+     "did_not_finish_in_min": 15,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 595
+    },
+    "cpu-performance": {
+     "did_not_finish_in_min": 15,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 628
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 79.78,
+     "frames": 2,
+     "usd_1000": 8.865
+    },
+    "l40sx1": {
+     "s": 9.59,
+     "frames": 2,
+     "usd_1000": 4.795
+    },
+    "rtx-pro-6000": {
+     "s": 7.82,
+     "frames": 3,
+     "usd_1000": 5.97
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 430,
+   "cpu_over_gpu_price": 7.16
+  },
+  {
+   "setting": "full",
+   "size": "720p",
+   "scene": "volumetrics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 3146.9,
+     "frames": 1,
+     "slowest_s": 3146.9,
+     "usd_1000": 8.741,
+     "ram_mb": 1900,
+     "cores_used": null
+    },
+    "cpu-upgrade": {
+     "s": 720.8,
+     "frames": 1,
+     "slowest_s": 720.8,
+     "usd_1000": 6.006,
+     "ram_mb": 1976,
+     "cores_used": null
+    },
+    "cpu-xl": {
+     "s": 457.9,
+     "frames": 1,
+     "slowest_s": 457.9,
+     "usd_1000": 127.185,
+     "ram_mb": 1993,
+     "cores_used": null
+    },
+    "cpu-performance": {
+     "s": 232.4,
+     "frames": 1,
+     "slowest_s": 232.4,
+     "usd_1000": 122.664,
+     "ram_mb": 2147,
+     "cores_used": null
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 123.22,
+     "frames": 2,
+     "usd_1000": 13.692
+    },
+    "l40sx1": {
+     "s": 13.07,
+     "frames": 2,
+     "usd_1000": 6.534
+    },
+    "rtx-pro-6000": {
+     "s": 9.55,
+     "frames": 3,
+     "usd_1000": 7.297
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 55,
+   "cpu_over_gpu_price": 0.91
+  },
+  {
+   "setting": "social",
+   "size": "1080p",
+   "scene": "motion_graphics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 51.6,
+     "frames": 4,
+     "slowest_s": 52.7,
+     "usd_1000": 0.143,
+     "ram_mb": 2525,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 35.1,
+     "frames": 4,
+     "slowest_s": 38.1,
+     "usd_1000": 0.292,
+     "ram_mb": 2514,
+     "cores_used": 4.79
+    },
+    "cpu-xl": {
+     "s": 11.2,
+     "frames": 4,
+     "slowest_s": 12.0,
+     "usd_1000": 3.108,
+     "ram_mb": 2577,
+     "cores_used": 14.45
+    },
+    "cpu-performance": {
+     "s": 6.6,
+     "frames": 4,
+     "slowest_s": 7.0,
+     "usd_1000": 3.464,
+     "ram_mb": 2660,
+     "cores_used": 28.85
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 1.73,
+     "frames": 4,
+     "usd_1000": 0.193,
+     "blenders": 2,
+     "usd_1000_several": 0.139
+    },
+    "l4x1": {
+     "s": 0.79,
+     "frames": 4,
+     "usd_1000": 0.176,
+     "blenders": 2,
+     "usd_1000_several": 0.127
+    },
+    "l40sx1": {
+     "s": 0.57,
+     "frames": 4,
+     "usd_1000": 0.284,
+     "blenders": 6,
+     "usd_1000_several": 0.119
+    },
+    "rtx-pro-6000": {
+     "s": 0.42,
+     "frames": 4,
+     "usd_1000": 0.324,
+     "blenders": 6,
+     "usd_1000_several": 0.132
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 4,
+   "cpu_over_gpu_seconds": 92,
+   "cpu_over_gpu_price": 1.22
+  },
+  {
+   "setting": "social",
+   "size": "1080p",
+   "scene": "isometric_room",
+   "cpu": {
+    "cpu-basic": {
+     "s": 167.3,
+     "frames": 2,
+     "slowest_s": 170.6,
+     "usd_1000": 0.465,
+     "ram_mb": 2410,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 69.4,
+     "frames": 4,
+     "slowest_s": 71.0,
+     "usd_1000": 0.578,
+     "ram_mb": 2431,
+     "cores_used": 6.56
+    },
+    "cpu-xl": {
+     "s": 31.8,
+     "frames": 2,
+     "slowest_s": 32.5,
+     "usd_1000": 8.838,
+     "ram_mb": 2447,
+     "cores_used": 14.85
+    },
+    "cpu-performance": {
+     "s": 15.2,
+     "frames": 4,
+     "slowest_s": 15.8,
+     "usd_1000": 8.023,
+     "ram_mb": 2537,
+     "cores_used": 30.53
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 4.18,
+     "frames": 4,
+     "usd_1000": 0.464
+    },
+    "l4x1": {
+     "s": 1.8,
+     "frames": 4,
+     "usd_1000": 0.4
+    },
+    "l40sx1": {
+     "s": 0.82,
+     "frames": 4,
+     "usd_1000": 0.408,
+     "blenders": 2,
+     "usd_1000_several": 0.321
+    },
+    "rtx-pro-6000": {
+     "s": 0.65,
+     "frames": 4,
+     "usd_1000": 0.499,
+     "blenders": 2,
+     "usd_1000_several": 0.389
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 2,
+   "cpu_over_gpu_seconds": 202,
+   "cpu_over_gpu_price": 1.43
+  },
+  {
+   "setting": "social",
+   "size": "1080p",
+   "scene": "product",
+   "cpu": {
+    "cpu-basic": {
+     "s": 391.8,
+     "frames": 1,
+     "slowest_s": 391.8,
+     "usd_1000": 1.088,
+     "ram_mb": 2346,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 211.1,
+     "frames": 1,
+     "slowest_s": 211.1,
+     "usd_1000": 1.759,
+     "ram_mb": 2371,
+     "cores_used": 6.66
+    },
+    "cpu-xl": {
+     "s": 69.9,
+     "frames": 1,
+     "slowest_s": 69.9,
+     "usd_1000": 19.405,
+     "ram_mb": 2409,
+     "cores_used": 15.66
+    },
+    "cpu-performance": {
+     "s": 36.3,
+     "frames": 2,
+     "slowest_s": 37.3,
+     "usd_1000": 19.138,
+     "ram_mb": 2484,
+     "cores_used": 30.91
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 7.38,
+     "frames": 4,
+     "usd_1000": 0.82
+    },
+    "l4x1": {
+     "s": 3.2,
+     "frames": 4,
+     "usd_1000": 0.71
+    },
+    "l40sx1": {
+     "s": 1.27,
+     "frames": 4,
+     "usd_1000": 0.633,
+     "blenders": 4,
+     "usd_1000_several": 0.595
+    },
+    "rtx-pro-6000": {
+     "s": 1.03,
+     "frames": 4,
+     "usd_1000": 0.786,
+     "blenders": 2,
+     "usd_1000_several": 0.685
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 303,
+   "cpu_over_gpu_price": 1.79
+  },
+  {
+   "setting": "social",
+   "size": "1080p",
+   "scene": "forest_or_city",
+   "cpu": {
+    "cpu-basic": {
+     "s": 1560.0,
+     "frames": 1,
+     "slowest_s": 1560.0,
+     "usd_1000": 4.333,
+     "ram_mb": 6330,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 523.7,
+     "frames": 1,
+     "slowest_s": 523.7,
+     "usd_1000": 4.364,
+     "ram_mb": 6588,
+     "cores_used": 7.59
+    },
+    "cpu-xl": {
+     "s": 273.5,
+     "frames": 1,
+     "slowest_s": 273.5,
+     "usd_1000": 75.983,
+     "ram_mb": 6626,
+     "cores_used": 15.25
+    },
+    "cpu-performance": {
+     "s": 107.4,
+     "frames": 1,
+     "slowest_s": 107.4,
+     "usd_1000": 56.66,
+     "ram_mb": 6717,
+     "cores_used": 29.88
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 42.7,
+     "frames": 2,
+     "usd_1000": 4.744
+    },
+    "l4x1": {
+     "s": 18.36,
+     "frames": 2,
+     "usd_1000": 4.08
+    },
+    "l40sx1": {
+     "s": 11.84,
+     "frames": 2,
+     "usd_1000": 5.918,
+     "blenders": 2,
+     "usd_1000_several": 5.32
+    },
+    "rtx-pro-6000": {
+     "s": 7.02,
+     "frames": 2,
+     "usd_1000": 5.365,
+     "blenders": 4,
+     "usd_1000_several": 2.981
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "rtx-pro-6000",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 221,
+   "cpu_over_gpu_price": 1.44
+  },
+  {
+   "setting": "social",
+   "size": "1080p",
+   "scene": "glass_caustics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 327.1,
+     "frames": 1,
+     "slowest_s": 327.1,
+     "usd_1000": 0.909,
+     "ram_mb": 2333,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 118.6,
+     "frames": 2,
+     "slowest_s": 122.8,
+     "usd_1000": 0.989,
+     "ram_mb": 2322,
+     "cores_used": 7.46
+    },
+    "cpu-xl": {
+     "s": 64.1,
+     "frames": 1,
+     "slowest_s": 64.1,
+     "usd_1000": 17.804,
+     "ram_mb": 2362,
+     "cores_used": 15.55
+    },
+    "cpu-performance": {
+     "s": 29.7,
+     "frames": 2,
+     "slowest_s": 29.9,
+     "usd_1000": 15.699,
+     "ram_mb": 2406,
+     "cores_used": 30.98
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 8.47,
+     "frames": 4,
+     "usd_1000": 0.941
+    },
+    "l4x1": {
+     "s": 3.38,
+     "frames": 4,
+     "usd_1000": 0.75
+    },
+    "l40sx1": {
+     "s": 1.62,
+     "frames": 4,
+     "usd_1000": 0.81
+    },
+    "rtx-pro-6000": {
+     "s": 1.04,
+     "frames": 4,
+     "usd_1000": 0.796
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 97,
+   "cpu_over_gpu_price": 1.21
+  },
+  {
+   "setting": "social",
+   "size": "1080p",
+   "scene": "interior",
+   "cpu": {
+    "cpu-basic": {
+     "did_not_finish_in_min": 100,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 804
+    },
+    "cpu-upgrade": {
+     "s": 1748.8,
+     "frames": 1,
+     "slowest_s": 1748.8,
+     "usd_1000": 14.574,
+     "ram_mb": 2356,
+     "cores_used": 7.96
+    },
+    "cpu-xl": {
+     "s": 794.8,
+     "frames": 1,
+     "slowest_s": 794.8,
+     "usd_1000": 220.77,
+     "ram_mb": 2375,
+     "cores_used": null
+    },
+    "cpu-performance": {
+     "s": 362.3,
+     "frames": 1,
+     "slowest_s": 362.3,
+     "usd_1000": 191.19,
+     "ram_mb": 2407,
+     "cores_used": 31.67
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 30.54,
+     "frames": 2,
+     "usd_1000": 3.394
+    },
+    "l4x1": {
+     "s": 12.56,
+     "frames": 2,
+     "usd_1000": 2.791
+    },
+    "l40sx1": {
+     "s": 3.89,
+     "frames": 2,
+     "usd_1000": 1.946
+    },
+    "rtx-pro-6000": {
+     "s": 3.29,
+     "frames": 2,
+     "usd_1000": 2.51
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 441,
+   "cpu_over_gpu_price": 7.36
+  },
+  {
+   "setting": "social",
+   "size": "1080p",
+   "scene": "volumetrics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 1204.4,
+     "frames": 1,
+     "slowest_s": 1204.4,
+     "usd_1000": 3.346,
+     "ram_mb": 3010,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 509.2,
+     "frames": 1,
+     "slowest_s": 509.2,
+     "usd_1000": 4.244,
+     "ram_mb": 3004,
+     "cores_used": 6.54
+    },
+    "cpu-xl": {
+     "s": 199.6,
+     "frames": 1,
+     "slowest_s": 199.6,
+     "usd_1000": 55.447,
+     "ram_mb": 3082,
+     "cores_used": 15.66
+    },
+    "cpu-performance": {
+     "s": 91.8,
+     "frames": 1,
+     "slowest_s": 91.8,
+     "usd_1000": 48.452,
+     "ram_mb": 3285,
+     "cores_used": 31.06
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 47.57,
+     "frames": 2,
+     "usd_1000": 5.286
+    },
+    "l4x1": {
+     "s": 16.12,
+     "frames": 2,
+     "usd_1000": 3.581
+    },
+    "l40sx1": {
+     "s": 5.45,
+     "frames": 2,
+     "usd_1000": 2.726
+    },
+    "rtx-pro-6000": {
+     "s": 4.23,
+     "frames": 2,
+     "usd_1000": 3.234
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 220,
+   "cpu_over_gpu_price": 1.22
+  },
+  {
+   "setting": "social",
+   "size": "720p",
+   "scene": "motion_graphics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 22.7,
+     "frames": 4,
+     "slowest_s": 23.4,
+     "usd_1000": 0.063,
+     "ram_mb": 1483,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 19.8,
+     "frames": 4,
+     "slowest_s": 25.4,
+     "usd_1000": 0.165,
+     "ram_mb": 1503,
+     "cores_used": 3.59
+    },
+    "cpu-xl": {
+     "s": 6.5,
+     "frames": 4,
+     "slowest_s": 7.3,
+     "usd_1000": 1.792,
+     "ram_mb": 1521,
+     "cores_used": 13.08
+    },
+    "cpu-performance": {
+     "s": 3.0,
+     "frames": 4,
+     "slowest_s": 3.4,
+     "usd_1000": 1.569,
+     "ram_mb": 1599,
+     "cores_used": 28.37
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 0.91,
+     "frames": 4,
+     "usd_1000": 0.101,
+     "blenders": 2,
+     "usd_1000_several": 0.061
+    },
+    "l4x1": {
+     "s": 0.43,
+     "frames": 4,
+     "usd_1000": 0.096,
+     "blenders": 2,
+     "usd_1000_several": 0.059
+    },
+    "l40sx1": {
+     "s": 0.29,
+     "frames": 4,
+     "usd_1000": 0.143,
+     "blenders": 6,
+     "usd_1000_several": 0.061
+    },
+    "rtx-pro-6000": {
+     "s": 0.25,
+     "frames": 4,
+     "usd_1000": 0.188,
+     "blenders": 8,
+     "usd_1000_several": 0.067
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 4,
+   "cpu_over_gpu_seconds": 53,
+   "cpu_over_gpu_price": 1.07
+  },
+  {
+   "setting": "social",
+   "size": "720p",
+   "scene": "isometric_room",
+   "cpu": {
+    "cpu-basic": {
+     "s": 77.9,
+     "frames": 3,
+     "slowest_s": 81.6,
+     "usd_1000": 0.216,
+     "ram_mb": 1367,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 34.8,
+     "frames": 4,
+     "slowest_s": 38.6,
+     "usd_1000": 0.29,
+     "ram_mb": 1383,
+     "cores_used": 5.99
+    },
+    "cpu-xl": {
+     "s": 15.0,
+     "frames": 4,
+     "slowest_s": 15.9,
+     "usd_1000": 4.162,
+     "ram_mb": 1409,
+     "cores_used": 14.66
+    },
+    "cpu-performance": {
+     "s": 6.9,
+     "frames": 4,
+     "slowest_s": 7.0,
+     "usd_1000": 3.621,
+     "ram_mb": 1461,
+     "cores_used": 30.26
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 1.99,
+     "frames": 4,
+     "usd_1000": 0.221
+    },
+    "l4x1": {
+     "s": 0.83,
+     "frames": 4,
+     "usd_1000": 0.185
+    },
+    "l40sx1": {
+     "s": 0.39,
+     "frames": 4,
+     "usd_1000": 0.194,
+     "blenders": 2,
+     "usd_1000_several": 0.153
+    },
+    "rtx-pro-6000": {
+     "s": 0.33,
+     "frames": 4,
+     "usd_1000": 0.254,
+     "blenders": 2,
+     "usd_1000_several": 0.195
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 3,
+   "cpu_over_gpu_seconds": 199,
+   "cpu_over_gpu_price": 1.4
+  },
+  {
+   "setting": "social",
+   "size": "720p",
+   "scene": "product",
+   "cpu": {
+    "cpu-basic": {
+     "s": 168.5,
+     "frames": 2,
+     "slowest_s": 174.2,
+     "usd_1000": 0.468,
+     "ram_mb": 1308,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 103.1,
+     "frames": 3,
+     "slowest_s": 109.4,
+     "usd_1000": 0.859,
+     "ram_mb": 1340,
+     "cores_used": 4.91
+    },
+    "cpu-xl": {
+     "s": 34.2,
+     "frames": 2,
+     "slowest_s": 35.4,
+     "usd_1000": 9.512,
+     "ram_mb": 1307,
+     "cores_used": 15.73
+    },
+    "cpu-performance": {
+     "s": 15.0,
+     "frames": 4,
+     "slowest_s": 15.9,
+     "usd_1000": 7.936,
+     "ram_mb": 1437,
+     "cores_used": 30.96
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 3.33,
+     "frames": 4,
+     "usd_1000": 0.37
+    },
+    "l4x1": {
+     "s": 1.46,
+     "frames": 4,
+     "usd_1000": 0.325
+    },
+    "l40sx1": {
+     "s": 0.59,
+     "frames": 4,
+     "usd_1000": 0.297,
+     "blenders": 2,
+     "usd_1000_several": 0.274
+    },
+    "rtx-pro-6000": {
+     "s": 0.5,
+     "frames": 4,
+     "usd_1000": 0.384,
+     "blenders": 2,
+     "usd_1000_several": 0.325
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 2,
+   "cpu_over_gpu_seconds": 222,
+   "cpu_over_gpu_price": 1.34
+  },
+  {
+   "setting": "social",
+   "size": "720p",
+   "scene": "forest_or_city",
+   "cpu": {
+    "cpu-basic": {
+     "s": 582.2,
+     "frames": 1,
+     "slowest_s": 582.2,
+     "usd_1000": 1.617,
+     "ram_mb": 5417,
+     "cores_used": 1.92
+    },
+    "cpu-upgrade": {
+     "s": 193.0,
+     "frames": 2,
+     "slowest_s": 204.5,
+     "usd_1000": 1.608,
+     "ram_mb": 6360,
+     "cores_used": 7.59
+    },
+    "cpu-xl": {
+     "s": 114.0,
+     "frames": 1,
+     "slowest_s": 114.0,
+     "usd_1000": 31.679,
+     "ram_mb": 5627,
+     "cores_used": 14.53
+    },
+    "cpu-performance": {
+     "s": 50.2,
+     "frames": 1,
+     "slowest_s": 50.2,
+     "usd_1000": 26.478,
+     "ram_mb": 6416,
+     "cores_used": 28.1
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 29.08,
+     "frames": 2,
+     "usd_1000": 3.231
+    },
+    "l4x1": {
+     "s": 13.22,
+     "frames": 2,
+     "usd_1000": 2.937,
+     "blenders": 2,
+     "usd_1000_several": 2.602
+    },
+    "l40sx1": {
+     "s": 10.28,
+     "frames": 2,
+     "usd_1000": 5.142,
+     "blenders": 2,
+     "usd_1000_several": 3.966
+    },
+    "rtx-pro-6000": {
+     "s": 6.23,
+     "frames": 2,
+     "usd_1000": 4.761,
+     "blenders": 4,
+     "usd_1000_several": 2.019
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "rtx-pro-6000",
+   "shared_frames": 2,
+   "cpu_over_gpu_seconds": 31,
+   "cpu_over_gpu_price": 0.8
+  },
+  {
+   "setting": "social",
+   "size": "720p",
+   "scene": "glass_caustics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 150.0,
+     "frames": 2,
+     "slowest_s": 150.8,
+     "usd_1000": 0.417,
+     "ram_mb": 1299,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 45.8,
+     "frames": 4,
+     "slowest_s": 56.7,
+     "usd_1000": 0.381,
+     "ram_mb": 1311,
+     "cores_used": 7.93
+    },
+    "cpu-xl": {
+     "s": 27.0,
+     "frames": 2,
+     "slowest_s": 27.1,
+     "usd_1000": 7.495,
+     "ram_mb": 1329,
+     "cores_used": 15.54
+    },
+    "cpu-performance": {
+     "s": 13.4,
+     "frames": 4,
+     "slowest_s": 13.8,
+     "usd_1000": 7.096,
+     "ram_mb": 1381,
+     "cores_used": 30.97
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 3.83,
+     "frames": 4,
+     "usd_1000": 0.425
+    },
+    "l4x1": {
+     "s": 1.53,
+     "frames": 4,
+     "usd_1000": 0.34
+    },
+    "l40sx1": {
+     "s": 0.74,
+     "frames": 4,
+     "usd_1000": 0.372
+    },
+    "rtx-pro-6000": {
+     "s": 0.49,
+     "frames": 4,
+     "usd_1000": 0.375
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "l4x1",
+   "shared_frames": 4,
+   "cpu_over_gpu_seconds": 29,
+   "cpu_over_gpu_price": 1.1
+  },
+  {
+   "setting": "social",
+   "size": "720p",
+   "scene": "interior",
+   "cpu": {
+    "cpu-basic": {
+     "s": 2871.1,
+     "frames": 1,
+     "slowest_s": 2871.1,
+     "usd_1000": 7.975,
+     "ram_mb": 1359,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 987.5,
+     "frames": 1,
+     "slowest_s": 987.5,
+     "usd_1000": 8.229,
+     "ram_mb": 1370,
+     "cores_used": 7.4
+    },
+    "cpu-xl": {
+     "s": 340.1,
+     "frames": 1,
+     "slowest_s": 340.1,
+     "usd_1000": 94.477,
+     "ram_mb": 1363,
+     "cores_used": 15.7
+    },
+    "cpu-performance": {
+     "s": 171.6,
+     "frames": 1,
+     "slowest_s": 171.6,
+     "usd_1000": 90.579,
+     "ram_mb": 1393,
+     "cores_used": 31.51
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 14.1,
+     "frames": 2,
+     "usd_1000": 1.567
+    },
+    "l4x1": {
+     "s": 6.0,
+     "frames": 2,
+     "usd_1000": 1.334
+    },
+    "l40sx1": {
+     "s": 2.11,
+     "frames": 2,
+     "usd_1000": 1.055
+    },
+    "rtx-pro-6000": {
+     "s": 1.9,
+     "frames": 2,
+     "usd_1000": 1.454
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 1156,
+   "cpu_over_gpu_price": 6.42
+  },
+  {
+   "setting": "social",
+   "size": "720p",
+   "scene": "volumetrics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 499.1,
+     "frames": 1,
+     "slowest_s": 499.1,
+     "usd_1000": 1.386,
+     "ram_mb": 1980,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 232.6,
+     "frames": 1,
+     "slowest_s": 232.6,
+     "usd_1000": 1.939,
+     "ram_mb": 2176,
+     "cores_used": 7.08
+    },
+    "cpu-xl": {
+     "s": 96.1,
+     "frames": 1,
+     "slowest_s": 96.1,
+     "usd_1000": 26.697,
+     "ram_mb": 2104,
+     "cores_used": 15.39
+    },
+    "cpu-performance": {
+     "s": 41.7,
+     "frames": 2,
+     "slowest_s": 42.8,
+     "usd_1000": 21.994,
+     "ram_mb": 2292,
+     "cores_used": 31.03
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 22.27,
+     "frames": 2,
+     "usd_1000": 2.474
+    },
+    "l4x1": {
+     "s": 7.88,
+     "frames": 2,
+     "usd_1000": 1.751
+    },
+    "l40sx1": {
+     "s": 3.13,
+     "frames": 2,
+     "usd_1000": 1.567
+    },
+    "rtx-pro-6000": {
+     "s": 2.58,
+     "frames": 2,
+     "usd_1000": 1.972
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 141,
+   "cpu_over_gpu_price": 0.78
+  },
+  {
+   "setting": "spp32",
+   "size": "1080p",
+   "scene": "motion_graphics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 33.1,
+     "frames": 4,
+     "slowest_s": 34.9,
+     "usd_1000": 0.092,
+     "ram_mb": 2525,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 23.8,
+     "frames": 4,
+     "slowest_s": 27.3,
+     "usd_1000": 0.198,
+     "ram_mb": 2514,
+     "cores_used": 4.79
+    },
+    "cpu-xl": {
+     "s": 7.9,
+     "frames": 4,
+     "slowest_s": 8.8,
+     "usd_1000": 2.181,
+     "ram_mb": 2577,
+     "cores_used": 14.45
+    },
+    "cpu-performance": {
+     "s": 4.8,
+     "frames": 4,
+     "slowest_s": 5.1,
+     "usd_1000": 2.52,
+     "ram_mb": 2660,
+     "cores_used": 28.85
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 1.26,
+     "frames": 4,
+     "usd_1000": 0.14,
+     "blenders": 2,
+     "usd_1000_several": 0.082
+    },
+    "l4x1": {
+     "s": 0.65,
+     "frames": 4,
+     "usd_1000": 0.144,
+     "blenders": 2,
+     "usd_1000_several": 0.079
+    },
+    "l40sx1": {
+     "s": 0.49,
+     "frames": 4,
+     "usd_1000": 0.243
+    },
+    "rtx-pro-6000": {
+     "s": 0.42,
+     "frames": 4,
+     "usd_1000": 0.318,
+     "blenders": 4,
+     "usd_1000_several": 0.087
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 4,
+   "cpu_over_gpu_seconds": 51,
+   "cpu_over_gpu_price": 1.16
+  },
+  {
+   "setting": "spp32",
+   "size": "1080p",
+   "scene": "isometric_room",
+   "cpu": {
+    "cpu-basic": {
+     "s": 92.5,
+     "frames": 3,
+     "slowest_s": 95.6,
+     "usd_1000": 0.257,
+     "ram_mb": 2410,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 39.8,
+     "frames": 4,
+     "slowest_s": 42.8,
+     "usd_1000": 0.332,
+     "ram_mb": 2431,
+     "cores_used": 6.56
+    },
+    "cpu-xl": {
+     "s": 19.5,
+     "frames": 3,
+     "slowest_s": 20.1,
+     "usd_1000": 5.422,
+     "ram_mb": 2447,
+     "cores_used": 14.85
+    },
+    "cpu-performance": {
+     "s": 9.0,
+     "frames": 4,
+     "slowest_s": 9.3,
+     "usd_1000": 4.729,
+     "ram_mb": 2537,
+     "cores_used": 30.53
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 2.58,
+     "frames": 4,
+     "usd_1000": 0.287
+    },
+    "l4x1": {
+     "s": 1.15,
+     "frames": 4,
+     "usd_1000": 0.255
+    },
+    "l40sx1": {
+     "s": 0.6,
+     "frames": 4,
+     "usd_1000": 0.3
+    },
+    "rtx-pro-6000": {
+     "s": 0.49,
+     "frames": 4,
+     "usd_1000": 0.376
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 3,
+   "cpu_over_gpu_seconds": 82,
+   "cpu_over_gpu_price": 1.02
+  },
+  {
+   "setting": "spp32",
+   "size": "1080p",
+   "scene": "product",
+   "cpu": {
+    "cpu-basic": {
+     "s": 194.3,
+     "frames": 2,
+     "slowest_s": 198.0,
+     "usd_1000": 0.54,
+     "ram_mb": 2346,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 84.8,
+     "frames": 3,
+     "slowest_s": 87.7,
+     "usd_1000": 0.707,
+     "ram_mb": 2371,
+     "cores_used": 6.66
+    },
+    "cpu-xl": {
+     "s": 36.5,
+     "frames": 2,
+     "slowest_s": 37.3,
+     "usd_1000": 10.126,
+     "ram_mb": 2409,
+     "cores_used": 15.66
+    },
+    "cpu-performance": {
+     "s": 20.0,
+     "frames": 3,
+     "slowest_s": 20.4,
+     "usd_1000": 10.556,
+     "ram_mb": 2484,
+     "cores_used": 30.91
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 4.1,
+     "frames": 4,
+     "usd_1000": 0.455
+    },
+    "l4x1": {
+     "s": 1.82,
+     "frames": 4,
+     "usd_1000": 0.405
+    },
+    "l40sx1": {
+     "s": 0.81,
+     "frames": 4,
+     "usd_1000": 0.405
+    },
+    "rtx-pro-6000": {
+     "s": 0.68,
+     "frames": 4,
+     "usd_1000": 0.518
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 2,
+   "cpu_over_gpu_seconds": 96,
+   "cpu_over_gpu_price": 1.2
+  },
+  {
+   "setting": "spp32",
+   "size": "1080p",
+   "scene": "forest_or_city",
+   "cpu": {
+    "cpu-basic": {
+     "s": 811.6,
+     "frames": 1,
+     "slowest_s": 811.6,
+     "usd_1000": 2.255,
+     "ram_mb": 6330,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 246.2,
+     "frames": 1,
+     "slowest_s": 246.2,
+     "usd_1000": 2.052,
+     "ram_mb": 6588,
+     "cores_used": 7.59
+    },
+    "cpu-xl": {
+     "s": 127.2,
+     "frames": 1,
+     "slowest_s": 127.2,
+     "usd_1000": 35.329,
+     "ram_mb": 6626,
+     "cores_used": 15.25
+    },
+    "cpu-performance": {
+     "s": 58.6,
+     "frames": 1,
+     "slowest_s": 58.6,
+     "usd_1000": 30.937,
+     "ram_mb": 6717,
+     "cores_used": 29.88
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 31.17,
+     "frames": 2,
+     "usd_1000": 3.463
+    },
+    "l4x1": {
+     "s": 13.86,
+     "frames": 2,
+     "usd_1000": 3.08,
+     "blenders": 2,
+     "usd_1000_several": 2.767
+    },
+    "l40sx1": {
+     "s": 10.84,
+     "frames": 2,
+     "usd_1000": 5.421,
+     "blenders": 2,
+     "usd_1000_several": 4.33
+    },
+    "rtx-pro-6000": {
+     "s": 6.95,
+     "frames": 2,
+     "usd_1000": 5.312,
+     "blenders": 4,
+     "usd_1000_several": 2.055
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "rtx-pro-6000",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 34,
+   "cpu_over_gpu_price": 0.95
+  },
+  {
+   "setting": "spp32",
+   "size": "1080p",
+   "scene": "glass_caustics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 168.4,
+     "frames": 2,
+     "slowest_s": 168.8,
+     "usd_1000": 0.468,
+     "ram_mb": 2333,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 63.1,
+     "frames": 4,
+     "slowest_s": 67.7,
+     "usd_1000": 0.526,
+     "ram_mb": 2322,
+     "cores_used": 7.46
+    },
+    "cpu-xl": {
+     "s": 34.8,
+     "frames": 2,
+     "slowest_s": 34.9,
+     "usd_1000": 9.665,
+     "ram_mb": 2362,
+     "cores_used": 15.55
+    },
+    "cpu-performance": {
+     "s": 16.2,
+     "frames": 4,
+     "slowest_s": 16.4,
+     "usd_1000": 8.541,
+     "ram_mb": 2406,
+     "cores_used": 30.98
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 4.69,
+     "frames": 4,
+     "usd_1000": 0.521
+    },
+    "l4x1": {
+     "s": 1.9,
+     "frames": 4,
+     "usd_1000": 0.423
+    },
+    "l40sx1": {
+     "s": 0.98,
+     "frames": 4,
+     "usd_1000": 0.49
+    },
+    "rtx-pro-6000": {
+     "s": 0.67,
+     "frames": 4,
+     "usd_1000": 0.508
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 2,
+   "cpu_over_gpu_seconds": 80,
+   "cpu_over_gpu_price": 1.0
+  },
+  {
+   "setting": "spp32",
+   "size": "1080p",
+   "scene": "interior",
+   "cpu": {
+    "cpu-basic": {
+     "did_not_finish_in_min": 100,
+     "exit": [
+      -9
+     ],
+     "ram_mb": 804
+    },
+    "cpu-upgrade": {
+     "s": 697.4,
+     "frames": 1,
+     "slowest_s": 697.4,
+     "usd_1000": 5.812,
+     "ram_mb": 2356,
+     "cores_used": 7.96
+    },
+    "cpu-xl": {
+     "not_measured": "the other sample count took all the time of the job"
+    },
+    "cpu-performance": {
+     "s": 181.9,
+     "frames": 1,
+     "slowest_s": 181.9,
+     "usd_1000": 96.016,
+     "ram_mb": 2407,
+     "cores_used": 31.67
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 16.24,
+     "frames": 2,
+     "usd_1000": 1.805
+    },
+    "l4x1": {
+     "s": 6.95,
+     "frames": 2,
+     "usd_1000": 1.545
+    },
+    "l40sx1": {
+     "s": 2.51,
+     "frames": 2,
+     "usd_1000": 1.253
+    },
+    "rtx-pro-6000": {
+     "s": 2.23,
+     "frames": 2,
+     "usd_1000": 1.7
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 240,
+   "cpu_over_gpu_price": 4.0
+  },
+  {
+   "setting": "spp32",
+   "size": "1080p",
+   "scene": "volumetrics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 629.9,
+     "frames": 1,
+     "slowest_s": 629.9,
+     "usd_1000": 1.75,
+     "ram_mb": 3010,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 234.9,
+     "frames": 1,
+     "slowest_s": 234.9,
+     "usd_1000": 1.958,
+     "ram_mb": 3004,
+     "cores_used": 6.54
+    },
+    "cpu-xl": {
+     "s": 103.8,
+     "frames": 1,
+     "slowest_s": 103.8,
+     "usd_1000": 28.841,
+     "ram_mb": 3082,
+     "cores_used": 15.66
+    },
+    "cpu-performance": {
+     "s": 47.4,
+     "frames": 2,
+     "slowest_s": 48.2,
+     "usd_1000": 25.006,
+     "ram_mb": 3285,
+     "cores_used": 31.06
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 25.11,
+     "frames": 2,
+     "usd_1000": 2.79
+    },
+    "l4x1": {
+     "s": 8.91,
+     "frames": 2,
+     "usd_1000": 1.979
+    },
+    "l40sx1": {
+     "s": 3.51,
+     "frames": 2,
+     "usd_1000": 1.755
+    },
+    "rtx-pro-6000": {
+     "s": 2.92,
+     "frames": 2,
+     "usd_1000": 2.229
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 159,
+   "cpu_over_gpu_price": 0.89
+  },
+  {
+   "setting": "spp32",
+   "size": "720p",
+   "scene": "motion_graphics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 14.5,
+     "frames": 4,
+     "slowest_s": 14.9,
+     "usd_1000": 0.04,
+     "ram_mb": 1483,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 14.8,
+     "frames": 4,
+     "slowest_s": 15.1,
+     "usd_1000": 0.123,
+     "ram_mb": 1503,
+     "cores_used": 3.59
+    },
+    "cpu-xl": {
+     "s": 5.1,
+     "frames": 4,
+     "slowest_s": 5.6,
+     "usd_1000": 1.422,
+     "ram_mb": 1521,
+     "cores_used": 13.08
+    },
+    "cpu-performance": {
+     "s": 2.1,
+     "frames": 4,
+     "slowest_s": 2.4,
+     "usd_1000": 1.123,
+     "ram_mb": 1599,
+     "cores_used": 28.37
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 0.65,
+     "frames": 4,
+     "usd_1000": 0.072,
+     "blenders": 2,
+     "usd_1000_several": 0.04
+    },
+    "l4x1": {
+     "s": 0.32,
+     "frames": 4,
+     "usd_1000": 0.071,
+     "blenders": 3,
+     "usd_1000_several": 0.038
+    },
+    "l40sx1": {
+     "s": 0.27,
+     "frames": 4,
+     "usd_1000": 0.133
+    },
+    "rtx-pro-6000": {
+     "s": 0.23,
+     "frames": 4,
+     "usd_1000": 0.175,
+     "blenders": 4,
+     "usd_1000_several": 0.049
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 4,
+   "cpu_over_gpu_seconds": 45,
+   "cpu_over_gpu_price": 1.05
+  },
+  {
+   "setting": "spp32",
+   "size": "720p",
+   "scene": "isometric_room",
+   "cpu": {
+    "cpu-basic": {
+     "s": 44.5,
+     "frames": 4,
+     "slowest_s": 45.7,
+     "usd_1000": 0.124,
+     "ram_mb": 1367,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 21.9,
+     "frames": 4,
+     "slowest_s": 23.6,
+     "usd_1000": 0.183,
+     "ram_mb": 1383,
+     "cores_used": 5.99
+    },
+    "cpu-xl": {
+     "s": 8.9,
+     "frames": 4,
+     "slowest_s": 9.1,
+     "usd_1000": 2.466,
+     "ram_mb": 1409,
+     "cores_used": 14.66
+    },
+    "cpu-performance": {
+     "s": 4.1,
+     "frames": 4,
+     "slowest_s": 4.2,
+     "usd_1000": 2.152,
+     "ram_mb": 1461,
+     "cores_used": 30.26
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 1.18,
+     "frames": 4,
+     "usd_1000": 0.131
+    },
+    "l4x1": {
+     "s": 0.52,
+     "frames": 4,
+     "usd_1000": 0.115
+    },
+    "l40sx1": {
+     "s": 0.27,
+     "frames": 4,
+     "usd_1000": 0.136
+    },
+    "rtx-pro-6000": {
+     "s": 0.24,
+     "frames": 4,
+     "usd_1000": 0.182
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 4,
+   "cpu_over_gpu_seconds": 85,
+   "cpu_over_gpu_price": 1.06
+  },
+  {
+   "setting": "spp32",
+   "size": "720p",
+   "scene": "product",
+   "cpu": {
+    "cpu-basic": {
+     "s": 90.9,
+     "frames": 3,
+     "slowest_s": 91.0,
+     "usd_1000": 0.252,
+     "ram_mb": 1308,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 47.2,
+     "frames": 4,
+     "slowest_s": 55.1,
+     "usd_1000": 0.393,
+     "ram_mb": 1340,
+     "cores_used": 4.91
+    },
+    "cpu-xl": {
+     "s": 17.5,
+     "frames": 3,
+     "slowest_s": 18.6,
+     "usd_1000": 4.86,
+     "ram_mb": 1307,
+     "cores_used": 15.73
+    },
+    "cpu-performance": {
+     "s": 8.3,
+     "frames": 4,
+     "slowest_s": 8.5,
+     "usd_1000": 4.393,
+     "ram_mb": 1437,
+     "cores_used": 30.96
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 1.87,
+     "frames": 4,
+     "usd_1000": 0.208
+    },
+    "l4x1": {
+     "s": 0.81,
+     "frames": 4,
+     "usd_1000": 0.181
+    },
+    "l40sx1": {
+     "s": 0.38,
+     "frames": 4,
+     "usd_1000": 0.19
+    },
+    "rtx-pro-6000": {
+     "s": 0.33,
+     "frames": 4,
+     "usd_1000": 0.252
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 3,
+   "cpu_over_gpu_seconds": 106,
+   "cpu_over_gpu_price": 1.33
+  },
+  {
+   "setting": "spp32",
+   "size": "720p",
+   "scene": "forest_or_city",
+   "cpu": {
+    "cpu-basic": {
+     "s": 367.9,
+     "frames": 1,
+     "slowest_s": 367.9,
+     "usd_1000": 1.022,
+     "ram_mb": 5417,
+     "cores_used": 1.92
+    },
+    "cpu-upgrade": {
+     "s": 100.2,
+     "frames": 3,
+     "slowest_s": 104.0,
+     "usd_1000": 0.835,
+     "ram_mb": 6360,
+     "cores_used": 7.59
+    },
+    "cpu-xl": {
+     "s": 61.8,
+     "frames": 1,
+     "slowest_s": 61.8,
+     "usd_1000": 17.161,
+     "ram_mb": 5627,
+     "cores_used": 14.53
+    },
+    "cpu-performance": {
+     "s": 27.6,
+     "frames": 2,
+     "slowest_s": 27.8,
+     "usd_1000": 14.542,
+     "ram_mb": 6416,
+     "cores_used": 28.1
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 23.61,
+     "frames": 2,
+     "usd_1000": 2.624
+    },
+    "l4x1": {
+     "s": 11.05,
+     "frames": 2,
+     "usd_1000": 2.456,
+     "blenders": 2,
+     "usd_1000_several": 2.056
+    },
+    "l40sx1": {
+     "s": 9.81,
+     "frames": 2,
+     "usd_1000": 4.907,
+     "blenders": 2,
+     "usd_1000_several": 3.78
+    },
+    "rtx-pro-6000": {
+     "s": 5.76,
+     "frames": 2,
+     "usd_1000": 4.398,
+     "blenders": 4,
+     "usd_1000_several": 1.705
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "rtx-pro-6000",
+   "shared_frames": 2,
+   "cpu_over_gpu_seconds": 18,
+   "cpu_over_gpu_price": 0.5
+  },
+  {
+   "setting": "spp32",
+   "size": "720p",
+   "scene": "glass_caustics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 73.9,
+     "frames": 3,
+     "slowest_s": 75.1,
+     "usd_1000": 0.205,
+     "ram_mb": 1299,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 25.4,
+     "frames": 4,
+     "slowest_s": 26.0,
+     "usd_1000": 0.211,
+     "ram_mb": 1311,
+     "cores_used": 7.93
+    },
+    "cpu-xl": {
+     "s": 14.6,
+     "frames": 4,
+     "slowest_s": 14.7,
+     "usd_1000": 4.045,
+     "ram_mb": 1329,
+     "cores_used": 15.54
+    },
+    "cpu-performance": {
+     "s": 7.4,
+     "frames": 4,
+     "slowest_s": 7.5,
+     "usd_1000": 3.902,
+     "ram_mb": 1381,
+     "cores_used": 30.97
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 2.12,
+     "frames": 4,
+     "usd_1000": 0.236
+    },
+    "l4x1": {
+     "s": 0.85,
+     "frames": 4,
+     "usd_1000": 0.189
+    },
+    "l40sx1": {
+     "s": 0.45,
+     "frames": 4,
+     "usd_1000": 0.225
+    },
+    "rtx-pro-6000": {
+     "s": 0.31,
+     "frames": 4,
+     "usd_1000": 0.238
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 3,
+   "cpu_over_gpu_seconds": 87,
+   "cpu_over_gpu_price": 1.09
+  },
+  {
+   "setting": "spp32",
+   "size": "720p",
+   "scene": "interior",
+   "cpu": {
+    "cpu-basic": {
+     "s": 1372.5,
+     "frames": 1,
+     "slowest_s": 1372.5,
+     "usd_1000": 3.812,
+     "ram_mb": 1359,
+     "cores_used": 2.0
+    },
+    "cpu-upgrade": {
+     "s": 343.6,
+     "frames": 1,
+     "slowest_s": 343.6,
+     "usd_1000": 2.863,
+     "ram_mb": 1370,
+     "cores_used": 7.4
+    },
+    "cpu-xl": {
+     "s": 167.1,
+     "frames": 1,
+     "slowest_s": 167.1,
+     "usd_1000": 46.43,
+     "ram_mb": 1363,
+     "cores_used": 15.7
+    },
+    "cpu-performance": {
+     "s": 88.4,
+     "frames": 1,
+     "slowest_s": 88.4,
+     "usd_1000": 46.669,
+     "ram_mb": 1393,
+     "cores_used": 31.51
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 7.48,
+     "frames": 2,
+     "usd_1000": 0.831
+    },
+    "l4x1": {
+     "s": 3.28,
+     "frames": 2,
+     "usd_1000": 0.728
+    },
+    "l40sx1": {
+     "s": 1.32,
+     "frames": 2,
+     "usd_1000": 0.662
+    },
+    "rtx-pro-6000": {
+     "s": 1.23,
+     "frames": 2,
+     "usd_1000": 0.943
+    }
+   },
+   "best_cpu": "cpu-upgrade",
+   "best_gpu": "l40sx1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 204,
+   "cpu_over_gpu_price": 3.4
+  },
+  {
+   "setting": "spp32",
+   "size": "720p",
+   "scene": "volumetrics",
+   "cpu": {
+    "cpu-basic": {
+     "s": 262.6,
+     "frames": 1,
+     "slowest_s": 262.6,
+     "usd_1000": 0.73,
+     "ram_mb": 1980,
+     "cores_used": 1.99
+    },
+    "cpu-upgrade": {
+     "s": 90.8,
+     "frames": 3,
+     "slowest_s": 99.7,
+     "usd_1000": 0.757,
+     "ram_mb": 2176,
+     "cores_used": 7.08
+    },
+    "cpu-xl": {
+     "s": 52.0,
+     "frames": 1,
+     "slowest_s": 52.0,
+     "usd_1000": 14.448,
+     "ram_mb": 2104,
+     "cores_used": 15.39
+    },
+    "cpu-performance": {
+     "s": 21.3,
+     "frames": 3,
+     "slowest_s": 22.4,
+     "usd_1000": 11.265,
+     "ram_mb": 2292,
+     "cores_used": 31.03
+    }
+   },
+   "gpu": {
+    "t4-small": {
+     "s": 11.94,
+     "frames": 2,
+     "usd_1000": 1.326
+    },
+    "l4x1": {
+     "s": 4.42,
+     "frames": 2,
+     "usd_1000": 0.983
+    },
+    "l40sx1": {
+     "s": 2.1,
+     "frames": 2,
+     "usd_1000": 1.048
+    },
+    "rtx-pro-6000": {
+     "s": 1.77,
+     "frames": 2,
+     "usd_1000": 1.351
+    }
+   },
+   "best_cpu": "cpu-basic",
+   "best_gpu": "l4x1",
+   "shared_frames": 1,
+   "cpu_over_gpu_seconds": 55,
+   "cpu_over_gpu_price": 0.68
+  }
+ ],
+ "levers": [
+  {
+   "flavor": "cpu-xl",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 8,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 10.7,
+   "usd_1000": 2.971,
+   "cores_used": 7.64,
+   "ram_mb": 1493
+  },
+  {
+   "flavor": "cpu-xl",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 16,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 5.62,
+   "usd_1000": 1.56,
+   "cores_used": 14.56,
+   "ram_mb": 1506
+  },
+  {
+   "flavor": "cpu-xl",
+   "scene": "motion_graphics",
+   "blenders": 2,
+   "threads": 8,
+   "frames": 8,
+   "seconds_per_frame_of_machine": 5.35,
+   "usd_1000": 1.485,
+   "cores_used": 5.63,
+   "ram_mb": 2975
+  },
+  {
+   "flavor": "cpu-xl",
+   "scene": "motion_graphics",
+   "blenders": 4,
+   "threads": 4,
+   "frames": 9,
+   "seconds_per_frame_of_machine": 4.99,
+   "usd_1000": 1.386,
+   "cores_used": 12.9,
+   "ram_mb": 5711
+  },
+  {
+   "flavor": "cpu-performance",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 16,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 3.57,
+   "usd_1000": 1.886,
+   "cores_used": 15.4,
+   "ram_mb": 1523
+  },
+  {
+   "flavor": "cpu-performance",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 32,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 2.92,
+   "usd_1000": 1.538,
+   "cores_used": 29.81,
+   "ram_mb": 1556
+  },
+  {
+   "flavor": "cpu-performance",
+   "scene": "motion_graphics",
+   "blenders": 2,
+   "threads": 16,
+   "frames": 8,
+   "seconds_per_frame_of_machine": 2.72,
+   "usd_1000": 1.435,
+   "cores_used": 30.9,
+   "ram_mb": 3018
+  },
+  {
+   "flavor": "cpu-performance",
+   "scene": "motion_graphics",
+   "blenders": 4,
+   "threads": 8,
+   "frames": 16,
+   "seconds_per_frame_of_machine": 2.64,
+   "usd_1000": 1.392,
+   "cores_used": 31.18,
+   "ram_mb": 5948
+  },
+  {
+   "flavor": "cpu-performance",
+   "scene": "motion_graphics",
+   "blenders": 8,
+   "threads": 4,
+   "frames": 16,
+   "seconds_per_frame_of_machine": 2.61,
+   "usd_1000": 1.378,
+   "cores_used": 31.47,
+   "ram_mb": 11295
+  },
+  {
+   "flavor": "cpu-xl",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 8,
+   "frames": 1,
+   "seconds_per_frame_of_machine": 55.97,
+   "usd_1000": 15.548,
+   "cores_used": 7.97,
+   "ram_mb": 1281
+  },
+  {
+   "flavor": "cpu-xl",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 16,
+   "frames": 2,
+   "seconds_per_frame_of_machine": 28.92,
+   "usd_1000": 8.033,
+   "cores_used": 15.8,
+   "ram_mb": 1332
+  },
+  {
+   "flavor": "cpu-xl",
+   "scene": "product",
+   "blenders": 2,
+   "threads": 8,
+   "frames": 2,
+   "seconds_per_frame_of_machine": 28.85,
+   "usd_1000": 8.015,
+   "cores_used": 15.55,
+   "ram_mb": 2566
+  },
+  {
+   "flavor": "cpu-xl",
+   "scene": "product",
+   "blenders": 4,
+   "threads": 4,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 27.07,
+   "usd_1000": 7.519,
+   "cores_used": -0.09,
+   "ram_mb": 4913
+  },
+  {
+   "flavor": "cpu-basic",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 1,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 45.02,
+   "usd_1000": 0.125,
+   "cores_used": 1.0,
+   "ram_mb": 1469
+  },
+  {
+   "flavor": "cpu-basic",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 2,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 23.11,
+   "usd_1000": 0.064,
+   "cores_used": 1.99,
+   "ram_mb": 1465
+  },
+  {
+   "flavor": "cpu-basic",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 4,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 23.25,
+   "usd_1000": 0.065,
+   "cores_used": 1.99,
+   "ram_mb": 1467
+  },
+  {
+   "flavor": "cpu-basic",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 16,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 32.31,
+   "usd_1000": 0.09,
+   "cores_used": 2.0,
+   "ram_mb": 1483
+  },
+  {
+   "flavor": "cpu-performance",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 16,
+   "frames": 3,
+   "seconds_per_frame_of_machine": 18.34,
+   "usd_1000": 9.681,
+   "cores_used": 15.94,
+   "ram_mb": 1351
+  },
+  {
+   "flavor": "cpu-performance",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 32,
+   "frames": 3,
+   "seconds_per_frame_of_machine": 14.96,
+   "usd_1000": 7.893,
+   "cores_used": 31.49,
+   "ram_mb": 1394
+  },
+  {
+   "flavor": "cpu-performance",
+   "scene": "product",
+   "blenders": 2,
+   "threads": 16,
+   "frames": 3,
+   "seconds_per_frame_of_machine": 13.55,
+   "usd_1000": 7.151,
+   "cores_used": 6.04,
+   "ram_mb": 2701
+  },
+  {
+   "flavor": "cpu-performance",
+   "scene": "product",
+   "blenders": 4,
+   "threads": 8,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 14.58,
+   "usd_1000": 7.695,
+   "cores_used": 31.02,
+   "ram_mb": 5049
+  },
+  {
+   "flavor": "cpu-performance",
+   "scene": "product",
+   "blenders": 8,
+   "threads": 4,
+   "frames": 8,
+   "seconds_per_frame_of_machine": 14.51,
+   "usd_1000": 7.658,
+   "cores_used": 23.14,
+   "ram_mb": 9926
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 4,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 22.68,
+   "usd_1000": 0.189,
+   "cores_used": 3.85,
+   "ram_mb": 1479
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 8,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 12.81,
+   "usd_1000": 0.107,
+   "cores_used": 6.51,
+   "ram_mb": 1485
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "motion_graphics",
+   "blenders": 1,
+   "threads": 16,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 12.92,
+   "usd_1000": 0.108,
+   "cores_used": 6.91,
+   "ram_mb": 1501
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "motion_graphics",
+   "blenders": 2,
+   "threads": 4,
+   "frames": 8,
+   "seconds_per_frame_of_machine": 12.87,
+   "usd_1000": 0.107,
+   "cores_used": 6.81,
+   "ram_mb": 2939
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "motion_graphics",
+   "blenders": 2,
+   "threads": 8,
+   "frames": 8,
+   "seconds_per_frame_of_machine": 11.32,
+   "usd_1000": 0.094,
+   "cores_used": 7.64,
+   "ram_mb": 2961
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "motion_graphics",
+   "blenders": 4,
+   "threads": 2,
+   "frames": 16,
+   "seconds_per_frame_of_machine": 12.48,
+   "usd_1000": 0.104,
+   "cores_used": 4.72,
+   "ram_mb": 5681
+  },
+  {
+   "flavor": "cpu-basic",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 1,
+   "frames": 1,
+   "seconds_per_frame_of_machine": 334.17,
+   "usd_1000": 0.928,
+   "cores_used": 1.0,
+   "ram_mb": 1244
+  },
+  {
+   "flavor": "cpu-basic",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 2,
+   "frames": 1,
+   "seconds_per_frame_of_machine": 183.62,
+   "usd_1000": 0.51,
+   "cores_used": 2.0,
+   "ram_mb": 1251
+  },
+  {
+   "flavor": "cpu-basic",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 4,
+   "frames": 1,
+   "seconds_per_frame_of_machine": 199.21,
+   "usd_1000": 0.553,
+   "cores_used": 2.0,
+   "ram_mb": 1291
+  },
+  {
+   "flavor": "cpu-basic",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 16,
+   "frames": 1,
+   "seconds_per_frame_of_machine": 248.18,
+   "usd_1000": 0.689,
+   "cores_used": 2.0,
+   "ram_mb": 1254
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 4,
+   "frames": 2,
+   "seconds_per_frame_of_machine": 122.16,
+   "usd_1000": 1.018,
+   "cores_used": 3.93,
+   "ram_mb": 1298
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 8,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 68.99,
+   "usd_1000": 0.575,
+   "cores_used": 7.03,
+   "ram_mb": 1310
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "product",
+   "blenders": 1,
+   "threads": 16,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 59.43,
+   "usd_1000": 0.495,
+   "cores_used": 7.98,
+   "ram_mb": 1327
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "product",
+   "blenders": 2,
+   "threads": 4,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 63.14,
+   "usd_1000": 0.526,
+   "cores_used": 7.41,
+   "ram_mb": 2629
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "product",
+   "blenders": 2,
+   "threads": 8,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 55.21,
+   "usd_1000": 0.46,
+   "cores_used": 8.0,
+   "ram_mb": 2619
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "scene": "product",
+   "blenders": 4,
+   "threads": 2,
+   "frames": 4,
+   "seconds_per_frame_of_machine": 56.58,
+   "usd_1000": 0.472,
+   "cores_used": 0.57,
+   "ram_mb": 4938
+  }
+ ],
+ "denoiser_and_tiles": [
+  {
+   "flavor": "cpu-performance",
+   "tag": "1080p-oidn",
+   "s": 5.23
+  },
+  {
+   "flavor": "cpu-performance",
+   "tag": "1080p-none",
+   "s": 2.22
+  },
+  {
+   "flavor": "cpu-performance",
+   "tag": "1080p-tile512",
+   "s": 5.66
+  },
+  {
+   "flavor": "cpu-performance",
+   "tag": "720p-oidn",
+   "s": 2.46
+  },
+  {
+   "flavor": "cpu-performance",
+   "tag": "720p-none",
+   "s": 1.03
+  },
+  {
+   "flavor": "cpu-performance",
+   "tag": "720p-tile512",
+   "s": 2.69
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "tag": "1080p-oidn",
+   "s": 16.96
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "tag": "1080p-none",
+   "s": 7.25
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "tag": "1080p-tile512",
+   "s": 14.19
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "tag": "720p-oidn",
+   "s": 6.67
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "tag": "720p-none",
+   "s": 2.98
+  },
+  {
+   "flavor": "cpu-upgrade",
+   "tag": "720p-tile512",
+   "s": 6.07
+  }
+ ]
+}

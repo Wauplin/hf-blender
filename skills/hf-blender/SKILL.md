@@ -135,7 +135,7 @@ Tell the user: the file, the link to the studio that the render printed (their p
 
 In 720p noise shows more: same preset for clean scenes, the next one for interiors, fog and forests (or render them in 1080p).
 
-**GPU.** Leave it to `estimate`. By hand: under 1 s per frame `t4-small` or `l4x1`; above 5 s `rtx-pro-6000`; never `a100-large` or `h200`.
+**GPU.** Leave it to `estimate`. By hand: under 1 s per frame `t4-small` or `l4x1`; above 5 s `rtx-pro-6000`; never `a100-large` or `h200`. CPU jobs ($0.01 to $0.03/h) work and are no saving: a frame takes at least 20 times longer, for the same bill or more ([measured](https://github.com/Wauplin/hf-blender/blob/main/docs/hardware.md#rendering-on-cpus)).
 
 **One job or many.** More jobs save time and cost about one billed minute each: worth it while each still has 2 minutes of frames. Fleets of T4, L4, A10G or L40S often arrive incomplete,
 RTX PRO 6000 rarely. One frame never needs more than one GPU.

@@ -210,3 +210,103 @@ def small_processes():
                     blocks.append(cell(scene, engine, procs=procs) | {"block": f"{scene}-{engine}-{n}-x{procs}", "steps": [step]})
             jobs.append(dict(name=f"{flavor}-{scene}-{engine}", flavor=flavor, timeout="25m", blocks=blocks))
     return jobs
+
+
+# ---- Can CPU jobs be cheaper than GPUs? (2026-12-24): docs/hardware.md, "Rendering on CPUs". Tables: cpu.py
+
+CPUS = {"cpu-basic": 2, "cpu-upgrade": 8, "cpu-xl": 16, "cpu-performance": 32}  # vCPU
+SLOW = ("cpu-basic", "cpu-upgrade")  # and cheap: cents per hour
+
+
+def patient(flavor):
+    """At least one frame, others while the budget lasts. A block that lasts longer than `kill_s` "did not finish"."""
+    return dict(device="CPU", once=True, budget_s=420 if flavor in SLOW else 100, min_frames=1, kill_s=6000 if flavor in SLOW else 900)
+
+
+def cpu_hd():
+    """Real 1080p and 720p frames at the settings of the GPU table, on every CPU machine."""
+    jobs = []
+    for flavor in CPUS:
+        for scene in SAMPLES:
+            for size in ("1080p", "720p"):
+                block = cell(scene, res=RES[size], tag=f"full-{size}", frames=SPREAD[:4], **patient(flavor))
+                jobs.append(dict(name=f"{flavor}-{scene}-{size}", flavor=flavor, timeout="110m" if flavor in SLOW else "20m", blocks=[block]))
+    return jobs
+
+
+def _presets(scene, sizes, frames):
+    more = {"caustics": True} if scene == "glass_caustics" else {}
+    return [dict(tag=f"{name}-{n}", preset="social", res=RES[n], samples=samples, threshold=0, frames=frames) | more for n in sizes for name, samples in (("social", 0), ("spp32", 32))]
+
+
+def cpu_presets():
+    """Our `social` preset (64 samples, OpenImageDenoise), and the same with 32 samples."""
+    jobs = []
+    for flavor in CPUS:
+        for scene in SAMPLES:
+            for size in ("1080p", "720p"):
+                rules = patient(flavor)
+                budget = dict(budget_s=rules.pop("budget_s") // 2, min_frames=rules.pop("min_frames"))
+                steps = [step | budget for step in _presets(scene, [size], SPREAD[:4])]
+                jobs.append(dict(name=f"{flavor}-{scene}-{size}", flavor=flavor, timeout="110m" if flavor in SLOW else "20m", blocks=[cell(scene, **rules) | {"steps": steps}]))
+    return jobs
+
+
+def gpu_presets():
+    """32 samples on GPUs: `sizes` has the 64."""
+    jobs = []
+    for flavor in ("t4-small", "l4x1", "l40sx1", "rtx-pro-6000"):
+        for name, scenes in (("light", ["motion_graphics", "isometric_room", "product", "glass_caustics"]), ("heavy", ["forest_or_city", "interior", "volumetrics"])):
+            blocks = [cell(s) | {"steps": _presets(s, ("1080p", "720p"), SPREAD[:4] if name == "light" else SPREAD[:2])} for s in scenes]
+            jobs.append(dict(name=f"{flavor}-{name}", flavor=flavor, timeout="20m", blocks=blocks))
+    return jobs
+
+
+def cpu_levers():
+    """Threads, several Blenders on one machine, tiles and the cost of the denoiser."""
+    jobs = []
+    split = {"cpu-basic": [(1, 1), (1, 2), (1, 4), (1, 16)], "cpu-upgrade": [(1, 4), (1, 8), (1, 16), (2, 4), (2, 8), (4, 2)],
+             "cpu-xl": [(1, 8), (1, 16), (2, 8), (4, 4)], "cpu-performance": [(1, 16), (1, 32), (2, 16), (4, 8), (8, 4)]}  # fmt: skip
+    for flavor, tried in split.items():
+        for scene in ("motion_graphics", "product"):
+            blocks = []
+            for procs, threads in tried:
+                step = _presets(scene, ["720p"], SPREAD[:4])[0] | dict(budget_s=300 if flavor in SLOW else 60, min_frames=2)
+                blocks.append(cell(scene, procs=procs, threads=threads, device="CPU") | {"block": f"{scene}-p{procs}-t{threads}", "steps": [step]})
+            jobs.append(dict(name=f"{flavor}-{scene}", flavor=flavor, timeout="60m" if flavor in SLOW else "15m", blocks=blocks))
+    for flavor in ("cpu-upgrade", "cpu-performance"):
+        steps = []
+        for n in ("1080p", "720p"):
+            base = _presets("motion_graphics", [n], SPREAD[:2])[1]
+            steps += [base | dict(tag=f"{n}-oidn"), base | dict(tag=f"{n}-none", denoiser="none"), base | dict(tag=f"{n}-tile512", tile=512)]
+        jobs.append(dict(name=f"{flavor}-denoise", flavor=flavor, timeout="30m", blocks=[cell("motion_graphics", device="CPU") | {"steps": steps}]))
+    return jobs
+
+
+def gpu_720p():
+    """The GPU table at 720p, where `scaling` has only rtx-pro-6000 and l4x1."""
+    jobs = []
+    for flavor in ("t4-small", "l40sx1"):
+        for scenes in (("motion_graphics", "isometric_room", "product", "glass_caustics"), ("forest_or_city", "interior", "volumetrics")):
+            blocks = [cell(s, res=RES["720p"], tag="full-720p", frames=THREE[:2] if s in ("interior", "volumetrics") else THREE) for s in scenes]
+            jobs.append(dict(name=f"{flavor}-{scenes[0]}", flavor=flavor, timeout="20m", blocks=blocks))
+    return jobs
+
+
+def gpu_several():
+    """Several Blenders on one GPU for the light scene and the forest, at the settings where `processes` and `small_processes` did not try them."""
+    jobs = []
+    for flavor, tried in {"t4-small": (2,), "l4x1": (2, 3), "rtx-pro-6000": (4,)}.items():
+        blocks = []
+        for size in ("1080p", "720p"):
+            for n in tried:
+                step = dict(rounds=2, min_frames=8)
+                full = cell("motion_graphics", res=RES[size], tag=f"full-{size}", frames=SPREAD[:8], procs=n)
+                full["steps"][0] |= step
+                spp32 = _presets("motion_graphics", [size], SPREAD[:8])[1] | step
+                blocks += [full | {"block": f"full-{size}-x{n}"}, cell("motion_graphics", procs=n) | {"block": f"spp32-{size}-x{n}", "steps": [spp32]}]
+        jobs.append(dict(name=flavor, flavor=flavor, timeout="15m", blocks=blocks))
+    for flavor, n in {"l4x1": 2, "l40sx1": 2, "rtx-pro-6000": 4}.items():  # many instances: the CPU of the machine is the limit, so sharing helps
+        blocks = [cell("forest_or_city", procs=n) | {"block": f"{s['tag']}-x{n}", "steps": [s]} for size in ("1080p", "720p") for s in _presets("forest_or_city", [size], SPREAD[:4])]
+        jobs.append(dict(name=f"{flavor}-forest", flavor=flavor, timeout="25m", blocks=blocks))
+    return jobs

@@ -3,7 +3,8 @@
     blender -b [--gpu-backend vulkan] -P cell.py -- '{"blend": ..., "engine": "cycles", "steps": [...], ...}'
 
 A step is {"tag", "res": [w, h], "samples", "threshold", "frames": [...], "budget_s", "min_frames", "rounds"}. The first frame of the
-process is rendered twice: the difference is the warm-up (kernels, shaders, first sync).
+process is rendered twice: the difference is the warm-up (kernels, shaders, first sync). With `once` it is not: a CPU has no
+kernels to load, and a frame takes minutes.
 """
 
 import json
@@ -99,6 +100,9 @@ def main():
             if A["engine"] == "cycles":
                 kit_render.quality(step["preset"], caustics=step.get("caustics"))
                 s.cycles.tile_size = 4096
+                s.cycles.denoising_use_gpu = not cpu
+                if step["samples"]:
+                    s.cycles.samples = step["samples"]
                 step |= {"samples": s.cycles.samples, "threshold": round(s.cycles.adaptive_threshold, 4)}
             else:
                 step["samples"] = kit_render.eevee_quality(step["preset"])
@@ -106,15 +110,16 @@ def main():
             s.cycles.samples = step["samples"]
             s.cycles.use_adaptive_sampling = step["threshold"] > 0
             s.cycles.adaptive_threshold = step["threshold"] or 0.01
+        else:
+            s.eevee.taa_render_samples = step["samples"]
+        if A["engine"] == "cycles":
             if "denoiser" in step:  # none, optix, or oidn (the default)
                 s.cycles.use_denoising = step["denoiser"] != "none"
                 s.cycles.denoiser = "OPTIX" if step["denoiser"] == "optix" else "OPENIMAGEDENOISE"
             if "tile" in step:  # above 2048 px Blender splits the picture in tiles that go through the disk; 0 = never
                 s.cycles.use_auto_tile, s.cycles.tile_size = step["tile"] > 0, step["tile"] or 2048
-        else:
-            s.eevee.taa_render_samples = step["samples"]
         frames = list(step["frames"]) * step.get("rounds", 1)
-        if first:
+        if first and not A.get("once"):
             frames.insert(0, frames[0])
         began = time.time()
         for n, f in enumerate(frames):
