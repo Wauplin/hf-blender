@@ -8,7 +8,7 @@ hf blender film init my-film        # a small film that works as it is
 hf blender film check my-film       # free: validates, prints the timeline
 hf blender film preview my-film     # animatic + contact sheet, about a cent
 hf blender film still my-film --at 0.5,detail:1.2   # finished pictures at full quality, to judge the look
-hf blender film estimate my-film    # price and duration of every fleet
+hf blender film estimate my-film    # price and duration of every fleet; heavy shots: --probe rtx-pro-6000
 hf blender film render my-film      # only renders what changed
 ```
 
