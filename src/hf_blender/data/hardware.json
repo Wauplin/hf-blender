@@ -33,7 +33,6 @@
   "seconds": {
     "queue_quick": {"p50": 5, "p90": 12, "source": "measured"},
     "queue_late": {"p50": 100, "p90": 245, "source": "measured"},
-    "launch_solo": {"p50": 3, "p90": 5, "source": "measured"},
     "launch_fleet": {"p50": 11, "p90": 18, "source": "measured"},
     "boot": {"p50": 0.8, "p90": 2, "source": "measured"},
     "leave": {"p50": 1, "p90": 3, "source": "measured"},

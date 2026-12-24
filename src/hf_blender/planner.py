@@ -43,7 +43,9 @@ USUAL_FIXED = {
     "eevee": 0.5,
 }  # share of a frame that does not depend on its size, when nobody measured it
 GUESSED_ERROR = 0.15  # added to the error then
-DEFAULT_TIME_VALUE = 0.10  # dollars that one minute of waiting is worth, for the balanced choice
+# Dollars that one minute of waiting is worth, for the balanced choice. Over 30 typical films (light, product, interior, fog; 10 to
+# 90 s; 720p and 1080p) $0.50 instead of $0.10 costs 7% more in all and waits 44% less; $1 saves 9% more for 4% (benchmarks/time_value.py).
+DEFAULT_TIME_VALUE = 0.50
 
 
 @dataclass
@@ -183,7 +185,7 @@ def evaluate(
     procs: int | None = None,
     second: float | None = None,
 ) -> Option:
-    """Time and cost of rendering `work` on a fleet. Without `coordinator`, a single worker also does the finish step.
+    """Time and cost of rendering `work` on a fleet. `coordinator`: the CPU job of the finish step, when not the usual one.
     `procs`: Blender processes per GPU (default: the best number). `second`: where in a clock minute the run is launched,
     when it is launched now; it decides whether short jobs pay for one minute or two."""
     names = [(flavor.name, count) for flavor, count in fleet]
@@ -205,8 +207,7 @@ def evaluate(
     longest_frame = max(seconds * per_gpu[name] for name, shots in speeds.items() for seconds, _ in shots)
     lanes = sum(per_gpu[flavor.name] for flavor in jobs)  # processes that render, each its own part of the video
     loads_each = max(1.0, len(work) / len(jobs))  # scenes that a worker loads
-    solo = len(jobs) == 1 and coordinator is None
-    cores = jobs[0].cores if solo else coordinator.cores if coordinator else DEFAULT_CORES
+    cores = coordinator.cores if coordinator else DEFAULT_CORES
     times, costs, tails, quick = [], [], [], 0
     for _ in range(draws):
         whole = _lognormal(rng, RUN_SPREAD)
@@ -217,7 +218,7 @@ def evaluate(
             alone[name] = total * _lognormal(rng, max(spread for _, spread in shots))
             warm_ups = [s.load + s.first * seconds / _probe_seconds(s) for s, (seconds, _) in zip(work, single[name])]
             setup[name] = loads_each * mean(warm_ups) * _lognormal(rng, 0.15)
-        launch = _draw(rng, fixed["launch_solo" if solo else "launch_fleet"])
+        launch = _draw(rng, fixed["launch_fleet"])
         arrivals, at_once = _arrivals(rng, fleet)
         quick += at_once
         arrived = [flavor for flavor, _ in arrivals]
@@ -234,13 +235,12 @@ def evaluate(
         times.append(end + tail)
         tails.append(tail)
         clock = rng.uniform(0, 60) if second is None else second
-        gpu_end = clock + end + (tail if solo else 0) + _draw(rng, fixed["leave"])
+        gpu_end = clock + end + _draw(rng, fixed["leave"])
         bills = [
             billed_minutes(clock + start, gpu_end) * job.price for start, job in zip(starts, arrived) if start < end
         ]
-        if not solo:
-            price = coordinator.price if coordinator else COORDINATOR_PRICE
-            bills.append(billed_minutes(clock + LEAD_SECONDS, clock + end + tail + LEAD_SECONDS) * price)
+        price = coordinator.price if coordinator else COORDINATOR_PRICE
+        bills.append(billed_minutes(clock + LEAD_SECONDS, clock + end + tail + LEAD_SECONDS) * price)
         costs.append(sum(bills))
     times.sort()
     costs.sort()
@@ -271,9 +271,8 @@ def evaluate_all(
     usual = evaluate(work, fleet, finish=finish, procs=procs, second=second)
     if not finish or not finish.cpu_seconds or usual.finish_s < 1.5 * finish.last_seconds:
         return [usual]
-    single = sum(count for _, count in fleet) == 1  # then even a small separate coordinator frees the GPU earlier
-    others = coordinators if single else coordinators[1:]
-    return [usual, *(evaluate(work, fleet, finish=finish, coordinator=c, procs=procs, second=second) for c in others)]
+    larger = (evaluate(work, fleet, finish=finish, coordinator=c, procs=procs, second=second) for c in coordinators[1:])
+    return [usual, *larger]
 
 
 def finish_alone(

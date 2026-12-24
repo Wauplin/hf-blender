@@ -14,9 +14,9 @@ from .render import RenderError, Run, ShotFiles, render
 from .spec import Finish, RenderJob, UserError
 from .store import Store
 
-MAX_JOBS = 6
+MAX_JOBS = 12
 # Seconds of work that are worth one more GPU: each job also pays its start and the clock minutes that it only touches.
-WORTH_A_JOB, WORTH_A_DEAR_JOB, DEAR = 180, 360, 0.02  # dollars per minute
+WORTH_A_JOB, WORTH_A_DEAR_JOB, DEAR = 75, 180, 0.02  # dollars per minute
 OPENING = {"full": 30, "twin": 12, "relative": 14}  # seconds beyond the frames: load, warm-up, several processes
 EXPLORING = 4  # more renders of the first frame, see Worker.explore
 
@@ -98,7 +98,9 @@ def _look(shot: ShotFiles) -> tuple:
     """Equal for shots made by the same code with the same settings, whatever their format and params."""
     remote = shot.remote
     code = {
-        path: digest for path, digest in remote["files"].items() if path.endswith(".py") or path == remote["source"]
+        path: digest
+        for path, digest in remote["files"].items()
+        if path.endswith(".py") or path in (remote["source"], remote.get("base"))
     }
     settings = {key: value for key, value in remote["settings"].items() if key not in ("width", "height")}
     return repr(sorted(code.items())), repr(sorted(settings.items())), remote["scene"]

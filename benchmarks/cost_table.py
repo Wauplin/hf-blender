@@ -85,7 +85,7 @@ def flavors() -> list[hardware.Flavor]:
         entry, machine = KNOWN["flavors"][name], RUNS["flavors"][name]
         split = {key: entry[key] for key in ("overhead", "gpu", "cpu")}
         model = {key: entry[key] for key in ("speed", "source", "spread", "supply", "supply_spread")}
-        found.append(hardware.Flavor(name, gpu=name, availability="available", cores=0.87 * machine["cpus"], split=split, **machine, **model))
+        found.append(hardware.Flavor(name, gpu=name, availability="available", split=split, **machine, **model))
     return found
 
 

@@ -31,8 +31,6 @@ class Flavor:
     cpus: float = 0  # vCPU of the machine, 0 when unknown
     ram_gb: float = 0
 
-    cores: float = 3.5  # like Coordinator.cores, for the finish step of a run with a single job
-
     @property
     def entry(self) -> dict:
         return {"speed": self.speed, **self.split}
@@ -80,7 +78,6 @@ def flavors(api) -> dict[str, Flavor]:
             supply_spread=entry["supply_spread"],
             cpus=_number(hardware.cpu),
             ram_gb=_number(hardware.ram),
-            cores=0.87 * (_number(hardware.cpu) or 4),
             split={key: entry[key] for key in ("overhead", "gpu", "cpu") if key in entry},
         )
     return found

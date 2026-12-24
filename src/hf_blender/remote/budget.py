@@ -62,5 +62,4 @@ class Budget:
 
 def least_cost(fleet: list[tuple[str, int]], prices: dict[str, float], lead: str) -> float:
     """Dollars that a fleet costs before it is useful: two clock minutes to start and render something, and its lead."""
-    alone = sum(count for _, count in fleet) == 1
-    return 2 * math.fsum([prices.get(f, 0) * n for f, n in fleet] + [0 if alone else prices.get(lead, 0)])
+    return 2 * math.fsum([prices.get(f, 0) * n for f, n in fleet] + [prices.get(lead, 0)])

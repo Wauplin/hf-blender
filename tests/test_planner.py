@@ -141,11 +141,13 @@ def test_a_heavy_finish_step_gets_a_larger_coordinator():
     assert burden(heavy.choice, 0.1) < burden(usual, 0.1)
 
 
-def test_a_separate_coordinator_frees_a_single_gpu_during_the_finish_step():
+def test_the_finish_step_is_never_on_the_gpu():
+    """One GPU or many: a CPU job assembles, and the GPU leaves after its last frame."""
     small, finish = Coordinator("cpu-upgrade", 0.0005, 7), Finish(cpu_seconds=3000, last_seconds=10)
-    [alone, helped] = evaluate_all(work(seconds=1.0), [(L4, 1)], finish, [small])
-    assert (alone.coordinator, helped.coordinator) == (None, "cpu-upgrade")
-    assert helped.cost_p50 < alone.cost_p50
+    [short] = evaluate_all(work(seconds=1.0), [(L4, 1)], Finish(), [small])
+    [long] = evaluate_all(work(seconds=1.0), [(L4, 1)], finish, [small])
+    assert {short.coordinator, long.coordinator} <= {None, "cpu-upgrade"}  # None: the default one
+    assert long.cost_p50 - short.cost_p50 < 0.02 < L4.price * 3000 / 7 / 60
 
 
 def test_finishing_cached_frames_weighs_price_against_waiting():
@@ -188,7 +190,7 @@ def test_prefers_what_starts():
 
 
 def test_the_launch_second_decides_how_many_minutes_short_jobs_pay():
-    early, late = (evaluate(work(frames=20, seconds=1.0), [(L4, 1)], second=second) for second in (2, 45))
+    early, late = (evaluate(work(frames=20, seconds=1.0), [(L4, 1)], second=second) for second in (2, 30))
     assert late.cost_p50 == pytest.approx(2 * early.cost_p50, abs=1e-3)
 
 
