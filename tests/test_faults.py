@@ -12,9 +12,11 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from huggingface_hub.errors import HfHubHTTPError
 
-from hf_blender import cli, estimate, measure, spec, store
+from hf_blender import bake, cli, estimate, measure, render, spec, store
 from hf_blender import jobs as jobs_api
+from hf_blender.film import narrate
 from hf_blender.remote import coordinator as lead
 from hf_blender.remote import worker as work
 from hf_blender.remote.dispatch import Dispatcher
@@ -273,27 +275,152 @@ def test_an_unmeasured_fleet_above_the_cap_is_refused():
 # ---- launching and stopping
 
 
-def test_a_launch_that_fails_halfway_leaves_nothing(monkeypatch):
-    started, cancelled = [], []
+def refusal() -> HfHubHTTPError:
+    """What a request raises when the Hub said no."""
+    error = HfHubHTTPError.__new__(HfHubHTTPError, "402")
+    error.response = SimpleNamespace(status_code=402)
+    return error
 
-    class Api:
-        def run_job(self, flavor, **_):
-            if len(started) == 3:
-                raise RuntimeError("503")
-            started.append(SimpleNamespace(id=f"job-{len(started)}", flavor=flavor))
-            return started[-1]
 
-        def cancel_job(self, job_id):
-            cancelled.append(job_id)
+class Hub:
+    """The Jobs API on a bad day. `timeouts`: creations whose reply is lost. `late`: how many lists miss these jobs.
+    `stubborn`: jobs that cannot be cancelled."""
 
-        def list_jobs(self, **_):
-            return []  # the list is late
+    endpoint = "https://hub"
 
-    launcher = jobs_api.Launcher(Api(), "me/bucket", "p", "r", 600, 300)
-    with pytest.raises(RuntimeError):
-        launcher.workers([("gpu", 8)])
-    launcher.cancel()
-    assert sorted(cancelled) == ["job-0", "job-1", "job-2"]
+    def __init__(self, timeouts=(), late=0, stubborn=(), refused=()):
+        self.timeouts, self.late, self.stubborn, self.refused = timeouts, late, stubborn, refused
+        self.jobs, self.calls, self.lock = {}, itertools.count(), threading.Lock()
+
+    def run_job(self, *_, labels, flavor="cpu", **__):
+        with self.lock:
+            number = next(self.calls)
+            if number in self.refused:
+                raise refusal()
+            status = SimpleNamespace(stage="RUNNING", message=None)
+            job = SimpleNamespace(id=f"job-{number}", labels=labels, status=status, flavor=flavor, url="")
+            self.jobs[job.id] = job
+        if number in self.timeouts:
+            raise TimeoutError("the reply was lost")
+        return job
+
+    run_uv_job = run_job
+
+    def list_jobs(self, labels, status=None):
+        self.late -= 1
+        lost = {f"job-{number}" for number in self.timeouts} if self.late >= 0 else set()
+        same = [j for j in self.jobs.values() if labels.items() <= j.labels.items() and j.id not in lost]
+        return [j for j in same if not status or j.status.stage in status]
+
+    def inspect_job(self, job_id):
+        return self.jobs[job_id]
+
+    def cancel_job(self, job_id):
+        if job_id in self.stubborn:
+            raise RuntimeError("500")
+        self.jobs[job_id].status.stage = "CANCELED"
+
+    @property
+    def running(self):
+        return sorted(job.id for job in self.jobs.values() if job.status.stage == "RUNNING")
+
+
+@pytest.fixture
+def no_waiting(monkeypatch):
+    clock = itertools.count()
+    fake = SimpleNamespace(time=time.time, monotonic=lambda: float(next(clock)), sleep=lambda _: None)
+    monkeypatch.setattr(jobs_api, "time", fake)
+
+
+def start_workers(hub):
+    with jobs_api.Launch(hub) as launch:
+        jobs_api.Launcher(launch, "me/bucket", "p", "r", 600, 300).workers([("gpu", 8)])
+
+
+def test_a_job_whose_creation_got_no_reply_is_cancelled(no_waiting):
+    hub = Hub(timeouts=(3,), late=2)
+    other = hub.run_job(labels={"hf-blender": "1", "project": "p", "run": "r", "launch": "somebody else"})
+    with pytest.raises(TimeoutError):
+        start_workers(hub)
+    assert "job-3" in hub.jobs and hub.running == [other.id]
+
+
+def test_a_launch_that_is_refused_leaves_nothing(no_waiting):
+    hub = Hub(refused=(3,))
+    with pytest.raises(HfHubHTTPError):
+        start_workers(hub)
+    assert len(hub.jobs) >= 3 and not hub.running
+
+
+def test_what_cannot_be_cancelled_is_listed(no_waiting):
+    hub = Hub(timeouts=(3,), stubborn=("job-1", "job-3"))
+    with pytest.raises(spec.UserError) as error:
+        start_workers(hub)
+    assert hub.running == ["job-1", "job-3"]
+    assert "hf jobs cancel job-1\n" in f"{error.value}\n" and "hf jobs cancel job-3\n" in f"{error.value}\n"
+    assert "the reply was lost" in str(error.value)
+    with pytest.raises(spec.UserError, match="hf jobs cancel job-1"):
+        jobs_api.cancel(hub, [hub.jobs["job-1"]])
+
+
+def test_when_nobody_can_say_what_runs_it_is_told(no_waiting, monkeypatch):
+    hub = Hub(timeouts=(0,))
+
+    def down(**_):
+        raise RuntimeError("503")
+
+    monkeypatch.setattr(hub, "list_jobs", down)
+    with pytest.raises(spec.UserError, match="hf jobs ps --label launch="):
+        with jobs_api.Launch(hub) as launch:
+            launch.start(hub.run_job, labels={"hf-blender": "1"})
+
+
+@pytest.fixture
+def bucket(monkeypatch):
+    """A store whose hub loses the reply of the job that is created."""
+
+    def make(**options):
+        hub = Hub(**options)
+        fake = SimpleNamespace(api=hub, bucket="me/b", upload=lambda _: None, read_json=lambda _: None, url=str)
+        return hub, fake
+
+    return make
+
+
+@pytest.mark.parametrize("stubborn", [(), ("job-0",)])
+@pytest.mark.parametrize("command", ["render", "bake", "narrate", "doctor"])
+def test_every_command_that_creates_jobs_cleans_up(command, stubborn, bucket, no_waiting, tmp_path, monkeypatch):
+    hub, fake = bucket(timeouts=(0,), late=1, stubborn=stubborn)
+    scene = tmp_path / "scene.py"
+    scene.write_text("def build(ctx):\n    pass\n\n\ndef bake(ctx):\n    pass\n")
+
+    def go():
+        if command == "render":  # still, estimate and films go through it too
+            monkeypatch.setattr(render.jobs_api, "prices", lambda _: {"t4-small": 0.01})
+            shot = spec.Shot(scene, frames=(1, 2))
+            remote = shot.remote(spec.Settings())
+            shots = [render.ShotFiles(remote, "f", {}, {}, set(), None, None)]
+            monkeypatch.setattr(render, "check_flavors", lambda *_: None)
+            render.render(spec.RenderJob("p", [shot], fleet=[("t4-small", 1)]), store=fake, shots=shots)
+        elif command == "bake":
+            bake.bake(spec.Shot(scene), "p", store=fake)
+        elif command == "narrate":
+            film = SimpleNamespace(narration=SimpleNamespace(voice="v", speed=1.0))
+            monkeypatch.setattr(narrate, "placed_lines", lambda *_: ["0: hello"])
+            narrate.narrate(film, SimpleNamespace(seconds=2.0), "p", fake, lambda _: None)
+        else:
+            monkeypatch.setattr(cli, "Store", lambda: fake)
+            monkeypatch.setattr(cli, "doctor_checks", lambda _: [])
+            assert cli.main(["doctor", "--run-job"]) == 1
+            raise TimeoutError
+
+    if stubborn and command != "doctor":
+        with pytest.raises(spec.UserError, match="hf jobs cancel job-0"):
+            go()
+    else:
+        with pytest.raises((TimeoutError, spec.UserError)):
+            go()
+    assert list(hub.jobs) == ["job-0"] and hub.running == list(stubborn)
 
 
 def test_stop_needs_one_run(monkeypatch, capsys):
@@ -324,7 +451,7 @@ def test_durations_are_seconds_everywhere(monkeypatch):
     sent = {}
     api = SimpleNamespace(run_job=lambda **options: sent.update(options) or SimpleNamespace(id="x"))
     job = spec.RenderJob(project="p", shots=[], slug="x", timeout="1m30s", queue_timeout="10")
-    launcher = jobs_api.Launcher(api, "me/b", "p", "r", job.timeout, job.queue_timeout)
+    launcher = jobs_api.Launcher(jobs_api.Launch(api), "me/b", "p", "r", job.timeout, job.queue_timeout)
     launcher.solo("gpu")
     assert sent["timeout"] == 90 and sent["scheduling_timeout"] == 600
 

@@ -70,23 +70,21 @@ def narrate(film: Film, timeline: Timeline, project: str, store: Store, on_progr
     arguments = ["--out", "/project/audio", "--duration", f"{timeline.seconds:.3f}"]
     arguments += ["--voice", voice.voice, "--speed", f"{voice.speed:g}"]
     arguments += [part for line in lines for part in ("--line", line)]
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")  # run_uv_job calls itself experimental
-        job = store.api.run_uv_job(
-            str(script),
-            script_args=arguments,
-            flavor="cpu-upgrade",
-            timeout="15m",
-            labels={**jobs.LABEL, "project": project, "run": "narrate", "role": "narrate", **jobs.extra_labels()},
-            volumes=[Volume(type="bucket", source=store.bucket, path=project, mount_path="/project")],
-        )
-    on_progress(f"speaking {len(lines)} line(s), voice {voice.voice}: {job.url}")
-    try:
+    with jobs.Launch(store.api) as launch:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # run_uv_job calls itself experimental
+            job = launch.start(
+                store.api.run_uv_job,
+                str(script),
+                script_args=arguments,
+                flavor="cpu-upgrade",
+                timeout="15m",
+                labels={**jobs.LABEL, "project": project, "run": "narrate", "role": "narrate", **jobs.extra_labels()},
+                volumes=[Volume(type="bucket", source=store.bucket, path=project, mount_path="/project")],
+            )
+        on_progress(f"speaking {len(lines)} line(s), voice {voice.voice}: {job.url}")
         while jobs.is_active(now := store.api.inspect_job(job_id=job.id)):
             time.sleep(2)
-    except BaseException:
-        store.api.cancel_job(job_id=job.id)
-        raise
     if now.status.stage != "COMPLETED":
         tail = "\n".join(store.api.fetch_job_logs(job_id=job.id, tail=20))
         raise UserError(f"The narration job ended as {now.status.stage}: {now.status.message or ''}\n{tail}")

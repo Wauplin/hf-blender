@@ -217,10 +217,9 @@ def cmd_init(args) -> None:
     )
 
 
-def cmd_doctor(args) -> int:
-    """Each check: (name, function that returns a detail or raises)."""
-    store = Store()
-    checks = [
+def doctor_checks(store: Store) -> list[tuple]:
+    """(name, function that returns a detail or raises)."""
+    return [
         ("login", lambda: store.user),
         ("bucket", lambda: store.folders() and store.bucket or store.bucket),
         ("private", lambda: _private(store)),
@@ -231,24 +230,32 @@ def cmd_doctor(args) -> int:
             lambda: ", ".join(f.name for f in hardware.flavors(store.api).values() if f.availability == "available"),
         ),
     ]
+
+
+def cmd_doctor(args) -> int:
+    """Everything that a render needs."""
+    store = Store()
     results = []
-    for name, check in checks:
+    for name, check in doctor_checks(store):
         try:
             results.append({"check": name, "ok": True, "detail": check()})
         except Exception as error:
             results.append({"check": name, "ok": False, "detail": str(error)})
     if args.run_job and all(result["ok"] for result in results):
-        job = store.api.run_job(
-            image=jobs_api.IMAGE,
-            command=["blender", "--version"],
-            flavor="cpu-basic",
-            timeout="5m",
-            labels={**jobs_api.LABEL, "role": "doctor", **jobs_api.extra_labels()},
-        )
-        done = store.api.wait_for_job(job.id, timeout=300)
-        results.append(
-            {"check": "test job", "ok": done.status.stage == "COMPLETED", "detail": f"{done.status.stage} {job.url}"}
-        )
+        try:
+            with jobs_api.Launch(store.api) as launch:
+                job = launch.start(
+                    store.api.run_job,
+                    image=jobs_api.IMAGE,
+                    command=["blender", "--version"],
+                    flavor="cpu-basic",
+                    timeout="5m",
+                    labels={**jobs_api.LABEL, "role": "doctor", **jobs_api.extra_labels()},
+                )
+                stage = store.api.wait_for_job(job.id, timeout=300).status.stage
+            results.append({"check": "test job", "ok": stage == "COMPLETED", "detail": f"{stage} {job.url}"})
+        except Exception as error:
+            results.append({"check": "test job", "ok": False, "detail": str(error)})
     lines = [f"{'ok  ' if r['ok'] else 'FAIL'} {r['check']:9} {r['detail']}" for r in results]
     emit(args, results, "\n".join(lines))
     return 0 if all(result["ok"] for result in results) else 1

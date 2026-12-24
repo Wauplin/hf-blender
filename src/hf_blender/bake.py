@@ -106,23 +106,24 @@ def _run(shot, remote, project, folder, store, flavor, timeout, on_progress) -> 
     store.upload(uploads)
     here = f"{PROJECT_MOUNT}/bakes/{remote['key']}"
     blender = "exec blender -b -t ${CPU_CORES:-0} --factory-startup --enable-autoexec -noaudio --python-use-system-env"
-    job = store.api.run_job(
-        image=jobs_api.IMAGE,
-        command=["bash", "-c", f"{blender} --python {here}/code/hf_blender/remote/bake_host.py -- {here}"],
-        env={"PYTHONPATH": f"{here}/code", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"},
-        flavor=flavor,
-        timeout=round(parse_duration(timeout)),
-        labels={
-            **jobs_api.LABEL,
-            "project": project,
-            "run": f"bake-{remote['key']}",
-            "role": "bake",
-            **jobs_api.extra_labels(),
-        },
-        volumes=[Volume(type="bucket", source=store.bucket, path=project, mount_path=PROJECT_MOUNT)],
-    )
-    on_progress(f"baking {remote['key']} on {flavor}: {job.url}")
-    try:
+    with jobs_api.Launch(store.api) as launch:
+        job = launch.start(
+            store.api.run_job,
+            image=jobs_api.IMAGE,
+            command=["bash", "-c", f"{blender} --python {here}/code/hf_blender/remote/bake_host.py -- {here}"],
+            env={"PYTHONPATH": f"{here}/code", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"},
+            flavor=flavor,
+            timeout=round(parse_duration(timeout)),
+            labels={
+                **jobs_api.LABEL,
+                "project": project,
+                "run": f"bake-{remote['key']}",
+                "role": "bake",
+                **jobs_api.extra_labels(),
+            },
+            volumes=[Volume(type="bucket", source=store.bucket, path=project, mount_path=PROJECT_MOUNT)],
+        )
+        on_progress(f"baking {remote['key']} on {flavor}: {job.url}")
         shown, line = time.monotonic(), None
         while jobs_api.is_active(now := store.api.inspect_job(job_id=job.id)):
             time.sleep(2)
@@ -131,9 +132,6 @@ def _run(shot, remote, project, folder, store, flavor, timeout, on_progress) -> 
                 if line and line != before:
                     on_progress(f"| {line}")
                 shown = time.monotonic()
-    except BaseException:
-        store.api.cancel_job(job_id=job.id)
-        raise
     meta = store.read_json(f"{folder}/bake.json") or {}
     if not meta.get("ok"):
         reason = meta.get("error")

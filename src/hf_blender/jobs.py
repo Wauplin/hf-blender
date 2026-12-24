@@ -2,21 +2,24 @@
 
 import os
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from huggingface_hub import HfApi, JobInfo, Volume
+from huggingface_hub.errors import HfHubHTTPError
 from huggingface_hub.utils import get_session, hf_raise_for_status
 
 from .billing import STATUS_LAG_SECONDS, billed_minutes
 from .layout import PROJECT_MOUNT, RUN_MOUNT, run_dir
+from .spec import UserError
 
 DEFAULT_IMAGE = "hf.co/spaces/Wauplin/hf-blender-runtime"
 IMAGE = os.environ.get("HF_BLENDER_IMAGE") or DEFAULT_IMAGE
 COORDINATOR_FLAVOR = "cpu-upgrade"
 LABEL = {"hf-blender": "1"}  # every job we start has it, and we never touch a job without it
 ACTIVE = ("RUNNING", "SCHEDULING")
+LATE_SECONDS = 15  # how long a job whose creation got no reply may take to appear in the list
 
 
 def extra_labels() -> dict[str, str]:
@@ -25,13 +28,101 @@ def extra_labels() -> dict[str, str]:
     return dict(pair.split("=", 1) for pair in pairs if "=" in pair)
 
 
+class Launch:
+    """Creates jobs, and cancels them all when the block ends with an error:
+
+        with Launch(api) as launch:
+            job = launch.start(api.run_job, image=..., labels=...)
+
+    A creation may fail for us and not for the Hub, when only its reply is lost. So each job has a label of this launch,
+    and we look for it.
+    """
+
+    def __init__(self, api: HfApi):
+        self.api, self.name = api, os.urandom(6).hex()
+        self.started: set[str] = set()  # ids
+        self.unsure = False  # a creation failed, and maybe not for the Hub
+
+    def start(self, create: Callable[..., JobInfo], *args, labels: dict[str, str], **options) -> JobInfo:
+        try:
+            job = create(*args, labels={**labels, "launch": self.name}, **options)
+        except BaseException as error:
+            response = getattr(error, "response", None) if isinstance(error, HfHubHTTPError) else None
+            refused = response is not None and 400 <= response.status_code < 500
+            self.unsure = self.unsure or not refused
+            raise
+        self.started.add(job.id)
+        return job
+
+    def __enter__(self) -> "Launch":
+        return self
+
+    def __exit__(self, kind, error, _) -> None:
+        if error is not None:
+            try:
+                self.cancel()
+            except JobsLeft as left:
+                raise JobsLeft(f"{error}\n{left}") from error
+
+    def cancel(self) -> None:
+        """Raises JobsLeft, with the commands to type, when some job may still run."""
+        cancelled, deadline = set(), time.monotonic() + (LATE_SECONDS if self.unsure else 0)
+        while True:
+            try:
+                found, listed = {job.id for job in list_jobs(self.api, active=True, launch=self.name)}, True
+            except Exception:
+                found, listed = set(), False
+            left = _cancel(self.api, (self.started | found) - cancelled)
+            cancelled |= (self.started | found) - left
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(2)
+        if left:
+            raise JobsLeft(_still_running(left))
+        if self.unsure and not listed:
+            raise JobsLeft(
+                "A job may have been created, and the list of jobs does not answer. Look for it, then cancel it by its id:\n"
+                f"  hf jobs ps --label launch={self.name}"
+            )
+
+
+class JobsLeft(UserError):
+    """Jobs that could not be cancelled go on, and are billed."""
+
+
+def _still_running(ids: Iterable[str]) -> str:
+    commands = "\n".join(f"  hf jobs cancel {name}" for name in sorted(ids))
+    return f"WARNING: these jobs could not be cancelled, they may still run and be billed. Cancel them yourself:\n{commands}"
+
+
+def _cancel(api: HfApi, ids: Iterable[str]) -> set[str]:
+    """Cancel jobs, with several attempts. Returns the ones that may still run."""
+
+    def one(name: str) -> bool:
+        for pause in (0, 1, 3):
+            time.sleep(pause)
+            try:
+                api.cancel_job(job_id=name)
+                return True
+            except Exception:
+                try:  # it may have ended in between
+                    if not is_active(api.inspect_job(job_id=name)):
+                        return True
+                except Exception:
+                    continue
+        return False
+
+    ids = list(ids)
+    with ThreadPoolExecutor(10) as pool:
+        return {name for name, done in zip(ids, pool.map(one, ids)) if not done}
+
+
 class Launcher:
     """Starts the jobs of one run."""
 
-    def __init__(self, api: HfApi, bucket: str, project: str, run: str, timeout: float, queue_timeout: float):
-        self.api, self.bucket, self.project, self.run = api, bucket, project, run
+    def __init__(self, launch: Launch, bucket: str, project: str, run: str, timeout: float, queue_timeout: float):
+        self.launch, self.api, self.bucket, self.project, self.run = launch, launch.api, bucket, project, run
         self.timeout, self.queue_timeout = round(timeout), round(queue_timeout)  # seconds
-        self.started: list[JobInfo] = []
 
     def solo(self, flavor: str) -> JobInfo:
         """Coordinator and worker in a single job: no network, one bill."""
@@ -72,7 +163,8 @@ class Launcher:
             # state.json does not wait behind the frames.
             run_folder = run_dir(self.project, self.run)
             volumes.append(Volume(type="bucket", source=self.bucket, path=run_folder, mount_path=RUN_MOUNT))
-        job = self.api.run_job(
+        return self.launch.start(
+            self.api.run_job,
             image=IMAGE,
             command=command,
             env={"PYTHONPATH": code, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"},
@@ -83,16 +175,6 @@ class Launcher:
             volumes=volumes,
             **network,
         )
-        self.started.append(job)
-        return job
-
-    def cancel(self) -> None:
-        """Everything that was started, also what the list of jobs does not show yet."""
-        for job in self.started:
-            try:
-                self.api.cancel_job(job_id=job.id)
-            except Exception:  # it ended by itself, or the next one can still be cancelled
-                continue
 
 
 def list_jobs(api: HfApi, active: bool = False, **labels: str) -> list[JobInfo]:
@@ -101,18 +183,10 @@ def list_jobs(api: HfApi, active: bool = False, **labels: str) -> list[JobInfo]:
 
 
 def cancel(api: HfApi, jobs: list[JobInfo]) -> list[JobInfo]:
-    """Cancel those that are still active. Returns them."""
+    """Cancel those that are still active. Returns them. Raises JobsLeft when some could not be."""
     active = [job for job in jobs if is_active(job) and (job.labels or {}).get("hf-blender") == "1"]
-
-    def one(job: JobInfo) -> None:
-        try:
-            api.cancel_job(job_id=job.id)
-        except Exception:  # it may have ended in between
-            if is_active(api.inspect_job(job_id=job.id)):
-                raise
-
-    with ThreadPoolExecutor(10) as pool:
-        list(pool.map(one, active))
+    if left := _cancel(api, [job.id for job in active]):
+        raise JobsLeft(_still_running(left))
     return active
 
 

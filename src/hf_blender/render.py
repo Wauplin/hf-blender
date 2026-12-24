@@ -180,25 +180,25 @@ def render(
     run.asked = {shot.remote["name"]: shot.remote for shot in shots}
     run.tell({shot.remote["name"]: {"info": shot.info} for shot in shots}, on_progress)
     timeout = job.timeout or (max(1200, 3 * estimate.time_p90) if estimate else 3600)
-    launcher = jobs_api.Launcher(store.api, store.bucket, job.project, run_id, timeout, job.queue_timeout)
     try:
-        if solo:
-            started = [launcher.solo(fleet[0][0])]
-        else:
-            started = [launcher.coordinator(lead)]
-            launcher.wait_until_running(started[0])
-            if check:
-                on_progress("checking the scenes on CPU before starting GPUs")
-                left = run._wait_for_check(on_progress)
-                fleet = fleet if job.on_request else trim_fleet(fleet, left, lead)
-            started += launcher.workers(fleet)
-    except BaseException as error:
-        launcher.cancel()
-        if isinstance(error, (RenderError, KeyboardInterrupt)):
-            raise
+        with jobs_api.Launch(store.api) as launch:
+            launcher = jobs_api.Launcher(launch, store.bucket, job.project, run_id, timeout, job.queue_timeout)
+            if solo:
+                started = [launcher.solo(fleet[0][0])]
+            else:
+                started = [launcher.coordinator(lead)]
+                launcher.wait_until_running(started[0])
+                if check:
+                    on_progress("checking the scenes on CPU before starting GPUs")
+                    left = run._wait_for_check(on_progress)
+                    fleet = fleet if job.on_request else trim_fleet(fleet, left, lead)
+                started += launcher.workers(fleet)
+            meta |= {"fleet": fleet, "jobs": [started_job.id for started_job in started], "submitted": time.time()}
+            run.save()
+    except (RenderError, jobs_api.JobsLeft):
+        raise
+    except Exception as error:
         raise UserError(f"Could not start the jobs, everything was cancelled: {error}") from error
-    meta |= {"fleet": fleet, "jobs": [started_job.id for started_job in started], "submitted": time.time()}
-    run.save()
     described = " + ".join(f"{count} x {flavor}{procs_note(procs.get(flavor, 1))}" for flavor, count in fleet)
     on_progress(f"run {run_id}: {described}")
     return run if detach else run.wait(on_progress)
