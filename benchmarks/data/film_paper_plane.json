@@ -1,0 +1,184 @@
+{
+ "measured": "2026-12-24",
+ "film": "examples/films/paper-plane",
+ "runs": {
+  "20261224-0134-film-b577": {
+   "role": "first final",
+   "fleet": "12 x rtx-pro-6000",
+   "estimate": {
+    "p50_s": 613,
+    "p90_s": 682,
+    "p50_usd": 6.056,
+    "p90_usd": 6.606
+   },
+   "actual": {
+    "s": 698,
+    "usd": 6.286
+   },
+   "frames": 949,
+   "shots": {
+    "desk": {
+     "rtx-pro-6000": {
+      "frames": 187,
+      "mean_s": 4.25,
+      "max_s": 6.05
+     }
+    },
+    "city": {
+     "rtx-pro-6000": {
+      "frames": 128,
+      "mean_s": 2.67,
+      "max_s": 3.94
+     }
+    },
+    "canyon": {
+     "rtx-pro-6000": {
+      "frames": 126,
+      "mean_s": 3.86,
+      "max_s": 5.44
+     }
+    },
+    "clockwork": {
+     "rtx-pro-6000": {
+      "frames": 123,
+      "mean_s": 3.24,
+      "max_s": 4.84
+     }
+    },
+    "reef": {
+     "rtx-pro-6000": {
+      "frames": 123,
+      "mean_s": 3.23,
+      "max_s": 5.26
+     }
+    },
+    "aurora": {
+     "rtx-pro-6000": {
+      "frames": 132,
+      "mean_s": 29.03,
+      "max_s": 42.44
+     }
+    },
+    "home": {
+     "rtx-pro-6000": {
+      "frames": 130,
+      "mean_s": 4.29,
+      "max_s": 5.88
+     }
+    }
+   }
+  },
+  "20261224-0150-film-ade3": {
+   "role": "second final",
+   "fleet": "12 x rtx-pro-6000 + 3 x l40sx1 (one L40S came too late)",
+   "estimate": {
+    "p50_s": 577,
+    "p90_s": 777,
+    "p50_usd": 6.467,
+    "p90_usd": 8.326
+   },
+   "actual": {
+    "s": 817,
+    "usd": 6.199
+   },
+   "frames": 984,
+   "shots": {
+    "desk": {
+     "rtx-pro-6000": {
+      "frames": 192,
+      "mean_s": 4.24,
+      "max_s": 5.87
+     }
+    },
+    "city": {
+     "rtx-pro-6000": {
+      "frames": 133,
+      "mean_s": 2.63,
+      "max_s": 4.12
+     }
+    },
+    "canyon": {
+     "rtx-pro-6000": {
+      "frames": 133,
+      "mean_s": 3.86,
+      "max_s": 5.6
+     }
+    },
+    "clockwork": {
+     "rtx-pro-6000": {
+      "frames": 76,
+      "mean_s": 3.06,
+      "max_s": 4.27
+     },
+     "l40sx1": {
+      "frames": 52,
+      "mean_s": 4.43,
+      "max_s": 5.64
+     }
+    },
+    "reef": {
+     "rtx-pro-6000": {
+      "frames": 61,
+      "mean_s": 4.05,
+      "max_s": 5.61
+     },
+     "l40sx1": {
+      "frames": 67,
+      "mean_s": 3.67,
+      "max_s": 5.83
+     }
+    },
+    "aurora": {
+     "rtx-pro-6000": {
+      "frames": 120,
+      "mean_s": 29.25,
+      "max_s": 42.71
+     },
+     "l40sx1": {
+      "frames": 15,
+      "mean_s": 37.31,
+      "max_s": 45.64
+     }
+    },
+    "home": {
+     "rtx-pro-6000": {
+      "frames": 135,
+      "mean_s": 4.3,
+      "max_s": 5.79
+     }
+    }
+   }
+  },
+  "20261224-0210-film-944f": {
+   "role": "aurora again",
+   "fleet": "10 x rtx-pro-6000",
+   "estimate": {
+    "p50_s": 462,
+    "p90_s": 662,
+    "p50_usd": 3.776,
+    "p90_usd": 5.14
+   },
+   "actual": {
+    "s": 536,
+    "usd": 3.579
+   },
+   "frames": 132,
+   "shots": {
+    "aurora": {
+     "rtx-pro-6000": {
+      "frames": 132,
+      "mean_s": 29.18,
+      "max_s": 40.82
+     }
+    }
+   }
+  }
+ },
+ "spend_usd": {
+  "look stills (34 runs)": 2.899,
+  "motion tests (3 runs)": 1.842,
+  "estimates (5 runs)": 1.528,
+  "film renders (4 runs)": 16.02,
+  "total": 22.278
+ }
+}

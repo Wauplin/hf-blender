@@ -7,7 +7,7 @@ resolution = "1080p"
 formats = ["16:9"]
 quality = "social"
 outputs = ["youtube"]
-thumbnail = 31.8
+thumbnail = 30.5
 seed = 7
 
 [palette]
@@ -80,6 +80,7 @@ duration = "4b"
 position = "top-left"
 size = 74
 shade = 0.5
+color = "paper"
 
 [[text]]
 style = "title"
@@ -90,6 +91,7 @@ duration = "3.4b"
 position = "top-left"
 size = 74
 shade = 0.5
+color = "paper"
 
 [[text]]
 style = "title"
@@ -100,6 +102,7 @@ duration = "5b"
 position = "top-left"
 size = 74
 shade = 0.5
+color = "paper"
 
 [[text]]
 style = "title"
@@ -110,6 +113,7 @@ duration = "4b"
 position = "top-left"
 size = 74
 shade = 0.5
+color = "paper"
 
 [[text]]
 style = "title"
@@ -120,6 +124,7 @@ duration = "5b"
 position = "top-left"
 size = 74
 shade = 0.5
+color = "paper"
 
 [[text]]
 style = "title"
@@ -130,6 +135,7 @@ duration = "4b"
 position = "top-left"
 size = 74
 shade = 0.5
+color = "paper"
 
 [[text]]
 style = "title"

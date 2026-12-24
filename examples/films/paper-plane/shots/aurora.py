@@ -135,8 +135,11 @@ def curtains(points, look):
     foot = n.range(high, 0.03, 0.12, 0, 1, True)
     fall = n.math("EXPONENT", n.math("MULTIPLY", n.math("MAXIMUM", high, 0.0), n.range(broad, 0.3, 0.7, -4.6, -1.7)))
     power = n.math("MULTIPLY", n.math("MULTIPLY", foot, fall), n.math("MULTIPLY", n.range(rays, 0.32, 0.72, 0.18, 1.35), n.range(broad, 0.36, 0.64, 0.02, 1.35)))
-    ends = n.math("MULTIPLY", n.range(u, 0.0, 0.14, 0, 1, True), n.range(u, 1.0, 0.86, 0, 1, True))
+    ends = n.math("MULTIPLY", n.range(u, 0.06, 0.24, 0, 1, True), n.range(u, 0.90, 0.68, 0, 1, True))
     power = n.math("MULTIPLY", n.math("MULTIPLY", power, ends), n.range(v, 1.0, 0.75, 0, 1, True))
+    # where a fold turns away from the eye the ribbon would end in a hard line: let it dissolve instead
+    side = n.math("ABSOLUTE", n.vector("DOT_PRODUCT", n.new("ShaderNodeNewGeometry").outputs["Incoming"], n.new("ShaderNodeNewGeometry").outputs["Normal"]))
+    power = n.math("MULTIPLY", power, n.range(side, 0.03, 0.38, 0, 1, True))
     color = n.ramp(high, [(0.03, "#FF2F9E"), (0.13, "#3DFF9A"), (0.24, "#18F58C"), (0.36, "#1BA7D9"), (0.52, "#6A4DFF"), (1.0, "#B03DFF")])
     add = n.new("ShaderNodeAddShader")
     n.tree.links.new(n.new("ShaderNodeBsdfTransparent").outputs[0], add.inputs[0])
