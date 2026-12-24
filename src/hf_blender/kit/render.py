@@ -41,7 +41,7 @@ def quality(name="standard", scene=None, caustics=None):
     cycles.blur_glossy = 1.0  # soft caustics; sharp ones flicker, even at 4096 samples
     cycles.caustics_reflective = cycles.caustics_refractive = name == "high" if caustics is None else caustics
     # The denoiser leaves faint blotches. With a new seed on each frame they boil; with a fixed one they stay in place:
-    # 15% less flicker with a moving camera, half with a still one, for the same picture and time.
+    # 0 to 19% less flicker with a moving camera, 18 to 56% with a still one, for the same picture and time.
     cycles.use_animated_seed = False
     return preset
 
@@ -52,7 +52,7 @@ def eevee(samples=48, scene=None, shadows=True):
     scene.render.engine = "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = samples
     scene.eevee.use_raytracing = True
-    scene.eevee.ray_tracing_options.trace_max_roughness = 1.0  # rough surfaces too: closer to Cycles, at no cost
+    scene.eevee.ray_tracing_options.trace_max_roughness = 1.0  # rough surfaces too: closer to Cycles indoors, worse in the forest scene
     scene.eevee.use_shadows = shadows
 
 

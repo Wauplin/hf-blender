@@ -352,16 +352,6 @@
    "psnr": 21.8492,
    "ssim": 0.7418
   },
-  "e64_allHQ": {
-   "bias": 10.6297,
-   "boil": 2.8706,
-   "flip": 0.3033,
-   "flip99": 0.6801,
-   "frames": 12,
-   "grain": 14.3899,
-   "psnr": 21.6453,
-   "ssim": 0.7457
-  },
   "e64_giHQ": {
    "before_first_sample_s": 0.0,
    "bias": 11.3871,
@@ -628,18 +618,94 @@
    ],
    "ssim": 0.9022
   },
+  "kit_eevee_draft": {
+   "before_first_sample_s": 0.0,
+   "bias": 14.3148,
+   "boil": 3.0884,
+   "first_s": 6.8,
+   "flip": 0.3376,
+   "flip99": 0.7488,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 14.7872,
+   "png_mb": 3.65,
+   "psnr": 20.4451,
+   "s_per_frame": 2.782,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.7233
+  },
+  "kit_eevee_high": {
+   "before_first_sample_s": 0.0,
+   "bias": 12.8925,
+   "boil": 3.0026,
+   "first_s": 16.343,
+   "flip": 0.3245,
+   "flip99": 0.7212,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 14.4315,
+   "png_mb": 3.58,
+   "psnr": 20.9211,
+   "s_per_frame": 16.279,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.7379
+  },
+  "kit_eevee_social": {
+   "before_first_sample_s": 0.0,
+   "bias": 13.5227,
+   "boil": 3.042,
+   "first_s": 4.759,
+   "flip": 0.3305,
+   "flip99": 0.7343,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 14.571,
+   "png_mb": 3.62,
+   "psnr": 20.7059,
+   "s_per_frame": 4.756,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.732
+  },
+  "kit_eevee_standard": {
+   "before_first_sample_s": 0.0,
+   "bias": 13.0696,
+   "boil": 3.0204,
+   "first_s": 8.641,
+   "flip": 0.3264,
+   "flip99": 0.7255,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 14.4704,
+   "png_mb": 3.59,
+   "psnr": 20.8559,
+   "s_per_frame": 8.599,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.7361
+  },
   "kit_high": {
    "before_first_sample_s": 4.31,
-   "bias": 0.3244,
-   "boil": 0.2056,
+   "bias": 0.3254,
+   "boil": 0.2058,
    "first_s": 19.419,
    "flip": 0.0297,
    "flip99": 0.0955,
-   "frames": 8,
+   "frames": 12,
    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-   "grain": 3.4524,
+   "grain": 3.453,
    "png_mb": 3.82,
-   "psnr": 40.0219,
+   "psnr": 40.0211,
    "s_per_frame": 18.139,
    "size": [
     1920,
@@ -1379,6 +1445,82 @@
    ],
    "ssim": 0.8679
   },
+  "old_draft": {
+   "before_first_sample_s": 4.327,
+   "bias": -0.1275,
+   "boil": 0.6533,
+   "first_s": 7.859,
+   "flip": 0.056,
+   "flip99": 0.1947,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 8.082,
+   "png_mb": 3.79,
+   "psnr": 32.8409,
+   "s_per_frame": 5.728,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.932
+  },
+  "old_high": {
+   "before_first_sample_s": 4.242,
+   "bias": 0.2889,
+   "boil": 0.1941,
+   "first_s": 23.076,
+   "flip": 0.0283,
+   "flip99": 0.0837,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 3.2437,
+   "png_mb": 3.82,
+   "psnr": 40.664,
+   "s_per_frame": 21.199,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.985
+  },
+  "old_social": {
+   "before_first_sample_s": 4.419,
+   "bias": 0.003,
+   "boil": 0.4741,
+   "first_s": 7.793,
+   "flip": 0.0451,
+   "flip99": 0.1481,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 6.6846,
+   "png_mb": 3.82,
+   "psnr": 34.5511,
+   "s_per_frame": 6.92,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9508
+  },
+  "old_standard": {
+   "before_first_sample_s": 4.191,
+   "bias": 0.0686,
+   "boil": 0.3333,
+   "first_s": 9.912,
+   "flip": 0.036,
+   "flip99": 0.1111,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 5.2288,
+   "png_mb": 3.83,
+   "psnr": 36.7029,
+   "s_per_frame": 8.751,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9673
+  },
   "p_b2": {
    "before_first_sample_s": 4.463,
    "bias": -0.6363,
@@ -1987,16 +2129,6 @@
    ],
    "ssim": 0.8643
   },
-  "r50_a01+swinir": {
-   "bias": -112.1373,
-   "boil": 4.8016,
-   "flip": 0.8468,
-   "flip99": 0.9751,
-   "frames": 12,
-   "grain": 18.8573,
-   "psnr": 6.4316,
-   "ssim": 0.0005
-  },
   "r50_n128": {
    "before_first_sample_s": 4.41,
    "bias": 0.8598,
@@ -2045,16 +2177,6 @@
    "psnr": 28.4643,
    "ssim": 0.8543
   },
-  "r50_n256+swinir": {
-   "bias": -112.1373,
-   "boil": 4.8016,
-   "flip": 0.8468,
-   "flip99": 0.9751,
-   "frames": 12,
-   "grain": 18.8573,
-   "psnr": 6.4316,
-   "ssim": 0.0005
-  },
   "r50_n256+x2plus": {
    "bias": 0.9595,
    "boil": 0.8078,
@@ -2093,16 +2215,6 @@
    "grain": 13.6039,
    "psnr": 27.7414,
    "ssim": 0.8242
-  },
-  "r50_n64+swinir": {
-   "bias": -112.1373,
-   "boil": 4.8016,
-   "flip": 0.8468,
-   "flip99": 0.9751,
-   "frames": 12,
-   "grain": 18.8573,
-   "psnr": 6.4316,
-   "ssim": 0.0005
   },
   "r50_n64+x2plus": {
    "bias": 0.9862,
@@ -2170,16 +2282,6 @@
     723
    ],
    "ssim": 0.9068
-  },
-  "r67_n128+swinir": {
-   "bias": -112.1373,
-   "boil": 4.8016,
-   "flip": 0.8468,
-   "flip99": 0.9751,
-   "frames": 12,
-   "grain": 18.8573,
-   "psnr": 6.4316,
-   "ssim": 0.0005
   },
   "r67_n128+x2plus": {
    "bias": 0.7389,
@@ -2779,16 +2881,6 @@
    "grain": 20.1312,
    "psnr": 14.3185,
    "ssim": 0.7534
-  },
-  "e64_allHQ": {
-   "bias": 3.1493,
-   "boil": 4.7308,
-   "flip": 0.3577,
-   "flip99": 0.9694,
-   "frames": 12,
-   "grain": 20.1953,
-   "psnr": 14.302,
-   "ssim": 0.7571
   },
   "e64_giHQ": {
    "before_first_sample_s": 0.0,
@@ -4054,6 +4146,82 @@
    ],
    "ssim": 0.9198
   },
+  "old_draft": {
+   "before_first_sample_s": 0.014,
+   "bias": -15.9649,
+   "boil": 3.5273,
+   "first_s": 2.109,
+   "flip": 0.2326,
+   "flip99": 0.9658,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 11.5115,
+   "png_mb": 2.51,
+   "psnr": 17.2653,
+   "s_per_frame": 0.596,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.8809
+  },
+  "old_high": {
+   "before_first_sample_s": 0.016,
+   "bias": 0.8009,
+   "boil": 2.9096,
+   "first_s": 9.194,
+   "flip": 0.127,
+   "flip99": 0.7778,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 7.4169,
+   "png_mb": 2.54,
+   "psnr": 24.3831,
+   "s_per_frame": 8.329,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.957
+  },
+  "old_social": {
+   "before_first_sample_s": 0.014,
+   "bias": -12.8721,
+   "boil": 3.3139,
+   "first_s": 1.809,
+   "flip": 0.2016,
+   "flip99": 0.9584,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 9.6573,
+   "png_mb": 2.52,
+   "psnr": 18.6863,
+   "s_per_frame": 1.174,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9178
+  },
+  "old_standard": {
+   "before_first_sample_s": 0.017,
+   "bias": -12.3223,
+   "boil": 3.2514,
+   "first_s": 2.665,
+   "flip": 0.1939,
+   "flip99": 0.9568,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 9.0085,
+   "png_mb": 2.52,
+   "psnr": 18.9736,
+   "s_per_frame": 2.074,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9233
+  },
   "p_b2": {
    "before_first_sample_s": 0.014,
    "bias": -16.0683,
@@ -4662,16 +4830,6 @@
    ],
    "ssim": 0.9363
   },
-  "r50_a01+swinir": {
-   "bias": -151.0329,
-   "boil": 4.4792,
-   "flip": 0.9268,
-   "flip99": 0.9812,
-   "frames": 12,
-   "grain": 19.0118,
-   "psnr": 3.9207,
-   "ssim": 0.0005
-  },
   "r50_n128": {
    "before_first_sample_s": 0.014,
    "bias": -3.2022,
@@ -4720,16 +4878,6 @@
    "psnr": 25.2773,
    "ssim": 0.9321
   },
-  "r50_n256+swinir": {
-   "bias": -151.0329,
-   "boil": 4.4792,
-   "flip": 0.9268,
-   "flip99": 0.9812,
-   "frames": 12,
-   "grain": 19.0118,
-   "psnr": 3.9207,
-   "ssim": 0.0005
-  },
   "r50_n256+x2plus": {
    "bias": -1.449,
    "boil": 6.0071,
@@ -4768,16 +4916,6 @@
    "grain": 13.5508,
    "psnr": 22.5013,
    "ssim": 0.9145
-  },
-  "r50_n64+swinir": {
-   "bias": -151.0329,
-   "boil": 4.4792,
-   "flip": 0.9268,
-   "flip99": 0.9812,
-   "frames": 12,
-   "grain": 19.0118,
-   "psnr": 3.9207,
-   "ssim": 0.0005
   },
   "r50_n64+x2plus": {
    "bias": -4.0141,
@@ -4845,16 +4983,6 @@
     723
    ],
    "ssim": 0.9405
-  },
-  "r67_n128+swinir": {
-   "bias": -151.0329,
-   "boil": 4.4792,
-   "flip": 0.9268,
-   "flip99": 0.9812,
-   "frames": 12,
-   "grain": 19.0118,
-   "psnr": 3.9207,
-   "ssim": 0.0005
   },
   "r67_n128+x2plus": {
    "bias": -2.913,
@@ -5269,16 +5397,6 @@
    "psnr": 13.0902,
    "ssim": 0.7535
   },
-  "e64_allHQ": {
-   "bias": -50.7914,
-   "boil": 5.0809,
-   "flip": 0.6106,
-   "flip99": 0.9221,
-   "frames": 12,
-   "grain": 13.7735,
-   "psnr": 12.6297,
-   "ssim": 0.745
-  },
   "e64_giHQ": {
    "before_first_sample_s": 0.0,
    "bias": -49.3937,
@@ -5604,60 +5722,92 @@
   },
   "kit_eevee_draft": {
    "before_first_sample_s": 0.0,
+   "bias": -47.1824,
+   "boil": 5.0898,
    "first_s": 12.658,
+   "flip": 0.596,
+   "flip99": 0.9115,
+   "frames": 12,
    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 13.8262,
    "png_mb": 2.49,
+   "psnr": 13.1119,
    "s_per_frame": 0.41,
    "size": [
     1920,
     1080
-   ]
+   ],
+   "ssim": 0.7543
   },
   "kit_eevee_high": {
    "before_first_sample_s": 0.0,
+   "bias": -48.9783,
+   "boil": 5.0795,
    "first_s": 1.295,
+   "flip": 0.6022,
+   "flip99": 0.9169,
+   "frames": 12,
    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 13.7208,
    "png_mb": 2.4,
+   "psnr": 12.8785,
    "s_per_frame": 1.324,
    "size": [
     1920,
     1080
-   ]
+   ],
+   "ssim": 0.7514
   },
   "kit_eevee_social": {
    "before_first_sample_s": 0.0,
+   "bias": -48.2025,
+   "boil": 5.0844,
    "first_s": 0.498,
+   "flip": 0.5996,
+   "flip99": 0.9146,
+   "frames": 12,
    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 13.7635,
    "png_mb": 2.44,
+   "psnr": 12.98,
    "s_per_frame": 0.502,
    "size": [
     1920,
     1080
-   ]
+   ],
+   "ssim": 0.7528
   },
   "kit_eevee_standard": {
    "before_first_sample_s": 0.0,
+   "bias": -48.7516,
+   "boil": 5.0821,
    "first_s": 0.753,
+   "flip": 0.6015,
+   "flip99": 0.9163,
+   "frames": 12,
    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 13.7375,
    "png_mb": 2.41,
+   "psnr": 12.908,
    "s_per_frame": 0.739,
    "size": [
     1920,
     1080
-   ]
+   ],
+   "ssim": 0.7517
   },
   "kit_high": {
    "before_first_sample_s": 0.029,
-   "bias": 1.7641,
-   "boil": 0.3415,
+   "bias": 1.7683,
+   "boil": 0.3418,
    "first_s": 25.015,
    "flip": 0.0561,
    "flip99": 0.1205,
-   "frames": 11,
+   "frames": 12,
    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-   "grain": 2.2997,
+   "grain": 2.2994,
    "png_mb": 2.76,
-   "psnr": 39.4275,
+   "psnr": 39.4199,
    "s_per_frame": 24.447,
    "size": [
     1920,
@@ -6417,6 +6567,82 @@
    ],
    "ssim": 0.9631
   },
+  "old_draft": {
+   "before_first_sample_s": 0.025,
+   "bias": -3.327,
+   "boil": 1.0938,
+   "first_s": 3.423,
+   "flip": 0.1048,
+   "flip99": 0.2646,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 4.5877,
+   "png_mb": 2.78,
+   "psnr": 33.2683,
+   "s_per_frame": 1.611,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9785
+  },
+  "old_high": {
+   "before_first_sample_s": 0.03,
+   "bias": -0.0364,
+   "boil": 0.3793,
+   "first_s": 35.119,
+   "flip": 0.0528,
+   "flip99": 0.1325,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 2.3905,
+   "png_mb": 2.76,
+   "psnr": 41.6322,
+   "s_per_frame": 34.878,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9931
+  },
+  "old_social": {
+   "before_first_sample_s": 0.027,
+   "bias": -2.5355,
+   "boil": 0.7117,
+   "first_s": 5.2,
+   "flip": 0.09,
+   "flip99": 0.2009,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 3.5251,
+   "png_mb": 2.78,
+   "psnr": 35.8881,
+   "s_per_frame": 4.272,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9859
+  },
+  "old_standard": {
+   "before_first_sample_s": 0.029,
+   "bias": -2.581,
+   "boil": 0.5653,
+   "first_s": 9.236,
+   "flip": 0.0888,
+   "flip99": 0.1937,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 2.9882,
+   "png_mb": 2.78,
+   "psnr": 36.3665,
+   "s_per_frame": 8.353,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.989
+  },
   "p_b2": {
    "before_first_sample_s": 0.028,
    "bias": -13.0948,
@@ -7025,16 +7251,6 @@
    ],
    "ssim": 0.9382
   },
-  "r50_a01+swinir": {
-   "bias": -149.6969,
-   "boil": 8.1259,
-   "flip": 0.954,
-   "flip99": 0.9853,
-   "frames": 12,
-   "grain": 20.0908,
-   "psnr": 4.1969,
-   "ssim": 0.0002
-  },
   "r50_n128": {
    "before_first_sample_s": 0.023,
    "bias": 0.93,
@@ -7083,16 +7299,6 @@
    "psnr": 28.3244,
    "ssim": 0.9249
   },
-  "r50_n256+swinir": {
-   "bias": -149.6969,
-   "boil": 8.1259,
-   "flip": 0.954,
-   "flip99": 0.9853,
-   "frames": 12,
-   "grain": 20.0908,
-   "psnr": 4.1969,
-   "ssim": 0.0002
-  },
   "r50_n256+x2plus": {
    "bias": 1.0976,
    "boil": 1.2032,
@@ -7131,16 +7337,6 @@
    "grain": 12.2708,
    "psnr": 27.9649,
    "ssim": 0.9154
-  },
-  "r50_n64+swinir": {
-   "bias": -149.6969,
-   "boil": 8.1259,
-   "flip": 0.954,
-   "flip99": 0.9853,
-   "frames": 12,
-   "grain": 20.0908,
-   "psnr": 4.1969,
-   "ssim": 0.0002
   },
   "r50_n64+x2plus": {
    "bias": 1.2125,
@@ -7209,16 +7405,6 @@
    ],
    "ssim": 0.9562
   },
-  "r67_n128+swinir": {
-   "bias": -149.6969,
-   "boil": 8.1259,
-   "flip": 0.954,
-   "flip99": 0.9853,
-   "frames": 12,
-   "grain": 20.0908,
-   "psnr": 4.1969,
-   "ssim": 0.0002
-  },
   "r67_n128+x2plus": {
    "bias": 0.8314,
    "boil": 1.0176,
@@ -7286,6 +7472,61 @@
    "gpu": "NVIDIA L4",
    "png_mb": 2.78,
    "s_per_frame": 3.396,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "kit_eevee_draft": {
+   "before_first_sample_s": 0.0,
+   "first_s": 16.557,
+   "gpu": "NVIDIA L4",
+   "png_mb": 2.49,
+   "s_per_frame": 0.758,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "kit_eevee_high": {
+   "before_first_sample_s": 0.0,
+   "first_s": 3.637,
+   "gpu": "NVIDIA L4",
+   "png_mb": 2.4,
+   "s_per_frame": 3.63,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "kit_eevee_social": {
+   "before_first_sample_s": 0.0,
+   "first_s": 1.184,
+   "gpu": "NVIDIA L4",
+   "png_mb": 2.44,
+   "s_per_frame": 1.187,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "kit_eevee_standard": {
+   "before_first_sample_s": 0.0,
+   "first_s": 2.02,
+   "gpu": "NVIDIA L4",
+   "png_mb": 2.41,
+   "s_per_frame": 2.033,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "kit_high": {
+   "before_first_sample_s": 0.025,
+   "first_s": 103.892,
+   "gpu": "NVIDIA L4",
+   "png_mb": 2.76,
+   "s_per_frame": 103.654,
    "size": [
     1920,
     1080
@@ -7793,16 +8034,6 @@
    "grain": 5.2058,
    "psnr": 26.3328,
    "ssim": 0.954
-  },
-  "e64_allHQ": {
-   "bias": -1.6809,
-   "boil": 0.5211,
-   "flip": 0.0912,
-   "flip99": 0.4669,
-   "frames": 12,
-   "grain": 4.9776,
-   "psnr": 29.1375,
-   "ssim": 0.9563
   },
   "e64_giHQ": {
    "before_first_sample_s": 0.0,
@@ -8935,6 +9166,82 @@
    ],
    "ssim": 0.9882
   },
+  "old_draft": {
+   "before_first_sample_s": 0.019,
+   "bias": -0.1375,
+   "boil": 0.3726,
+   "first_s": 2.089,
+   "flip": 0.0245,
+   "flip99": 0.1331,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 2.8113,
+   "png_mb": 2.38,
+   "psnr": 41.3175,
+   "s_per_frame": 0.436,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9934
+  },
+  "old_high": {
+   "before_first_sample_s": 0.022,
+   "bias": 0.2422,
+   "boil": 0.1179,
+   "first_s": 5.479,
+   "flip": 0.0184,
+   "flip99": 0.0964,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 1.363,
+   "png_mb": 2.4,
+   "psnr": 45.7605,
+   "s_per_frame": 4.823,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9978
+  },
+  "old_social": {
+   "before_first_sample_s": 0.019,
+   "bias": -0.1036,
+   "boil": 0.2698,
+   "first_s": 1.423,
+   "flip": 0.0209,
+   "flip99": 0.1041,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 2.2886,
+   "png_mb": 2.39,
+   "psnr": 43.3586,
+   "s_per_frame": 0.727,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9953
+  },
+  "old_standard": {
+   "before_first_sample_s": 0.019,
+   "bias": -0.0763,
+   "boil": 0.1993,
+   "first_s": 1.964,
+   "flip": 0.0182,
+   "flip99": 0.0848,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 1.8836,
+   "png_mb": 2.4,
+   "psnr": 45.163,
+   "s_per_frame": 1.283,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9965
+  },
   "p_b2": {
    "before_first_sample_s": 0.021,
    "bias": -0.617,
@@ -9543,16 +9850,6 @@
    ],
    "ssim": 0.9721
   },
-  "r50_a01+swinir": {
-   "bias": -160.1878,
-   "boil": 1.5855,
-   "flip": 0.9459,
-   "flip99": 0.98,
-   "frames": 12,
-   "grain": 9.0058,
-   "psnr": 3.6387,
-   "ssim": 0.0003
-  },
   "r50_n128": {
    "before_first_sample_s": 0.019,
    "bias": 0.3789,
@@ -9601,16 +9898,6 @@
    "psnr": 32.4029,
    "ssim": 0.9729
   },
-  "r50_n256+swinir": {
-   "bias": -160.1878,
-   "boil": 1.5855,
-   "flip": 0.9459,
-   "flip99": 0.98,
-   "frames": 12,
-   "grain": 9.0058,
-   "psnr": 3.6387,
-   "ssim": 0.0003
-  },
   "r50_n256+x2plus": {
    "bias": 0.7672,
    "boil": 0.384,
@@ -9649,16 +9936,6 @@
    "grain": 6.6127,
    "psnr": 32.074,
    "ssim": 0.9688
-  },
-  "r50_n64+swinir": {
-   "bias": -160.1878,
-   "boil": 1.5855,
-   "flip": 0.9459,
-   "flip99": 0.98,
-   "frames": 12,
-   "grain": 9.0058,
-   "psnr": 3.6387,
-   "ssim": 0.0003
   },
   "r50_n64+x2plus": {
    "bias": 0.7418,
@@ -9726,16 +10003,6 @@
     723
    ],
    "ssim": 0.9823
-  },
-  "r67_n128+swinir": {
-   "bias": -160.1878,
-   "boil": 1.5855,
-   "flip": 0.9459,
-   "flip99": 0.98,
-   "frames": 12,
-   "grain": 9.0058,
-   "psnr": 3.6387,
-   "ssim": 0.0003
   },
   "r67_n128+x2plus": {
    "bias": 0.6293,
@@ -10493,16 +10760,6 @@
    "grain": 9.6572,
    "psnr": 20.0149,
    "ssim": 0.9114
-  },
-  "e64_allHQ": {
-   "bias": -13.6183,
-   "boil": 2.0613,
-   "flip": 0.2855,
-   "flip99": 0.7659,
-   "frames": 12,
-   "grain": 8.1197,
-   "psnr": 20.3896,
-   "ssim": 0.9246
   },
   "e64_giHQ": {
    "before_first_sample_s": 0.0,
@@ -11655,6 +11912,82 @@
    ],
    "ssim": 0.9933
   },
+  "old_draft": {
+   "before_first_sample_s": 0.037,
+   "bias": -0.0999,
+   "boil": 0.2668,
+   "first_s": 2.302,
+   "flip": 0.0221,
+   "flip99": 0.0983,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 2.5061,
+   "png_mb": 2.3,
+   "psnr": 42.5789,
+   "s_per_frame": 0.631,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9961
+  },
+  "old_high": {
+   "before_first_sample_s": 0.038,
+   "bias": 1.4435,
+   "boil": 0.2933,
+   "first_s": 8.989,
+   "flip": 0.0446,
+   "flip99": 0.3123,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 1.5128,
+   "png_mb": 2.29,
+   "psnr": 36.8382,
+   "s_per_frame": 8.207,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9958
+  },
+  "old_social": {
+   "before_first_sample_s": 0.037,
+   "bias": -0.0628,
+   "boil": 0.2035,
+   "first_s": 1.589,
+   "flip": 0.0195,
+   "flip99": 0.077,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 2.0601,
+   "png_mb": 2.31,
+   "psnr": 44.5437,
+   "s_per_frame": 0.985,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9969
+  },
+  "old_standard": {
+   "before_first_sample_s": 0.038,
+   "bias": -0.0433,
+   "boil": 0.143,
+   "first_s": 2.461,
+   "flip": 0.0165,
+   "flip99": 0.0599,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 1.6475,
+   "png_mb": 2.31,
+   "psnr": 46.578,
+   "s_per_frame": 1.89,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9976
+  },
   "p_b2": {
    "before_first_sample_s": 0.039,
    "bias": -1.0702,
@@ -12263,16 +12596,6 @@
    ],
    "ssim": 0.9755
   },
-  "r50_a01+swinir": {
-   "bias": -141.6088,
-   "boil": 2.9618,
-   "flip": 0.9491,
-   "flip99": 0.9792,
-   "frames": 12,
-   "grain": 12.0378,
-   "psnr": 4.4166,
-   "ssim": 0.0005
-  },
   "r50_n128": {
    "before_first_sample_s": 0.039,
    "bias": 0.5521,
@@ -12369,16 +12692,6 @@
    "grain": 6.8271,
    "psnr": 31.491,
    "ssim": 0.9742
-  },
-  "r50_n64+swinir": {
-   "bias": -141.6088,
-   "boil": 2.9618,
-   "flip": 0.9491,
-   "flip99": 0.9792,
-   "frames": 12,
-   "grain": 12.0378,
-   "psnr": 4.4166,
-   "ssim": 0.0005
   },
   "r50_n64+x2plus": {
    "bias": 0.5595,
@@ -13273,16 +13586,6 @@
    "psnr": 23.6639,
    "ssim": 0.9626
   },
-  "e64_allHQ": {
-   "bias": 5.9534,
-   "boil": 1.4642,
-   "flip": 0.2356,
-   "flip99": 0.565,
-   "frames": 12,
-   "grain": 4.0544,
-   "psnr": 23.7806,
-   "ssim": 0.9674
-  },
   "e64_giHQ": {
    "before_first_sample_s": 0.0,
    "bias": 6.0668,
@@ -13597,24 +13900,100 @@
    ],
    "ssim": 0.9787
   },
+  "kit_eevee_draft": {
+   "before_first_sample_s": 0.0,
+   "bias": 6.1201,
+   "boil": 1.5236,
+   "first_s": 3.483,
+   "flip": 0.2378,
+   "flip99": 0.5878,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 4.1717,
+   "png_mb": 1.86,
+   "psnr": 23.6734,
+   "s_per_frame": 0.629,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9646
+  },
+  "kit_eevee_high": {
+   "before_first_sample_s": 0.0,
+   "bias": 5.9861,
+   "boil": 1.4951,
+   "first_s": 1.618,
+   "flip": 0.2364,
+   "flip99": 0.5741,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 4.0719,
+   "png_mb": 1.83,
+   "psnr": 23.7349,
+   "s_per_frame": 1.574,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9662
+  },
+  "kit_eevee_social": {
+   "before_first_sample_s": 0.0,
+   "bias": 6.0281,
+   "boil": 1.499,
+   "first_s": 0.787,
+   "flip": 0.2368,
+   "flip99": 0.5787,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 4.1056,
+   "png_mb": 1.85,
+   "psnr": 23.7176,
+   "s_per_frame": 0.754,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9656
+  },
+  "kit_eevee_standard": {
+   "before_first_sample_s": 0.0,
+   "bias": 5.9887,
+   "boil": 1.4967,
+   "first_s": 1.041,
+   "flip": 0.2365,
+   "flip99": 0.5755,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 4.0815,
+   "png_mb": 1.83,
+   "psnr": 23.7315,
+   "s_per_frame": 1.069,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9661
+  },
   "kit_high": {
    "before_first_sample_s": 0.319,
-   "bias": 0.1659,
-   "boil": 0.3491,
+   "bias": 0.1668,
+   "boil": 0.3493,
    "first_s": 27.997,
    "flip": 0.0251,
    "flip99": 0.1051,
-   "frames": 9,
+   "frames": 12,
    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-   "grain": 2.2887,
+   "grain": 2.2755,
    "png_mb": 1.94,
-   "psnr": 42.7389,
+   "psnr": 42.7947,
    "s_per_frame": 26.988,
    "size": [
     1920,
     1080
    ],
-   "ssim": 0.9928
+   "ssim": 0.9927
   },
   "kit_social": {
    "before_first_sample_s": 0.344,
@@ -14368,6 +14747,82 @@
    ],
    "ssim": 0.9758
   },
+  "old_draft": {
+   "before_first_sample_s": 0.342,
+   "bias": -0.4,
+   "boil": 1.13,
+   "first_s": 4.252,
+   "flip": 0.0421,
+   "flip99": 0.2072,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 3.8815,
+   "png_mb": 1.96,
+   "psnr": 37.4104,
+   "s_per_frame": 2.429,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9823
+  },
+  "old_high": {
+   "before_first_sample_s": 0.356,
+   "bias": 0.4264,
+   "boil": 0.4323,
+   "first_s": 41.392,
+   "flip": 0.0297,
+   "flip99": 0.1074,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 2.2376,
+   "png_mb": 1.94,
+   "psnr": 42.419,
+   "s_per_frame": 40.274,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.993
+  },
+  "old_social": {
+   "before_first_sample_s": 0.333,
+   "bias": -0.2303,
+   "boil": 0.8125,
+   "first_s": 6.495,
+   "flip": 0.0351,
+   "flip99": 0.1586,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 3.2985,
+   "png_mb": 1.95,
+   "psnr": 39.4102,
+   "s_per_frame": 5.41,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.987
+  },
+  "old_standard": {
+   "before_first_sample_s": 0.35,
+   "bias": 0.0838,
+   "boil": 0.6256,
+   "first_s": 11.386,
+   "flip": 0.0301,
+   "flip99": 0.1327,
+   "frames": 12,
+   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "grain": 2.8849,
+   "png_mb": 1.95,
+   "psnr": 40.8897,
+   "s_per_frame": 10.494,
+   "size": [
+    1920,
+    1080
+   ],
+   "ssim": 0.9897
+  },
   "p_b2": {
    "before_first_sample_s": 0.348,
    "bias": -0.5008,
@@ -14976,16 +15431,6 @@
    ],
    "ssim": 0.9809
   },
-  "r50_a01+swinir": {
-   "bias": -125.7445,
-   "boil": 2.7502,
-   "flip": 0.8819,
-   "flip99": 0.9796,
-   "frames": 12,
-   "grain": 4.7048,
-   "psnr": 5.6809,
-   "ssim": 0.0007
-  },
   "r50_n128": {
    "before_first_sample_s": 0.29,
    "bias": 0.1044,
@@ -15034,16 +15479,6 @@
    "psnr": 35.5192,
    "ssim": 0.9773
   },
-  "r50_n256+swinir": {
-   "bias": -125.7445,
-   "boil": 2.7502,
-   "flip": 0.8819,
-   "flip99": 0.9796,
-   "frames": 12,
-   "grain": 4.7048,
-   "psnr": 5.6809,
-   "ssim": 0.0007
-  },
   "r50_n256+x2plus": {
    "bias": 1.1719,
    "boil": 0.9048,
@@ -15082,16 +15517,6 @@
    "grain": 4.9165,
    "psnr": 34.4074,
    "ssim": 0.9733
-  },
-  "r50_n64+swinir": {
-   "bias": -125.7445,
-   "boil": 2.7502,
-   "flip": 0.8819,
-   "flip99": 0.9796,
-   "frames": 12,
-   "grain": 4.7048,
-   "psnr": 5.6809,
-   "ssim": 0.0007
   },
   "r50_n64+x2plus": {
    "bias": 1.0891,
@@ -15159,16 +15584,6 @@
     723
    ],
    "ssim": 0.9792
-  },
-  "r67_n128+swinir": {
-   "bias": -125.7445,
-   "boil": 2.7502,
-   "flip": 0.8819,
-   "flip99": 0.9796,
-   "frames": 12,
-   "grain": 4.7048,
-   "psnr": 5.6809,
-   "ssim": 0.0007
   },
   "r67_n128+x2plus": {
    "bias": 1.1875,
@@ -15537,6 +15952,61 @@
    "gpu": "NVIDIA L4",
    "png_mb": 1.97,
    "s_per_frame": 4.653,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "kit_eevee_draft": {
+   "before_first_sample_s": 0.0,
+   "first_s": 4.165,
+   "gpu": "NVIDIA L4",
+   "png_mb": 1.87,
+   "s_per_frame": 1.169,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "kit_eevee_high": {
+   "before_first_sample_s": 0.0,
+   "first_s": 4.962,
+   "gpu": "NVIDIA L4",
+   "png_mb": 1.84,
+   "s_per_frame": 4.874,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "kit_eevee_social": {
+   "before_first_sample_s": 0.0,
+   "first_s": 1.712,
+   "gpu": "NVIDIA L4",
+   "png_mb": 1.85,
+   "s_per_frame": 1.695,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "kit_eevee_standard": {
+   "before_first_sample_s": 0.0,
+   "first_s": 2.83,
+   "gpu": "NVIDIA L4",
+   "png_mb": 1.84,
+   "s_per_frame": 2.788,
+   "size": [
+    1920,
+    1080
+   ]
+  },
+  "kit_high": {
+   "before_first_sample_s": 0.376,
+   "first_s": 124.362,
+   "gpu": "NVIDIA L4",
+   "png_mb": 1.95,
+   "s_per_frame": 124.832,
    "size": [
     1920,
     1080

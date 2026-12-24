@@ -1,0 +1,2351 @@
+[
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_veryfast_18",
+  "encode_fps": 561.9,
+  "mbps": 2.71,
+  "psnr": 43.7832,
+  "ssim": 0.992212
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_medium_18",
+  "encode_fps": 243.6,
+  "mbps": 2.76,
+  "psnr": 45.084137,
+  "ssim": 0.994117
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_slow_18",
+  "encode_fps": 141.8,
+  "mbps": 2.7,
+  "psnr": 45.117696,
+  "ssim": 0.994052
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_veryslow_18",
+  "encode_fps": 57.7,
+  "mbps": 2.53,
+  "psnr": 45.383051,
+  "ssim": 0.994054
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_slow_14",
+  "encode_fps": 119.1,
+  "mbps": 4.7,
+  "psnr": 47.66346,
+  "ssim": 0.995544
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_slow_16",
+  "encode_fps": 127.8,
+  "mbps": 3.57,
+  "psnr": 46.378766,
+  "ssim": 0.994936
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_slow_20",
+  "encode_fps": 157.7,
+  "mbps": 2.05,
+  "psnr": 43.880247,
+  "ssim": 0.992869
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_slow_23",
+  "encode_fps": 186.9,
+  "mbps": 1.39,
+  "psnr": 42.084261,
+  "ssim": 0.99011
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_slow_26",
+  "encode_fps": 206.9,
+  "mbps": 0.94,
+  "psnr": 40.159233,
+  "ssim": 0.986176
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_slow_18_aq3",
+  "encode_fps": 136.8,
+  "mbps": 2.66,
+  "psnr": 44.819424,
+  "ssim": 0.993938
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_slow_18_grain",
+  "encode_fps": 130.7,
+  "mbps": 2.7,
+  "psnr": 45.05033,
+  "ssim": 0.993846
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x264_slow_18_dither",
+  "encode_fps": 142.2,
+  "mbps": 2.7,
+  "psnr": 45.117696,
+  "ssim": 0.994052
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x265_medium_20_10bit",
+  "encode_fps": 23.4,
+  "mbps": 1.89,
+  "psnr": 47.156627,
+  "ssim": 0.996691
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x265_medium_24_10bit",
+  "encode_fps": 27.9,
+  "mbps": 1.14,
+  "psnr": 44.577741,
+  "ssim": 0.994399
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "x265_slow_20_10bit",
+  "encode_fps": 9.3,
+  "mbps": 2.11,
+  "psnr": 48.040948,
+  "ssim": 0.997039
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "svtav1_4_28_10bit",
+  "encode_fps": 27.7,
+  "mbps": 1.09,
+  "psnr": 47.196919,
+  "ssim": 0.997025
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "svtav1_6_24_10bit",
+  "encode_fps": 71.5,
+  "mbps": 1.52,
+  "psnr": 47.535522,
+  "ssim": 0.997082
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "svtav1_6_32_10bit",
+  "encode_fps": 75.6,
+  "mbps": 0.89,
+  "psnr": 45.35255,
+  "ssim": 0.995757
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "svtav1_8_28_10bit",
+  "encode_fps": 112.2,
+  "mbps": 1.38,
+  "psnr": 45.86593,
+  "ssim": 0.995991
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "svtav1_10_28_10bit",
+  "encode_fps": 189.7,
+  "mbps": 1.61,
+  "psnr": 44.788501,
+  "ssim": 0.994994
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "svtav1_6_28_8bit",
+  "encode_fps": 77.6,
+  "mbps": 1.2,
+  "psnr": 45.904426,
+  "ssim": 0.9953
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "h264_nvenc_p4_19",
+  "encode_fps": 306.3,
+  "mbps": 5.5,
+  "psnr": 47.804401,
+  "ssim": 0.99556
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "h264_nvenc_p7_19",
+  "encode_fps": 199.1,
+  "mbps": 5.55,
+  "psnr": 48.036051,
+  "ssim": 0.995384
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "h264_nvenc_p4_24",
+  "encode_fps": 314.3,
+  "mbps": 2.72,
+  "psnr": 44.639356,
+  "ssim": 0.993455
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "h264_nvenc_p7_24",
+  "encode_fps": 214.6,
+  "mbps": 2.99,
+  "psnr": 45.45681,
+  "ssim": 0.993806
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "hevc_nvenc_p4_22",
+  "encode_fps": 276.4,
+  "mbps": 2.55,
+  "psnr": 48.510852,
+  "ssim": 0.997567
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "hevc_nvenc_p7_22",
+  "encode_fps": 190.0,
+  "mbps": 2.5,
+  "psnr": 48.670341,
+  "ssim": 0.997644
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "av1_nvenc_p4_26",
+  "encode_fps": 241.9,
+  "mbps": 2.36,
+  "psnr": 49.111708,
+  "ssim": 0.997869
+ },
+ {
+  "clip": "product",
+  "size": "1280x720",
+  "case": "av1_nvenc_p7_26",
+  "encode_fps": 240.1,
+  "mbps": 2.29,
+  "psnr": 49.164895,
+  "ssim": 0.997879
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_veryfast_18",
+  "encode_fps": 428.5,
+  "mbps": 2.66,
+  "psnr": 48.342361,
+  "ssim": 0.993128
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_medium_18",
+  "encode_fps": 207.1,
+  "mbps": 2.77,
+  "psnr": 48.874625,
+  "ssim": 0.993142
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_slow_18",
+  "encode_fps": 112.0,
+  "mbps": 2.66,
+  "psnr": 48.843283,
+  "ssim": 0.993083
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_veryslow_18",
+  "encode_fps": 44.8,
+  "mbps": 2.55,
+  "psnr": 48.699611,
+  "ssim": 0.993092
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_slow_14",
+  "encode_fps": 87.4,
+  "mbps": 5.09,
+  "psnr": 50.756979,
+  "ssim": 0.994547
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_slow_16",
+  "encode_fps": 96.0,
+  "mbps": 3.73,
+  "psnr": 49.882791,
+  "ssim": 0.994014
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_slow_20",
+  "encode_fps": 125.6,
+  "mbps": 1.92,
+  "psnr": 47.758329,
+  "ssim": 0.991888
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_slow_23",
+  "encode_fps": 159.6,
+  "mbps": 1.18,
+  "psnr": 46.156024,
+  "ssim": 0.989926
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_slow_26",
+  "encode_fps": 192.9,
+  "mbps": 0.75,
+  "psnr": 44.524058,
+  "ssim": 0.98766
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_slow_18_aq3",
+  "encode_fps": 104.6,
+  "mbps": 3.19,
+  "psnr": 49.485743,
+  "ssim": 0.993527
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_slow_18_grain",
+  "encode_fps": 109.1,
+  "mbps": 2.78,
+  "psnr": 48.576235,
+  "ssim": 0.992354
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x264_slow_18_dither",
+  "encode_fps": 110.9,
+  "mbps": 2.66,
+  "psnr": 48.843283,
+  "ssim": 0.993083
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x265_medium_20_10bit",
+  "encode_fps": 20.6,
+  "mbps": 1.47,
+  "psnr": 48.925278,
+  "ssim": 0.993847
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x265_medium_24_10bit",
+  "encode_fps": 23.9,
+  "mbps": 0.82,
+  "psnr": 46.698875,
+  "ssim": 0.991334
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "x265_slow_20_10bit",
+  "encode_fps": 8.4,
+  "mbps": 1.7,
+  "psnr": 49.832619,
+  "ssim": 0.994555
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "svtav1_4_28_10bit",
+  "encode_fps": 29.6,
+  "mbps": 0.81,
+  "psnr": 48.524942,
+  "ssim": 0.993345
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "svtav1_6_24_10bit",
+  "encode_fps": 53.4,
+  "mbps": 1.17,
+  "psnr": 49.491512,
+  "ssim": 0.994175
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "svtav1_6_32_10bit",
+  "encode_fps": 56.6,
+  "mbps": 0.69,
+  "psnr": 47.583778,
+  "ssim": 0.992474
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "svtav1_8_28_10bit",
+  "encode_fps": 97.7,
+  "mbps": 0.94,
+  "psnr": 48.146926,
+  "ssim": 0.992831
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "svtav1_10_28_10bit",
+  "encode_fps": 184.8,
+  "mbps": 1.0,
+  "psnr": 47.46726,
+  "ssim": 0.991874
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "svtav1_6_28_8bit",
+  "encode_fps": 64.7,
+  "mbps": 0.94,
+  "psnr": 47.655528,
+  "ssim": 0.991457
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "h264_nvenc_p4_19",
+  "encode_fps": 303.3,
+  "mbps": 6.18,
+  "psnr": 51.244232,
+  "ssim": 0.99503
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "h264_nvenc_p7_19",
+  "encode_fps": 205.0,
+  "mbps": 6.55,
+  "psnr": 51.129367,
+  "ssim": 0.994733
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "h264_nvenc_p4_24",
+  "encode_fps": 213.0,
+  "mbps": 3.1,
+  "psnr": 49.3219,
+  "ssim": 0.993687
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "h264_nvenc_p7_24",
+  "encode_fps": 198.0,
+  "mbps": 3.14,
+  "psnr": 49.345961,
+  "ssim": 0.993723
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "hevc_nvenc_p4_22",
+  "encode_fps": 272.4,
+  "mbps": 3.46,
+  "psnr": 51.754927,
+  "ssim": 0.99632
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "hevc_nvenc_p7_22",
+  "encode_fps": 180.9,
+  "mbps": 3.44,
+  "psnr": 51.901705,
+  "ssim": 0.996396
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "av1_nvenc_p4_26",
+  "encode_fps": 241.6,
+  "mbps": 3.12,
+  "psnr": 52.499992,
+  "ssim": 0.996566
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1280x720",
+  "case": "av1_nvenc_p7_26",
+  "encode_fps": 250.7,
+  "mbps": 3.11,
+  "psnr": 52.525761,
+  "ssim": 0.99658
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_veryfast_18",
+  "encode_fps": 489.0,
+  "mbps": 6.92,
+  "psnr": 39.932332,
+  "ssim": 0.973354
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_medium_18",
+  "encode_fps": 155.2,
+  "mbps": 7.95,
+  "psnr": 41.188311,
+  "ssim": 0.980356
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_slow_18",
+  "encode_fps": 66.5,
+  "mbps": 8.05,
+  "psnr": 41.239325,
+  "ssim": 0.980583
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_veryslow_18",
+  "encode_fps": 30.5,
+  "mbps": 7.32,
+  "psnr": 41.071437,
+  "ssim": 0.980239
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_slow_14",
+  "encode_fps": 55.3,
+  "mbps": 16.04,
+  "psnr": 43.859375,
+  "ssim": 0.988497
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_slow_16",
+  "encode_fps": 57.7,
+  "mbps": 11.35,
+  "psnr": 42.481259,
+  "ssim": 0.984942
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_slow_20",
+  "encode_fps": 73.6,
+  "mbps": 5.76,
+  "psnr": 40.054729,
+  "ssim": 0.975014
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_slow_23",
+  "encode_fps": 85.8,
+  "mbps": 3.49,
+  "psnr": 38.301414,
+  "ssim": 0.96359
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_slow_26",
+  "encode_fps": 99.8,
+  "mbps": 2.14,
+  "psnr": 36.549363,
+  "ssim": 0.94731
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_slow_18_aq3",
+  "encode_fps": 65.5,
+  "mbps": 8.29,
+  "psnr": 41.226212,
+  "ssim": 0.981255
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_slow_18_grain",
+  "encode_fps": 63.9,
+  "mbps": 8.26,
+  "psnr": 41.196179,
+  "ssim": 0.980257
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x264_slow_18_dither",
+  "encode_fps": 60.7,
+  "mbps": 8.05,
+  "psnr": 41.239325,
+  "ssim": 0.980583
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x265_medium_20_10bit",
+  "encode_fps": 13.5,
+  "mbps": 6.28,
+  "psnr": 41.64379,
+  "ssim": 0.982355
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x265_medium_24_10bit",
+  "encode_fps": 17.0,
+  "mbps": 3.41,
+  "psnr": 39.259622,
+  "ssim": 0.970186
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "x265_slow_20_10bit",
+  "encode_fps": 5.7,
+  "mbps": 6.89,
+  "psnr": 42.302679,
+  "ssim": 0.984552
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "svtav1_4_28_10bit",
+  "encode_fps": 22.3,
+  "mbps": 3.06,
+  "psnr": 40.844134,
+  "ssim": 0.980214
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "svtav1_6_24_10bit",
+  "encode_fps": 62.9,
+  "mbps": 4.08,
+  "psnr": 41.075505,
+  "ssim": 0.981018
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "svtav1_6_32_10bit",
+  "encode_fps": 62.8,
+  "mbps": 2.46,
+  "psnr": 39.419401,
+  "ssim": 0.973368
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "svtav1_8_28_10bit",
+  "encode_fps": 85.4,
+  "mbps": 3.18,
+  "psnr": 39.45869,
+  "ssim": 0.972813
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "svtav1_10_28_10bit",
+  "encode_fps": 173.8,
+  "mbps": 3.3,
+  "psnr": 38.679934,
+  "ssim": 0.968967
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "svtav1_6_28_8bit",
+  "encode_fps": 76.7,
+  "mbps": 3.2,
+  "psnr": 40.158829,
+  "ssim": 0.976607
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "h264_nvenc_p4_19",
+  "encode_fps": 315.9,
+  "mbps": 7.29,
+  "psnr": 40.354201,
+  "ssim": 0.975283
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "h264_nvenc_p7_19",
+  "encode_fps": 238.5,
+  "mbps": 9.26,
+  "psnr": 41.288979,
+  "ssim": 0.979779
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "h264_nvenc_p4_24",
+  "encode_fps": 310.3,
+  "mbps": 3.59,
+  "psnr": 37.892384,
+  "ssim": 0.958928
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "h264_nvenc_p7_24",
+  "encode_fps": 234.3,
+  "mbps": 4.64,
+  "psnr": 38.900116,
+  "ssim": 0.966459
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "hevc_nvenc_p4_22",
+  "encode_fps": 265.6,
+  "mbps": 4.29,
+  "psnr": 39.961545,
+  "ssim": 0.973848
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "hevc_nvenc_p7_22",
+  "encode_fps": 191.7,
+  "mbps": 4.33,
+  "psnr": 40.123909,
+  "ssim": 0.974811
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "av1_nvenc_p4_26",
+  "encode_fps": 283.6,
+  "mbps": 4.11,
+  "psnr": 40.45428,
+  "ssim": 0.975894
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1280x720",
+  "case": "av1_nvenc_p7_26",
+  "encode_fps": 234.2,
+  "mbps": 4.0,
+  "psnr": 40.416707,
+  "ssim": 0.975565
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_veryfast_18",
+  "encode_fps": 257.6,
+  "mbps": 4.75,
+  "psnr": 44.866407,
+  "ssim": 0.993792
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_medium_18",
+  "encode_fps": 147.8,
+  "mbps": 4.99,
+  "psnr": 46.138048,
+  "ssim": 0.99502
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_slow_18",
+  "encode_fps": 92.9,
+  "mbps": 4.87,
+  "psnr": 46.129974,
+  "ssim": 0.99501
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_veryslow_18",
+  "encode_fps": 34.6,
+  "mbps": 4.75,
+  "psnr": 46.208374,
+  "ssim": 0.994939
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_slow_14",
+  "encode_fps": 74.7,
+  "mbps": 8.62,
+  "psnr": 48.343928,
+  "ssim": 0.995923
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_slow_16",
+  "encode_fps": 78.0,
+  "mbps": 6.49,
+  "psnr": 47.233032,
+  "ssim": 0.995571
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_slow_20",
+  "encode_fps": 103.0,
+  "mbps": 3.62,
+  "psnr": 45.020119,
+  "ssim": 0.994212
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_slow_23",
+  "encode_fps": 122.0,
+  "mbps": 2.38,
+  "psnr": 43.297572,
+  "ssim": 0.9923
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_slow_26",
+  "encode_fps": 127.2,
+  "mbps": 1.63,
+  "psnr": 41.471059,
+  "ssim": 0.989545
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_slow_18_aq3",
+  "encode_fps": 88.4,
+  "mbps": 5.01,
+  "psnr": 46.097319,
+  "ssim": 0.995066
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_slow_18_grain",
+  "encode_fps": 87.4,
+  "mbps": 4.84,
+  "psnr": 46.019254,
+  "ssim": 0.994803
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x264_slow_18_dither",
+  "encode_fps": 92.2,
+  "mbps": 4.87,
+  "psnr": 46.129974,
+  "ssim": 0.99501
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x265_medium_20_10bit",
+  "encode_fps": 13.3,
+  "mbps": 3.13,
+  "psnr": 47.970041,
+  "ssim": 0.997311
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x265_medium_24_10bit",
+  "encode_fps": 14.6,
+  "mbps": 1.79,
+  "psnr": 45.589107,
+  "ssim": 0.995621
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "x265_slow_20_10bit",
+  "encode_fps": 5.1,
+  "mbps": 3.3,
+  "psnr": 48.709549,
+  "ssim": 0.997612
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "svtav1_4_28_10bit",
+  "encode_fps": 17.1,
+  "mbps": 1.81,
+  "psnr": 48.130491,
+  "ssim": 0.997509
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "svtav1_6_24_10bit",
+  "encode_fps": 47.4,
+  "mbps": 2.49,
+  "psnr": 48.104971,
+  "ssim": 0.997494
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "svtav1_6_32_10bit",
+  "encode_fps": 52.9,
+  "mbps": 1.45,
+  "psnr": 46.148597,
+  "ssim": 0.996399
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "svtav1_8_28_10bit",
+  "encode_fps": 66.4,
+  "mbps": 2.15,
+  "psnr": 46.492093,
+  "ssim": 0.996616
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "svtav1_10_28_10bit",
+  "encode_fps": 117.7,
+  "mbps": 2.65,
+  "psnr": 45.555436,
+  "ssim": 0.995734
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "svtav1_6_28_8bit",
+  "encode_fps": 56.3,
+  "mbps": 2.02,
+  "psnr": 46.645019,
+  "ssim": 0.995796
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p4_19",
+  "encode_fps": 210.0,
+  "mbps": 11.16,
+  "psnr": 48.584463,
+  "ssim": 0.996045
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p7_19",
+  "encode_fps": 117.3,
+  "mbps": 11.59,
+  "psnr": 48.681236,
+  "ssim": 0.995839
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p4_24",
+  "encode_fps": 189.0,
+  "mbps": 5.57,
+  "psnr": 46.034017,
+  "ssim": 0.995193
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p7_24",
+  "encode_fps": 118.2,
+  "mbps": 5.76,
+  "psnr": 46.213225,
+  "ssim": 0.994884
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "hevc_nvenc_p4_22",
+  "encode_fps": 197.4,
+  "mbps": 4.51,
+  "psnr": 49.280126,
+  "ssim": 0.99803
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "hevc_nvenc_p7_22",
+  "encode_fps": 110.3,
+  "mbps": 4.43,
+  "psnr": 49.350239,
+  "ssim": 0.998063
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "av1_nvenc_p4_26",
+  "encode_fps": 192.1,
+  "mbps": 4.19,
+  "psnr": 49.842451,
+  "ssim": 0.998212
+ },
+ {
+  "clip": "product",
+  "size": "1920x1080",
+  "case": "av1_nvenc_p7_26",
+  "encode_fps": 161.1,
+  "mbps": 4.11,
+  "psnr": 49.924137,
+  "ssim": 0.998232
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_veryfast_18",
+  "encode_fps": 288.7,
+  "mbps": 6.18,
+  "psnr": 49.277576,
+  "ssim": 0.99428
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_medium_18",
+  "encode_fps": 119.2,
+  "mbps": 6.24,
+  "psnr": 49.77653,
+  "ssim": 0.994235
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_slow_18",
+  "encode_fps": 71.5,
+  "mbps": 6.08,
+  "psnr": 49.726759,
+  "ssim": 0.994094
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_veryslow_18",
+  "encode_fps": 28.3,
+  "mbps": 5.94,
+  "psnr": 49.610786,
+  "ssim": 0.994109
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_slow_14",
+  "encode_fps": 59.1,
+  "mbps": 11.28,
+  "psnr": 51.480572,
+  "ssim": 0.995128
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_slow_16",
+  "encode_fps": 67.9,
+  "mbps": 8.39,
+  "psnr": 50.660462,
+  "ssim": 0.994677
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_slow_20",
+  "encode_fps": 89.6,
+  "mbps": 4.37,
+  "psnr": 48.63922,
+  "ssim": 0.993086
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_slow_23",
+  "encode_fps": 105.3,
+  "mbps": 2.7,
+  "psnr": 47.038962,
+  "ssim": 0.991295
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_slow_26",
+  "encode_fps": 133.4,
+  "mbps": 1.67,
+  "psnr": 45.414472,
+  "ssim": 0.989312
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_slow_18_aq3",
+  "encode_fps": 67.2,
+  "mbps": 7.27,
+  "psnr": 50.466043,
+  "ssim": 0.994514
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_slow_18_grain",
+  "encode_fps": 69.0,
+  "mbps": 6.35,
+  "psnr": 49.381167,
+  "ssim": 0.99328
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x264_slow_18_dither",
+  "encode_fps": 76.4,
+  "mbps": 6.08,
+  "psnr": 49.726759,
+  "ssim": 0.994094
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x265_medium_20_10bit",
+  "encode_fps": 9.3,
+  "mbps": 3.02,
+  "psnr": 49.879088,
+  "ssim": 0.994824
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x265_medium_24_10bit",
+  "encode_fps": 10.6,
+  "mbps": 1.68,
+  "psnr": 47.635717,
+  "ssim": 0.992578
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "x265_slow_20_10bit",
+  "encode_fps": 3.7,
+  "mbps": 3.54,
+  "psnr": 50.807006,
+  "ssim": 0.995475
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "svtav1_4_28_10bit",
+  "encode_fps": 14.2,
+  "mbps": 1.56,
+  "psnr": 49.110684,
+  "ssim": 0.99394
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "svtav1_6_24_10bit",
+  "encode_fps": 35.4,
+  "mbps": 2.3,
+  "psnr": 49.96122,
+  "ssim": 0.994624
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "svtav1_6_32_10bit",
+  "encode_fps": 36.4,
+  "mbps": 1.3,
+  "psnr": 48.05201,
+  "ssim": 0.992919
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "svtav1_8_28_10bit",
+  "encode_fps": 61.8,
+  "mbps": 1.85,
+  "psnr": 48.57581,
+  "ssim": 0.993349
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "svtav1_10_28_10bit",
+  "encode_fps": 112.9,
+  "mbps": 1.92,
+  "psnr": 48.12715,
+  "ssim": 0.992597
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "svtav1_6_28_8bit",
+  "encode_fps": 36.6,
+  "mbps": 1.83,
+  "psnr": 48.317878,
+  "ssim": 0.992361
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p4_19",
+  "encode_fps": 211.4,
+  "mbps": 13.52,
+  "psnr": 51.959134,
+  "ssim": 0.995489
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p7_19",
+  "encode_fps": 116.6,
+  "mbps": 13.43,
+  "psnr": 51.9129,
+  "ssim": 0.995419
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p4_24",
+  "encode_fps": 228.3,
+  "mbps": 6.92,
+  "psnr": 50.308119,
+  "ssim": 0.994723
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p7_24",
+  "encode_fps": 129.2,
+  "mbps": 6.66,
+  "psnr": 50.238316,
+  "ssim": 0.994688
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "hevc_nvenc_p4_22",
+  "encode_fps": 183.2,
+  "mbps": 7.14,
+  "psnr": 52.683582,
+  "ssim": 0.996966
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "hevc_nvenc_p7_22",
+  "encode_fps": 112.5,
+  "mbps": 7.23,
+  "psnr": 52.94078,
+  "ssim": 0.997073
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "av1_nvenc_p4_26",
+  "encode_fps": 196.4,
+  "mbps": 6.78,
+  "psnr": 53.7421,
+  "ssim": 0.997329
+ },
+ {
+  "clip": "volumetrics",
+  "size": "1920x1080",
+  "case": "av1_nvenc_p7_26",
+  "encode_fps": 164.7,
+  "mbps": 6.75,
+  "psnr": 53.752393,
+  "ssim": 0.997334
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_veryfast_18",
+  "encode_fps": 277.7,
+  "mbps": 17.27,
+  "psnr": 39.966013,
+  "ssim": 0.972094
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_medium_18",
+  "encode_fps": 88.2,
+  "mbps": 19.29,
+  "psnr": 40.915526,
+  "ssim": 0.978042
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_slow_18",
+  "encode_fps": 37.6,
+  "mbps": 19.73,
+  "psnr": 40.976041,
+  "ssim": 0.978265
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_veryslow_18",
+  "encode_fps": 19.4,
+  "mbps": 17.63,
+  "psnr": 40.752346,
+  "ssim": 0.977651
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_slow_14",
+  "encode_fps": 32.3,
+  "mbps": 41.61,
+  "psnr": 43.877612,
+  "ssim": 0.987332
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_slow_16",
+  "encode_fps": 34.6,
+  "mbps": 28.92,
+  "psnr": 42.330245,
+  "ssim": 0.98318
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_slow_20",
+  "encode_fps": 41.0,
+  "mbps": 13.57,
+  "psnr": 39.791497,
+  "ssim": 0.972411
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_slow_23",
+  "encode_fps": 48.5,
+  "mbps": 7.98,
+  "psnr": 38.150002,
+  "ssim": 0.960972
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_slow_26",
+  "encode_fps": 55.3,
+  "mbps": 4.79,
+  "psnr": 36.509832,
+  "ssim": 0.945107
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_slow_18_aq3",
+  "encode_fps": 37.3,
+  "mbps": 20.64,
+  "psnr": 40.996104,
+  "ssim": 0.979123
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_slow_18_grain",
+  "encode_fps": 36.0,
+  "mbps": 20.28,
+  "psnr": 40.937765,
+  "ssim": 0.9779
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x264_slow_18_dither",
+  "encode_fps": 36.0,
+  "mbps": 19.73,
+  "psnr": 40.976041,
+  "ssim": 0.978265
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x265_medium_20_10bit",
+  "encode_fps": 6.4,
+  "mbps": 13.17,
+  "psnr": 40.830785,
+  "ssim": 0.978689
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x265_medium_24_10bit",
+  "encode_fps": 7.8,
+  "mbps": 7.06,
+  "psnr": 38.729718,
+  "ssim": 0.966092
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "x265_slow_20_10bit",
+  "encode_fps": 2.8,
+  "mbps": 15.59,
+  "psnr": 41.518499,
+  "ssim": 0.98138
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "svtav1_4_28_10bit",
+  "encode_fps": 11.3,
+  "mbps": 6.32,
+  "psnr": 40.386827,
+  "ssim": 0.977295
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "svtav1_6_24_10bit",
+  "encode_fps": 31.9,
+  "mbps": 9.09,
+  "psnr": 40.742047,
+  "ssim": 0.978473
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "svtav1_6_32_10bit",
+  "encode_fps": 29.9,
+  "mbps": 5.19,
+  "psnr": 39.324075,
+  "ssim": 0.97132
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "svtav1_8_28_10bit",
+  "encode_fps": 51.9,
+  "mbps": 7.26,
+  "psnr": 39.220691,
+  "ssim": 0.970026
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "svtav1_10_28_10bit",
+  "encode_fps": 96.8,
+  "mbps": 7.71,
+  "psnr": 38.677258,
+  "ssim": 0.967044
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "svtav1_6_28_8bit",
+  "encode_fps": 43.9,
+  "mbps": 6.88,
+  "psnr": 39.844086,
+  "ssim": 0.973668
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p4_19",
+  "encode_fps": 202.7,
+  "mbps": 17.53,
+  "psnr": 40.432492,
+  "ssim": 0.975392
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p7_19",
+  "encode_fps": 139.3,
+  "mbps": 21.03,
+  "psnr": 40.989573,
+  "ssim": 0.978405
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p4_24",
+  "encode_fps": 203.4,
+  "mbps": 8.43,
+  "psnr": 37.958231,
+  "ssim": 0.957747
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "h264_nvenc_p7_24",
+  "encode_fps": 135.7,
+  "mbps": 10.82,
+  "psnr": 38.804289,
+  "ssim": 0.964379
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "hevc_nvenc_p4_22",
+  "encode_fps": 190.9,
+  "mbps": 9.09,
+  "psnr": 39.656553,
+  "ssim": 0.971391
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "hevc_nvenc_p7_22",
+  "encode_fps": 105.9,
+  "mbps": 9.27,
+  "psnr": 39.786789,
+  "ssim": 0.972276
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "av1_nvenc_p4_26",
+  "encode_fps": 180.7,
+  "mbps": 9.14,
+  "psnr": 40.11013,
+  "ssim": 0.973108
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "1920x1080",
+  "case": "av1_nvenc_p7_26",
+  "encode_fps": 158.8,
+  "mbps": 9.15,
+  "psnr": 40.15915,
+  "ssim": 0.973353
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_veryfast_18",
+  "encode_fps": 36.3,
+  "mbps": 13.32,
+  "psnr": 47.257485,
+  "ssim": 0.995145
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_medium_18",
+  "encode_fps": 30.7,
+  "mbps": 13.64,
+  "psnr": 48.087974,
+  "ssim": 0.995563
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_slow_18",
+  "encode_fps": 25.7,
+  "mbps": 13.62,
+  "psnr": 48.112503,
+  "ssim": 0.995498
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_veryslow_18",
+  "encode_fps": 9.0,
+  "mbps": 13.72,
+  "psnr": 48.07493,
+  "ssim": 0.995471
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_slow_14",
+  "encode_fps": 22.1,
+  "mbps": 24.94,
+  "psnr": 49.914781,
+  "ssim": 0.996021
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_slow_16",
+  "encode_fps": 24.5,
+  "mbps": 18.42,
+  "psnr": 49.026472,
+  "ssim": 0.995835
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_slow_20",
+  "encode_fps": 28.3,
+  "mbps": 9.64,
+  "psnr": 47.197146,
+  "ssim": 0.995131
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_slow_23",
+  "encode_fps": 29.9,
+  "mbps": 6.13,
+  "psnr": 45.722878,
+  "ssim": 0.994022
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_slow_26",
+  "encode_fps": 29.8,
+  "mbps": 4.18,
+  "psnr": 44.187174,
+  "ssim": 0.992286
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_slow_18_aq3",
+  "encode_fps": 25.0,
+  "mbps": 14.98,
+  "psnr": 48.424572,
+  "ssim": 0.995659
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_slow_18_grain",
+  "encode_fps": 21.9,
+  "mbps": 13.46,
+  "psnr": 47.980307,
+  "ssim": 0.995412
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x264_slow_18_dither",
+  "encode_fps": 26.6,
+  "mbps": 13.62,
+  "psnr": 48.112503,
+  "ssim": 0.995498
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x265_medium_20_10bit",
+  "encode_fps": 4.0,
+  "mbps": 7.7,
+  "psnr": 49.526513,
+  "ssim": 0.997692
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x265_medium_24_10bit",
+  "encode_fps": 4.2,
+  "mbps": 4.33,
+  "psnr": 47.593389,
+  "ssim": 0.996549
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "x265_slow_20_10bit",
+  "encode_fps": 1.7,
+  "mbps": 8.9,
+  "psnr": 50.257969,
+  "ssim": 0.997891
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "svtav1_4_28_10bit",
+  "encode_fps": 5.9,
+  "mbps": 4.26,
+  "psnr": 49.635673,
+  "ssim": 0.997744
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "svtav1_6_24_10bit",
+  "encode_fps": 16.3,
+  "mbps": 5.87,
+  "psnr": 49.48929,
+  "ssim": 0.997687
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "svtav1_6_32_10bit",
+  "encode_fps": 16.3,
+  "mbps": 3.29,
+  "psnr": 47.994089,
+  "ssim": 0.996926
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "svtav1_8_28_10bit",
+  "encode_fps": 19.9,
+  "mbps": 5.08,
+  "psnr": 47.740446,
+  "ssim": 0.996724
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "svtav1_10_28_10bit",
+  "encode_fps": 26.5,
+  "mbps": 6.49,
+  "psnr": 46.943728,
+  "ssim": 0.996089
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "svtav1_6_28_8bit",
+  "encode_fps": 16.7,
+  "mbps": 4.71,
+  "psnr": 48.109577,
+  "ssim": 0.996274
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p4_19",
+  "encode_fps": 32.6,
+  "mbps": 41.26,
+  "psnr": 50.86579,
+  "ssim": 0.996382
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p7_19",
+  "encode_fps": 34.0,
+  "mbps": 46.87,
+  "psnr": 50.991501,
+  "ssim": 0.996141
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p4_24",
+  "encode_fps": 38.7,
+  "mbps": 18.81,
+  "psnr": 48.895285,
+  "ssim": 0.99658
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p7_24",
+  "encode_fps": 30.8,
+  "mbps": 22.03,
+  "psnr": 49.155898,
+  "ssim": 0.995983
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "hevc_nvenc_p4_22",
+  "encode_fps": 40.1,
+  "mbps": 14.2,
+  "psnr": 50.93268,
+  "ssim": 0.998125
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "hevc_nvenc_p7_22",
+  "encode_fps": 35.3,
+  "mbps": 16.15,
+  "psnr": 51.510782,
+  "ssim": 0.998291
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "av1_nvenc_p4_26",
+  "encode_fps": 37.7,
+  "mbps": 14.35,
+  "psnr": 51.798618,
+  "ssim": 0.998457
+ },
+ {
+  "clip": "product",
+  "size": "3840x2160",
+  "case": "av1_nvenc_p7_26",
+  "encode_fps": 38.2,
+  "mbps": 14.12,
+  "psnr": 51.806672,
+  "ssim": 0.998453
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_veryfast_18",
+  "encode_fps": 33.7,
+  "mbps": 21.31,
+  "psnr": 51.13723,
+  "ssim": 0.996068
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_medium_18",
+  "encode_fps": 27.1,
+  "mbps": 21.21,
+  "psnr": 51.465442,
+  "ssim": 0.995824
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_slow_18",
+  "encode_fps": 19.5,
+  "mbps": 20.94,
+  "psnr": 51.425389,
+  "ssim": 0.995684
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_veryslow_18",
+  "encode_fps": 6.4,
+  "mbps": 21.08,
+  "psnr": 51.27631,
+  "ssim": 0.995589
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_slow_14",
+  "encode_fps": 15.7,
+  "mbps": 37.49,
+  "psnr": 52.621167,
+  "ssim": 0.995847
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_slow_16",
+  "encode_fps": 17.8,
+  "mbps": 28.4,
+  "psnr": 52.073245,
+  "ssim": 0.995756
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_slow_20",
+  "encode_fps": 23.5,
+  "mbps": 15.19,
+  "psnr": 50.458734,
+  "ssim": 0.99517
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_slow_23",
+  "encode_fps": 28.3,
+  "mbps": 9.59,
+  "psnr": 48.944314,
+  "ssim": 0.994015
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_slow_26",
+  "encode_fps": 28.8,
+  "mbps": 5.83,
+  "psnr": 47.350841,
+  "ssim": 0.992638
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_slow_18_aq3",
+  "encode_fps": 19.0,
+  "mbps": 25.04,
+  "psnr": 52.055695,
+  "ssim": 0.995785
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_slow_18_grain",
+  "encode_fps": 18.1,
+  "mbps": 21.83,
+  "psnr": 50.885122,
+  "ssim": 0.994788
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x264_slow_18_dither",
+  "encode_fps": 19.9,
+  "mbps": 20.94,
+  "psnr": 51.425389,
+  "ssim": 0.995684
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x265_medium_20_10bit",
+  "encode_fps": 3.4,
+  "mbps": 9.04,
+  "psnr": 51.892886,
+  "ssim": 0.996652
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x265_medium_24_10bit",
+  "encode_fps": 3.9,
+  "mbps": 5.17,
+  "psnr": 49.651798,
+  "ssim": 0.995148
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "x265_slow_20_10bit",
+  "encode_fps": 1.3,
+  "mbps": 10.57,
+  "psnr": 52.82796,
+  "ssim": 0.997077
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "svtav1_4_28_10bit",
+  "encode_fps": 4.9,
+  "mbps": 4.42,
+  "psnr": 50.722942,
+  "ssim": 0.995784
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "svtav1_6_24_10bit",
+  "encode_fps": 14.2,
+  "mbps": 7.03,
+  "psnr": 51.605685,
+  "ssim": 0.996347
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "svtav1_6_32_10bit",
+  "encode_fps": 13.5,
+  "mbps": 3.82,
+  "psnr": 49.612693,
+  "ssim": 0.994998
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "svtav1_8_28_10bit",
+  "encode_fps": 17.3,
+  "mbps": 5.61,
+  "psnr": 49.953774,
+  "ssim": 0.995374
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "svtav1_10_28_10bit",
+  "encode_fps": 25.4,
+  "mbps": 5.71,
+  "psnr": 49.228915,
+  "ssim": 0.994448
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "svtav1_6_28_8bit",
+  "encode_fps": 14.2,
+  "mbps": 5.5,
+  "psnr": 49.777685,
+  "ssim": 0.994607
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p4_19",
+  "encode_fps": 34.6,
+  "mbps": 49.07,
+  "psnr": 53.197673,
+  "ssim": 0.996164
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p7_19",
+  "encode_fps": 30.6,
+  "mbps": 46.71,
+  "psnr": 53.2239,
+  "ssim": 0.996237
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p4_24",
+  "encode_fps": 34.7,
+  "mbps": 24.9,
+  "psnr": 52.345195,
+  "ssim": 0.99652
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p7_24",
+  "encode_fps": 29.9,
+  "mbps": 23.31,
+  "psnr": 52.231332,
+  "ssim": 0.996461
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "hevc_nvenc_p4_22",
+  "encode_fps": 31.4,
+  "mbps": 23.53,
+  "psnr": 54.972056,
+  "ssim": 0.998134
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "hevc_nvenc_p7_22",
+  "encode_fps": 33.1,
+  "mbps": 23.42,
+  "psnr": 55.180458,
+  "ssim": 0.998183
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "av1_nvenc_p4_26",
+  "encode_fps": 33.2,
+  "mbps": 23.47,
+  "psnr": 56.442165,
+  "ssim": 0.998479
+ },
+ {
+  "clip": "volumetrics",
+  "size": "3840x2160",
+  "case": "av1_nvenc_p7_26",
+  "encode_fps": 33.2,
+  "mbps": 23.32,
+  "psnr": 56.43755,
+  "ssim": 0.998479
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_veryfast_18",
+  "encode_fps": 32.1,
+  "mbps": 92.15,
+  "psnr": 40.043958,
+  "ssim": 0.968184
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_medium_18",
+  "encode_fps": 22.4,
+  "mbps": 106.39,
+  "psnr": 40.878682,
+  "ssim": 0.973503
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_slow_18",
+  "encode_fps": 12.5,
+  "mbps": 109.41,
+  "psnr": 40.955652,
+  "ssim": 0.973837
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_veryslow_18",
+  "encode_fps": 5.1,
+  "mbps": 105.16,
+  "psnr": 40.8197,
+  "ssim": 0.973448
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_slow_14",
+  "encode_fps": 9.4,
+  "mbps": 217.44,
+  "psnr": 44.244735,
+  "ssim": 0.985822
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_slow_16",
+  "encode_fps": 10.9,
+  "mbps": 157.74,
+  "psnr": 42.553358,
+  "ssim": 0.980506
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_slow_20",
+  "encode_fps": 15.4,
+  "mbps": 72.22,
+  "psnr": 39.498566,
+  "ssim": 0.965937
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_slow_23",
+  "encode_fps": 19.5,
+  "mbps": 36.37,
+  "psnr": 37.695101,
+  "ssim": 0.952385
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_slow_26",
+  "encode_fps": 22.7,
+  "mbps": 18.79,
+  "psnr": 36.27204,
+  "ssim": 0.93693
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_slow_18_aq3",
+  "encode_fps": 12.0,
+  "mbps": 118.57,
+  "psnr": 41.116017,
+  "ssim": 0.975515
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_slow_18_grain",
+  "encode_fps": 12.1,
+  "mbps": 111.96,
+  "psnr": 40.918805,
+  "ssim": 0.973454
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x264_slow_18_dither",
+  "encode_fps": 12.7,
+  "mbps": 109.41,
+  "psnr": 40.955652,
+  "ssim": 0.973837
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x265_medium_20_10bit",
+  "encode_fps": 2.3,
+  "mbps": 70.46,
+  "psnr": 40.197559,
+  "ssim": 0.97171
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x265_medium_24_10bit",
+  "encode_fps": 2.9,
+  "mbps": 31.1,
+  "psnr": 38.131521,
+  "ssim": 0.957757
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "x265_slow_20_10bit",
+  "encode_fps": 1.0,
+  "mbps": 89.18,
+  "psnr": 41.040684,
+  "ssim": 0.975253
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "svtav1_4_28_10bit",
+  "encode_fps": 3.4,
+  "mbps": 29.86,
+  "psnr": 39.334617,
+  "ssim": 0.967357
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "svtav1_6_24_10bit",
+  "encode_fps": 9.3,
+  "mbps": 52.17,
+  "psnr": 40.092802,
+  "ssim": 0.969935
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "svtav1_6_32_10bit",
+  "encode_fps": 10.8,
+  "mbps": 17.96,
+  "psnr": 38.178445,
+  "ssim": 0.959926
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "svtav1_8_28_10bit",
+  "encode_fps": 14.7,
+  "mbps": 36.93,
+  "psnr": 38.615069,
+  "ssim": 0.960993
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "svtav1_10_28_10bit",
+  "encode_fps": 22.3,
+  "mbps": 34.42,
+  "psnr": 38.181114,
+  "ssim": 0.958694
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "svtav1_6_28_8bit",
+  "encode_fps": 12.7,
+  "mbps": 30.05,
+  "psnr": 38.801373,
+  "ssim": 0.962676
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p4_19",
+  "encode_fps": 36.7,
+  "mbps": 85.83,
+  "psnr": 40.089535,
+  "ssim": 0.968376
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p7_19",
+  "encode_fps": 33.0,
+  "mbps": 97.18,
+  "psnr": 40.361575,
+  "ssim": 0.970013
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p4_24",
+  "encode_fps": 38.2,
+  "mbps": 37.83,
+  "psnr": 37.75166,
+  "ssim": 0.951111
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "h264_nvenc_p7_24",
+  "encode_fps": 33.4,
+  "mbps": 45.04,
+  "psnr": 38.189335,
+  "ssim": 0.954753
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "hevc_nvenc_p4_22",
+  "encode_fps": 37.4,
+  "mbps": 21.15,
+  "psnr": 37.318364,
+  "ssim": 0.950274
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "hevc_nvenc_p7_22",
+  "encode_fps": 34.8,
+  "mbps": 21.29,
+  "psnr": 37.349708,
+  "ssim": 0.950698
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "av1_nvenc_p4_26",
+  "encode_fps": 36.4,
+  "mbps": 34.52,
+  "psnr": 38.637845,
+  "ssim": 0.960634
+ },
+ {
+  "clip": "forest_or_city",
+  "size": "3840x2160",
+  "case": "av1_nvenc_p7_26",
+  "encode_fps": 34.9,
+  "mbps": 34.49,
+  "psnr": 38.666803,
+  "ssim": 0.960842
+ }
+]
