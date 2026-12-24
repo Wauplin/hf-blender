@@ -9,7 +9,7 @@ from collections import defaultdict
 from importlib.resources import files
 from pathlib import Path
 
-from . import __version__, hardware
+from . import __version__, cleanup, hardware
 from . import jobs as jobs_api
 from .assets import recall_assets
 from .bake import bake
@@ -569,6 +569,51 @@ def cmd_costs(args) -> None:
     emit(args, {"rows": rows, "total_usd": round(total, 4)}, "\n".join(lines))
 
 
+def cmd_clean(args) -> int:
+    """Rules: cleanup.py. Films, sources and records stay, whatever the level."""
+    store = Store()
+    project = slugify(args.project)
+
+    def active() -> set[str]:
+        jobs = jobs_api.list_jobs(store.api, active=True, project=project)
+        return {(job.labels or {}).get("run", "") for job in jobs}
+
+    def confirm(report: dict) -> bool:
+        if args.dry_run or args.yes:
+            return not args.dry_run
+        say(cleanup_text(report))
+        if not sys.stdin.isatty():
+            raise UserError("Nothing was deleted. This cannot be undone: ask the user, then add --yes.")
+        print(f"This cannot be undone. Type {project} to delete: ", end="", file=sys.stderr, flush=True)
+        return input().strip() == project
+
+    report = cleanup.clean(store, project, args.level, tuple(args.also), active, confirm, say)
+    emit(args, report, cleanup_text(report))
+    return 1 if report["refused"] or (report["deleted"] or {}).get("left") else 0
+
+
+def cleanup_text(report: dict) -> str:
+    size = lambda count: f"{count / 1e9:.2f} GB" if count >= 1e8 else f"{count / 1e6:.1f} MB"  # noqa: E731
+    if report["refused"]:
+        return f"{report['project']}: refused. " + " ".join(report["refused"])
+    if done := report["deleted"]:
+        left = f" {done['left']} are still there: run it again." if done["left"] else ""
+        return f"{report['project']}: {done['files']} files deleted, {size(done['bytes'])} freed.{left}"
+    lines = [f"{report['project']}, level {report['level']}: {report['files']} files, {size(report['bytes'])} of "
+             f"{size(report['project_bytes'])}"]  # fmt: skip
+    rows = sorted(report["delete"].items(), key=lambda row: -row[1]["bytes"])
+    lines += [f"  {size(row['bytes']):>10}  {row['files']:>6} files  {cleanup.WORDS[name]}" for name, row in rows]
+    if "frames_current" in report["delete"]:
+        usd = report["render_again_usd"]
+        price = "an unknown price" if usd is None else f"about ${usd:.2f}"
+        lines.append(
+            f"Then any change of a film, even a title, renders its frames again: {price}, from the recorded times."
+        )
+    lines += [f"Note: {note}" for note in report["notes"]]
+    lines.append(f"Kept: {len(report['films_kept'])} film(s), all sources, records, audio and assets.")
+    return "\n".join(lines)
+
+
 def cmd_hardware(args) -> None:
     found = hardware.flavors(Store().api)
     rows = [{**vars(f), "price_per_hour": round(f.price * 60, 2)} for f in found.values()]
@@ -718,6 +763,26 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub = command("costs", cmd_costs, "Real spend per project, or per run of a project")
     sub.add_argument("project", nargs="?")
+    sub.add_argument("--json", action="store_true")
+
+    sub = command("clean", cmd_clean, "Delete what a finished project no longer needs. Films and sources always stay")
+    sub.add_argument("project")
+    sub.add_argument(
+        "--level",
+        choices=list(cleanup.LEVELS),
+        default="tidy",
+        help="tidy: tests and copies of our code; takes: also the frames of older versions; films: also the frames of the "
+        "films, which a later change would render again (default: tidy)",
+    )
+    sub.add_argument(
+        "--also",
+        action="append",
+        default=[],
+        choices=cleanup.EXTRAS,
+        help="something that no level deletes, by its name",
+    )
+    sub.add_argument("--dry-run", action="store_true", help="only say what would go")
+    sub.add_argument("--yes", action="store_true", help="do not ask")
     sub.add_argument("--json", action="store_true")
 
     sub = command("hardware", cmd_hardware, "GPU types: price, speed, availability")

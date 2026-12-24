@@ -1,0 +1,4519 @@
+{
+ "about": "Cases for src/hf_blender/cleanup.py and studio/js/plan.js. files: \"path|size|age in seconds\". Expected levels are sets.",
+ "cases": [
+  {
+   "name": "two versions of a film, with tests, unknown files and a sibling project",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "notes": [],
+    "films": [
+     "20270110-0940-film-bbbb"
+    ],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png"
+     ],
+     "takes": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/shots/a-11111111/frames/0001.png",
+      "film/shots/a-11111111/frames/0002.png"
+     ],
+     "films": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/shots/a-11111111/frames/0001.png",
+      "film/shots/a-11111111/frames/0002.png",
+      "film/shots/a-22222222/frames/0001.png",
+      "film/shots/a-22222222/frames/0002.png",
+      "film/shots/a-22222222/frames/0003.png",
+      "film/shots/b-11111111/frames/0001.png",
+      "film/shots/b-11111111/frames/0002.png"
+     ]
+    },
+    "extras": {
+     "film_old": [
+      "film/runs/20270110-0920-film-aaaa/out/film.mp4",
+      "film/runs/20270110-0920-film-aaaa/out/poster.jpg"
+     ],
+     "frames_unfinished": [],
+     "recent_tests": []
+    },
+    "render_again": {
+     "tidy": 0,
+     "takes": 0,
+     "films": 2.25
+    },
+    "categories": {
+     "film/PROJECT.md": "record",
+     "film/audio/music.flac": "shared",
+     "film/assets/scene.json": "shared",
+     "film/notes/todo.txt": "other",
+     "film/readme.txt": "other",
+     "film/runs/20270110-0940-film-bbbb/extra/x.bin": "other",
+     "film/runs/20270110-0940-film-bbbb/code/mine.py": "other",
+     "film/shots/a-22222222/frames/preview.png": "other",
+     "film/runs/20270110-0940-film-bbbb/logs/job.txt": "record",
+     "film/runs/20270110-0940-film-bbbb/run.json": "record",
+     "film/runs/20270110-0940-film-bbbb/source/a/a.py": "source",
+     "film/shots/a-22222222/src/a.py": "source",
+     "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4": "film",
+     "film/shots/z-99999999/frames/0001.png": "frames_unsure"
+    }
+   }
+  },
+  {
+   "name": "stills made after the last film are work in progress, and so are the simulations",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/runs/20270110-0950-still-cccc/run.json|10|90000",
+    "film/runs/20270110-0950-still-cccc/state.json|10|90000",
+    "film/runs/20270110-0950-still-cccc/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0950-still-cccc/source/a/a.py|5|90000",
+    "film/runs/20270110-0950-still-cccc/out/a.jpg|100|90000",
+    "film/shots/a-33333333/frames/0001.png|1000|90000",
+    "film/shots/a-33333333/frames/0002.png|1000|90000",
+    "film/shots/a-33333333/shot.json|3|90000",
+    "film/shots/a-33333333/src/a.py|4|90000",
+    "film/bakes/cloth-11111111/bake.json|5|90000",
+    "film/bakes/cloth-11111111/out/c.pc2|500|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0950-still-cccc": {
+     "kind": "still",
+     "launched": 1799982000,
+     "shots": {
+      "a": "a-33333333"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {
+    "cloth-11111111": {
+     "ok": true
+    }
+   },
+   "expect": {
+    "refusals": [],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/runs/20270110-0950-still-cccc/code/hf_blender/cli.py"
+     ],
+     "takes": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/shots/a-11111111/frames/0001.png",
+      "film/shots/a-11111111/frames/0002.png",
+      "film/runs/20270110-0950-still-cccc/code/hf_blender/cli.py"
+     ],
+     "films": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/shots/a-11111111/frames/0001.png",
+      "film/shots/a-11111111/frames/0002.png",
+      "film/shots/a-22222222/frames/0001.png",
+      "film/shots/a-22222222/frames/0002.png",
+      "film/shots/a-22222222/frames/0003.png",
+      "film/shots/b-11111111/frames/0001.png",
+      "film/shots/b-11111111/frames/0002.png",
+      "film/runs/20270110-0950-still-cccc/code/hf_blender/cli.py"
+     ]
+    },
+    "extras": {
+     "recent_tests": [
+      "film/runs/20270110-0950-still-cccc/out/a.jpg"
+     ],
+     "frames_unfinished": [
+      "film/shots/a-33333333/frames/0001.png",
+      "film/shots/a-33333333/frames/0002.png"
+     ]
+    },
+    "categories": {
+     "film/bakes/cloth-11111111/out/c.pc2": "bake_kept"
+    }
+   }
+  },
+  {
+   "name": "a simulation goes with its bake.json, which is deleted first",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/bakes/cloth-11111111/bake.json|5|90000",
+    "film/bakes/cloth-11111111/out/c.pc2|500|90000",
+    "film/bakes/cloth-11111111/src/c.py|5|90000",
+    "film/bakes/cloth-11111111/code/hf_blender/cli.py|5|90000",
+    "film/bakes/cloth-11111111/log.txt|5|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {
+    "cloth-11111111": {
+     "ok": true
+    }
+   },
+   "expect": {
+    "refusals": [],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/bakes/cloth-11111111/code/hf_blender/cli.py"
+     ],
+     "takes": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/shots/a-11111111/frames/0001.png",
+      "film/shots/a-11111111/frames/0002.png",
+      "film/bakes/cloth-11111111/code/hf_blender/cli.py"
+     ],
+     "films": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/shots/a-11111111/frames/0001.png",
+      "film/shots/a-11111111/frames/0002.png",
+      "film/shots/a-22222222/frames/0001.png",
+      "film/shots/a-22222222/frames/0002.png",
+      "film/shots/a-22222222/frames/0003.png",
+      "film/shots/b-11111111/frames/0001.png",
+      "film/shots/b-11111111/frames/0002.png",
+      "film/bakes/cloth-11111111/code/hf_blender/cli.py",
+      "film/bakes/cloth-11111111/bake.json",
+      "film/bakes/cloth-11111111/out/c.pc2"
+     ]
+    },
+    "first": {
+     "films": "film/bakes/cloth-11111111/bake.json"
+    }
+   }
+  },
+  {
+   "name": "a run that did not say it ended, 2 hours ago",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/runs/20270115-0700-film-dddd/run.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/state.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270115-0700-film-dddd/source/a/a.py|5|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270115-0700-film-dddd": {
+     "kind": "render",
+     "launched": 1799992800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": null
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [
+     "live"
+    ],
+    "levels": {
+     "tidy": [],
+     "takes": [],
+     "films": []
+    }
+   }
+  },
+  {
+   "name": "the same, the Jobs API says that nothing runs",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/runs/20270115-0700-film-dddd/run.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/state.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270115-0700-film-dddd/source/a/a.py|5|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270115-0700-film-dddd": {
+     "kind": "render",
+     "launched": 1799992800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": null
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "active": [],
+   "expect": {
+    "refusals": [],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/runs/20270115-0700-film-dddd/code/hf_blender/cli.py"
+     ]
+    }
+   }
+  },
+  {
+   "name": "started 5 minutes ago, its jobs are not listed yet",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/runs/20270115-0700-film-dddd/run.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/state.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270115-0700-film-dddd/source/a/a.py|5|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270115-0700-film-dddd": {
+     "kind": "render",
+     "launched": 1799999700,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": null
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "active": [],
+   "expect": {
+    "refusals": [
+     "live"
+    ],
+    "levels": {
+     "tidy": [],
+     "takes": [],
+     "films": []
+    }
+   }
+  },
+  {
+   "name": "the Jobs API says that it runs",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "active": [
+    "20270110-0940-film-bbbb"
+   ],
+   "expect": {
+    "refusals": [
+     "live"
+    ],
+    "levels": {
+     "tidy": [],
+     "takes": [],
+     "films": []
+    }
+   }
+  },
+  {
+   "name": "state.json says that it ended, run.json was never completed",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/runs/20270115-0700-film-dddd/run.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/state.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270115-0700-film-dddd/source/a/a.py|5|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270115-0700-film-dddd": {
+     "kind": "render",
+     "launched": 1799992800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": null
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    },
+    "20270115-0700-film-dddd": {
+     "status": "failed"
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/runs/20270115-0700-film-dddd/code/hf_blender/cli.py"
+     ]
+    }
+   }
+  },
+  {
+   "name": "two days old, but its state was updated 10 minutes ago",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/runs/20270115-0700-film-dddd/run.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/state.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270115-0700-film-dddd/source/a/a.py|5|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270115-0700-film-dddd": {
+     "kind": "render",
+     "launched": 1799827200,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": null
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    },
+    "20270115-0700-film-dddd": {
+     "status": "running",
+     "times": {
+      "updated": 1799999400
+     }
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [
+     "live"
+    ],
+    "levels": {
+     "tidy": [],
+     "takes": [],
+     "films": []
+    }
+   }
+  },
+  {
+   "name": "a file written a minute ago",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/assets/new.png|5|60"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [
+     "recent"
+    ],
+    "levels": {
+     "films": []
+    }
+   }
+  },
+  {
+   "name": "a simulation at work",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/bakes/sea-11111111/bake.json|5|4000",
+    "film/bakes/sea-11111111/out/x.vdb|5|2000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {
+    "sea-11111111": {
+     "ok": false,
+     "error": null
+    }
+   },
+   "expect": {
+    "refusals": [
+     "live"
+    ],
+    "levels": {
+     "tidy": [],
+     "takes": [],
+     "films": []
+    }
+   }
+  },
+  {
+   "name": "a simulation that failed",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/bakes/sea-11111111/bake.json|5|4000",
+    "film/bakes/sea-11111111/out/x.vdb|5|2000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {
+    "sea-11111111": {
+     "ok": false,
+     "error": "boom"
+    }
+   },
+   "expect": {
+    "refusals": [],
+    "levels": {
+     "films": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg",
+      "film/shots/c-11111111/frames/0001.png",
+      "film/shots/c-11111111/frames/0002.png",
+      "film/shots/p-11111111/frames/0001.png",
+      "film/shots/p-11111111/frames/0002.png",
+      "film/shots/a-11111111/frames/0001.png",
+      "film/shots/a-11111111/frames/0002.png",
+      "film/shots/a-22222222/frames/0001.png",
+      "film/shots/a-22222222/frames/0002.png",
+      "film/shots/a-22222222/frames/0003.png",
+      "film/shots/b-11111111/frames/0001.png",
+      "film/shots/b-11111111/frames/0002.png"
+     ]
+    }
+   }
+  },
+  {
+   "name": "a run.json that cannot be read: no frame goes",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/runs/20270115-0700-film-dddd/run.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/state.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270115-0700-film-dddd/source/a/a.py|5|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270115-0700-film-dddd": null
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "notes": [
+     "unreadable"
+    ],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg"
+     ],
+     "films": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-still-aaaa/out/a.jpg",
+      "film/runs/20270110-0915-preview-aaaa/out/film.mp4",
+      "film/runs/20270110-0930-still-bbbb/out/a.jpg"
+     ]
+    },
+    "categories": {
+     "film/runs/20270115-0700-film-dddd/code/hf_blender/cli.py": "other",
+     "film/shots/a-11111111/frames/0001.png": "frames_unsure"
+    }
+   }
+  },
+  {
+   "name": "a partial run.json is not trusted either",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/runs/20270115-0700-film-dddd/run.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/state.json|10|90000",
+    "film/runs/20270115-0700-film-dddd/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270115-0700-film-dddd/source/a/a.py|5|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270115-0700-film-dddd": {
+     "kind": "render",
+     "launched": "yesterday",
+     "shots": {
+      "a": "a-22222222"
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "notes": [
+     "unreadable"
+    ]
+   }
+  },
+  {
+   "name": "only stills: they may be the result",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    }
+   },
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "notes": [
+     "nofilm"
+    ],
+    "films": [],
+    "levels": {
+     "films": [
+      "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py"
+     ]
+    }
+   }
+  },
+  {
+   "name": "a render without a video: its frames are the result, even if a film uses them too",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0920-scene-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-scene-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-scene-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-scene-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000"
+   ],
+   "runs": {
+    "20270110-0920-scene-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {}
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    }
+   },
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "levels": {
+     "films": [
+      "film/runs/20270110-0920-scene-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py",
+      "film/shots/b-11111111/frames/0001.png",
+      "film/shots/b-11111111/frames/0002.png"
+     ]
+    },
+    "render_again": {
+     "films": null
+    },
+    "categories": {
+     "film/shots/a-22222222/frames/0001.png": "frames_only"
+    }
+   }
+  },
+  {
+   "name": "the video of the last film is not in the bucket: the one before stays the film",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-0920-film-aaaa"
+    ],
+    "categories": {
+     "film/shots/a-22222222/frames/0001.png": "frames_only",
+     "film/shots/a-11111111/frames/0001.png": "frames_current",
+     "film/runs/20270110-0920-film-aaaa/out/film.mp4": "film"
+    }
+   }
+  },
+  {
+   "name": "two sizes and one shot alone: all are current films",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0941-film-720p-bbbb/run.json|10|90000",
+    "film/runs/20270110-0941-film-720p-bbbb/state.json|10|90000",
+    "film/runs/20270110-0941-film-720p-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0941-film-720p-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0941-film-720p-bbbb/out/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000"
+   ],
+   "runs": {
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0941-film-720p-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1280,
+        "height": 720
+       }
+      }
+     }
+    }
+   },
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-0940-film-bbbb",
+     "20270110-0941-film-720p-bbbb"
+    ],
+    "categories": {
+     "film/shots/a-11111111/frames/0001.png": "frames_current"
+    }
+   }
+  },
+  {
+   "name": "one shot rendered again alone does not replace the whole film",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000"
+   ],
+   "runs": {
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    }
+   },
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-0920-film-aaaa",
+     "20270110-0940-film-bbbb"
+    ]
+   }
+  },
+  {
+   "name": "the same film with two engines: both are current",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000"
+   ],
+   "runs": {
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "info": {
+        "engine": "BLENDER_EEVEE"
+       },
+       "timings": {}
+      },
+      "b": {
+       "info": {
+        "engine": "BLENDER_EEVEE"
+       },
+       "timings": {}
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "info": {
+        "engine": "CYCLES"
+       },
+       "timings": {}
+      },
+      "b": {
+       "info": {
+        "engine": "CYCLES"
+       },
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-0920-film-aaaa",
+     "20270110-0940-film-bbbb"
+    ]
+   }
+  },
+  {
+   "name": "a film whose delivery check failed",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": false,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0920-film-aaaa": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 1
+        },
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "b": {
+       "timings": {
+        "0": {
+         "seconds": 3
+        },
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "status": "done",
+     "shots": {
+      "a": {
+       "timings": {
+        "0": {
+         "seconds": 5
+        },
+        "1": {
+         "seconds": 5
+        },
+        "2": {
+         "seconds": 5
+        },
+        "3": {
+         "seconds": 5
+        }
+       }
+      },
+      "b": {
+       "timings": {}
+      }
+     }
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "notes": [
+     "check"
+    ]
+   }
+  },
+  {
+   "name": "odd paths are never touched",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/PROJECT.md|50|90000",
+    "film/audio/music.flac|60|90000",
+    "film/assets/scene.json|2|90000",
+    "film/runs/20270110-0900-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-still-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0900-still-aaaa/out/a.jpg|100|90000",
+    "film/runs/20270110-0915-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/state.json|10|90000",
+    "film/runs/20270110-0915-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0915-preview-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0915-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0920-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0920-film-aaaa/source/a/a.py|5|90000",
+    "film/runs/20270110-0920-film-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-0920-film-aaaa/out/poster.jpg|100|90000",
+    "film/runs/20270110-0930-still-bbbb/run.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/state.json|10|90000",
+    "film/runs/20270110-0930-still-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0930-still-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0930-still-bbbb/out/a.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/run.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/state.json|10|90000",
+    "film/runs/20270110-0940-film-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0940-film-bbbb/source/a/a.py|5|90000",
+    "film/runs/20270110-0940-film-bbbb/out/film.mp4|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/poster.jpg|100|90000",
+    "film/runs/20270110-0940-film-bbbb/out/detail/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0002.png|1000|90000",
+    "film/shots/a-11111111/shot.json|3|90000",
+    "film/shots/a-11111111/src/a.py|4|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0002.png|1000|90000",
+    "film/shots/a-22222222/frames/0003.png|1000|90000",
+    "film/shots/a-22222222/shot.json|3|90000",
+    "film/shots/a-22222222/src/a.py|4|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/b-11111111/frames/0002.png|1000|90000",
+    "film/shots/b-11111111/shot.json|3|90000",
+    "film/shots/b-11111111/src/a.py|4|90000",
+    "film/shots/c-11111111/frames/0001.png|1000|90000",
+    "film/shots/c-11111111/frames/0002.png|1000|90000",
+    "film/shots/c-11111111/shot.json|3|90000",
+    "film/shots/c-11111111/src/a.py|4|90000",
+    "film/shots/p-11111111/frames/0001.png|1000|90000",
+    "film/shots/p-11111111/frames/0002.png|1000|90000",
+    "film/shots/p-11111111/shot.json|3|90000",
+    "film/shots/p-11111111/src/a.py|4|90000",
+    "film/shots/z-99999999/frames/0001.png|1000|90000",
+    "film/shots/z-99999999/frames/0002.png|1000|90000",
+    "film/shots/z-99999999/shot.json|3|90000",
+    "film/shots/z-99999999/src/a.py|4|90000",
+    "film/notes/todo.txt|8|90000",
+    "film/readme.txt|8|90000",
+    "film/runs/20270110-0940-film-bbbb/logs/job.txt|9|90000",
+    "film/runs/20270110-0940-film-bbbb/extra/x.bin|9|90000",
+    "film/shots/a-22222222/frames/preview.png|9|90000",
+    "film/runs/20270110-0940-film-bbbb/code/mine.py|9|90000",
+    "film-2/shots/a-11111111/frames/0001.png|1000|90000",
+    "film//shots/a-11111111/frames/0001.png|1|90000",
+    "film/shots/a-11111111/frames/../../x|1|90000",
+    "film/shots/a-11111111/frames/0001.png.bak|1|90000",
+    "film/shots/a/frames/0001.png|1|90000",
+    "film/runs/latest/out/film.mp4|1|90000",
+    "film/shots/a-11111111/frames/sub/0001.png|1|90000"
+   ],
+   "runs": {
+    "20270110-0900-still-aaaa": {
+     "kind": "still",
+     "launched": 1799967600,
+     "shots": {
+      "a": "c-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0915-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799969400.0,
+     "shots": {
+      "a": "p-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0920-film-aaaa": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-11111111",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    },
+    "20270110-0930-still-bbbb": {
+     "kind": "still",
+     "launched": 1799974800,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": null,
+      "result": {
+       "images": [
+        "a.jpg"
+       ]
+      }
+     }
+    },
+    "20270110-0940-film-bbbb": {
+     "kind": "render",
+     "launched": 1799978400,
+     "shots": {
+      "a": "a-22222222",
+      "b": "b-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 2,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 1920,
+        "height": 1080
+       }
+      }
+     }
+    }
+   },
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "notes": [
+     "unreadable"
+    ]
+   }
+  },
+  {
+   "name": "a folder that is not a project",
+   "now": 1800000000,
+   "project": "My Folder",
+   "files": [
+    "My Folder/shots/a-11111111/frames/0001.png|1|90000"
+   ],
+   "runs": {},
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [
+     "name"
+    ],
+    "levels": {
+     "films": []
+    }
+   }
+  },
+  {
+   "name": "empty",
+   "now": 1800000000,
+   "project": "film",
+   "files": [],
+   "runs": {},
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "levels": {
+     "films": []
+    }
+   }
+  }
+ ]
+}
