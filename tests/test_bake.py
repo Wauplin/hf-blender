@@ -167,9 +167,11 @@ def test_play_back_in_any_order(tmp_path):
     ball.data.attributes["position"].data.foreach_get("vector", rest)
     rest = rest.reshape(-1, 3)
     period = 20
-    samples = np.array([rest + [np.sin(2 * np.pi * k / period), 0, 0] for k in range(3 * period)], np.float32)
-    loop = kit.bake.close_loop(samples, period, 5)
-    assert max(kit.bake.loop_error(samples, period)) < 1e-5
+    samples = np.array([rest + [np.sin(2 * np.pi * k / period), 0, 0] for k in range(4 * period)], np.float32)
+    samples[33:40] += 1  # a moment that does not repeat: the seam has to avoid it
+    loop, gap = kit.bake.close_loop(samples, period, 5, settle=0)
+    assert gap < 1e-5
+    samples[33:40] -= 1
     kit.bake.save_mesh(tmp_path / "a.pc2", loop, loop=True)
     kit.bake.play_mesh(ball, tmp_path / "a.pc2", first=101)
 

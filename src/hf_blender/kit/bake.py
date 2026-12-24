@@ -4,7 +4,8 @@
     def bake(ctx):
         cloth = ...                                          # a mesh with a cloth or soft body modifier
         points = bake.record_mesh(cloth, 1, 600)             # array (frames, points, 3)
-        bake.save_mesh(ctx.out / "cloth.pc2", bake.close_loop(points, period=150, blend=24), loop=True)
+        loop, gap = bake.close_loop(points, period=150, blend=24)
+        bake.save_mesh(ctx.out / "cloth.pc2", loop, loop=True)
 
     # cloth.py, run by every worker
     def build(ctx):
@@ -69,27 +70,26 @@ def _points(obj, graph):
     return points.reshape(-1, 3)
 
 
-def close_loop(samples, period, blend):
-    """The last whole period of a longer recording, as a perfect loop: sample 0 is in phase with sample 0 of `samples`.
+def close_loop(samples, period, blend, settle=None):
+    """One period of a longer recording, as a perfect loop: sample 0 is in phase with sample 0 of `samples`.
 
-    A damped system that is driven periodically forgets how it started: after a few periods it nearly repeats itself.
-    The first `blend` samples melt what comes after the period into it, so that nothing jumps. `samples` needs at least
-    `period + blend` entries. `loop_error` tells how much there was to hide."""
-    if len(samples) < period + blend:
-        raise ValueError(f"{len(samples)} samples: a loop of {period} with a blend of {blend} needs {period + blend}")
-    start = ((len(samples) - blend) // period - 1) * period  # a whole number of periods: in phase with what drives it
-    tail = samples[start : start + period + blend]
-    loop = tail[:period].copy()
-    weights = np.arange(blend) / blend
+    A simulation that is driven periodically nearly repeats itself, more at some moments than at others: when a flag is
+    stretched, when a ball rests. This looks for the moment, after `settle` samples (default: one period), where the
+    recording is closest to itself one period later, and melts one into the other there, during `blend` samples.
+    Returns `(loop, gap)`: the mean distance that the blend had to hide. Look at that place before you trust a large gap.
+    Record several periods: each one is another chance."""
+    settle = period if settle is None else settle
+    starts = range(settle, len(samples) - period - blend + 1)
+    if not starts:
+        raise ValueError(f"{len(samples)} samples, at least {settle + period + blend} are needed")
+    flat = samples.reshape(len(samples), -1, samples.shape[-1])
+    gaps = np.array([np.linalg.norm(flat[i + period] - flat[i], axis=1).mean() for i in range(len(flat) - period)])
+    start = min(starts, key=lambda i: gaps[i : i + blend].mean())
+    loop = np.array(samples[start : start + period])
+    weights = (np.arange(blend) + 0.5) / blend
     weights = (weights * weights * (3 - 2 * weights)).reshape(-1, *[1] * (samples.ndim - 1))
-    loop[:blend] = tail[period : period + blend] * (1 - weights) + tail[:blend] * weights
-    return loop
-
-
-def loop_error(samples, period):
-    """Mean and largest distance between the last period and the one before, for points (frames, points, 3)."""
-    distance = np.linalg.norm(samples[-period:] - samples[-2 * period : -period], axis=-1)
-    return float(distance.mean()), float(distance.max())
+    loop[:blend] = samples[start + period : start + period + blend] * (1 - weights) + samples[start : start + blend] * weights
+    return np.roll(loop, start % period, axis=0), float(gaps[start : start + blend].mean())
 
 
 # ---- files

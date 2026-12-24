@@ -65,10 +65,12 @@ Physics never repeats by itself. Ways to close it, best first:
 
 1. **The same object, shifted in time** (`examples/loops/marbles_sim.py`): bake one marble, show it N times, one beat apart. Exact. Then
    drop them all together once, collisions on, to check that they do not meet.
-2. **Damped and driven** (`examples/loops/twirl_sim.py`): drive the cloth with a periodic motion, wait a few periods until it forgets its start, keep the last.
-   `kit.bake.close_loop(points, period, blend)` melts away the small difference that is left; `loop_error` tells how small.
+2. **Driven, closed where it is most alike** (`examples/loops/twirl_sim.py`): move the cloth with a periodic motion and record several periods.
+   `loop, gap = kit.bake.close_loop(points, period, blend)` finds the moment where the recording is closest to itself one period later, and melts
+   the two there. Damping alone was not enough: the folds of our skirt still differed by 10 cm on average (hem radius: 1.5 m) after nine periods.
 3. **Out of sight**: start and end with the object hidden or at rest.
 
+A `gap` that is large against the size of the folds means a visible morph: record more periods, or choose a calmer motion.
 `save_mesh(..., loop=True)` adds a sample on each side, so that motion blur is right on the first and on the last frame.
 
 ## Traps
