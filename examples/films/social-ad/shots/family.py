@@ -2,18 +2,38 @@
 
 import math
 
+import bpy
 import can as product
 import fruit
 import studio
 
 
+def own_light(root, place, power):
+    """A soft light that reaches only this object and that nothing else blocks."""
+    lamp = bpy.data.lights.new("Own light", "AREA")
+    lamp.energy, lamp.size, lamp.specular_factor = power, 2.0, 0.0
+    light = bpy.data.objects.new("Own light", lamp)
+    bpy.context.scene.collection.objects.link(light)
+    light.location = place
+    light.rotation_euler = (math.pi / 2 - 0.15, 0, 0)
+    alone = bpy.data.collections.new("Lit alone")
+    for obj in [root, *root.children_recursive]:
+        alone.objects.link(obj)
+    light.light_linking.receiver_collection = alone
+    light.light_linking.blocker_collection = alone
+
+
 def build(ctx):
     kit, first = ctx.kit, ctx.start
-    studio.setup(ctx, *studio.SKY, sun=studio.SUN, center=(0.5, 0.42))
+    # The front cans shade the ones behind: Cycles shows it, so soften the sun there and fill more.
+    sun, fill = ((*studio.SUN[:2], 0.9, *studio.SUN[3:]), 0.66) if ctx.engine == "cycles" else (studio.SUN, 0.34)
+    studio.setup(ctx, *studio.SKY, sun=sun, fill=fill, center=(0.5, 0.42))
     frames = list(range(first - 8, ctx.end + 10))
     fan = {"pomelo": (-19.5, 0.78), "yuzu": (-6.5, 0.0), "mandarin": (6.5, 0.78), "lime": (19.5, 0.0)}
     for i, (flavour, (angle, depth)) in enumerate(fan.items()):
         root, _ = product.can(ctx, flavour, 1300, seed=30 + i)
+        if flavour == "mandarin" and ctx.engine == "cycles":
+            own_light(root, (-0.1, -4.0, 1.6), 130)
         opened = [kit.easing.ease("out_back", (f - first - 1 - 1.5 * i) / 20) for f in frames]
         place, turn = [], []
         for f, x in zip(frames, opened):
@@ -32,6 +52,6 @@ def build(ctx):
     portrait = ctx.portrait
     target = (0, 0, 1.62) if portrait else (0, 0, 1.38)
     rig = kit.camera.Rig(target=target, lens=68, frames=(first, ctx.end))
-    rig.orbit(radius=rig.distance_for(3.3, 5.0 if portrait else 3.5, margin=1.0), start=-7, end=5, height=0.42)
+    rig.orbit(radius=rig.distance_for(3.75, 5.0 if portrait else 3.5, margin=1.0), start=-7, end=5, height=0.42)
     rig.push_in(0.05)
     rig.bake()

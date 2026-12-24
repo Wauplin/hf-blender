@@ -32,7 +32,7 @@ def build(ctx):
     times = liquid.slow_motion(count, ctx.fps, [(0, 1.05), (5, 0.9), (13, 0.30), (count, 0.20)])
     times = np.concatenate([np.full(HIT, -0.01), times])
     juice = liquid.juice(ctx, "yuzu")
-    liquid.skin("Crown", *liquid.crown(times, seed=3, density=1.25), first, juice, voxel=0.011)
+    liquid.skin("Crown", *liquid.crown(times, seed=3, density=1.25), first, juice, voxel=0.011, blur=5)
     liquid.pool(ctx, liquid.far_glow(liquid.juice(ctx, "yuzu", "Pool"), "#FFB51E"), times)
 
     # Slices thrown out by the impact.

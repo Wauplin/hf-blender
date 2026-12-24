@@ -55,7 +55,7 @@ def build(ctx):
         turn = [(0, 0, 0.35 - 0.9 * (f - first) / ctx.frames * (0.6 + 0.35 * i) + 0.002) for f in frames]
         kit.easing.bake(obj, "rotation_euler", frames, [(0, 0, t[2] * (1 - kit.easing.ease("smooth", (f - back) / 12))) for f, t in zip(frames, turn)])
 
-    for name, side, up in (("citrus", 0.36, 0.0), ("core", -0.24, 0.55), ("shell", 0.38, 1.30)):
+    for name, side, up in (("citrus", 0.36, 0.0), ("core", -0.24, 0.55), ("shell", -0.35, 1.05)):
         point = empty(f"Point {name}")
         ctx.kit.easing.bake(point, "location", frames, [(side, -0.2, moves[name][k][2] + up) for k in range(len(frames))])
         ctx.anchor(name, point)

@@ -79,6 +79,8 @@ def skin(name, positions, radii, first, mat, voxel=0.012, blur=3, parent=None):
     painted = n("GeometryNodeSetMaterial", {"Geometry": shaded, "Material": mat})
     n.put(end.inputs[0], painted)
     obj.modifiers.new("Skin", "NODES").node_group = group
+    # The mesh is new in every frame: the motion blur of Cycles would join points that have nothing in common.
+    obj.cycles.use_deform_motion = False
     return obj
 
 
@@ -98,6 +100,19 @@ def ripple(theta, rng, waves, strength):
     return total * strength / math.sqrt(len(waves))
 
 
+def respaced(strands):
+    """Points at equal distances on each strand (strands, points, 3): stretched liquid must not fall into beads."""
+    count = strands.shape[1]
+    steps = np.linalg.norm(np.diff(strands, axis=1), axis=2) + 1e-7
+    length = np.concatenate([np.zeros((len(strands), 1)), np.cumsum(steps, 1)], 1)
+    even = np.linspace(0, 1, count)
+    result = np.empty_like(strands)
+    for i, (strand, at) in enumerate(zip(strands, length / length[:, -1:])):
+        for axis in range(3):
+            result[i, :, axis] = np.interp(even, at, strand[:, axis])
+    return result
+
+
 def crown(times, radius=0.47, up=2.55, out=0.95, gravity=5.2, emit=0.62, fingers=25, seed=1, density=1.0):
     """The crown that rises around something that falls into a pool. `times`: seconds since the impact, one per frame.
 
@@ -105,15 +120,22 @@ def crown(times, radius=0.47, up=2.55, out=0.95, gravity=5.2, emit=0.62, fingers
     strength, and drops leave the fingers. Returns (positions, radii) for `skin`.
     """
     rng = np.random.default_rng(seed)
-    around, along = int(820 * density), int(150 * density)
-    ring = np.linspace(0, 2 * math.pi, around, endpoint=False)
+    around, along = int(1500 * density), int(96 * density)
     # Fingers: bumps at irregular places, some strong, some weak.
     centers = (np.arange(fingers) + rng.uniform(-0.33, 0.33, fingers)) * 2 * math.pi / fingers
     power = rng.uniform(0.3, 1.0, fingers)
     broad = rng.uniform(0.030, 0.052, fingers)
     lean = rng.normal(0, 0.22, fingers)
-    gap = (ring[:, None] - centers[None] + math.pi) % (2 * math.pi) - math.pi
-    bumps = power[None] * np.exp(-((gap / broad[None]) ** 2))
+
+    def profile(ring):
+        gap = (ring[:, None] - centers[None] + math.pi) % (2 * math.pi) - math.pi
+        return gap, power[None] * np.exp(-((gap / broad[None]) ** 2))
+
+    # Strands at equal distances along the zigzag of the rim, not around the circle: steep sides need many.
+    fine = np.linspace(0, 2 * math.pi, 20000)
+    walk = np.concatenate([[0], np.cumsum(np.hypot(np.diff(fine), 0.55 * np.diff(profile(fine)[1].max(1))))])
+    ring = np.interp(np.arange(around) / around * walk[-1], walk, fine)
+    gap, bumps = profile(ring)
     finger, which = bumps.max(1), bumps.argmax(1)
     pull = -gap[np.arange(around), which] * finger  # the liquid of a finger comes from both sides
     uneven = 1 + ripple(ring, rng, (1, 2, 3, 5), 0.15) + ripple(ring, rng, (8, 13), 0.03)
@@ -127,7 +149,8 @@ def crown(times, radius=0.47, up=2.55, out=0.95, gravity=5.2, emit=0.62, fingers
     away = out * (1.25 * tip**0.5 + 0.55 * (1 - late)) * (0.7 + 0.3 * uneven2) * (1 + 0.25 * column(finger) * tip)
     gather = column(pull) * tip * 1.0
     drift = column(lean[which] * finger) * tip
-    size = 0.0105 + 0.015 * np.exp(-late * 60) + 0.014 * late + 0.010 * column(finger) * tip
+    place = np.linspace(0, 1, along)[None]  # along each strand, from the rim to the pool: see `respaced`
+    size = 0.0115 + 0.012 * np.exp(-place * 28) + 0.012 * place + 0.010 * column(finger) * np.exp(-place * 7)
     wobble = ripple(theta, rng, (9, 14, 23), 0.03) * np.sin(late * 9 + 1)
 
     d_theta, d_speed, d_out, d_size = [], [], [], []
@@ -152,7 +175,8 @@ def crown(times, radius=0.47, up=2.55, out=0.95, gravity=5.2, emit=0.62, fingers
         z = np.maximum(speed * age - gravity / 2 * age**2, -0.12)
         a = theta + (gather * 1.25 + drift) * np.minimum(age * 1.6, 1)
         z = np.where(t < begun, -0.12, z)
-        sheet = np.stack([r * np.cos(a), r * np.sin(a), z], -1).reshape(-1, 3)
+        sheet = np.stack([r * np.cos(a), r * np.sin(a), z], -1)
+        sheet = respaced(sheet).reshape(-1, 3)
         fly = max(t, 0)
         r = radius + d_out * fly
         z = np.maximum(d_speed * fly - gravity / 2 * fly**2, -0.12) if t > 0 else np.full_like(r, -0.12)
