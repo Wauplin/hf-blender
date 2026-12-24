@@ -27,6 +27,8 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.ruff]
+# Only the Python package is first-party. The web page shares its name with a film helper (studio.py).
+src = ["src"]
 line-length = 120
 extend-exclude = ["benchmarks", "runtime", "src/hf_blender/film", "src/hf_blender/kit"]
 
