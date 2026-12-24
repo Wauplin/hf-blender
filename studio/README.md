@@ -1,0 +1,43 @@
+---
+title: hf-blender studio
+emoji: 🎬
+colorFrom: yellow
+colorTo: gray
+sdk: static
+app_file: index.html
+pinned: true
+license: apache-2.0
+short_description: See your Blender films, their price, and free the space
+hf_oauth: true
+hf_oauth_scopes:
+  - read-repos
+  - write-repos
+  - jobs
+---
+
+# hf-blender studio
+
+**[Open the studio](https://wauplin-hf-blender-studio.static.hf.space)**: every project of your [hf-blender](https://github.com/Wauplin/hf-blender) bucket on one page. Watch and compare versions, see the price and the time of each run and shot, follow live renders, and delete what a finished film no longer needs. Signed out, it shows a demo.
+
+## What it can reach
+
+It is a static page: no server, no analytics. Your browser talks to huggingface.co, and to nobody else.
+
+| Permission | Asked | Why |
+|---|---|---|
+| `read-repos` | when you sign in | read your bucket |
+| `write-repos` | when you confirm a cleanup | delete the files that you saw; forgotten and revoked right after |
+| `jobs` | when you ask to see the jobs | list the machines at work, and stop them |
+
+Hugging Face has no permission for one bucket only. The reading token stays in this browser tab, the two others in memory.
+
+## Work on it
+
+No build and no dependency: the files here are the page. The source is [`studio/`](https://github.com/Wauplin/hf-blender/tree/main/studio) in the repository; this Space is a copy that [a workflow](https://github.com/Wauplin/hf-blender/blob/main/.github/workflows/studio.yml) replaces after each change on main. Change it there, not here.
+
+```bash
+node --test studio/test/*.js          # the rules of deletion, the listing, the cleanup
+python -m http.server -d studio 8000  # the demo; signing in works only on the Space
+```
+
+What may be deleted is decided twice, in `js/plan.js` and in `src/hf_blender/cleanup.py` (`hf blender clean`), with the same cases: `tests/cleanup_cases.json`.

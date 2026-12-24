@@ -26,6 +26,7 @@ The tests need neither Blender nor network nor money. A change that touches Blen
 |---|---|
 | `src/hf_blender/` | the CLI. `planner.py` prices, `render.py` launches, `remote/` runs in the jobs |
 | `src/hf_blender/film/`, `kit/`, `audio/` | films, scene helpers, sound: each works alone |
+| `studio/` | the web page [hf-blender studio](https://wauplin-hf-blender-studio.static.hf.space). Plain files, deployed by `.github/workflows/studio.yml`. `node --test studio/test/*.js` |
 | `runtime/` | the Docker image |
 | `benchmarks/` | scripts and raw data behind every number |
 | `skills/hf-blender/` | what agents read |

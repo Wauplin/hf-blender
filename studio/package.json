@@ -1,0 +1,1 @@
+{"type":"module","private":true,"description":"No dependency and no build: only tells Node that these files are ES modules"}

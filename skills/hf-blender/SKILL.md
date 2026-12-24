@@ -102,7 +102,7 @@ hf blender stop <run id>                                           # if it does
 hf blender costs my-film                                           # the real bill
 ```
 
-Tell the user: the file, the real price and time, what you assumed, known flaws, how to change it. If there is music, say that you could not listen to it.
+Tell the user: the file, the link to the studio that the render printed (their projects, versions and prices on a page), the real price and time, what you assumed, known flaws, how to change it. If there is music, say that you could not listen to it.
 
 ## Golden rules
 
@@ -165,7 +165,7 @@ The frames: [references/storage.md](references/storage.md). A `.blend` runs the 
 | [references/optimisation.md](references/optimisation.md) | too slow, too dear, or noisy |
 | [references/simulation.md](references/simulation.md) | cloth, rigid bodies, fluids, loops |
 | [references/audio.md](references/audio.md) | music, effects, a voice (`hf blender film narrate`), captions |
-| [references/storage.md](references/storage.md) | come back to a project, find or clean files |
+| [references/storage.md](references/storage.md) | come back to a project, find files, free space |
 | [references/troubleshooting.md](references/troubleshooting.md) | an error, a black frame, a run that does not move |
 | [references/parts.md](references/parts.md) | the image, the kit, the post or the sound without the rest |
 

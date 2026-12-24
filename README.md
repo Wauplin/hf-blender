@@ -26,6 +26,8 @@ hf extensions install Wauplin/hf-blender      # the command line: hf blender
 npx skills add Wauplin/hf-blender             # the skill, for any agent
 ```
 
+**See your projects.** [**hf-blender studio**](https://wauplin-hf-blender-studio.static.hf.space) shows your films, their versions, what each shot cost and what you can delete. Look at its demo before you render anything.
+
 **Or do it yourself.** Three commands to a first video:
 
 ```bash
@@ -124,6 +126,9 @@ my-film/
 
 A shot is found again by the hash of its content: **a new version only pays for the shots that changed**, and new text, grade or music renders nothing in 3D.
 
+Frames are the heavy part: 2 to 3 MB each in 1080p. When a film is finished, free the space in the [studio](https://wauplin-hf-blender-studio.static.hf.space) or with `hf blender clean my-film --dry-run`:
+both list the files, and say what it would cost to render them again. Films, source and prices always stay.
+
 ## Take only the part you want
 
 | You have | You take |
@@ -145,6 +150,6 @@ A shot is found again by the hash of its content: **a new version only pays for 
 
 ## Read more
 
-[All docs](docs/README.md) · [Films](docs/film.md) · [Costs](docs/costs.md) · [Which GPU](docs/hardware.md) · [Best picture per second](docs/optimization.md) · [The skill](skills/hf-blender/SKILL.md) · [Contribute](CONTRIBUTING.md)
+[All docs](docs/README.md) · [Films](docs/film.md) · [Costs](docs/costs.md) · [Studio](studio) · [Which GPU](docs/hardware.md) · [Best picture per second](docs/optimization.md) · [The skill](skills/hf-blender/SKILL.md) · [Contribute](CONTRIBUTING.md)
 
 Apache-2.0. Blender is a trademark of the Blender Foundation, which has no part in this project.

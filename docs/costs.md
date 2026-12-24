@@ -166,6 +166,7 @@ So multiply a final render by 2 for a simple piece, by 4 to 10 for one that you 
    but another, worse picture.
 8. **Set `--max-usd`** on every render ([what it covers](#what---max-usd-does)), and end with `hf blender status`: it must say that nothing is running.
 
+Finished? `hf blender clean my-film --dry-run`, or the [studio](https://wauplin-hf-blender-studio.static.hf.space), says how much space the frames take and what rendering them again would cost.
 `hf blender costs` reads the real bills back, per project; `hf blender costs my-film` per run.
 
 ## What is billed

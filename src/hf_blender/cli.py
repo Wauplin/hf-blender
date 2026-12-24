@@ -17,7 +17,7 @@ from .assets import recall_assets
 from .bake import bake
 from .estimate import DEFAULT_FLAVORS, AllRendered, Goal, default_flavor, estimate, prepare
 from .film.cli import add_film_commands
-from .layout import slugify
+from .layout import slugify, studio_url
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
 from .render import RenderError, Run, progress_line, render
@@ -50,6 +50,12 @@ def say(message: str) -> None:
 
 def emit(args, data, text: str) -> None:
     print(json.dumps(data, indent=1, default=str) if args.json else text)
+
+
+def point_to_studio(args, bucket: str, project: str = "", for_agents: bool = False) -> None:
+    """One line to the page that shows projects. Agents only read it at the end of a render, where they can pass it on."""
+    if not args.json and (for_agents or sys.stderr.isatty()):
+        say(f"See it, compare versions, free space: {studio_url(bucket, project)}")
 
 
 # ---- shared arguments
@@ -218,6 +224,7 @@ def cmd_init(args) -> None:
         {"bucket": store.bucket, "private": private, "project": project, "scene": str(scene) if scene else None},
         text,
     )
+    point_to_studio(args, store.bucket)
 
 
 def doctor_checks(store: Store) -> list[tuple]:
@@ -435,6 +442,7 @@ def cmd_render(args) -> None:
         {**run.meta, **data, "larger": [size.to_dict() for size in sizes]},
         "\n".join([summary(run), *lines]),
     )
+    point_to_studio(args, store.bucket, run.project, for_agents=True)
 
 
 def summary(run: Run) -> str:
@@ -571,6 +579,7 @@ def cmd_costs(args) -> None:
     total = sum(row["usd"] for row in rows)
     lines.append(f"{'total':48}{sum(r['jobs'] for r in rows):>5} jobs{'':13}{total:>9.3f}$")
     emit(args, {"rows": rows, "total_usd": round(total, 4)}, "\n".join(lines))
+    point_to_studio(args, store.bucket, filters.get("project", ""))
 
 
 def cmd_clean(args) -> int:
@@ -643,9 +652,13 @@ def cmd_projects(args) -> None:
             cost = f"${actual['cost_usd']:.3f}" if actual else ""
             lines.append(f"{meta['run']:46}{meta['kind']:10}{actual.get('status', 'running?'):9}{cost}")
         emit(args, runs, "\n".join(lines) or "No runs.")
+        if runs:
+            point_to_studio(args, store.bucket, slugify(args.project))
         return
     names = store.projects()
     emit(args, names, "\n".join(names) or "No projects yet. Create one: hf blender init my-video")
+    if names:
+        point_to_studio(args, store.bucket)
 
 
 # ---- parser

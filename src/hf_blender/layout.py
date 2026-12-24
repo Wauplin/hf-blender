@@ -15,6 +15,7 @@ import re
 from datetime import datetime, timezone
 
 DEFAULT_BUCKET_NAME = "blender-projects"
+STUDIO = "https://wauplin-hf-blender-studio.static.hf.space"  # the page of studio/, where people see their projects
 PROJECT_MOUNT = "/project"  # the project folder of the bucket, as seen by the jobs
 RUN_MOUNT = "/run-folder"  # the folder of the run, mounted a second time by the coordinator, see Launcher._start
 
@@ -29,6 +30,10 @@ def new_run_id(slug: str, now: datetime | None = None) -> str:
     """`20270131-0915-first-try-4f2a`: sortable, readable, and unique when several runs start in the same minute."""
     now = now or datetime.now(timezone.utc)
     return f"{now:%Y%m%d-%H%M}-{slugify(slug, 30)}-{os.urandom(2).hex()}"
+
+
+def studio_url(bucket: str, project: str = "") -> str:
+    return f"{STUDIO}/#/{bucket}" + (f"/{project}" if project else "")
 
 
 def shot_dir(project: str, key: str) -> str:

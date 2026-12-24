@@ -301,7 +301,7 @@ def cmd_estimate(args) -> None:
 
 
 def cmd_render(args) -> None:
-    from ..cli import make_goal
+    from ..cli import make_goal, point_to_studio
     from ..estimate import prepare
     from ..render import render
     from ..sizes import after_render, next_step
@@ -330,6 +330,7 @@ def cmd_render(args) -> None:
     more = " ".join(["", *_larger(args, overrides)])
     lines = next_step(sizes, lambda size: f"hf blender film render {args.film}{more} --resolution {size.name.lower()}")
     _finish(args, run, Path(args.out or film.root / "out" / _part_folder(args, film)), sizes, lines)
+    point_to_studio(args, store.bucket, run.project, for_agents=True)
 
 
 def _finish(args, run, target: Path, sizes=(), lines=()) -> None:

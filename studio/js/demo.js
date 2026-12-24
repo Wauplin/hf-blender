@@ -1,0 +1,128 @@
+// The demo: the methods of hub.js on demo/data.json. It never talks to the Hub, except for the public videos.
+
+const MEDIA = "https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/";
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const CYCLE = 540; // seconds after which the run in progress starts again
+
+export class Demo {
+  constructor() {
+    this.bucket = "~demo";
+    this.demo = true;
+    this.trees = new Map();
+    this.stopped = false;
+  }
+
+  async load() {
+    this.data ??= (async () => {
+      const { about, projects } = await (await fetch("./demo/data.json")).json();
+      this.about = about;
+      this.projects = new Map(projects.map((project) => [project.name, project]));
+      this.born = Date.now() / 1000 - 210;
+    })();
+    return this.data;
+  }
+
+  async info() {
+    return { id: "~demo", private: true, size: null, totalFiles: null };
+  }
+
+  async folders() {
+    await this.load();
+    return [...this.projects.values()].map((project) => ({ path: project.name, uploaded: Math.max(...project.rows.map((row) => row[3])) }));
+  }
+
+  async files(name) {
+    await this.load();
+    if (!this.trees.has(name)) {
+      const files = [];
+      for (const [path, count, size, uploaded] of this.projects.get(name).rows) {
+        for (let n = 1; n <= count; n += 1) {
+          const wave = path.includes("/frames/") ? 0.75 + 0.5 * Math.abs(Math.sin(n * 0.37)) : 1; // pictures do not all weigh the same
+          files.push({ path: `${name}/${path.replace("{n}", String(n).padStart(4, "0"))}`, size: Math.round(size * wave), hash: null, uploaded: uploaded || 1798070000 });
+        }
+      }
+      this.trees.set(name, [...new Map(files.map((file) => [file.path, file])).values()]);
+    }
+    const live = this.live(name);
+    if (!live) return this.trees.get(name);
+    const run = `${name}/runs/${live.id}`;
+    return [...this.trees.get(name), ...["run.json", "state.json"].map((file) => ({ path: `${run}/${file}`, size: 3000, hash: null, uploaded: null }))];
+  }
+
+  /** The run in progress: real estimate and price, simulated progress. */
+  live(name) {
+    const spec = this.projects.get(name)?.live;
+    if (!spec || this.stopped) return null;
+    const elapsed = (Date.now() / 1000 - this.born) % CYCLE, launched = Date.now() / 1000 - elapsed;
+    const start = new Date((this.born + Math.floor((Date.now() / 1000 - this.born) / CYCLE) * CYCLE) * 1000).toISOString();
+    const id = `${start.slice(0, 10).replaceAll("-", "")}-${start.slice(11, 16).replace(":", "")}-${spec.slug}-3f7a`;
+    const share = Math.min(1, Math.max(0, (elapsed - spec.stage_s) / (spec.seconds - spec.stage_s)));
+    const done = Math.floor(share * spec.frames), names = Object.keys(spec.shots);
+    const stage = elapsed < spec.stage_s ? "starting" : share < 1 ? "rendering" : "finishing";
+    const info = { engine: "CYCLES", width: 3840, height: 2160, fps: 30, samples: 64 };
+    const pace = ((spec.seconds - spec.stage_s) * 8) / spec.frames;
+    return {
+      id,
+      meta: { run: id, project: name, kind: "render", launched, fleet: spec.fleet, shots: spec.shots, estimate: spec.estimate, max_usd: 4, actual: null, command: `hf blender film render ${name} --resolution 4k --max-usd 4` },
+      state: {
+        run: id, status: "running", stage, spend_usd: Math.min(1, elapsed / spec.seconds) * spec.usd,
+        frames: { done, total: spec.frames, known: true, reused: 0 }, times: { started: launched + 9, updated: Date.now() / 1000 },
+        workers: Array.from({ length: stage === "starting" ? 3 : 8 }, (_, index) => ({ job: `demo${index}`, flavor: "rtx-pro-6000", alive: true, frames: Math.floor(done / 8) })),
+        shots: Object.fromEntries(names.map((shot, index) => [shot, { info, place: { flavor: "rtx-pro-6000" }, timings: Object.fromEntries(Array.from({ length: Math.max(0, Math.min(112, done - index * 112)) }, (_, n) => [n + 1, { seconds: pace * (0.9 + 0.2 * Math.abs(Math.sin(n))) }])) }])),
+      },
+    };
+  }
+
+  async json(file) {
+    await this.load();
+    const [name, folder, id, kind] = file.path.split("/");
+    const project = this.projects.get(name), live = this.live(name);
+    if (live?.id === id) return kind === "run.json" ? live.meta : live.state;
+    if (folder === "bakes") return project.bakes[id] ?? null;
+    if (kind === "run.json") return project.runs[id] ?? null;
+    if (kind !== "state.json" || !project.states[id]) return null;
+    const state = structuredClone(project.states[id]);
+    for (const shot of Object.values(state.shots)) {
+      const [count, seconds] = shot.timings;
+      shot.timings = Object.fromEntries(Array.from({ length: count }, (_, n) => [n + 1, { seconds }]));
+    }
+    return state;
+  }
+
+  async text(path) {
+    const [name, ...rest] = path.split("/");
+    return this.projects.get(name).texts[rest.join("/")] ?? "This file is not part of the demo.";
+  }
+
+  async url(path) {
+    await this.load();
+    const [name, ...rest] = path.split("/");
+    const file = rest.join("/"), media = this.projects.get(name).media;
+    const found = media[file] ?? media[file.replace(/[^/]+$/, "")];
+    if (!found || !(found.startsWith(MEDIA) || found.startsWith("./demo/"))) throw new Error("This version is not part of the demo.");
+    return found;
+  }
+
+  async remove(paths) {
+    await sleep(260);
+    const gone = new Set(paths);
+    for (const [name, files] of this.trees) if (paths[0].startsWith(`${name}/`)) this.trees.set(name, files.filter((file) => !gone.has(file.path)));
+    return [];
+  }
+
+  async jobs() {
+    await this.load();
+    return [...this.projects.keys()].flatMap((name) => {
+      const live = this.live(name);
+      if (!live) return [];
+      const started = new Date((live.meta.launched + 8) * 1000).toISOString();
+      const labels = { "hf-blender": "1", project: name, run: live.id };
+      return [{ id: "demo-coordinator", namespace: "~demo", flavor: "cpu-upgrade", status: { stage: "RUNNING" }, startedAt: started, labels: { ...labels, role: "coordinator" } },
+        ...live.state.workers.map((worker) => ({ id: worker.job, namespace: "~demo", flavor: worker.flavor, status: { stage: "RUNNING" }, startedAt: started, labels: { ...labels, role: "worker" } }))];
+    });
+  }
+
+  async cancel() {
+    this.stopped = true;
+  }
+}
