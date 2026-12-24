@@ -21,7 +21,7 @@ def build(ctx):
     clouds(ctx, points, level)
     peaks(points, level, look)
     curtains(points, look)
-    balloons(ctx, points, level, look)
+    balloons(ctx, flight, points, level, look)
     craft.sky(_night)
     moon = np.array([-math.sin(look + 1.9), math.cos(look + 1.9), 0.42])
     craft.light("SUN", "Moon", tuple(moon), 2.6, "#C4D2FF", target=(0, 0, 0), angle=1.5)
@@ -157,7 +157,7 @@ def curtains(points, look):
         obj.visible_shadow = obj.visible_diffuse = False
 
 
-def balloons(ctx, points, level, look):
+def balloons(ctx, flight, points, level, look):
     """Paper lanterns as large as houses, breathing with their burners."""
     middle = points[len(points) // 2]
     basket = craft.principled("Basket", "#20140E", roughness=0.8)[0]
@@ -167,10 +167,16 @@ def balloons(ctx, points, level, look):
     r = np.where(a < 0.55, np.sin(a / 0.55 * math.pi / 2), np.cos((a - 0.55) / 0.45 * 1.33)) * ribs
     z = np.where(a < 0.55, np.cos(a / 0.55 * math.pi / 2) * 1.0, -1.35 * np.sin((a - 0.55) / 0.45 * 1.33) / 0.971)
     shape = np.stack([r * np.cos(b), r * np.sin(b), z], -1).reshape(-1, 3)
-    for k, (turn, far, high, size, color) in enumerate(((0.30, 62, 9.5, 3.4, "#FF8A3C"), (-0.10, 105, 17, 3.6, "#FFB35A"), (0.52, 120, 14, 3.4, "#FF6A4A"), (-0.42, 84, 7.5, 3.0, "#FFC46B"), (0.12, 170, 25, 3.8, "#FF7A45"), (-0.62, 150, 20, 3.4, "#FF9A50"))):
+    places = []
+    for turn, far, high, size, color in ((0.30, 62, 9.5, 3.4, "#FF8A3C"), (-0.10, 105, 17, 3.6, "#FFB35A"), (0.52, 120, 14, 3.4, "#FF6A4A"), (-0.42, 84, 7.5, 3.0, "#FFC46B"), (0.12, 170, 25, 3.8, "#FF7A45"), (-0.62, 150, 20, 3.4, "#FF9A50")):  # fmt: skip
         w = look + turn
         at = middle + np.array([-math.sin(w), math.cos(w), 0]) * far
-        at[2] = level + high
+        places.append((np.array([at[0], at[1], level + high]), size, color))
+    for beat, side, up, size, color in ((46.7, -7.6, 2.6, 3.1, "#FF7A3C"), (48.6, 8.2, 2.0, 3.4, "#FFA64D"), (50.6, -8.0, 1.6, 2.8, "#FF6A4A")):  # so near that the plane slaloms
+        f = flight.at_beat(beat)
+        h = math.radians(flight._at(flight.look, f))
+        places.append((flight.position(f) + np.array([math.cos(h), math.sin(h), 0]) * side + UP * up, size, color))
+    for k, (at, size, color) in enumerate(places):
         material, n, out = craft.bare("Lantern")
         height = n.split(n.coordinates())[2]
         stripe = n.math("GREATER_THAN", n.math("SINE", n.math("MULTIPLY", n.math("ARCTAN2", n.split(n.coordinates())[1], n.split(n.coordinates())[0]), 9.0)), 0.0)

@@ -31,9 +31,9 @@ def build(ctx):
     craft.sky(lambda n, d: (
         n.ramp(n.math("ADD", n.split(d)[2], 0.02), [(0.0, "#5A3A86"), (0.18, "#2A2560"), (0.7, "#0A0B1E")]), 0.5))  # fmt: skip
     craft.haze("#33256A", 0.0085, start=9, most=0.96, low=ground + 6, high=ground + 75, skip=("Paper", "Rain"))
-    hero.light("Rim", (1.6, 1.2, -1.9), 120, "#FF5FB8", 1.4)
+    hero.light("Rim", (1.6, 1.2, -1.9), 48, "#FF8CC8", 1.4)
     hero.light("Rim left", (-2.2, 0.7, -1.2), 90, "#35D8FF", 1.4)
-    hero.light("Key", (-1.4, 2.4, 1.6), 46, "#FFE3C8", 2.2)
+    hero.light("Key", (-1.4, 2.4, 1.6), 78, "#FFF0DE", 2.2)
     scene.view_settings.exposure = 0.35
     scene.cycles.max_bounces, scene.cycles.diffuse_bounces = 5, 2
 
@@ -275,7 +275,10 @@ def overhead(ctx, rail, ground, metal):
     rng, wires, lamps = ctx.rng, Heap(), Heap()
     for s in np.arange(20, rail.s[-1] - 40, 5.5):
         p, along, right = rail.at(s + rng.uniform(-2, 2))
+        way = p[2]
         p[2] = ground + rng.uniform(9.5, 17)
+        if -1.5 < p[2] - way < 4.2:  # never across the lens
+            p[2] = way + 4.2
         t = np.linspace(-1, 1, 24)[:, None]
         sag, lean = rng.uniform(0.6, 1.8), rng.uniform(-4, 4)
         line = p + right * t * 8.8 + along * t * lean - UP * sag * (1 - t**2)

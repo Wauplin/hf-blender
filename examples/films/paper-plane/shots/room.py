@@ -21,6 +21,7 @@ def build(ctx):
     desk()
     window(ctx)
     bookcase()
+    prints()
     things(ctx)
     outside()
     sun = np.array([-0.62, 0.78, 0.40])
@@ -228,6 +229,33 @@ def bookcase():
     back = Heap()
     back.box(place((LEFT_X - 0.1, 0, 5), (1, 0, 0), (0, 1, 0)), (0.2, 34, 24))
     back.build("Left wall", craft.principled("Plaster", "#B9AE9D", roughness=0.9)[0])
+
+
+def prints():
+    """The wall behind the desk: seven small prints, one for each world."""
+    frames, mats, art = Heap(), Heap(), Heap()
+    pairs = (("#D88A5A", "#F7D9B0"), ("#2A1F55", "#FF5FA8"), ("#B8472A", "#FFC27A"), ("#4A3118", "#D9A441"), ("#0E4A6E", "#5FE0D0"), ("#17305C", "#59E6A0"), ("#7A4A38", "#F0EADC"))
+    for k, (ground, mark) in enumerate(pairs * 3):
+        x, z = LEFT_X + 2.6 + (k % 7) * 3.1, -2.6 + (k // 7) * 3.7
+        at = np.array([x, -17.36, z])
+        side, up = np.array([-1.0, 0, 0]), UP
+        frames.box(place(at, side, up), (2.3, 3.0, 0.10))
+        mats.box(place(at + (0, 0.05, 0), side, up), (2.12, 2.82, 0.03))
+        art.box(place(at + (0, 0.07, 0), side, up), (1.5, 2.1, 0.02), craft.rgb(ground))
+        t = np.arange(40) * 2 * math.pi / 40
+        high = 0.45 - 0.25 * (k % 3)
+        disc = at + (0, 0.085, 0) + np.outer(np.cos(t), side) * 0.42 + np.outer(np.sin(t), up) * 0.42 + UP * high
+        art.add(np.vstack([disc, at + (0, 0.085, 0) + UP * high]), [(40, i, i + 1, (i + 2) % 40) for i in range(0, 40, 2)], None, craft.rgb(mark))
+        tri = at + (0, 0.09, 0) + np.array([(-0.6, 0, -0.85), (0.62, 0, -0.1), (0.05, 0, -0.75)])  # the plane, small
+        art.add(tri, [(0, 1, 2, 2)], None, craft.rgb("#F6F1E4"))
+    frames.build("Print frames", looks.wood("#3B2618", scale=0.5, name="Frame wood"))
+    mats.build("Print mats", craft.principled("Mat", "#E9E1D0", roughness=0.9)[0])
+    paint, tree, shader = craft.principled("Print", "#888888", roughness=0.7)
+    n = Nodes(tree)
+    n.put(shader.inputs["Base Color"], n.attribute("tint")[0])
+    art.build("Print art", paint, tag="tint")
+    lamp = craft.light("AREA", "Bookcase lamp", (LEFT_X + 7, -11, 10), 420, "#FFD6AC", (LEFT_X + 1, -10, 1), size=3)
+    lamp.visible_camera = lamp.visible_glossy = False
 
 
 def _lathe(profile, sides=72):

@@ -315,6 +315,7 @@ def surface(rail, top):
     window = n.range(facing, 0.30, 0.72, 0.0, 1.0, True)
     far = n.new("ShaderNodeCameraData").outputs["View Distance"]
     window = n.math("MULTIPLY", window, n.math("EXPONENT", n.math("MULTIPLY", far, -0.045)))
+    window = n.math("ADD", window, n.math("MULTIPLY", n.math("EXPONENT", n.math("MULTIPLY", far, -0.42)), 0.9), clamp=True)  # daylight, once it is near
     color = n.ramp(window, [(0.0, "#07406E"), (0.35, "#1C8FB8"), (0.7, "#8CF0E8"), (1.0, "#FFFFFF")])
     out(n.emission(color, n.range(window, 0, 1, 0.4, 2.2)))
     obj = craft.mesh("Surface", v.reshape(-1, 3), craft.grid_faces(len(s), 121), material)

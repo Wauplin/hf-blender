@@ -45,7 +45,7 @@ params = { world = "city" }
 id = "canyon"
 duration = "8b"
 transition = { type = "whip", duration = "10f", direction = "left" }
-grade = { contrast = 1.10, saturation = 1.05 }
+grade = { exposure = 0.12, contrast = 1.02 }
 params = { world = "canyon" }
 
 [[shot]]
@@ -72,64 +72,64 @@ duration = "8b"
 params = { world = "home" }
 
 [[text]]
-style = "subtitle"
+style = "title"
 text = "One sheet of paper."
 shot = "desk"
 at = "1b"
 duration = "5b"
 position = "top-left"
-font = "display"
-size = 46
+size = 74
+shade = 0.5
 
 [[text]]
-style = "subtitle"
+style = "title"
 text = "No engine."
 shot = "city"
 at = "1b"
 duration = "5b"
 position = "top-left"
-font = "display"
-size = 46
+size = 74
+shade = 0.5
 
 [[text]]
-style = "subtitle"
+style = "title"
 text = "No map."
 shot = "canyon"
 at = "1b"
 duration = "5b"
 position = "top-left"
-font = "display"
-size = 46
+size = 74
+shade = 0.5
 
 [[text]]
-style = "subtitle"
+style = "title"
 text = "No hurry."
 shot = "clockwork"
-at = "1b"
-duration = "5b"
+at = "3.4b"
+duration = "4b"
 position = "top-left"
-font = "display"
-size = 46
+size = 74
+shade = 0.5
 
 [[text]]
-style = "subtitle"
+style = "title"
 text = "Hold your breath."
 shot = "reef"
 at = "1b"
 duration = "5b"
 position = "top-left"
-font = "display"
-size = 46
+size = 74
+shade = 0.5
 
 [[text]]
-style = "subtitle"
+style = "title"
 text = "Look up."
 shot = "aurora"
-at = "1b"
-duration = "5b"
+at = "3b"
+duration = "4b"
 position = "top-left"
-font = "display"
-size = 46
+size = 74
+shade = 0.5
 
 [[text]]
 style = "title"
@@ -138,5 +138,5 @@ detail = "Seven worlds, one flight"
 shot = "home"
 at = "3b"
 duration = "4b"
-position = "left"
-size = 96
+position = "bottom-left"
+size = 100
