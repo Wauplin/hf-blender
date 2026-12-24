@@ -73,9 +73,11 @@ Blender ships no CUDA kernel for A100 and H200, so the driver compiled it in eve
 (620.73.04; 595.112.13 on A100 and H200): after a driver change they are ignored and the first frame is slow again until they are re-made.
 Shaders of your own materials are still compiled once per job. They live in `/root/.cache`: keep `HOME=/root` and `XDG_CACHE_HOME` unset.
 
-**Job start** (creation to `started_at`, which includes the image pull; 78 jobs): 3 s when the node has the image, 7 to 23 s when it does not (1.9 GB
-unpacked), minutes when no machine is free (l40sx1 up to 15 min, t4-small 3 min). The container's shell runs 0.1 to 1.2 s before `started_at`. Then `blender --version`
-takes 0.1 s, an empty background Blender 1.4 to 2 s. The job ends 2 s after the command, sometimes 10 to 13 s. What is billed: `docs/platform.md`.
+**Job start** (creation to `started_at`, which includes the image pull; 2026-12-24, from `cr.hf.co`): 4 to 5 s when the machine has the image.
+When it does not (825 MB to pull): 9 to 17 s on cpu-upgrade, 11 to 15 s on rtx-pro-6000 (34 s once, for 4 jobs pulling at once on one machine), 14 to 19 s on t4-small.
+Minutes when no machine is free (l4x1 up to 6 min, l40sx1 up to 15 min). Ten rtx-pro-6000 jobs created at once, on machines that had the image, all started within 6 s.
+Then `blender --version` takes 0.1 s, an empty background Blender 1.4 to 2 s. The job ends 2 s after the command, sometimes 10 to 13 s. What is billed: `docs/platform.md`.
+The same image in a Docker Space started 1 to 4 s sooner, warm or cold; EEVEE frames were identical, and Cycles frames differed by 1/255 at most, like two runs of one image.
 
 **Blender 5.2.6 against 4.5.18** (Cycles OPTIX, same scene, same job, 2 runs each, seconds per frame): t4-small 28.7 / 28.7, a10g-small 11.3 / 10.9,
 l40sx1 4.2 / 4.4, rtx-pro-6000 3.3 / 3.0. Between 6% faster and 8% slower: speed is no reason to choose. EEVEE frames take the same time, but the first one

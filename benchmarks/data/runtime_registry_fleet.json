@@ -1,0 +1,652 @@
+[
+ {
+  "tag": "fleet-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc1021ba84414f28dec48",
+  "stage": "COMPLETED",
+  "submit_call": 1798095106.5020378,
+  "submit_done": 1798095106.7989628,
+  "seen": {
+   "SCHEDULING": 1798095106.9368556,
+   "RUNNING": 1798095113.2149117,
+   "COMPLETED": 1798095119.5099576
+  },
+  "created": 1798095106.649,
+  "started": 1798095112.275,
+  "finished": 1798095118.454,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095111.4643853,
+    "t_shell": 1798095111.4339044,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "ddc1c71c",
+    "node_uptime_s": 1436996.6
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 5.281,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.82,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 1.13,
+    "frames_s": [
+     1.927
+    ],
+    "gpu_util_max": 9.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 123.91
+   },
+   {
+    "step": "end",
+    "t": 1798095116.7780514
+   }
+  ]
+ },
+ {
+  "tag": "fleet-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc102b24e6835cb632d6f",
+  "stage": "COMPLETED",
+  "submit_call": 1798095106.5021417,
+  "submit_done": 1798095106.7962613,
+  "seen": {
+   "SCHEDULING": 1798095106.9373324,
+   "RUNNING": 1798095113.217826,
+   "COMPLETED": 1798095119.503561
+  },
+  "created": 1798095106.642,
+  "started": 1798095110.79,
+  "finished": 1798095116.954,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095110.7179544,
+    "t_shell": 1798095110.6901739,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "0328fd5a",
+    "node_uptime_s": 1454185.99
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 4.73,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.806,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.769,
+    "frames_s": [
+     1.9
+    ],
+    "gpu_util_max": 16.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 123.4
+   },
+   {
+    "step": "end",
+    "t": 1798095115.477822
+   }
+  ]
+ },
+ {
+  "tag": "fleet-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc1021ba84414f28dec47",
+  "stage": "COMPLETED",
+  "submit_call": 1798095106.5022283,
+  "submit_done": 1798095106.7999604,
+  "seen": {
+   "SCHEDULING": 1798095106.938895,
+   "RUNNING": 1798095113.2262053,
+   "COMPLETED": 1798095119.5051053
+  },
+  "created": 1798095106.641,
+  "started": 1798095112.286,
+  "finished": 1798095118.424,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095111.4682605,
+    "t_shell": 1798095111.4395177,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "ddc1c71c",
+    "node_uptime_s": 1436996.61
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 5.261,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.857,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 1.159,
+    "frames_s": [
+     1.806
+    ],
+    "gpu_util_max": 78.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 121.12
+   },
+   {
+    "step": "end",
+    "t": 1798095116.7644746
+   }
+  ]
+ },
+ {
+  "tag": "fleet-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc1021ba84414f28dec49",
+  "stage": "COMPLETED",
+  "submit_call": 1798095106.50231,
+  "submit_done": 1798095106.7969685,
+  "seen": {
+   "SCHEDULING": 1798095106.9379206,
+   "RUNNING": 1798095113.2118928,
+   "COMPLETED": 1798095119.512477
+  },
+  "created": 1798095106.651,
+  "started": 1798095112.809,
+  "finished": 1798095117.957,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095111.9876552,
+    "t_shell": 1798095111.9566002,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "0328fd5a",
+    "node_uptime_s": 1454187.26
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 4.537,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.633,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.764,
+    "frames_s": [
+     1.837
+    ],
+    "gpu_util_max": 49.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 124.26
+   },
+   {
+    "step": "end",
+    "t": 1798095116.5529723
+   }
+  ]
+ },
+ {
+  "tag": "fleet-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc1021ba84414f28dec4b",
+  "stage": "COMPLETED",
+  "submit_call": 1798095106.5027144,
+  "submit_done": 1798095106.7947638,
+  "seen": {
+   "SCHEDULING": 1798095106.9336538,
+   "RUNNING": 1798095113.217547,
+   "COMPLETED": 1798095119.5044084
+  },
+  "created": 1798095106.658,
+  "started": 1798095111.014,
+  "finished": 1798095117.201,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095110.9142127,
+    "t_shell": 1798095110.885669,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "91cc43ef",
+    "node_uptime_s": 1724592.21
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 4.109,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.502,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.537,
+    "frames_s": [
+     1.841
+    ],
+    "gpu_util_max": 9.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 125.68
+   },
+   {
+    "step": "end",
+    "t": 1798095115.0536358
+   }
+  ]
+ },
+ {
+  "tag": "fleet-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc1021ba84414f28dec4d",
+  "stage": "COMPLETED",
+  "submit_call": 1798095106.5034468,
+  "submit_done": 1798095106.7983792,
+  "seen": {
+   "SCHEDULING": 1798095106.9365156,
+   "RUNNING": 1798095113.209488,
+   "COMPLETED": 1798095119.5080636
+  },
+  "created": 1798095106.66,
+  "started": 1798095112.294,
+  "finished": 1798095118.435,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095111.467757,
+    "t_shell": 1798095111.438335,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "ddc1c71c",
+    "node_uptime_s": 1436996.61
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 5.243,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.802,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 1.145,
+    "frames_s": [
+     1.855
+    ],
+    "gpu_util_max": 77.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 120.64
+   },
+   {
+    "step": "end",
+    "t": 1798095116.7428322
+   }
+  ]
+ },
+ {
+  "tag": "fleet-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc102b24e6835cb632d75",
+  "stage": "COMPLETED",
+  "submit_call": 1798095106.5035613,
+  "submit_done": 1798095106.7927058,
+  "seen": {
+   "SCHEDULING": 1798095106.9327562,
+   "RUNNING": 1798095113.2327108,
+   "COMPLETED": 1798095119.5350301
+  },
+  "created": 1798095106.7,
+  "started": 1798095112.276,
+  "finished": 1798095118.444,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095111.464527,
+    "t_shell": 1798095111.4355671,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "ddc1c71c",
+    "node_uptime_s": 1436996.61
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 5.287,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.835,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 1.149,
+    "frames_s": [
+     1.906
+    ],
+    "gpu_util_max": 4.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 121.23
+   },
+   {
+    "step": "end",
+    "t": 1798095116.786178
+   }
+  ]
+ },
+ {
+  "tag": "fleet-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc102b24e6835cb632d72",
+  "stage": "COMPLETED",
+  "submit_call": 1798095106.504039,
+  "submit_done": 1798095106.7977235,
+  "seen": {
+   "SCHEDULING": 1798095106.938289,
+   "RUNNING": 1798095113.2145488,
+   "COMPLETED": 1798095116.3688102
+  },
+  "created": 1798095106.66,
+  "started": 1798095110.762,
+  "finished": 1798095115.896,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095110.5257769,
+    "t_shell": 1798095110.4976656,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "f3a790aa",
+    "node_uptime_s": 1457485.46
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 4.038,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.54,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.56,
+    "frames_s": [
+     1.712
+    ],
+    "gpu_util_max": 37.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 123.0
+   },
+   {
+    "step": "end",
+    "t": 1798095114.5914872
+   }
+  ]
+ },
+ {
+  "tag": "fleet-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc102b24e6835cb632d70",
+  "stage": "COMPLETED",
+  "submit_call": 1798095106.5041525,
+  "submit_done": 1798095106.7937887,
+  "seen": {
+   "SCHEDULING": 1798095106.9376686,
+   "RUNNING": 1798095113.2169814,
+   "COMPLETED": 1798095119.5086906
+  },
+  "created": 1798095106.657,
+  "started": 1798095112.819,
+  "finished": 1798095117.972,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095111.9883358,
+    "t_shell": 1798095111.9565983,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "0328fd5a",
+    "node_uptime_s": 1454187.26
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 4.387,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.63,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.737,
+    "frames_s": [
+     1.754
+    ],
+    "gpu_util_max": 62.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 122.04
+   },
+   {
+    "step": "end",
+    "t": 1798095116.4057612
+   }
+  ]
+ },
+ {
+  "tag": "fleet-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc1021ba84414f28dec4c",
+  "stage": "COMPLETED",
+  "submit_call": 1798095106.506377,
+  "submit_done": 1798095106.7955418,
+  "seen": {
+   "SCHEDULING": 1798095106.9339628,
+   "RUNNING": 1798095113.2123013,
+   "COMPLETED": 1798095119.5025628
+  },
+  "created": 1798095106.658,
+  "started": 1798095110.815,
+  "finished": 1798095116.944,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095110.7155101,
+    "t_shell": 1798095110.6853683,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "0328fd5a",
+    "node_uptime_s": 1454185.99
+   },
+   {
+    "step": "eevee",
+    "rc": 0,
+    "wall_s": 4.65,
+    "cfg": {
+     "engine": "eevee",
+     "device": "OPTIX",
+     "samples": 64,
+     "raytracing": false,
+     "frames": 1,
+     "size": [
+      1920,
+      1080
+     ],
+     "out": "",
+     "denoise": true
+    },
+    "blender": "5.2.6 LTS",
+    "t0_to_script_s": 1.791,
+    "gpu": [
+     "VULKAN",
+     "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+     "NVIDIA 620.73.04"
+    ],
+    "scene_build_s": 0.738,
+    "frames_s": [
+     1.862
+    ],
+    "gpu_util_max": 1.0,
+    "gpu_mem_max_mb": 1596.0,
+    "gpu_power_max_w": 120.89
+   },
+   {
+    "step": "end",
+    "t": 1798095115.3944747
+   }
+  ]
+ }
+]

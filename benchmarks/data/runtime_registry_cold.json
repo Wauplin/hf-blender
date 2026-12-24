@@ -1,0 +1,832 @@
+[
+ {
+  "tag": "cold-space",
+  "flavor": "t4-small",
+  "job": "6b2cbfbeb24e6835cb632b3a",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9312837,
+  "submit_done": 1798094782.2935524,
+  "seen": {
+   "SCHEDULING": 1798094782.4534743,
+   "RUNNING": 1798094798.188979,
+   "COMPLETED": 1798094813.919775
+  },
+  "created": 1798094782.106,
+  "started": 1798094796.398,
+  "finished": 1798094811.582,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094795.5376325,
+    "t_shell": 1798094795.4954598,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "55124240",
+    "node_uptime_s": 3800.3
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.056,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094797.6249242
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "t4-small",
+  "job": "6b2cbfbe1ba84414f28dea39",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9315133,
+  "submit_done": 1798094782.2903807,
+  "seen": {
+   "SCHEDULING": 1798094782.4248822,
+   "CANCELED": 1798094829.6475942
+  },
+  "created": 1798094782.106,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "t4-small",
+  "job": "6b2cbfbeb24e6835cb632b40",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9316175,
+  "submit_done": 1798094782.393621,
+  "seen": {
+   "SCHEDULING": 1798094782.6519432,
+   "RUNNING": 1798094817.2248585,
+   "COMPLETED": 1798094820.3615973
+  },
+  "created": 1798094782.124,
+  "started": 1798094814.474,
+  "finished": 1798094817.628,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094814.0759106,
+    "t_shell": 1798094814.0366452,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "55124240",
+    "node_uptime_s": 3818.84
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.963,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094816.0762675
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "t4-small",
+  "job": "6b2cbfbe1ba84414f28dea3c",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9317589,
+  "submit_done": 1798094782.2871115,
+  "seen": {
+   "SCHEDULING": 1798094782.425167,
+   "CANCELED": 1798094829.6619444
+  },
+  "created": 1798094782.111,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": []
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "t4-small",
+  "job": "6b2cbfbe1ba84414f28dea3a",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9318955,
+  "submit_done": 1798094782.2930038,
+  "seen": {
+   "SCHEDULING": 1798094782.446677,
+   "RUNNING": 1798094798.2068412,
+   "COMPLETED": 1798094813.9101465
+  },
+  "created": 1798094782.107,
+  "started": 1798094796.318,
+  "finished": 1798094811.483,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094795.9716158,
+    "t_shell": 1798094795.9342687,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "067f31e6",
+    "node_uptime_s": 3621.37
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.984,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094797.9842255
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "t4-small",
+  "job": "6b2cbfbe1ba84414f28dea3b",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.932028,
+  "submit_done": 1798094782.291643,
+  "seen": {
+   "SCHEDULING": 1798094782.427291,
+   "CANCELED": 1798094829.791714
+  },
+  "created": 1798094782.109,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "t4-small",
+  "job": "6b2cbfbeb24e6835cb632b39",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9324353,
+  "submit_done": 1798094782.2927132,
+  "seen": {
+   "SCHEDULING": 1798094782.4462764,
+   "RUNNING": 1798094817.0562596,
+   "COMPLETED": 1798094820.2284493
+  },
+  "created": 1798094782.103,
+  "started": 1798094814.394,
+  "finished": 1798094817.529,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094813.9622326,
+    "t_shell": 1798094813.9235542,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "067f31e6",
+    "node_uptime_s": 3639.36
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.847,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094815.8462086
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "t4-small",
+  "job": "6b2cbfbeb24e6835cb632b3c",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9329522,
+  "submit_done": 1798094782.2906325,
+  "seen": {
+   "SCHEDULING": 1798094782.4458287,
+   "CANCELED": 1798094829.6665819
+  },
+  "created": 1798094782.116,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "l4x1",
+  "job": "6b2cbfbeb24e6835cb632b3e",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9333115,
+  "submit_done": 1798094782.288969,
+  "seen": {
+   "SCHEDULING": 1798094782.435537,
+   "CANCELED": 1798095418.8220444
+  },
+  "created": 1798094782.119,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": []
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "l4x1",
+  "job": "6b2cbfbeb24e6835cb632b3d",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9344535,
+  "submit_done": 1798094782.292309,
+  "seen": {
+   "SCHEDULING": 1798094782.4431243,
+   "CANCELED": 1798094829.6595802
+  },
+  "created": 1798094782.118,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": []
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "l4x1",
+  "job": "6b2cbfbeb24e6835cb632b3f",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9352405,
+  "submit_done": 1798094782.2859373,
+  "seen": {
+   "SCHEDULING": 1798094782.4298787,
+   "CANCELED": 1798095418.8306956
+  },
+  "created": 1798094782.121,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": []
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "l4x1",
+  "job": "6b2cbfbe1ba84414f28dea3d",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9362178,
+  "submit_done": 1798094782.3812275,
+  "seen": {
+   "SCHEDULING": 1798094782.631133,
+   "CANCELED": 1798094829.751696
+  },
+  "created": 1798094782.115,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": []
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "l4x1",
+  "job": "6b2cbfbe1ba84414f28dea42",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9367588,
+  "submit_done": 1798094782.291931,
+  "seen": {
+   "SCHEDULING": 1798094782.4337218,
+   "CANCELED": 1798095418.8198211
+  },
+  "created": 1798094782.122,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": []
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "l4x1",
+  "job": "6b2cbfbeb24e6835cb632b44",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9370432,
+  "submit_done": 1798094782.4077823,
+  "seen": {
+   "SCHEDULING": 1798094782.6515467,
+   "CANCELED": 1798094829.8064475
+  },
+  "created": 1798094782.13,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": []
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "l4x1",
+  "job": "6b2cbfbe1ba84414f28dea40",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9374807,
+  "submit_done": 1798094782.2973514,
+  "seen": {
+   "SCHEDULING": 1798094782.4541688,
+   "CANCELED": 1798095418.8208492
+  },
+  "created": 1798094782.12,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": []
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "l4x1",
+  "job": "6b2cbfbe1ba84414f28dea45",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9377735,
+  "submit_done": 1798094782.3002455,
+  "seen": {
+   "SCHEDULING": 1798094782.4548836,
+   "CANCELED": 1798094829.694414
+  },
+  "created": 1798094782.127,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": []
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cbfbeb24e6835cb632b3b",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9383025,
+  "submit_done": 1798094782.2913618,
+  "seen": {
+   "SCHEDULING": 1798094782.443552,
+   "RUNNING": 1798094795.0432057,
+   "COMPLETED": 1798094798.1817427
+  },
+  "created": 1798094782.115,
+  "started": 1798094794.071,
+  "finished": 1798094797.199,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094793.5065594,
+    "t_shell": 1798094793.477912,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "23113453",
+    "node_uptime_s": 1458804.6
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.414,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094794.9482627
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cbfbe1ba84414f28dea41",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9387696,
+  "submit_done": 1798094782.2933056,
+  "seen": {
+   "SCHEDULING": 1798094782.4438114,
+   "CANCELED": 1798094829.6782856
+  },
+  "created": 1798094782.122,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cbfbeb24e6835cb632b42",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9391782,
+  "submit_done": 1798094782.2894042,
+  "seen": {
+   "SCHEDULING": 1798094782.4288125,
+   "RUNNING": 1798094795.0438464,
+   "COMPLETED": 1798094798.1858497
+  },
+  "created": 1798094782.126,
+  "started": 1798094794.555,
+  "finished": 1798094796.665,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094793.6454263,
+    "t_shell": 1798094793.6164718,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "621f0a67",
+    "node_uptime_s": 472782.39
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.386,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094795.0655038
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cbfbe1ba84414f28dea43",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.939711,
+  "submit_done": 1798094782.2878077,
+  "seen": {
+   "SCHEDULING": 1798094782.424592,
+   "CANCELED": 1798094829.6690793
+  },
+  "created": 1798094782.124,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cbfbeb24e6835cb632b46",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.940032,
+  "submit_done": 1798094782.2968056,
+  "seen": {
+   "SCHEDULING": 1798094782.435915,
+   "RUNNING": 1798094795.0408914,
+   "COMPLETED": 1798094798.1868021
+  },
+  "created": 1798094782.138,
+  "started": 1798094794.552,
+  "finished": 1798094796.678,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094793.6454668,
+    "t_shell": 1798094793.6162086,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "621f0a67",
+    "node_uptime_s": 472782.39
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.421,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094795.1009867
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cbfbe1ba84414f28dea49",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9406042,
+  "submit_done": 1798094782.3234487,
+  "seen": {
+   "SCHEDULING": 1798094782.4636946,
+   "CANCELED": 1798094829.671302
+  },
+  "created": 1798094782.143,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cbfbe1ba84414f28dea3e",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9410906,
+  "submit_done": 1798094782.29106,
+  "seen": {
+   "SCHEDULING": 1798094782.429611,
+   "RUNNING": 1798094795.0422554,
+   "COMPLETED": 1798094798.1768732
+  },
+  "created": 1798094782.116,
+  "started": 1798094793.925,
+  "finished": 1798094797.037,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094793.1525917,
+    "t_shell": 1798094793.1243246,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "4b322401",
+    "node_uptime_s": 1456430.32
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.425,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094794.6060154
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cbfbe1ba84414f28dea46",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9416718,
+  "submit_done": 1798094782.2979558,
+  "seen": {
+   "SCHEDULING": 1798094782.4382627,
+   "CANCELED": 1798094829.6539948
+  },
+  "created": 1798094782.129,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cbfbe1ba84414f28dea48",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9422145,
+  "submit_done": 1798094782.3167284,
+  "seen": {
+   "SCHEDULING": 1798094782.4558473,
+   "RUNNING": 1798094791.8870375,
+   "COMPLETED": 1798094801.3077736
+  },
+  "created": 1798094782.138,
+  "started": 1798094790.68,
+  "finished": 1798094799.639,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094790.5734534,
+    "t_shell": 1798094790.5215845,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "2d3243f8",
+    "node_uptime_s": 819202.71
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.159,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094792.73505
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cbfbeb24e6835cb632b43",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9425585,
+  "submit_done": 1798094782.289942,
+  "seen": {
+   "SCHEDULING": 1798094782.438012,
+   "CANCELED": 1798094829.6645687
+  },
+  "created": 1798094782.127,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cbfbe1ba84414f28dea3f",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9431753,
+  "submit_done": 1798094782.293821,
+  "seen": {
+   "SCHEDULING": 1798094782.4374251,
+   "RUNNING": 1798094791.892438,
+   "COMPLETED": 1798094798.177801
+  },
+  "created": 1798094782.119,
+  "started": 1798094791.795,
+  "finished": 1798094794.988,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094791.041246,
+    "t_shell": 1798094790.9807982,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "506098c9",
+    "node_uptime_s": 820432.2
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.761,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094792.8056557
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cbfbeb24e6835cb632b41",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9439795,
+  "submit_done": 1798094782.2886097,
+  "seen": {
+   "SCHEDULING": 1798094782.4452183,
+   "CANCELED": 1798094829.649195
+  },
+  "created": 1798094782.124,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cbfbe1ba84414f28dea47",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9444911,
+  "submit_done": 1798094782.3154266,
+  "seen": {
+   "SCHEDULING": 1798094782.452078,
+   "RUNNING": 1798094791.8920932,
+   "COMPLETED": 1798094798.1896865
+  },
+  "created": 1798094782.131,
+  "started": 1798094791.181,
+  "finished": 1798094796.404,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094790.201764,
+    "t_shell": 1798094790.143293,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "d3a5ba93",
+    "node_uptime_s": 1249295.35
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.415,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094792.6192968
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cbfbeb24e6835cb632b47",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9448144,
+  "submit_done": 1798094782.300998,
+  "seen": {
+   "SCHEDULING": 1798094782.4557483,
+   "CANCELED": 1798094829.6559622
+  },
+  "created": 1798094782.143,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ },
+ {
+  "tag": "cold-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cbfbe1ba84414f28dea44",
+  "stage": "COMPLETED",
+  "submit_call": 1798094781.9452174,
+  "submit_done": 1798094782.3015032,
+  "seen": {
+   "SCHEDULING": 1798094782.4404895,
+   "RUNNING": 1798094791.8877256,
+   "COMPLETED": 1798094798.183897
+  },
+  "created": 1798094782.125,
+  "started": 1798094790.916,
+  "finished": 1798094795.112,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798094790.3818526,
+    "t_shell": 1798094790.3337872,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "f3c5af58",
+    "node_uptime_s": 6024.53
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.94,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798094792.3241618
+   }
+  ]
+ },
+ {
+  "tag": "cold-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cbfbeb24e6835cb632b45",
+  "stage": "CANCELED",
+  "submit_call": 1798094781.9455774,
+  "submit_done": 1798094782.2865746,
+  "seen": {
+   "SCHEDULING": 1798094782.4255278,
+   "CANCELED": 1798094829.695077
+  },
+  "created": 1798094782.13,
+  "started": null,
+  "finished": null,
+  "results": [],
+  "log_tail": [
+   "No logs available"
+  ]
+ }
+]

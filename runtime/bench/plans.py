@@ -1,6 +1,6 @@
 """python3 plans.py <plan>: the experiments of docs in runtime/README.md."""
-import sys
-from launch import launch
+import os, sys
+from launch import IMAGE, launch
 GPUS = ["t4-small", "l4x1", "a10g-small", "l40sx1", "rtx-pro-6000", "a100-large", "h200"]
 V, G = ["--gpu-backend", "vulkan"], ["--gpu-backend", "opengl"]
 EE = dict(engine="eevee", samples=64, frames=6)
@@ -67,9 +67,10 @@ def baked():
 
 def start_cold(): return start("start-cold")
 
-SPACE, REGISTRY = "hf.co/spaces/Wauplin/hf-blender-runtime", "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
+# Two addresses to compare. On 2026-12-24 SPACE was a Docker Space with the same image.
+SPACE, REGISTRY = os.environ.get("OTHER_IMAGE", IMAGE), "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
 # Two builds of the same Dockerfile that no machine has seen, so both are cold (deleted since)
-COLD = dict(space="hf.co/spaces/Wauplin/hfb-tmp-cold-a", registry="cr.hf.co/wauplin/hf-blender-runtime:cold-test")
+COLD = dict(space=os.environ.get("COLD_A", ""), registry=os.environ.get("COLD_B", ""))
 EMPTY = [dict(name="blender_empty_scene", sh="blender -b --factory-startup --python-expr 'print(1)' >/dev/null")]
 FOUR = ["t4-small", "l4x1", "rtx-pro-6000", "cpu-upgrade"]
 

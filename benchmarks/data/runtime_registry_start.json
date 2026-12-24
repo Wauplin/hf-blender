@@ -1,0 +1,2459 @@
+[
+ {
+  "tag": "first-space",
+  "flavor": "t4-small",
+  "job": "6b2cc0b5b24e6835cb632ceb",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3821912,
+  "submit_done": 1798095029.9944115,
+  "seen": {
+   "SCHEDULING": 1798095030.136344,
+   "RUNNING": 1798095033.3305237,
+   "COMPLETED": 1798095036.4688287
+  },
+  "created": 1798095029.905,
+  "started": 1798095032.328,
+  "finished": 1798095035.463,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095031.7774158,
+    "t_shell": 1798095031.7370481,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "55124240",
+    "node_uptime_s": 4036.53
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.069,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095033.875759
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc0b6b24e6835cb632cf5",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3825033,
+  "submit_done": 1798095030.1561236,
+  "seen": {
+   "SCHEDULING": 1798095030.2959912,
+   "RUNNING": 1798095049.2970986,
+   "COMPLETED": 1798095061.8489006
+  },
+  "created": 1798095030.081,
+  "started": 1798095047.248,
+  "finished": 1798095061.536,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095046.3708587,
+    "t_shell": 1798095046.3325136,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "e1cb14d5",
+    "node_uptime_s": 258.86
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.843,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095048.2416074
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "t4-small",
+  "job": "6b2cc0b5b24e6835cb632cda",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3826606,
+  "submit_done": 1798095029.6641512,
+  "seen": {
+   "SCHEDULING": 1798095029.91045,
+   "RUNNING": 1798095045.67768,
+   "COMPLETED": 1798095061.451418
+  },
+  "created": 1798095029.568,
+  "started": 1798095044.539,
+  "finished": 1798095058.801,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095043.5926309,
+    "t_shell": 1798095043.551034,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "103beb3b",
+    "node_uptime_s": 96.87
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.889,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095045.5103521
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc0b5b24e6835cb632cdc",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3828,
+  "submit_done": 1798095029.6597052,
+  "seen": {
+   "SCHEDULING": 1798095029.9059346,
+   "RUNNING": 1798095045.676757,
+   "COMPLETED": 1798095061.4585118
+  },
+  "created": 1798095029.572,
+  "started": 1798095045.455,
+  "finished": 1798095059.859,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095045.1091955,
+    "t_shell": 1798095045.0718164,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "66f6837b",
+    "node_uptime_s": 91.78
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.126,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095047.2650826
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "t4-small",
+  "job": "6b2cc0b5b24e6835cb632ce3",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3832798,
+  "submit_done": 1798095029.8769314,
+  "seen": {
+   "SCHEDULING": 1798095030.0182998,
+   "RUNNING": 1798095045.9234378,
+   "COMPLETED": 1798095061.6191468
+  },
+  "created": 1798095029.792,
+  "started": 1798095043.671,
+  "finished": 1798095058.964,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095043.5716085,
+    "t_shell": 1798095043.5328186,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "ea3e8bbf",
+    "node_uptime_s": 246.16
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.907,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095045.5073915
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc0b5b24e6835cb632ced",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3835213,
+  "submit_done": 1798095029.995575,
+  "seen": {
+   "SCHEDULING": 1798095030.1316345,
+   "RUNNING": 1798095045.8804986,
+   "COMPLETED": 1798095058.4482722
+  },
+  "created": 1798095029.912,
+  "started": 1798095045.391,
+  "finished": 1798095057.677,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095044.5111933,
+    "t_shell": 1798095044.4721067,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "a5c00b66",
+    "node_uptime_s": 257.43
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.873,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095046.4122753
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "t4-small",
+  "job": "6b2cc0b51ba84414f28debc2",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3840892,
+  "submit_done": 1798095029.8821328,
+  "seen": {
+   "SCHEDULING": 1798095030.0245917,
+   "RUNNING": 1798095042.7473905,
+   "COMPLETED": 1798095058.4518785
+  },
+  "created": 1798095029.793,
+  "started": 1798095042.256,
+  "finished": 1798095056.428,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095042.0852287,
+    "t_shell": 1798095042.0473325,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "a0f3023a",
+    "node_uptime_s": 2985.84
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.853,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095043.967358
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc0b51ba84414f28debc6",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3844798,
+  "submit_done": 1798095029.899836,
+  "seen": {
+   "SCHEDULING": 1798095030.03752,
+   "RUNNING": 1798095045.9172876,
+   "COMPLETED": 1798095061.6175778
+  },
+  "created": 1798095029.821,
+  "started": 1798095045.132,
+  "finished": 1798095059.31,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095044.6488705,
+    "t_shell": 1798095044.6068,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "067f31e6",
+    "node_uptime_s": 3870.04
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.852,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095046.5282757
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0b5b24e6835cb632ce4",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.384896,
+  "submit_done": 1798095029.884977,
+  "seen": {
+   "SCHEDULING": 1798095030.0307534,
+   "RUNNING": 1798095033.328204,
+   "COMPLETED": 1798095036.4938731
+  },
+  "created": 1798095029.794,
+  "started": 1798095032.354,
+  "finished": 1798095035.478,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095032.2505789,
+    "t_shell": 1798095032.2201712,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "621f0a67",
+    "node_uptime_s": 473020.99
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.408,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095033.686333
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0b51ba84414f28debba",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3859832,
+  "submit_done": 1798095029.661765,
+  "seen": {
+   "SCHEDULING": 1798095029.903246,
+   "RUNNING": 1798095064.6035833,
+   "COMPLETED": 1798095070.871047
+  },
+  "created": 1798095029.575,
+  "started": 1798095064.014,
+  "finished": 1798095068.179,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095062.9998615,
+    "t_shell": 1798095062.9721086,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "2f9168ac",
+    "node_uptime_s": 1380411.22
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.4,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095064.4314687
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0b5b24e6835cb632cec",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3864272,
+  "submit_done": 1798095029.9932258,
+  "seen": {
+   "SCHEDULING": 1798095030.1326146,
+   "RUNNING": 1798095036.4698412,
+   "COMPLETED": 1798095039.6240072
+  },
+  "created": 1798095029.907,
+  "started": 1798095034.357,
+  "finished": 1798095036.482,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095033.336284,
+    "t_shell": 1798095033.3085976,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "621f0a67",
+    "node_uptime_s": 473022.09
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.372,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095034.7443178
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0b5b24e6835cb632ce9",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3866384,
+  "submit_done": 1798095029.9204302,
+  "seen": {
+   "SCHEDULING": 1798095030.0716555,
+   "RUNNING": 1798095064.7325292,
+   "COMPLETED": 1798095071.0131857
+  },
+  "created": 1798095029.842,
+  "started": 1798095064.035,
+  "finished": 1798095068.194,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095062.9958143,
+    "t_shell": 1798095062.9679155,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "2f9168ac",
+    "node_uptime_s": 1380411.21
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.404,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095064.430424
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0b51ba84414f28debc9",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3868291,
+  "submit_done": 1798095029.9701207,
+  "seen": {
+   "SCHEDULING": 1798095030.1079729,
+   "RUNNING": 1798095036.4855952,
+   "COMPLETED": 1798095039.624803
+  },
+  "created": 1798095029.89,
+  "started": 1798095034.372,
+  "finished": 1798095036.498,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095033.3360791,
+    "t_shell": 1798095033.3081088,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "621f0a67",
+    "node_uptime_s": 473022.09
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.393,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095034.7624774
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0b5b24e6835cb632cf0",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3873992,
+  "submit_done": 1798095030.0133722,
+  "seen": {
+   "SCHEDULING": 1798095030.1484277,
+   "RUNNING": 1798095064.7291546,
+   "COMPLETED": 1798095071.0073273
+  },
+  "created": 1798095029.931,
+  "started": 1798095064.0,
+  "finished": 1798095068.209,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095062.9891996,
+    "t_shell": 1798095062.959964,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "2f9168ac",
+    "node_uptime_s": 1380411.21
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.415,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095064.4356806
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0b51ba84414f28debb9",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3882422,
+  "submit_done": 1798095029.6635177,
+  "seen": {
+   "SCHEDULING": 1798095029.9081385,
+   "RUNNING": 1798095042.5463421,
+   "COMPLETED": 1798095045.6851192
+  },
+  "created": 1798095029.571,
+  "started": 1798095041.518,
+  "finished": 1798095044.714,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095040.734842,
+    "t_shell": 1798095040.7063107,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "f3a790aa",
+    "node_uptime_s": 1457415.67
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.408,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095042.1700401
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0b5b24e6835cb632cf2",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3885648,
+  "submit_done": 1798095030.022812,
+  "seen": {
+   "SCHEDULING": 1798095030.1610668,
+   "RUNNING": 1798095064.7232583,
+   "COMPLETED": 1798095071.0125396
+  },
+  "created": 1798095029.937,
+  "started": 1798095064.046,
+  "finished": 1798095068.225,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095062.9958622,
+    "t_shell": 1798095062.9673412,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "2f9168ac",
+    "node_uptime_s": 1380411.22
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.396,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095064.426444
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0b51ba84414f28debb7",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3890765,
+  "submit_done": 1798095029.6549833,
+  "seen": {
+   "SCHEDULING": 1798095029.9101357,
+   "RUNNING": 1798095039.4042025,
+   "COMPLETED": 1798095045.6953342
+  },
+  "created": 1798095029.565,
+  "started": 1798095038.374,
+  "finished": 1798095043.576,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095037.390858,
+    "t_shell": 1798095037.3431485,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "3ec41705",
+    "node_uptime_s": 820738.53
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.09,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095039.4833338
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0b5b24e6835cb632cdb",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3902023,
+  "submit_done": 1798095029.6623106,
+  "seen": {
+   "SCHEDULING": 1798095029.9044907,
+   "RUNNING": 1798095048.8149683,
+   "COMPLETED": 1798095058.3051443
+  },
+  "created": 1798095029.568,
+  "started": 1798095046.066,
+  "finished": 1798095055.847,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095045.2086663,
+    "t_shell": 1798095045.1303236,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "5d393e0d",
+    "node_uptime_s": 6250.41
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 3.18,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095048.3922002
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0b51ba84414f28debb6",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3904295,
+  "submit_done": 1798095029.6509752,
+  "seen": {
+   "SCHEDULING": 1798095029.9414706,
+   "RUNNING": 1798095039.4012587,
+   "COMPLETED": 1798095045.6771097
+  },
+  "created": 1798095029.565,
+  "started": 1798095038.55,
+  "finished": 1798095044.84,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095037.8650877,
+    "t_shell": 1798095037.7950203,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "999b2f66",
+    "node_uptime_s": 1258632.01
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.635,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095039.5024939
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0b5b24e6835cb632cd9",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3908796,
+  "submit_done": 1798095029.6628258,
+  "seen": {
+   "SCHEDULING": 1798095029.9065263,
+   "RUNNING": 1798095048.8135288,
+   "COMPLETED": 1798095058.3061202
+  },
+  "created": 1798095029.564,
+  "started": 1798095047.093,
+  "finished": 1798095055.211,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095046.4317389,
+    "t_shell": 1798095046.3544421,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "8ddc63e0",
+    "node_uptime_s": 6279.57
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.947,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095049.3837535
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0b51ba84414f28debb5",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3912134,
+  "submit_done": 1798095029.6390405,
+  "seen": {
+   "SCHEDULING": 1798095029.9036179,
+   "RUNNING": 1798095039.4123392,
+   "COMPLETED": 1798095061.4542997
+  },
+  "created": 1798095029.546,
+  "started": 1798095038.318,
+  "finished": 1798095059.829,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095037.4372344,
+    "t_shell": 1798095037.386782,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "1d0fea09",
+    "node_uptime_s": 1344289.57
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.038,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095039.4772823
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0b51ba84414f28debbf",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3918014,
+  "submit_done": 1798095029.8558397,
+  "seen": {
+   "SCHEDULING": 1798095030.0369344,
+   "RUNNING": 1798095042.7673602,
+   "COMPLETED": 1798095049.0438206
+  },
+  "created": 1798095029.779,
+  "started": 1798095041.971,
+  "finished": 1798095048.321,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095041.579638,
+    "t_shell": 1798095041.5138924,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "56bdfad2",
+    "node_uptime_s": 1260437.71
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.978,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095044.5612705
+   }
+  ]
+ },
+ {
+  "tag": "first-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0b5b24e6835cb632ce5",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.3927763,
+  "submit_done": 1798095029.8870108,
+  "seen": {
+   "SCHEDULING": 1798095030.0264018,
+   "RUNNING": 1798095039.603552,
+   "COMPLETED": 1798095049.0273445
+  },
+  "created": 1798095029.802,
+  "started": 1798095037.754,
+  "finished": 1798095045.815,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095037.1059594,
+    "t_shell": 1798095037.0598316,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "c559fe3b",
+    "node_uptime_s": 819717.26
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.867,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095038.97535
+   }
+  ]
+ },
+ {
+  "tag": "first-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0b51ba84414f28debc4",
+  "stage": "COMPLETED",
+  "submit_call": 1798095029.393312,
+  "submit_done": 1798095029.8901243,
+  "seen": {
+   "SCHEDULING": 1798095030.034844,
+   "RUNNING": 1798095042.7566278,
+   "COMPLETED": 1798095049.0265045
+  },
+  "created": 1798095029.811,
+  "started": 1798095042.587,
+  "finished": 1798095047.93,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095042.2453218,
+    "t_shell": 1798095042.201191,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "999b2f66",
+    "node_uptime_s": 1258636.39
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.595,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095043.8421292
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "t4-small",
+  "job": "6b2cc0dfb24e6835cb632d15",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2171178,
+  "submit_done": 1798095071.4804857,
+  "seen": {
+   "SCHEDULING": 1798095071.6236608,
+   "RUNNING": 1798095087.3285086,
+   "COMPLETED": 1798095103.1220202
+  },
+  "created": 1798095071.375,
+  "started": 1798095085.619,
+  "finished": 1798095099.805,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095085.089739,
+    "t_shell": 1798095085.0491464,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "66f6837b",
+    "node_uptime_s": 131.76
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.974,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095087.093361
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc0df1ba84414f28debed",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2172475,
+  "submit_done": 1798095071.5007954,
+  "seen": {
+   "SCHEDULING": 1798095071.6415756,
+   "RUNNING": 1798095087.3249536,
+   "COMPLETED": 1798095103.121345
+  },
+  "created": 1798095071.386,
+  "started": 1798095086.695,
+  "finished": 1798095100.861,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095085.7391741,
+    "t_shell": 1798095085.6997178,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "103beb3b",
+    "node_uptime_s": 139.02
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.903,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095087.6712415
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "t4-small",
+  "job": "6b2cc0df1ba84414f28debe9",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2173357,
+  "submit_done": 1798095071.466939,
+  "seen": {
+   "SCHEDULING": 1798095071.6095653,
+   "RUNNING": 1798095074.7449288,
+   "COMPLETED": 1798095077.8778164
+  },
+  "created": 1798095071.357,
+  "started": 1798095073.778,
+  "finished": 1798095076.909,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095073.250797,
+    "t_shell": 1798095073.2119036,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "ea3e8bbf",
+    "node_uptime_s": 275.84
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.886,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095075.1658711
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc0dfb24e6835cb632d16",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.21746,
+  "submit_done": 1798095071.4889195,
+  "seen": {
+   "SCHEDULING": 1798095071.6257257,
+   "RUNNING": 1798095087.3083742,
+   "COMPLETED": 1798095099.8591988
+  },
+  "created": 1798095071.384,
+  "started": 1798095085.16,
+  "finished": 1798095099.332,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095084.5238357,
+    "t_shell": 1798095084.4845943,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "a011ce6b",
+    "node_uptime_s": 3012.49
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.889,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095086.442001
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "t4-small",
+  "job": "6b2cc0df1ba84414f28debea",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2178535,
+  "submit_done": 1798095071.478231,
+  "seen": {
+   "SCHEDULING": 1798095071.6149511,
+   "RUNNING": 1798095074.7567265,
+   "COMPLETED": 1798095077.8999338
+  },
+  "created": 1798095071.376,
+  "started": 1798095074.376,
+  "finished": 1798095077.505,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095073.864663,
+    "t_shell": 1798095073.826597,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "a0f3023a",
+    "node_uptime_s": 3017.62
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.811,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095075.7040281
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc0df1ba84414f28debf9",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2182446,
+  "submit_done": 1798095071.5281897,
+  "seen": {
+   "SCHEDULING": 1798095071.664888,
+   "RUNNING": 1798095087.3561873,
+   "COMPLETED": 1798095103.1204128
+  },
+  "created": 1798095071.419,
+  "started": 1798095086.989,
+  "finished": 1798095100.283,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095086.4681964,
+    "t_shell": 1798095086.4314506,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "883d993a",
+    "node_uptime_s": 135.84
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.932,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095088.4278927
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "t4-small",
+  "job": "6b2cc0df1ba84414f28debf3",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2183764,
+  "submit_done": 1798095071.516531,
+  "seen": {
+   "SCHEDULING": 1798095071.657675,
+   "RUNNING": 1798095074.7956214,
+   "COMPLETED": 1798095077.940134
+  },
+  "created": 1798095071.396,
+  "started": 1798095074.235,
+  "finished": 1798095077.366,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095073.673163,
+    "t_shell": 1798095073.6348634,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "067f31e6",
+    "node_uptime_s": 3899.07
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.805,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095075.5062795
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc0dfb24e6835cb632d17",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2187965,
+  "submit_done": 1798095071.4797597,
+  "seen": {
+   "SCHEDULING": 1798095071.626621,
+   "RUNNING": 1798095087.310622,
+   "COMPLETED": 1798095099.8652453
+  },
+  "created": 1798095071.385,
+  "started": 1798095085.522,
+  "finished": 1798095099.703,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095085.393597,
+    "t_shell": 1798095085.3553379,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "55124240",
+    "node_uptime_s": 4090.15
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.989,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095087.4105265
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0dfb24e6835cb632d1a",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2190726,
+  "submit_done": 1798095071.5135245,
+  "seen": {
+   "SCHEDULING": 1798095071.657982,
+   "RUNNING": 1798095084.217635,
+   "COMPLETED": 1798095087.3510292
+  },
+  "created": 1798095071.395,
+  "started": 1798095083.146,
+  "finished": 1798095086.276,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095082.7008133,
+    "t_shell": 1798095082.6708646,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "ddc1c71c",
+    "node_uptime_s": 1436967.85
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.419,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095084.161234
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0df1ba84414f28debef",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2195215,
+  "submit_done": 1798095071.5021813,
+  "seen": {
+   "SCHEDULING": 1798095071.646144,
+   "RUNNING": 1798095077.9304476,
+   "COMPLETED": 1798095081.0819805
+  },
+  "created": 1798095071.389,
+  "started": 1798095076.085,
+  "finished": 1798095079.2,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095075.9861856,
+    "t_shell": 1798095075.9579706,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "2f9168ac",
+    "node_uptime_s": 1380424.2
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.394,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095077.4080522
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0df1ba84414f28debeb",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2207036,
+  "submit_done": 1798095071.4789915,
+  "seen": {
+   "SCHEDULING": 1798095071.623971,
+   "RUNNING": 1798095074.7653103,
+   "COMPLETED": 1798095077.9009633
+  },
+  "created": 1798095071.381,
+  "started": 1798095074.637,
+  "finished": 1798095077.757,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095074.4930785,
+    "t_shell": 1798095074.4626238,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "f3a790aa",
+    "node_uptime_s": 1457449.43
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.4,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095075.9279728
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0dfb24e6835cb632d18",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2215407,
+  "submit_done": 1798095071.514871,
+  "seen": {
+   "SCHEDULING": 1798095071.662066,
+   "RUNNING": 1798095084.2170653,
+   "COMPLETED": 1798095087.3533754
+  },
+  "created": 1798095071.386,
+  "started": 1798095082.137,
+  "finished": 1798095085.265,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095081.720913,
+    "t_shell": 1798095081.6899648,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "ddc1c71c",
+    "node_uptime_s": 1436966.86
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.413,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095083.1669033
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0df1ba84414f28debf4",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2233264,
+  "submit_done": 1798095071.5195072,
+  "seen": {
+   "SCHEDULING": 1798095071.6690629,
+   "RUNNING": 1798095084.2279181,
+   "COMPLETED": 1798095087.3640366
+  },
+  "created": 1798095071.399,
+  "started": 1798095083.157,
+  "finished": 1798095086.302,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095082.7016468,
+    "t_shell": 1798095082.6708653,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "ddc1c71c",
+    "node_uptime_s": 1436967.85
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.422,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095084.1668088
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0dfb24e6835cb632d19",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2257936,
+  "submit_done": 1798095071.5156353,
+  "seen": {
+   "SCHEDULING": 1798095071.6557546,
+   "RUNNING": 1798095077.9300652,
+   "COMPLETED": 1798095081.0712757
+  },
+  "created": 1798095071.39,
+  "started": 1798095076.082,
+  "finished": 1798095078.191,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095075.0452712,
+    "t_shell": 1798095075.0126402,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "2f9168ac",
+    "node_uptime_s": 1380423.26
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.397,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095076.470219
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0df1ba84414f28debf0",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2267408,
+  "submit_done": 1798095071.503038,
+  "seen": {
+   "SCHEDULING": 1798095071.6522443,
+   "RUNNING": 1798095084.215381,
+   "COMPLETED": 1798095087.3474069
+  },
+  "created": 1798095071.393,
+  "started": 1798095083.146,
+  "finished": 1798095086.302,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095082.7008302,
+    "t_shell": 1798095082.6710093,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "ddc1c71c",
+    "node_uptime_s": 1436967.85
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.434,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095084.1730301
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc0dfb24e6835cb632d27",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2277918,
+  "submit_done": 1798095071.637482,
+  "seen": {
+   "SCHEDULING": 1798095071.7718782,
+   "RUNNING": 1798095078.0450516,
+   "COMPLETED": 1798095081.1835005
+  },
+  "created": 1798095071.538,
+  "started": 1798095076.104,
+  "finished": 1798095079.218,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095075.989465,
+    "t_shell": 1798095075.9614868,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "2f9168ac",
+    "node_uptime_s": 1380424.2
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.396,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095077.4142954
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0df1ba84414f28debf2",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2287545,
+  "submit_done": 1798095071.505413,
+  "seen": {
+   "SCHEDULING": 1798095071.6561117,
+   "RUNNING": 1798095077.9340982,
+   "COMPLETED": 1798095081.0984776
+  },
+  "created": 1798095071.395,
+  "started": 1798095074.754,
+  "finished": 1798095078.911,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095074.194387,
+    "t_shell": 1798095074.1429224,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "999b2f66",
+    "node_uptime_s": 1258668.33
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.519,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095076.7152452
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0dfb24e6835cb632d1e",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2293172,
+  "submit_done": 1798095071.5188704,
+  "seen": {
+   "SCHEDULING": 1798095071.6641076,
+   "RUNNING": 1798095084.2282002,
+   "COMPLETED": 1798095087.3624039
+  },
+  "created": 1798095071.411,
+  "started": 1798095080.996,
+  "finished": 1798095084.133,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095080.6859276,
+    "t_shell": 1798095080.641092,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "c559fe3b",
+    "node_uptime_s": 819760.84
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.764,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095082.45235
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0df1ba84414f28debec",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.229672,
+  "submit_done": 1798095071.504638,
+  "seen": {
+   "SCHEDULING": 1798095071.6482704,
+   "RUNNING": 1798095084.204504,
+   "COMPLETED": 1798095090.4791746
+  },
+  "created": 1798095071.385,
+  "started": 1798095082.385,
+  "finished": 1798095088.628,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095081.837179,
+    "t_shell": 1798095081.7692196,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "512cb651",
+    "node_uptime_s": 6286.96
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.275,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095084.1143243
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0dfb24e6835cb632d25",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2335932,
+  "submit_done": 1798095071.5613275,
+  "seen": {
+   "SCHEDULING": 1798095071.6982846,
+   "RUNNING": 1798095087.383415,
+   "COMPLETED": 1798095090.5258715
+  },
+  "created": 1798095071.478,
+  "started": 1798095084.41,
+  "finished": 1798095088.658,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095083.9709494,
+    "t_shell": 1798095083.914752,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "512cb651",
+    "node_uptime_s": 6289.1
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.364,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095086.3374782
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0df1ba84414f28debf1",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2339864,
+  "submit_done": 1798095071.510587,
+  "seen": {
+   "SCHEDULING": 1798095071.6464076,
+   "RUNNING": 1798095084.227601,
+   "COMPLETED": 1798095090.5042922
+  },
+  "created": 1798095071.394,
+  "started": 1798095081.255,
+  "finished": 1798095087.484,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095080.4983244,
+    "t_shell": 1798095080.4419749,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "4e994619",
+    "node_uptime_s": 1263161.63
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.912,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095083.4132607
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0df1ba84414f28debf7",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2354095,
+  "submit_done": 1798095071.5141945,
+  "seen": {
+   "SCHEDULING": 1798095071.6539218,
+   "RUNNING": 1798095084.2063687,
+   "COMPLETED": 1798095106.3056853
+  },
+  "created": 1798095071.403,
+  "started": 1798095083.579,
+  "finished": 1798095103.739,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095083.1591854,
+    "t_shell": 1798095083.0950062,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "1d0fea09",
+    "node_uptime_s": 1344335.29
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.857,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095085.0186841
+   }
+  ]
+ },
+ {
+  "tag": "second-space",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0dfb24e6835cb632d1b",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.2387974,
+  "submit_done": 1798095071.5037274,
+  "seen": {
+   "SCHEDULING": 1798095071.6439238,
+   "RUNNING": 1798095074.7809377,
+   "COMPLETED": 1798095081.0705228
+  },
+  "created": 1798095071.398,
+  "started": 1798095074.644,
+  "finished": 1798095077.836,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095073.9831407,
+    "t_shell": 1798095073.932242,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "3ec41705",
+    "node_uptime_s": 820775.12
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.959,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095075.9444196
+   }
+  ]
+ },
+ {
+  "tag": "second-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc0df1ba84414f28debf8",
+  "stage": "COMPLETED",
+  "submit_call": 1798095071.239144,
+  "submit_done": 1798095071.5203426,
+  "seen": {
+   "SCHEDULING": 1798095071.6623683,
+   "RUNNING": 1798095084.2187626,
+   "COMPLETED": 1798095090.4903326
+  },
+  "created": 1798095071.408,
+  "started": 1798095081.556,
+  "finished": 1798095088.809,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095080.8596394,
+    "t_shell": 1798095080.798843,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "403bd2cc",
+    "node_uptime_s": 6286.0
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.788,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095082.6498804
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc263b24e6835cb632edf",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9665186,
+  "submit_done": 1798095459.36746,
+  "seen": {
+   "SCHEDULING": 1798095459.5039139,
+   "RUNNING": 1798095478.3715057,
+   "COMPLETED": 1798095494.089498
+  },
+  "created": 1798095459.262,
+  "started": 1798095477.679,
+  "finished": 1798095492.852,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095477.3432548,
+    "t_shell": 1798095477.298979,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "a0f3023a",
+    "node_uptime_s": 3421.1
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.925,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095479.2973692
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc2631ba84414f28dedd4",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.966871,
+  "submit_done": 1798095459.2837284,
+  "seen": {
+   "SCHEDULING": 1798095459.4212503,
+   "RUNNING": 1798095478.2480702,
+   "COMPLETED": 1798095494.3844874
+  },
+  "created": 1798095459.203,
+  "started": 1798095477.854,
+  "finished": 1798095492.041,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095477.2235868,
+    "t_shell": 1798095477.1845222,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "55124240",
+    "node_uptime_s": 4481.98
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.993,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095479.245534
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc263b24e6835cb632ed3",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9671338,
+  "submit_done": 1798095459.2664816,
+  "seen": {
+   "SCHEDULING": 1798095459.407485,
+   "RUNNING": 1798095478.2450607,
+   "COMPLETED": 1798095494.0911007
+  },
+  "created": 1798095459.178,
+  "started": 1798095478.048,
+  "finished": 1798095490.967,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095477.2024736,
+    "t_shell": 1798095477.1618948,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "103beb3b",
+    "node_uptime_s": 530.48
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.106,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095479.3360674
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc2631ba84414f28dedcf",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.967386,
+  "submit_done": 1798095459.2734828,
+  "seen": {
+   "SCHEDULING": 1798095459.4172375,
+   "RUNNING": 1798095478.2492526,
+   "COMPLETED": 1798095494.0865743
+  },
+  "created": 1798095459.184,
+  "started": 1798095477.623,
+  "finished": 1798095491.791,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095477.0164442,
+    "t_shell": 1798095476.9718223,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "e1cb14d5",
+    "node_uptime_s": 689.5
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.894,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095478.9374804
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "t4-small",
+  "job": "6b2cc2631ba84414f28dedce",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9676235,
+  "submit_done": 1798095459.2633832,
+  "seen": {
+   "SCHEDULING": 1798095459.4112747,
+   "RUNNING": 1798095481.4177134,
+   "COMPLETED": 1798095494.0929458
+  },
+  "created": 1798095459.179,
+  "started": 1798095478.254,
+  "finished": 1798095492.431,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095477.5288022,
+    "t_shell": 1798095477.4876766,
+    "gpu": "Tesla T4, 620.73.04",
+    "cpus": 3,
+    "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+    "flavor": "t4-small",
+    "boot": "883d993a",
+    "node_uptime_s": 526.9
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.937,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095479.494099
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc263b24e6835cb632ed4",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9678998,
+  "submit_done": 1798095459.2674954,
+  "seen": {
+   "SCHEDULING": 1798095459.4050531,
+   "RUNNING": 1798095475.1167364,
+   "COMPLETED": 1798095478.2544348
+  },
+  "created": 1798095459.183,
+  "started": 1798095472.3,
+  "finished": 1798095475.417,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095472.1083965,
+    "t_shell": 1798095472.0789232,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "40543e76",
+    "node_uptime_s": 1379232.38
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.422,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095473.559135
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc263b24e6835cb632ed5",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9682088,
+  "submit_done": 1798095459.28562,
+  "seen": {
+   "SCHEDULING": 1798095459.4281845,
+   "RUNNING": 1798095475.1139631,
+   "COMPLETED": 1798095478.2504551
+  },
+  "created": 1798095459.192,
+  "started": 1798095473.79,
+  "finished": 1798095477.921,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095473.6343346,
+    "t_shell": 1798095473.601177,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "e3d75257",
+    "node_uptime_s": 814729.54
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.389,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095475.0521262
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc263b24e6835cb632ee0",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9704044,
+  "submit_done": 1798095459.3753965,
+  "seen": {
+   "SCHEDULING": 1798095459.5080867,
+   "RUNNING": 1798095475.1939633,
+   "COMPLETED": 1798095478.3400745
+  },
+  "created": 1798095459.271,
+  "started": 1798095472.303,
+  "finished": 1798095475.432,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095472.1055913,
+    "t_shell": 1798095472.0749345,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "40543e76",
+    "node_uptime_s": 1379232.38
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.411,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095473.5455363
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc2631ba84414f28dedcd",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9722047,
+  "submit_done": 1798095459.2623808,
+  "seen": {
+   "SCHEDULING": 1798095459.420436,
+   "RUNNING": 1798095475.1052508,
+   "COMPLETED": 1798095478.2462218
+  },
+  "created": 1798095459.176,
+  "started": 1798095473.312,
+  "finished": 1798095476.432,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095472.51629,
+    "t_shell": 1798095472.486059,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "91cc43ef",
+    "node_uptime_s": 1724953.81
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.414,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095473.9575503
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "rtx-pro-6000",
+  "job": "6b2cc263b24e6835cb632eda",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9758832,
+  "submit_done": 1798095459.2880895,
+  "seen": {
+   "SCHEDULING": 1798095459.434519,
+   "RUNNING": 1798095475.115825,
+   "COMPLETED": 1798095478.2564816
+  },
+  "created": 1798095459.207,
+  "started": 1798095473.92,
+  "finished": 1798095477.04,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095473.6707704,
+    "t_shell": 1798095473.6411884,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04",
+    "cpus": 23,
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "flavor": "rtx-pro-6000",
+    "boot": "f7d5f6a0",
+    "node_uptime_s": 1724954.83
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.457,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095475.1625762
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc2631ba84414f28dedd7",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9770327,
+  "submit_done": 1798095459.287142,
+  "seen": {
+   "SCHEDULING": 1798095459.4248767,
+   "RUNNING": 1798095475.114952,
+   "COMPLETED": 1798095481.3877735
+  },
+  "created": 1798095459.211,
+  "started": 1798095473.423,
+  "finished": 1798095480.652,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095473.25251,
+    "t_shell": 1798095473.194626,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "da26cbf4",
+    "node_uptime_s": 960462.39
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.439,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095475.6944585
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc263b24e6835cb632ed9",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.977957,
+  "submit_done": 1798095459.286397,
+  "seen": {
+   "SCHEDULING": 1798095459.4255497,
+   "RUNNING": 1798095478.2581441,
+   "COMPLETED": 1798095487.6796653
+  },
+  "created": 1798095459.204,
+  "started": 1798095475.243,
+  "finished": 1798095484.523,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095474.2827864,
+    "t_shell": 1798095474.2400782,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "1d0fea09",
+    "node_uptime_s": 1344726.41
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.39,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095476.6746187
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc2631ba84414f28dedd0",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9789486,
+  "submit_done": 1798095459.2725906,
+  "seen": {
+   "SCHEDULING": 1798095459.4599843,
+   "RUNNING": 1798095475.1568153,
+   "COMPLETED": 1798095481.4379601
+  },
+  "created": 1798095459.184,
+  "started": 1798095474.768,
+  "finished": 1798095479.966,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095473.7828312,
+    "t_shell": 1798095473.7379339,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "295fa06e",
+    "node_uptime_s": 1343883.96
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.778,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095475.5626204
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc263b24e6835cb632ed6",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9800642,
+  "submit_done": 1798095459.2806072,
+  "seen": {
+   "SCHEDULING": 1798095459.4220915,
+   "RUNNING": 1798095475.1342454,
+   "COMPLETED": 1798095481.4398177
+  },
+  "created": 1798095459.195,
+  "started": 1798095473.875,
+  "finished": 1798095480.082,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095472.913107,
+    "t_shell": 1798095472.853291,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "2b92c46d",
+    "node_uptime_s": 1264290.04
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 2.783,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095475.698956
+   }
+  ]
+ },
+ {
+  "tag": "jobbuild-registry",
+  "flavor": "cpu-upgrade",
+  "job": "6b2cc2631ba84414f28dedd1",
+  "stage": "COMPLETED",
+  "submit_call": 1798095458.9805388,
+  "submit_done": 1798095459.2780428,
+  "seen": {
+   "SCHEDULING": 1798095459.4168386,
+   "RUNNING": 1798095475.1178148,
+   "COMPLETED": 1798095478.2592409
+  },
+  "created": 1798095459.19,
+  "started": 1798095472.862,
+  "finished": 1798095478.064,
+  "results": [
+   {
+    "step": "start",
+    "t": 1798095472.4860682,
+    "t_shell": 1798095472.440296,
+    "gpu": "",
+    "cpus": 8,
+    "cpu": "AMD EPYC 7R13 Processor",
+    "flavor": "cpu-upgrade",
+    "boot": "122941e8",
+    "node_uptime_s": 819913.65
+   },
+   {
+    "step": "blender_empty_scene",
+    "wall_s": 1.517,
+    "rc": 0,
+    "out": ""
+   },
+   {
+    "step": "end",
+    "t": 1798095474.0050128
+   }
+  ]
+ }
+]
