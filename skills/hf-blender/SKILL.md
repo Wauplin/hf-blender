@@ -12,7 +12,7 @@ You write the scenes in Python, `hf blender` renders them on rented GPUs. Nothin
 hf extensions install Wauplin/hf-blender && hf blender doctor     # already installed: hf extensions update blender
 ```
 
-`doctor` must say `ok` five times. Not logged in: ask the user to run `hf auth login`. Jobs refused for lack of credits: the user adds some, you cannot.
+`doctor` must say `ok` on every line. Not logged in: ask the user to run `hf auth login`. Jobs refused for lack of credits: the user adds some, you cannot.
 
 ## Workflow
 
@@ -43,7 +43,8 @@ hf blender film still my-film --at stack:2,garden:1.5             # shot:seconds
 **Open every picture and criticise it** with [references/art-direction.md](references/art-direction.md). Fix, render again. The first picture is never good enough: expect 3 to 10 rounds.
 Judge the real engine: EEVEE and Cycles do not give the same light. Do not go on until each shot has one still that you would publish.
 
-**5. Timing: animatic.** The whole film, small, 6 pictures per second of film.
+**5. Timing: animatic.** The whole film, small, 6 pictures per second of film, in EEVEE. **It judges timing and framing only**: metal, glass and light look wrong in it
+(a visor may be black). Judge those on the stills of step 4.
 
 ```bash
 hf blender film preview my-film                                    # my-film/out/preview/contact.jpg and film.mp4
@@ -66,7 +67,7 @@ Look for: jumps, things that pop, objects that pass through each other, a camera
 hf blender film estimate my-film                                   # heavy scenes: --probe rtx-pro-6000
 ```
 
-The last sentence is a quote: **repeat it to the user** ("about $0.31, at most $0.41, in about 1m40s"), with what was spent so far (`hf blender costs my-film`). Within the agreed budget, go on.
+On a T4, about 3 minutes for a light film, **4 to 5 for a film in Cycles**: it renders a few frames of each shot. The last sentence is a quote: **repeat it to the user** ("about $0.31, at most $0.41, in about 1m40s"), with what was spent so far (`hf blender costs my-film`). Within the agreed budget, go on.
 Above it, stop and ask, with a cheaper option: see [references/optimisation.md](references/optimisation.md). `--budget 0.5` or `--deadline 5m` choose another fleet.
 
 `--shot detail` and `--format 9:16` (one of the film's `formats`) work on `preview`, `estimate` and `render`: one part, with its sound.
@@ -77,7 +78,7 @@ Above it, stop and ask, with a cheaper option: see [references/optimisation.md](
 hf blender film render my-film --max-usd 0.5                       # my-film/out/film.mp4, poster.jpg, contact.jpg, preview.webp
 ```
 
-It plans again at launch and may take other GPUs than the estimate: the cap holds. A long one: `--detach`, then the `Follow:` command that it prints, with `--wait`.
+It plans again at launch and may take other GPUs than the estimate: the cap holds. The cap is for this command alone: estimates and stills are not in it, and a second launch gets a new one. A long one: `--detach`, then the `Follow:` command that it prints, with `--wait`.
 
 **9. Look again.** Read `Delivery check` in the output, open `out/contact.jpg` and `out/poster.jpg`. Something wrong: fix that shot only, the others are reused. Words, grade, music: no
 frame is rendered again: a minute or more, under a cent (`--fast` takes a larger CPU).
@@ -138,7 +139,8 @@ hf blender render   scene.blend --frames 1-240 --max-usd 1 --out out
 ```
 
 The same with `scene.py` that has a `build(ctx)` ([scenes.md](https://raw.githubusercontent.com/Wauplin/hf-blender/main/docs/scenes.md)); `hf blender init my-scene` writes one. Files that it needs: `--assets`.
-Pack or make relative the paths of a `.blend`. A `.blend` runs the code inside it: open only files that the user trusts. Seamless loop: `--finish loop`.
+Pack the textures of a `.blend`, or send them with `--assets`: a relative path is not enough. It renders at its own size, `resolution_percentage` included; `--size` replaces both.
+The frames: [references/storage.md](references/storage.md). A `.blend` runs the code inside it: open only files that the user trusts. Seamless loop: `--finish loop`.
 
 ## Read when you need it
 

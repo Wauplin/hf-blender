@@ -74,6 +74,19 @@ a clock minute pays one more. The planner itself, fed by a real estimate, is che
 
 Make this page again: `PYTHONPATH=src python3 benchmarks/cost_table.py --write` (1 minute, no job).
 
+## What `--max-usd` does
+
+It is the limit of **one `render` command**, not of the project:
+
+- Refused before any render: an estimate whose "at most" is above the cap or, without an estimate, a fleet that costs more only to start.
+- Counted in it: the GPU jobs, the coordinator, the post-production, and the frames that this command measures first because the scene changed.
+- Not counted: earlier `estimate`, `still` and `preview` commands, and earlier renders. `hf blender costs <project>` adds everything up.
+- The run stops before the clock minute that could cross the cap, and keeps the price of the post-production in reserve. So it can stop well below. Finished frames are saved.
+- After a stop (by the cap or `hf blender stop`), the same command renders only the frames that are missing, **with a new full cap**: twice `--max-usd 1` can cost $2.
+
+Tried on a T4 with a scene that was too heavy: `--max-usd 0.02` stopped at $0.007 with 6 frames of 240 saved, and $0.007 was billed. The same command again was refused: the
+rest was now known to cost up to $0.16. The dollars come from the clock and the price list: the Jobs API has the final word.
+
 ## A whole project
 
 The final render is the smaller part. Real bills, everything included:
@@ -99,7 +112,7 @@ So multiply a final render by 2 for a simple piece, by 4 to 10 for one that you 
 6. **Do not split small work.** Each job pays the clock minutes that it touches: 620 frames of SOLZU cost as much as 840.
 7. **EEVEE on a T4** for flat or stylised films: SOLZU cost $0.16 in EEVEE and $0.77 in Cycles for the vertical version, with faked drops and painted reflections. For metal, glass, interiors and forests it is not a saving
    but another, worse picture.
-8. **Set `--max-usd`** on every render, and end with `hf blender status`: it must say that nothing is running.
+8. **Set `--max-usd`** on every render ([what it covers](#what---max-usd-does)), and end with `hf blender status`: it must say that nothing is running.
 
 `hf blender costs` reads the real bills back, per project; `hf blender costs my-film` per run.
 

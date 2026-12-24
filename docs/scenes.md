@@ -33,5 +33,22 @@ asks for `--keep-frames` or `--new-frames`.
 `--assets` is remembered per project and scene file: give it once, `--assets none` drops it.
 Your own last step: `hf blender render scene.py --finish my_step.py:function` sends that file; `function(context)` gets a `FinishContext`
 (`src/hf_blender/remote/finish.py`).
+A `.blend` that names a texture by a relative path (`//textures/wood.png`) still needs it: only the `.blend` is sent. Give `--assets textures`, or pack it in the file.
 A scene that imports a file next to it needs it in `--assets` too. Physics: [simulation.md](simulation.md). `examples/loops` has five complete scenes.
 (Inside a film, `ctx` has more: [film.md](film.md).)
+
+## Size of the picture
+
+A `.blend` renders at its own size, **`resolution_percentage` included**: 1920x1080 at 50% gives a video of 960x540. `--size 1920x1080` sets the size and puts the percentage back to 100.
+For stills, `--scale 50` replaces the percentage.
+
+## Get the frames
+
+`render` gives a video. The frames stay in your bucket, one folder per version of the scene, also after a stop:
+
+```bash
+hf buckets list <user>/blender-projects/<project>/shots                                             # <scene>-<hash8>/
+hf buckets sync hf://buckets/<user>/blender-projects/<project>/shots/<scene>-<hash8>/frames ./frames    # 0001.png, 0002.png...
+```
+
+Only the frames, no video: `--finish none`. For a compositor: `--format exr --finish none`, or `--color-depth 16` for PNG. In a film, frames are those of each shot, before transitions, text and grade.

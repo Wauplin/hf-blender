@@ -7,10 +7,11 @@ Read the message first: errors of `hf blender` say what to do. Then `hf blender 
 | `Bucket ... does not exist` | `hf blender init`, once per account |
 | an option of these pages is unknown | old version: `hf extensions update blender` |
 | `The scene has no active camera` | set `ctx.scene.camera`; the kit's `Rig` does it |
-| `external file(s) are missing` | `--assets <file or folder>`, next to the scene, or pack them in the `.blend` |
+| `external file(s) are missing` | `--assets <file or folder>`, also for relative paths, or pack them in the `.blend` |
 | `No module named` a file of yours | scene: send it with `--assets`; film: keep it in `shots/` |
 | error in `build` | it comes with the Python traceback. Find it on one still, not on a render |
 | `Not launched: ... above --max-usd` | intended. Ask the user, or make it cheaper; do not just raise the cap |
+| `Stopped at $...: one more minute could cross the cap` | its frames are saved. The same command renders the rest, with a new full cap: add what was already spent before you tell the user the price |
 | `Not launched` after an update of hf-blender | finished frames are of the old version. `--keep-frames` goes on with them, `--new-frames` pays for new ones |
 | `waiting for a machine` for minutes | no GPU of that type is free. Another one: `--flavor l4x1`, or a mix `l4x1:4,t4-small:6`. The queue is free |
 | slower than the estimate, right price | some GPUs came late or never. Normal; it goes on with the others |

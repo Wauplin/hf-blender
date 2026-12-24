@@ -36,10 +36,15 @@ hf blender film render my-film --max-usd 1    # my-film/out/film.mp4
 
 We ran exactly this: the estimate took 2m44s and $0.02, the render 1m50s and $0.37, for 10 seconds in 1080p with titles, transitions and music.
 
+**Tested on a new agent, given only this README**: first picture after 6 minutes, animatic after 11, finished film after 26m33s: 15 s in 1080p, four shots, titles and music.
+$1.10 in all. The final render took 3m12s and $0.92; 2m52s and $0.93 were estimated. It is the space museum below.
+
 ## Made with it
 
 Every picture links to the full video. Times and prices are those of the final render, read back from the Jobs API.
 
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/space-museum/space-museum-v1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/space-museum/space-museum-v1.webp" width="380" alt="A museum of space: a ringed planet hangs in a hall, a helmet reflects the Earth"></a><br><b>Space museum</b>, by the new agent, 15 s:<br>3m12s, $0.92</td></tr></table>
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/how-it-works/how-it-works-v1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/how-it-works/how-it-works-highlight-v1.webp" width="380" alt="A paper boat sails through a paper world"></a><br><b><a href="examples/films/how-it-works">How it works</a></b>, 39 s with a voice, EEVEE:<br>2m52s, $0.18</td></tr></table>
 <table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-highlight-v2.webp" width="380" alt="A can of citrus drink slams into a pool of juice"></a><br><b><a href="examples/films/social-ad">Social ad</a></b>, 14 s in 9:16, 1:1 and 16:9<br><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-eevee-9x16-v2.mp4">EEVEE</a>: 6m44s, $0.30 for the three<br><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4">Cycles</a>: 5m27s, $1.47 for the three</td></tr></table>
 <table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/first-film-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/readme/first-film-1.webp" width="380" alt="A small totem builds itself, then a garden of them"></a><br><b><a href="src/hf_blender/film/templates/totem">The film of <code>film init</code></a></b>, 10 s: 1m50s, $0.37</td></tr></table>
 <table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions-preview.webp" width="380" alt="Twelve transitions"></a><br><b><a href="examples/transitions">Every transition</a></b>, 25 s: 4m41s, $0.92<br>New post-production only: 64 s, $0.001</td></tr></table>
@@ -74,7 +79,8 @@ One final render of a 10, 30 or 60 s video at 30 fps, with the default balance b
 - **Measured**: seconds per frame at 1080p, on scenes of ours. **Extrapolated**: 720p, 4K, fleets, prices and times. Thirteen real runs [check it](docs/costs.md#checked-against-real-runs).
   Your scene will differ by a lot: `hf blender estimate` measures it for a cent or two when it is light.
 - "At most" is meant to hold in 9 runs out of 10. On our 36 checked runs, 36 stayed under it in price and 34 in time, but some of them served to tune the planner.
-  On Paper Plane, 2 of 3 renders took longer than their "at most". `--max-usd` refuses to start above a price, and stops the run when it gets there.
+  On Paper Plane, 2 of 3 renders took longer than their "at most". `--max-usd` refuses to start above a price,
+  and stops the run before the minute that would cross it. It counts [one render](docs/costs.md#what---max-usd-does), not the whole project.
 - **Iterations cost more than the final render.** The ad above: $1.47 for its last Cycles render, **$10.89** for the whole project. The film below: $0.18, **$1.70** in all.
   Count 2 to 10 times the final. [Details, and how to spend less](docs/costs.md).
 
