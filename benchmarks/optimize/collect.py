@@ -41,8 +41,8 @@ def gather():
             if m:
                 out.setdefault(scene, {}).setdefault(variant, {}).update(m)
     # Runs that are wrong: options leaked from another variant, SwinIR in half precision (black pictures)
-    for scene, variants in out.items():
-        for name in [n for n in variants if n == "e64_allHQ" or (n.endswith("+swinir") and variants[n].get("flip", 0) > 0.8)]:
+    for variants in out.values():
+        for name in [n for n, m in variants.items() if n == "e64_allHQ" or (n.endswith("+swinir") and m.get("flip", 0) > 0.8)]:
             del variants[name]
     return out
 
