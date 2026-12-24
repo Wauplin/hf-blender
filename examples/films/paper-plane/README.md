@@ -68,7 +68,7 @@ On each GPU the numbers average the frames that this GPU got: in the reef they w
 | Clouds again, 132 frames | 10 x RTX PRO 6000 | 7m42s, $3.78 (p90 11m02s, $5.14) | 8m56s, $3.58 |
 | New thumbnail, 0 frames | none | | 2m02s, $0.002 |
 
-The estimated cost was about 5% off or less each time. The estimated time was 14 to 42% too short, and once beyond its p90. The clouds are 14% of the frames and more than half of the
+The estimated cost was about 5% off or less each time. The estimated time was 14 to 42% too short, and beyond its p90 in two of the three. The clouds are 14% of the frames and more than half of the
 GPU time.
 
 **Whole production: $22.28**, 91 jobs. Finals $16.02, look stills $2.90 (34 runs), motion tests $1.84, estimates $1.53. Rendering the finished film once from

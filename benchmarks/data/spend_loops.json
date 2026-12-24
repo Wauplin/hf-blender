@@ -1,0 +1,392 @@
+{
+ "about": "Dollars of the jobs labelled hf-blender: billing records, or start and end times and the billing rule for jobs that the records lack",
+ "read_at": "2026-12-24T03:03+00:00",
+ "script": "benchmarks/project_spend.py",
+ "agents": [
+  "loops"
+ ],
+ "total": {
+  "usd": 2.105,
+  "jobs": 135,
+  "gpu_jobs": 102,
+  "billed_gpu_hours": 4.25
+ },
+ "by_agent": {
+  "loops": {
+   "usd": 2.105,
+   "jobs": 135,
+   "gpu_jobs": 102,
+   "billed_gpu_hours": 4.25
+  }
+ },
+ "by_kind": {
+  "bloom": {
+   "usd": 0.567,
+   "jobs": 30,
+   "gpu_jobs": 28,
+   "billed_gpu_hours": 1.4
+  },
+  "twirl": {
+   "usd": 0.276,
+   "jobs": 3,
+   "gpu_jobs": 2,
+   "billed_gpu_hours": 0.1
+  },
+  "daylight": {
+   "usd": 0.272,
+   "jobs": 5,
+   "gpu_jobs": 4,
+   "billed_gpu_hours": 0.67
+  },
+  "still": {
+   "usd": 0.227,
+   "jobs": 27,
+   "gpu_jobs": 27,
+   "billed_gpu_hours": 0.57
+  },
+  "islet": {
+   "usd": 0.19,
+   "jobs": 14,
+   "gpu_jobs": 12,
+   "billed_gpu_hours": 0.47
+  },
+  "marbles": {
+   "usd": 0.185,
+   "jobs": 14,
+   "gpu_jobs": 12,
+   "billed_gpu_hours": 0.45
+  },
+  "bake": {
+   "usd": 0.143,
+   "jobs": 22,
+   "gpu_jobs": 0,
+   "billed_gpu_hours": 0.0
+  },
+  "look": {
+   "usd": 0.126,
+   "jobs": 12,
+   "gpu_jobs": 9,
+   "billed_gpu_hours": 0.3
+  },
+  "estimate": {
+   "usd": 0.12,
+   "jobs": 8,
+   "gpu_jobs": 8,
+   "billed_gpu_hours": 0.3
+  }
+ },
+ "runs": {
+  "20261223-2328-bloom-1a72": {
+   "usd": 0.349,
+   "jobs": 25,
+   "gpu_jobs": 24,
+   "billed_gpu_hours": 0.87
+  },
+  "20261224-0039-twirl-aac1": {
+   "usd": 0.276,
+   "jobs": 3,
+   "gpu_jobs": 2,
+   "billed_gpu_hours": 0.1
+  },
+  "20261223-2341-daylight-f545": {
+   "usd": 0.272,
+   "jobs": 5,
+   "gpu_jobs": 4,
+   "billed_gpu_hours": 0.67
+  },
+  "20261223-2341-bloom-eeb3": {
+   "usd": 0.218,
+   "jobs": 5,
+   "gpu_jobs": 4,
+   "billed_gpu_hours": 0.53
+  },
+  "bake": {
+   "usd": 0.11,
+   "jobs": 17,
+   "gpu_jobs": 0,
+   "billed_gpu_hours": 0.0
+  },
+  "20261223-2346-islet-d3e8": {
+   "usd": 0.108,
+   "jobs": 9,
+   "gpu_jobs": 8,
+   "billed_gpu_hours": 0.27
+  },
+  "20261223-2328-marbles-b64c": {
+   "usd": 0.103,
+   "jobs": 9,
+   "gpu_jobs": 8,
+   "billed_gpu_hours": 0.25
+  },
+  "20261223-2340-marbles-adb3": {
+   "usd": 0.082,
+   "jobs": 5,
+   "gpu_jobs": 4,
+   "billed_gpu_hours": 0.2
+  },
+  "20261223-2340-islet-dd3f": {
+   "usd": 0.082,
+   "jobs": 5,
+   "gpu_jobs": 4,
+   "billed_gpu_hours": 0.2
+  },
+  "20261224-0023-look-a-b035": {
+   "usd": 0.042,
+   "jobs": 4,
+   "gpu_jobs": 3,
+   "billed_gpu_hours": 0.1
+  },
+  "20261224-0023-look-f-d834": {
+   "usd": 0.042,
+   "jobs": 4,
+   "gpu_jobs": 3,
+   "billed_gpu_hours": 0.1
+  },
+  "20261224-0023-look-g-3b04": {
+   "usd": 0.042,
+   "jobs": 4,
+   "gpu_jobs": 3,
+   "billed_gpu_hours": 0.1
+  },
+  "20261223-2339-estimate-t4-small-c1f7": {
+   "usd": 0.02,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.05
+  },
+  "20261223-2339-estimate-t4-small-0c3f": {
+   "usd": 0.02,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.05
+  },
+  "20261224-0038-estimate-t4-small-22c8": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2345-estimate-t4-small-df69": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2343-still-1363": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2343-still-1ce0": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2339-estimate-t4-small-77b9": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2339-estimate-t4-small-0209": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2336-still-595c": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2336-still-f073": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2331-still-7ffa": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2326-estimate-t4-small-49ab": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2326-estimate-t4-small-7355": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2325-still-28b4": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "20261223-2320-still-672d": {
+   "usd": 0.013,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.03
+  },
+  "bake-twirl-sim-1c709467": {
+   "usd": 0.01,
+   "jobs": 1,
+   "gpu_jobs": 0,
+   "billed_gpu_hours": 0.0
+  },
+  "20261223-2353-still-eaf5": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2351-still-ba80": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2351-still-0630": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2344-still-6743": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2343-still-175f": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2343-still-e5ec": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2338-still-eca8": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2338-still-3e4b": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2338-still-61f5": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2335-still-c241": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2335-still-3387": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2324-still-c90f": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2324-still-9ce5": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2323-still-0d8e": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2323-still-e643": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2323-still-e059": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2323-still-65f5": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2322-still-be8d": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2322-still-76f5": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "20261223-2320-still-4027": {
+   "usd": 0.007,
+   "jobs": 1,
+   "gpu_jobs": 1,
+   "billed_gpu_hours": 0.02
+  },
+  "bake-twirl-sim-b969d7b7": {
+   "usd": 0.006,
+   "jobs": 1,
+   "gpu_jobs": 0,
+   "billed_gpu_hours": 0.0
+  },
+  "bake-twirl-sim-45a36417": {
+   "usd": 0.006,
+   "jobs": 1,
+   "gpu_jobs": 0,
+   "billed_gpu_hours": 0.0
+  },
+  "bake-twirl-sim-9c0a6adf": {
+   "usd": 0.006,
+   "jobs": 1,
+   "gpu_jobs": 0,
+   "billed_gpu_hours": 0.0
+  },
+  "bake-twirl-sim-c63ecf79": {
+   "usd": 0.004,
+   "jobs": 1,
+   "gpu_jobs": 0,
+   "billed_gpu_hours": 0.0
+  }
+ }
+}

@@ -4,8 +4,8 @@
 
 [![A paper plane crosses a neon city, a canyon, a clockwork, a reef and a sea of clouds](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1-highlight.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1.mp4)
 
-*[Paper Plane](examples/films/paper-plane): 40 seconds in 1080p, path traced with Cycles, made only of Python. One render of the film: about $6.20 in 13m37s.
-With all its iterations: $22.28. No Blender and no GPU on your machine.*
+*[Paper Plane](examples/films/paper-plane): 40 seconds in 1080p, path traced with Cycles, made only of Python. The whole film was rendered for $6.20 in 13m37s;
+then its clouds shot again for $3.58, and that is the version you see. All iterations included: $22.28. No Blender and no GPU on your machine.*
 
 ## Start
 
@@ -73,15 +73,16 @@ One final render of a 10, 30 or 60 s video at 30 fps, with the default balance b
 
 - **Measured**: seconds per frame at 1080p, on scenes of ours. **Extrapolated**: 720p, 4K, fleets, prices and times. Thirteen real runs [check it](docs/costs.md#checked-against-real-runs).
   Your scene will differ by a lot: `hf blender estimate` measures it for a cent or two when it is light.
-- "At most" holds in 9 runs out of 10. `--max-usd` is the real limit: it refuses to start above it, and stops the run when it is reached.
+- "At most" is meant to hold in 9 runs out of 10. On our 36 checked runs, 36 stayed under it in price and 34 in time, but some of them served to tune the planner.
+  On Paper Plane, 2 of 3 renders took longer than their "at most". `--max-usd` refuses to start above a price, and stops the run when it gets there.
 - **Iterations cost more than the final render.** The ad above: $1.47 for its last Cycles render, **$10.89** for the whole project. The film below: $0.18, **$1.70** in all.
   Count 2 to 10 times the final. [Details, and how to spend less](docs/costs.md).
 
 ## Hardware in five lines
 
 1. Light frames (under 1 s): `t4-small`, $0.40/h, several at once.
-2. Heavy frames (over 5 s): `rtx-pro-6000`, $2.75/h, 3 to 5 times faster than an L4 and the only fast GPU that comes in tens.
-3. Never `a100-large` or `h200`: no ray tracing cores, slower and dearer.
+2. Heavy frames (over 5 s): `rtx-pro-6000`, $2.75/h, 2.8 to 4.6 times faster than an L4 and the only fast GPU that comes in tens.
+3. Never `a100-large` or `h200`: no ray tracing cores, slower than an `l40sx1` and dearer.
 4. Each started clock minute of each job is billed. More GPUs save time, and cost about one minute each.
 5. The GPUs that are free at that moment are the main uncertainty in the time. You do not choose any of this: [`estimate`](docs/hardware.md) does.
 

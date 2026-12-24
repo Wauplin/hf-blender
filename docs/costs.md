@@ -4,7 +4,7 @@
 
 ## One final render
 
-30 fps, transitions, text and one MP4 included. Each cell: **about (≤ at most) time from launch to video**. "At most" holds in 9 runs out of 10.
+30 fps, transitions, text and one MP4 included. Each cell: **about (≤ at most) time from launch to video**. "At most" is meant to hold in 9 runs out of 10: [the evidence](#checked-against-real-runs).
 At 24 fps, count 20% less.
 
 <!-- cost-table -->
@@ -68,7 +68,9 @@ Four were made for this check, at the settings of the table; the last one is a f
 <!-- /check-table -->
 
 Prices of the four runs at our settings were within 9%, their times 2 to 18% longer than predicted. Small runs are off by more, in dollars by cents: a job that crosses
-a clock minute pays one more. The planner itself, fed by a real estimate, is checked on 40 runs by [`benchmarks/estimates.py`](../benchmarks/estimates.py).
+a clock minute pays one more. The planner itself, fed by a real estimate, is checked on 36 runs by [`benchmarks/estimates.py`](../benchmarks/estimates.py):
+36 cost less than their "at most", 34 were done within it. Some of these runs also served to tune the planner, so this is not an independent test. A later film,
+[Paper Plane](../examples/films/paper-plane/README.md#real-numbers), stayed under its price in 3 renders of 3, but exceeded its time in 2 of 3 (by 2 and 5%).
 
 Make this page again: `PYTHONPATH=src python3 benchmarks/cost_table.py --write` (1 minute, no job).
 

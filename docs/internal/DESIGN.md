@@ -41,8 +41,8 @@ Unchanged shots are reused from their hash, so a new iteration only pays for wha
 Coordinator job (cheap CPU) + GPU workers in one network group (max 100 jobs per group: 99 workers). Workers pull frames, late or failed workers cost only their own time, stragglers are re-issued, frames are streamed back, encode runs while rendering. The laptop can disconnect. Every job has a timeout, labels `hf-blender=1, project, run, role`. Worker exit when no frames are left. Real cost read back from the Jobs API.
 
 ## Rules for contributors (agents)
-- Brand-new, original content only. Do not read or reuse anything from the owner's other projects or buckets; nothing personal in the repo, media or commits.
-- EVERY job: `--timeout`, labels `hf-blender=1` and `agent=<you>`. Cancel your own leftovers before finishing. NEVER touch jobs without your label (the account runs others, e.g. `launchpad daemon`).
+- Brand-new, original content only. Nothing personal in the repo, media or commits.
+- EVERY job: `--timeout`, labels `hf-blender=1` and `agent=<you>`. Cancel your own leftovers before finishing. NEVER touch jobs without your label.
 - Render on Jobs, not on the local machine (shared, 8 cores). Parallelise with several jobs rather than waiting for one.
 - Raw data as JSON/CSV in `benchmarks/data/`, committed. Experiments bucket: `hf://buckets/Wauplin/blender-projects/_bench/<agent>/`.
 - Own clone per agent, commit only your paths, `git pull --rebase` then push to `main`, small commits. No secrets.

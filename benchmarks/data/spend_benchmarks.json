@@ -1,0 +1,57 @@
+{
+ "about": "Dollars of the jobs labelled hf-blender: billing records, or start and end times and the billing rule for jobs that the records lack",
+ "read_at": "2026-12-24T03:03+00:00",
+ "script": "benchmarks/project_spend.py",
+ "agents": [
+  "platform",
+  "hardware",
+  "optimize",
+  "runtime",
+  "scenes",
+  "audio"
+ ],
+ "total": {
+  "usd": 103.43,
+  "jobs": 1623,
+  "gpu_jobs": 875,
+  "billed_gpu_hours": 50.67
+ },
+ "by_agent": {
+  "optimize": {
+   "usd": 58.536,
+   "jobs": 235,
+   "gpu_jobs": 188,
+   "billed_gpu_hours": 21.73
+  },
+  "hardware": {
+   "usd": 26.504,
+   "jobs": 229,
+   "gpu_jobs": 201,
+   "billed_gpu_hours": 14.63
+  },
+  "runtime": {
+   "usd": 7.51,
+   "jobs": 129,
+   "gpu_jobs": 109,
+   "billed_gpu_hours": 4.18
+  },
+  "platform": {
+   "usd": 7.363,
+   "jobs": 1010,
+   "gpu_jobs": 360,
+   "billed_gpu_hours": 6.43
+  },
+  "scenes": {
+   "usd": 1.833,
+   "jobs": 5,
+   "gpu_jobs": 5,
+   "billed_gpu_hours": 2.5
+  },
+  "audio": {
+   "usd": 1.683,
+   "jobs": 15,
+   "gpu_jobs": 12,
+   "billed_gpu_hours": 1.18
+  }
+ }
+}
