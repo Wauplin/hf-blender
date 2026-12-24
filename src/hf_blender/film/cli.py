@@ -108,7 +108,7 @@ def add_draft_arguments(sub, resolution: str, fps: float) -> None:
     sub.add_argument("--resolution", default=resolution, choices=list(RESOLUTIONS), help=f"default {resolution}")
     sub.add_argument("--fps", type=float, default=fps, help=f"pictures rendered per second of video (default {fps:g})")
     sub.add_argument("--look", help=f"raw look, see remote/raw.py (default {usual['look']})")
-    sub.add_argument("--flavor", help=f"hardware of the jobs (default {usual['flavor']})")
+    sub.add_argument("--flavor", help=f"hardware of the jobs (default: {' or '.join(usual['gpus'])}, or both; cpu-upgrade when no GPU is free)")
     sub.add_argument("--workers", type=int, help="number of jobs (default: from the number of frames)")
     sub.add_argument("--max-usd", type=float, default=usual["max_usd"], help=f"never more (default {usual['max_usd']:g})")
     sub.add_argument("--timeout", default="30m", help="hard limit of each job (default 30m)")
@@ -248,7 +248,7 @@ def cmd_draft(args) -> None:
     overrides = {"resolution": args.resolution, "outputs": ["preview"]} | ({"engine": engine} if engine else {})
     film = spec.load(args.film, **overrides)
     args.format = args.format or [film.formats[0].name]  # one is enough to judge a film
-    look = None if engine else draft.look(args.look)
+    look = None if engine else draft.look(args.look, flavor=args.flavor)
     settings = Settings(samples=16, noise_threshold=0.1) if engine else Settings()
     job = render_job(
         film, _project(args), draft.step_of(film.fps, args.fps), overrides, look, settings=settings, kind="draft", slug=name,

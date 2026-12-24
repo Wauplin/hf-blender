@@ -3,6 +3,7 @@ the work goes on. Its choices (look, size, GPU) are measured ones, in data/draft
 """
 
 import json
+import math
 from functools import cache
 from importlib.resources import files
 
@@ -15,8 +16,8 @@ from .render import ShotFiles
 from .spec import RenderJob, UserError
 from .store import Store
 
+SEVERAL_BLENDERS = 80  # frames for each GPU from which more than one Blender on it is worth its start
 UNKNOWN_FRAMES = 250  # of a .blend that nobody opened yet, which is also what a new one says
-MAX_WORKERS = 24
 
 
 @cache
@@ -24,9 +25,10 @@ def choice() -> dict:
     return json.loads(files("hf_blender").joinpath("data/draft.json").read_text())
 
 
-def look(name: str | None = None, resolution: str | None = None) -> dict:
+def look(name: str | None = None, resolution: str | None = None, flavor: str | None = None) -> dict:
     """For Shot.look. `resolution`: when the scene, not the settings, says the shape of the picture."""
-    chosen = {"name": name or choice()["look"]}
+    usual = choice()["cpu"] if flavor and flavor.startswith("cpu") else choice()
+    chosen = {"name": name or usual["look"]}
     return chosen | ({"short_side": RESOLUTIONS[resolution]} if resolution else {})
 
 
@@ -40,31 +42,32 @@ def plan_draft(
 ) -> tuple[Option | None, str]:
     """Sets the fleet. Returns what to expect, and one line that says it."""
     counts = [UNKNOWN_FRAMES if shot.missing is None else len(shot.missing) for shot in shots]
-    flavor = flavor or choice()["flavor"]
+    usual = choice()
     if not any(counts):
-        job.fleet = [(flavor, 1)]
+        job.fleet = [(flavor or next(iter(usual["gpus"])), 1)]
         return None, "Draft: every frame is there already, one CPU job makes the video again."
     known = hardware.flavors(store.api)
-    if flavor not in known:  # a CPU, for example
-        job.fleet = [(flavor, workers or min(8, sum(counts)))]
+    machines = [known[name] for name in ([flavor] if flavor else usual["gpus"]) if name in known]
+    if not machines:  # a CPU, for example
+        cpu = usual["cpu"]
+        count = min(max(math.ceil(sum(counts) / cpu["frames_per_job"]), cpu["min_jobs"]), cpu["max_jobs"], sum(counts))
+        job.fleet = [(flavor, workers or count)]
         return (
             None,
             f"Draft: {sum(counts)} small frames on {job.workers} x {flavor}, at an unknown price: at most ${max_usd:.2f}.",
         )
     work = [_work(shot, count) for shot, count in zip(shots, counts) if count]
-    machine = known[flavor]
     if workers:
-        option = evaluate(work, [(machine, workers)], finish=job.finish)
+        option = evaluate(work, [(machines[0], workers)], finish=job.finish)
     else:
-        limit = MAX_WORKERS
-        lead = hardware.coordinators(store.api)[0]
-        while (
-            limit > 1
-            and least_cost([(flavor, limit)], {flavor: machine.price, lead.name: lead.price}, lead.name) > max_usd
-        ):
+        lead, dearest, limit = hardware.coordinators(store.api)[0], machines[0], usual["max_jobs"]
+        prices = {dearest.name: dearest.price, lead.name: lead.price}
+        while limit > 1 and least_cost([(dearest.name, limit)], prices, lead.name) > max_usd:
             limit -= 1
-        option = make_plan(work, [machine], limit, finish=job.finish).choice
+        option = make_plan(work, machines, limit, finish=job.finish).choice
     job.fleet = option.fleet
+    if sum(counts) / option.workers >= SEVERAL_BLENDERS:  # not counted in the price: they gain 10 to 100%
+        option.procs = {name: usual["blenders"].get(name, 1) for name, _ in option.fleet}
     try:
         check_cap(max_usd, option)
     except UserError as error:
@@ -80,17 +83,16 @@ def _work(shot: ShotFiles, frames: int) -> ShotWork:
     if short := (shot.remote["look"] or {}).get("short_side"):
         width, height = width * short / min(width, height), short
     megapixels, reference = width * height / 1e6, RESOLUTIONS[usual["resolution"]] ** 2 * 16 / 9 / 1e6
-    seconds = usual["seconds"] * (0.5 + 0.5 * megapixels / reference)  # half of a light frame does not follow its size
+    scale = 0.5 + 0.5 * megapixels / reference  # half of a light frame does not follow its size
     return ShotWork(
         name=shot.remote["name"],
         frames=frames,
         engine="cycles" if shot.remote["look"]["name"].startswith("cycles") else "eevee",
         megapixels=megapixels,
-        seconds={usual["flavor"]: seconds},
+        seconds={name: seconds * scale for name, seconds in usual["gpus"].items()},
         load=usual["load"],
         first=usual["first"],
-        error=0.4,
-        cpu_seconds=usual["cpu_seconds"],
+        error=usual["error"],
         ram_gb=1.5,
         measured=False,
     )

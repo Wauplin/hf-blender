@@ -1,15 +1,19 @@
 {
  "about": [
-  "What `hf blender draft` does by default. look: a key of remote/raw.py. seconds: of one frame on this GPU at this size, the first",
-  "one of a process apart (first), and the CPU time in it (cpu_seconds). Only used to size the fleet and to say the price."
+  "What `hf blender draft` does by default: benchmarks/data/draft_choice.json, measured in docs/draft.md. look: a key of remote/raw.py.",
+  "gpus: seconds of a 480p frame of one Blender on them. They only size the fleet and say the price, before anything is known of the",
+  "scene: heavy scenes take three times longer. load, first: seconds to open the scene, and that the first frame takes more.",
+  "cpu: a fleet for when no GPU is free, only on demand: --flavor cpu-upgrade."
  ],
- "look": "eevee",
+ "look": "cycles",
  "resolution": "480p",
- "fps": 15,
- "flavor": "t4-small",
- "seconds": 0.4,
- "load": 5,
- "first": 5,
- "cpu_seconds": 0.4,
+ "fps": 24,
+ "gpus": {"l4x1": 0.15, "t4-small": 0.25},
+ "blenders": {"l4x1": 3, "t4-small": 2},
+ "load": 1.5,
+ "first": 2.5,
+ "error": 0.5,
+ "max_jobs": 18,
+ "cpu": {"look": "cycles-fast", "frames_per_job": 20, "min_jobs": 8, "max_jobs": 60},
  "max_usd": 1.0
 }

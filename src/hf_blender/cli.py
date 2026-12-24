@@ -333,7 +333,7 @@ def cmd_draft(args) -> None:
     job = make_job(args, kind="draft", publish="draft", slug="draft", timeout=args.timeout, command=args.typed)
     step = draft.step_of(args.source_fps, drawn)
     for shot in job.shots:
-        shot.look, shot.step = draft.look(args.look, args.resolution), step
+        shot.look, shot.step = draft.look(args.look, args.resolution, args.flavor), step
     job.finish, files = with_audio(Finish(params={"step": step, "crf": 26}), args.audio)
     job.files |= files
     launch_draft(args, job, Path(args.out or Path(args.scenes[0]).parent / "out" / "draft"))
