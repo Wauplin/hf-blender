@@ -1,27 +1,27 @@
 {
  "about": "Dollars of the jobs labelled hf-blender: billing records, or start and end times and the billing rule for jobs that the records lack",
- "read_at": "2026-12-24T03:25+00:00",
+ "read_at": "2026-12-24T03:33+00:00",
  "script": "benchmarks/project_spend.py",
  "period": [
   "2026-12-23T22:10:12.089000+00:00",
-  "2026-12-24T03:24:49.134000+00:00"
+  "2026-12-24T03:29:32.030000+00:00"
  ],
  "total": {
-  "usd": 167.96,
-  "jobs": 2824,
-  "gpu_jobs": 1850,
-  "billed_gpu_hours": 96.18
+  "usd": 168.12,
+  "jobs": 2836,
+  "gpu_jobs": 1860,
+  "billed_gpu_hours": 96.28
  },
- "jobs_in_billing_records": 2641,
- "jobs_priced_from_their_times": 183,
+ "jobs_in_billing_records": 2646,
+ "jobs_priced_from_their_times": 190,
  "jobs_without_a_known_price": 0,
  "check": {
   "about": "jobs with a bill and an end time: billed dollars, and what the billing rule gives",
-  "jobs": 2554,
-  "billed": 161.272,
-  "computed": 162.042
+  "jobs": 2560,
+  "billed": 161.42,
+  "computed": 162.19
  },
- "still_running": 5,
+ "still_running": 0,
  "by_agent": {
   "optimize": {
    "usd": 58.536,
@@ -41,17 +41,17 @@
    "gpu_jobs": 82,
    "billed_gpu_hours": 9.32
   },
+  "core": {
+   "usd": 11.514,
+   "jobs": 491,
+   "gpu_jobs": 404,
+   "billed_gpu_hours": 12.35
+  },
   "film": {
    "usd": 11.51,
    "jobs": 175,
    "gpu_jobs": 137,
    "billed_gpu_hours": 8.47
-  },
-  "core": {
-   "usd": 11.506,
-   "jobs": 481,
-   "gpu_jobs": 396,
-   "billed_gpu_hours": 12.33
   },
   "social": {
    "usd": 10.886,
@@ -114,24 +114,24 @@
    "billed_gpu_hours": 0.45
   },
   "(no agent) test-own-blend2": {
-   "usd": 0.064,
-   "jobs": 10,
-   "gpu_jobs": 5,
-   "billed_gpu_hours": 0.15
+   "usd": 0.216,
+   "jobs": 12,
+   "gpu_jobs": 7,
+   "billed_gpu_hours": 0.23
   }
  },
  "by_flavor": {
   "rtx-pro-6000": {
-   "usd": 126.27,
-   "jobs": 666,
-   "gpu_jobs": 666,
-   "billed_gpu_hours": 45.92
+   "usd": 126.407,
+   "jobs": 668,
+   "gpu_jobs": 668,
+   "billed_gpu_hours": 45.97
   },
   "t4-small": {
-   "usd": 11.294,
-   "jobs": 614,
-   "gpu_jobs": 614,
-   "billed_gpu_hours": 28.23
+   "usd": 11.314,
+   "jobs": 622,
+   "gpu_jobs": 622,
+   "billed_gpu_hours": 28.28
   },
   "a10g-small": {
    "usd": 10.234,
@@ -176,8 +176,8 @@
    "billed_gpu_hours": 0.92
   },
   "cpu-upgrade": {
-   "usd": 0.756,
-   "jobs": 548,
+   "usd": 0.758,
+   "jobs": 550,
    "gpu_jobs": 0,
    "billed_gpu_hours": 0.0
   },
@@ -246,14 +246,20 @@
    }
   },
   "(no agent) test-own-blend2": {
+   "rtx-pro-6000": {
+    "usd": 0.137,
+    "jobs": 2,
+    "gpu_jobs": 2,
+    "billed_gpu_hours": 0.05
+   },
    "t4-small": {
-    "usd": 0.06,
+    "usd": 0.073,
     "jobs": 5,
     "gpu_jobs": 5,
-    "billed_gpu_hours": 0.15
+    "billed_gpu_hours": 0.18
    },
    "cpu-upgrade": {
-    "usd": 0.004,
+    "usd": 0.005,
     "jobs": 5,
     "gpu_jobs": 0,
     "billed_gpu_hours": 0.0
@@ -319,10 +325,10 @@
     "billed_gpu_hours": 1.83
    },
    "t4-small": {
-    "usd": 2.567,
-    "jobs": 179,
-    "gpu_jobs": 179,
-    "billed_gpu_hours": 6.42
+    "usd": 2.573,
+    "jobs": 187,
+    "gpu_jobs": 187,
+    "billed_gpu_hours": 6.43
    },
    "l4x1": {
     "usd": 1.853,
@@ -343,8 +349,8 @@
     "billed_gpu_hours": 0.12
    },
    "cpu-upgrade": {
-    "usd": 0.117,
-    "jobs": 82,
+    "usd": 0.119,
+    "jobs": 84,
     "gpu_jobs": 0,
     "billed_gpu_hours": 0.0
    },
