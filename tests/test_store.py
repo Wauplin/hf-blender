@@ -76,3 +76,13 @@ def test_download_rejects_paths_outside_the_target_before_fetching(tmp_path, mon
     monkeypatch.setattr(bucket, "fetch", lambda files: pytest.fail("download started"))
     with pytest.raises(store.UserError, match="outside"):
         bucket.download("p/out", target)
+
+
+def test_fetch_does_not_report_an_old_local_file_as_a_new_download(tmp_path, monkeypatch):
+    api = HfApi(token=False)
+    monkeypatch.setattr(api, "get_bucket_paths_info", lambda *args, **kwargs: [])
+    local = tmp_path / "film.mp4"
+    local.write_bytes(b"previous version")
+    with pytest.raises(store.UserError, match="film.mp4"):
+        Store(api, bucket="me/projects").fetch({"p/out/film.mp4": local})
+    assert local.read_bytes() == b"previous version"

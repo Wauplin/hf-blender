@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from huggingface_hub import HfApi
-from huggingface_hub.errors import HfHubHTTPError
+from huggingface_hub.errors import EntryNotFoundError, HfHubHTTPError
 from huggingface_hub.utils import disable_progress_bars, hf_raise_for_status, http_backoff
 
 from .layout import DEFAULT_BUCKET_NAME, parse_frame_name, run_dir, shot_dir
@@ -153,7 +153,10 @@ class Store:
         for local in files.values():
             local.parent.mkdir(parents=True, exist_ok=True)
         if files:
-            self.api.download_bucket_files(self.bucket, list(files.items()))
+            try:
+                self.api.download_bucket_files(self.bucket, list(files.items()), raise_on_missing_files=True)
+            except EntryNotFoundError as error:
+                raise UserError(f"Download incomplete: {error}") from error
         return sorted(files.values())
 
     # ---- project-aware shortcuts
