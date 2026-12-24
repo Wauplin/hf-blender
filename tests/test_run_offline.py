@@ -5,6 +5,9 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
+import time
+import wave
 from pathlib import Path
 
 import pytest
@@ -37,6 +40,9 @@ def run(tmp_path):
         frames=None,
         options=None,
         only=None,
+        publish="",
+        stop_after=None,
+        shots=True,
         **params,
     ):
         shot = {"name": "a", "key": "a-00000000", "source": "a.py", "frames": frames, "only": only, "params": params}
@@ -45,18 +51,31 @@ def run(tmp_path):
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("")
         folder = project / "runs" / run_id
-        folder.mkdir(parents=True)
-        job = {"run": run_id, "project": "p", "shots": [shot], "options": {**OPTIONS, **(options or {})}}
+        folder.mkdir(parents=True, exist_ok=True)
+        job = {
+            "run": run_id,
+            "project": "p",
+            "shots": [shot] if shots else [],
+            "options": {**OPTIONS, **(options or {})},
+        }
+        job["publish"] = publish
         job["finish"] = {"function": finish, "params": finish_params or {}}
         (folder / "job.json").write_text(json.dumps(job))
         env = {**os.environ, "PATH": f"{binaries}:{os.environ['PATH']}", "PYTHONPATH": str(ROOT / "src")}
         env |= {"HFB_PORT": "0", "HFB_WORK": str(tmp_path / f"work-{run_id}"), "CPU_CORES": "8"}
         command = [sys.executable, "-m", "hf_blender.remote.coordinator", str(project), run_id, str(folder), "--solo"]
-        done = subprocess.run(command, env=env, capture_output=True, text=True, timeout=60)
+        with subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
+            frames_of = project / "shots" / shot["key"] / "frames"
+            while stop_after and process.poll() is None and len([*frames_of.glob("*.png")]) < stop_after:
+                time.sleep(0.05)
+            if stop_after:
+                process.terminate()
+            output, errors = process.communicate(timeout=60)
+        done = subprocess.CompletedProcess(command, process.returncode, output, errors)
         assert (folder / "state.json").exists(), done.stdout + done.stderr
         state = json.loads((folder / "state.json").read_text())
         print(done.stdout, done.stderr)  # shown when a test fails
-        assert done.returncode == (0 if state["status"] == "done" else 1), done.stdout + done.stderr
+        assert done.returncode == {"done": 0, "stopped": 143}.get(state["status"], 1), done.stdout + done.stderr
         return state, project
 
     return go
@@ -202,9 +221,65 @@ def test_video(run):
     state, project = run(frames=[1, 24], finish="hf_blender.remote.finish:video")
     assert state["status"] == "done", state["error"]
     out = {path.name for path in (project / "runs" / "r1" / "out").iterdir()}
-    assert out == {"video.mp4", "poster.jpg", "contact.jpg", "preview.gif"}
+    assert out == {"video.mp4", "poster.jpg", "contact.jpg", "motion-01.jpg", "preview.gif"}
     check = state["finish"]["check"]
     assert check["frames"] == 24 and check["fps"] == 24
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_a_draft_with_sound_is_published(run, tmp_path):
+    """One frame in two, at half the rate: the sound keeps its length. The copy in latest/ is replaced at each run."""
+    pytest.importorskip("PIL")
+    pytest.importorskip("numpy")
+    sound = tmp_path / "project" / "runs" / "r1" / "source" / "tone.wav"
+    latest = tmp_path / "project" / "latest" / "draft.mp4"
+    latest.parent.mkdir(parents=True)
+    latest.write_bytes(b"the one before")
+
+    def make_sound():
+        while not sound.parent.parent.is_dir():
+            time.sleep(0.01)
+        sound.parent.mkdir()
+        with wave.open(str(sound), "wb") as file:
+            file.setparams((1, 2, 8000, 0, "NONE", ""))
+            file.writeframes(b"\0\1" * 80_000)
+
+    threading.Thread(target=make_sound).start()
+    params = {"step": 2, "audio": "source/tone.wav"}
+    state, project = run(frames=[1, 48], only=[*range(1, 48, 2)], finish="hf_blender.remote.finish:video",
+                         finish_params=params, publish="draft", delay=0.02)  # fmt: skip
+    assert state["status"] == "done", state["error"]
+    assert state["finish"]["audio"] and state["finish"]["check"]["fps"] == 12 and state["finish"]["check"]["ok"]
+    assert state["finish"]["latest"] == ["latest/draft.mp4"]
+    assert latest.read_bytes() == (project / "runs" / "r1" / "out" / "video.mp4").read_bytes()
+    streams = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", str(latest)])
+    assert b"audio" in streams and b"video" in streams
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_frames_made_elsewhere_are_assembled(run, tmp_path):
+    """In the order of their numbers, folder after folder, without a worker."""
+    pytest.importorskip("numpy")
+    image = pytest.importorskip("PIL.Image")
+    for folder, numbers in {"one": range(1, 13), "two": range(5, 11)}.items():
+        (tmp_path / folder).mkdir()
+        for number in numbers:
+            image.new("RGB", (64, 36), (number * 20, 90, 160)).save(tmp_path / folder / f"f{number}.png")
+    params = {"frames": [str(tmp_path / "one"), str(tmp_path / "two")], "source": "one, two", "fps": 25}
+    state, _ = run(finish="hf_blender.remote.finish:assemble", finish_params=params, shots=False)
+    assert state["status"] == "done", state["error"]
+    assert state["finish"]["check"]["frames"] == 18 and state["finish"]["check"]["ok"], state["finish"]
+    assert state["finish"]["motion"] == ["motion-01.jpg"] and not state["workers"]
+
+
+def test_every_frame_is_kept_when_a_run_is_stopped_or_fails(run):
+    state, project = run(frames=[1, 400], delay=0.03, stop_after=12)
+    frames = project / "shots" / "a-00000000" / "frames"
+    kept = len([*frames.iterdir()])
+    assert state["status"] == "stopped" and kept >= 12 and kept >= state["frames"]["done"]
+    state, _ = run("r2", frames=[1, 400], fail_at=kept + 9)
+    assert state["status"] == "failed" and state["frames"]["reused"] == kept
+    assert len([*frames.iterdir()]) >= max(kept + 8, state["frames"]["done"])
 
 
 def test_probe_measures_shots_that_resemble_another_with_a_few_frames(run):

@@ -26,6 +26,7 @@ HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 WORDS_FILE = "audio/captions.json"  # what `film narrate` writes: ctx.words and ctx.word() read it
 NARRATED = ("audio/narration.flac", WORDS_FILE, "audio/captions.srt")
+FIRST_FRAME = 101  # scene frame of the first visible frame of a script: handle frames before it stay positive
 _REQUIRED = object()
 
 
@@ -57,10 +58,11 @@ class Transition:
 class Shot:
     id: str
     duration: Time
-    script: Path | None  # shots/<id>.py, or
-    blend: Path | None  # a .blend file, relative to the film folder
+    script: Path | None  # shots/<id>.py
+    blend: Path | None  # a .blend, relative to the film folder: rendered as it is, or first opened for `script`
     camera: str | None
-    blend_start: int  # frame of the .blend that is the first of the shot
+    first: int  # scene frame that is the first visible one: 101 for a script, blend_start of a .blend
+    assets: tuple[Path, ...]  # files and folders that the scene needs, beyond those that a script names
     transition: Transition  # to the next shot
     focus: tuple[float, float]  # what a crop to another aspect ratio keeps in view
     params: dict[str, Any]  # free values for the shot script
@@ -224,6 +226,17 @@ class _Table:
             hint = ", `hf blender film narrate` makes it" if value in NARRATED else ""
             self.fail(f"{key!r}: there is no file {value!r} in the film folder{hint}")
         return Path(value)
+
+    def files(self, key: str, root: Path) -> tuple[Path, ...]:
+        """A list of files or folders of the film."""
+        found = []
+        for value in self.take(key, list, []):
+            path = Path(str(value))
+            if path.is_absolute() or ".." in path.parts or not (root / path).exists():
+                self.fail(f"{key!r}: there is no {str(value)!r} in the film folder")
+            else:
+                found.append(path)
+        return tuple(found)
 
     def options(self, defaults: dict[str, Any]) -> dict[str, Any]:
         """Takes the options of a transition or text style, typed like their defaults."""
@@ -515,6 +528,9 @@ def _shot(table: _Table, root: Path, palette: dict[str, str]) -> Shot:
         script = Path("shots") / f"{shot_id}.py"
         if shot_id != "?" and not (root / script).is_file():
             table.fail(f"there is no {script}; write it, or set blend = or script =")
+    camera, first = table.take("camera", str, None), table.take("blend_start", int, None)
+    if not blend and "blend_start" in table.data:
+        table.fail("'blend_start' is a frame of a .blend: set blend = \"assets/<name>.blend\"")
     grade_table = _Table(table.take("grade", dict, {}), f"{table.where} grade", table.problems)
     grade = {k: grade_table.number(k, catalog.GRADE[k], *catalog.GRADE_LIMITS[k]) for k in catalog.SHOT_GRADE}
     grade_table.close()
@@ -523,8 +539,9 @@ def _shot(table: _Table, root: Path, palette: dict[str, str]) -> Shot:
         duration=table.time("duration", positive=True) or Time(1),
         script=script,
         blend=blend,
-        camera=table.take("camera", str, None),
-        blend_start=table.take("blend_start", int, 1),
+        camera=camera,
+        first=first if first is not None else FIRST_FRAME if script else 1,
+        assets=table.files("assets", root),
         transition=_transition(table, palette),
         focus=table.pair("focus", (0.5, 0.5)),
         params=table.take("params", dict, {}),

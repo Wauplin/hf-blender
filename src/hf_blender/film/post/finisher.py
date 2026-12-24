@@ -20,7 +20,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from ...remote.finish import check_delivery, dark
+from ...remote.finish import check_delivery, dark, motion_sheets
 from .. import soundtrack, spec
 from .. import timeline as timeline_module
 from ..encode_presets import PRESETS
@@ -40,6 +40,7 @@ CONTACT_CELLS = 24
 @dataclass(frozen=True)
 class Chunk:
     format: str
+    shot: str  # the visible one, or the one that comes in during the second half of a transition
     number: int
     frames: range
 
@@ -60,6 +61,7 @@ class Finisher:
         ready: Callable[[Path], bool] = Path.exists,
         shots: list[str] | None = None,
         formats: list[str] | None = None,
+        on_shot: Callable[[Path], None] | None = None,
         **overrides,
     ):
         self.root, self.source, self.out, self.ready = Path(root), source, Path(out), ready
@@ -78,20 +80,25 @@ class Finisher:
             self.thumbnail = frames[len(frames) // 2]
         pixels = max(f.width * f.height for f in self.formats) / 1e6
         size = max(int(min(self.film.fps * CHUNK_SECONDS, CHUNK_MEGAPIXELS / pixels)), 4)
-        ranges = [part[a : a + size] for part in self.shown for a in range(0, len(part), size)]
-        self.waiting = [Chunk(f.name, i, r) for i, r in enumerate(ranges) for f in self.formats]
+        # A chunk never crosses a cut, so that a finished shot has its own video before the film ends.
+        inside = lambda part, clip: part[max(clip.start - part.start, 0) : max(clip.end - part.start, 0)]  # noqa: E731
+        pieces = [(clip.shot.id, inside(part, clip)) for part in self.shown for clip in self.timeline.clips]
+        ranges = [(shot, piece[a : a + size]) for shot, piece in pieces for a in range(0, len(piece), size)]
+        self.waiting = [Chunk(f.name, shot, i, r) for i, (shot, r) in enumerate(ranges) for f in self.formats]
+        self.on_shot = on_shot  # called with out/shots/<shot>.mp4, small and silent, as soon as the shot is there
+        self.unseen = list(dict.fromkeys(shot for shot, _ in ranges)) if on_shot else []
         self.compositors = {f.name: Compositor(self.film, f, source) for f in self.formats}
         self.contact = [frame for frame in contact_frames(self.timeline) if frame in frames]
         # Processes are spawned: a fork of the coordinator would inherit its threads and locks.
         self.pool = ProcessPoolExecutor(self.workers, get_context("spawn"), _start, (str(root), source, overrides))
-        self.running: list[Future] = []
+        self.running: dict[Chunk, Future] = {}
         self.sound = self.pool.submit(_make_sound, str(self.parts / "sound.wav"), self.shown if shots else [])
         self.started = time.monotonic()
         self.last_ready = self.started
 
     def poll(self) -> int:
         """Starts the chunks that became complete. Returns how many still wait for frames."""
-        for future in self.running:
+        for future in self.running.values():
             if future.done():
                 future.result()  # raises the error of a failed chunk at once
         still = []
@@ -99,12 +106,25 @@ class Finisher:
             if all(self.ready(p) for f in chunk.frames for p in self.compositors[chunk.format].inputs(f)):
                 wanted = {f for f in chunk.frames if f in self.contact or f == self.thumbnail}
                 arguments = (chunk, str(self.parts), tuple(self._outputs()), sorted(wanted), self.thumbnail)
-                self.running.append(self.pool.submit(_make_chunk, *arguments))
+                self.running[chunk] = self.pool.submit(_make_chunk, *arguments)
                 self.last_ready = time.monotonic()
             else:
                 still.append(chunk)
         self.waiting = still
+        self._show_shots()
         return len(still)
+
+    def _show_shots(self) -> None:
+        main = self.formats[0]
+        for shot in list(self.unseen):
+            mine = [chunk for chunk in (*self.waiting, *self.running) if (chunk.shot, chunk.format) == (shot, main.name)]
+            if all(chunk in self.running and self.running[chunk].done() for chunk in mine):
+                self.unseen.remove(shot)
+                (self.out / "shots").mkdir(exist_ok=True)
+                target = self.out / "shots" / f"{shot}.mp4"
+                chunks = [self.parts / f"{main.slug}-preview-{n:05d}.mp4" for n in sorted(chunk.number for chunk in mine)]
+                encode.join(chunks, target, 0, None, "")
+                self.on_shot(target)
 
     def behind_contact(self) -> dict[str, Path]:
         """The rendered frames, before fades and texts, that the contact sheet shows."""
@@ -118,7 +138,8 @@ class Finisher:
             missing = self.missing()
             self.pool.shutdown(cancel_futures=True)
             raise RuntimeError(f"{len(missing)} rendered frames are missing, first: {missing[0]}")
-        stats = [future.result() for future in self.running]
+        stats = [future.result() for future in self.running.values()]
+        self._show_shots()
         self.audio = self.sound.result()
         self.pool.shutdown()
         chunks_done = time.monotonic()
@@ -175,6 +196,8 @@ class Finisher:
         ranges = encode.highlights([cut for cut in cuts if cut], self.seconds)
         preview = self.out / ("film" if self._outputs()[0] == "preview" else "preview")
         preview = preview.with_name(f"{preview.name}{suffix}.mp4")
+        if fmt is self.formats[0]:
+            motion_sheets(preview, self.out)
         width = 560 if fmt.aspect >= 1 else 320
         with ThreadPoolExecutor() as pool:  # ffmpeg does the work
             list(
@@ -215,7 +238,7 @@ def _open(context) -> tuple[Path, dict, Film, RunFrames]:
     source = RunFrames(
         root=context.frames_folder,
         names={(s.id, f): render_name(film, s.id, f) for s in film.shots for f in set(film.sources.values())},
-        shifts={s.id: s.blend_start - FIRST_FRAME for s in film.shots if s.blend},
+        shifts={s.id: s.first - FIRST_FRAME for s in film.shots},
         step=context.params.get("step", 1),
     )
     return root, overrides, film, source
@@ -244,8 +267,15 @@ def finish(context) -> dict:
     workers = max((os.cpu_count() or 2) - 1, 1)
     chosen = {key: context.params.get(key) for key in ("shots", "formats")}
     if source.step == 1:  # for a length that the laptop could not read; an animatic may come before its music
-        soundtrack.check(film, timeline_module.build(film))
-    finisher = Finisher(root, source, context.out, workers, **chosen, **overrides)
+        soundtrack.check(film, timeline_module.build(film), in_job=True)
+
+
+    def show(video: Path) -> None:
+        (context.run_folder / "out" / "shots").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(video, context.run_folder / "out" / "shots" / video.name)
+
+    on_shot = show if context.job.get("publish") == "film" else None
+    finisher = Finisher(root, source, context.out, workers, on_shot=on_shot, **chosen, **overrides)
     seen = 0
     while finisher.poll():
         seen = context.wait_for_more(seen)
@@ -254,7 +284,8 @@ def finish(context) -> dict:
     report["warnings"] = dark(finisher.behind_contact())
     if source.step == 1:  # an animatic repeats frames on purpose
         report["check"] = _check(film, context.out / report["files"][0], report["frames"], bool(chosen["shots"]))
-    return {"video": report["files"][0], **report}
+    motion = [path.name for path in sorted(context.out.glob("motion-*.jpg"))]
+    return {"video": report["files"][0], "audio": bool(finisher.audio), "motion": motion, **report}
 
 
 def _check(film: Film, video: Path, frames: int, partial: bool) -> dict:

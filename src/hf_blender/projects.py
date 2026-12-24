@@ -32,10 +32,12 @@ def update_project_page(store: Store, project: str, description: str = "") -> No
         cells += [f"${cost:.3f}" if cost is not None else ""]
         lines.append(f"| {' | '.join(cells)} |")
     videos = [m for m in runs if ((m.get("actual") or {}).get("result") or {}).get("video")]
+    videos = [m for m in videos if m["kind"] != "draft"] or videos  # a draft only when there is nothing better
     if videos:
         best = videos[-1]
         video = f"runs/{best['run']}/out/{best['actual']['result']['video']}"
         lines[4:4] = [f"Latest video: `{video}`", ""]
+    lines += ["", "For people, replaced at each run: `latest/draft.mp4`, `latest/film.mp4`, `latest/stills/`."]
     lines += ["", "## Continue", ""]
     lines += [f"- `hf blender status {project}`: the latest run", "- The scenes of a run are in `runs/<run>/source/`."]
     lines += ["- Rendering an unchanged scene again reuses its frames.", "", notes.rstrip(), ""]

@@ -34,6 +34,8 @@ from .versions import find as find_versions
 
 EVERY_FRAME = "Every frame is already rendered: hf blender render only has to make the video, almost free."
 WORTH_ASKING = 0.1  # share of the frames to render from which obsolete ones stop a render
+USUAL_WORKERS, MAX_ROUGH_WORKERS = 8, 24  # without an estimate
+QUALITY_SAMPLES = {"draft": 16, "social": 64, "standard": 128, "high": 512}  # kit.render.QUALITY
 DEFAULT_FLAVORS = ("t4-small", "a10g-small", "l4x1")  # the first one available; T4: low price, good supply
 
 
@@ -263,6 +265,9 @@ def _quick_work(shot: ShotFiles) -> ShotWork:
     """Seconds per frame from pixels and samples alone."""
     rule = hardware.data()["quick"]
     settings = {"engine": "cycles", "width": 1920, "height": 1080, "samples": 128}
+    if quality := shot.remote["params"].get("film", {}).get("quality"):  # a film sets its samples in the scene
+        settings["samples"] = QUALITY_SAMPLES[quality]
+        shot = replace(shot, remote={**shot.remote, "defaults": {}})
     settings |= {**shot.remote["defaults"], **shot.remote["settings"]}
     if shot.info:
         cycles = shot.info["engine"] == "CYCLES"
@@ -293,7 +298,12 @@ def _quick_work(shot: ShotFiles) -> ShotWork:
 
 
 def choose_fleet(
-    job: RenderJob, shots: list[ShotFiles], store: Store, goal: Goal, flavor: str | None = None
+    job: RenderJob,
+    shots: list[ShotFiles],
+    store: Store,
+    goal: Goal,
+    flavor: str | None = None,
+    max_usd: float | None = None,
 ) -> tuple[list[tuple[str, int]], Option | None, str]:
     """The fleet of a render without explicit one, or the expected result of an explicit one.
 
@@ -331,8 +341,39 @@ def choose_fleet(
         return choice.fleet, choice, f"{_expected(choice)} {result.plan.why}"
     if goal.deadline is not None or goal.budget is not None:
         raise UserError("--deadline and --budget need measurements. Run first: hf blender estimate (same arguments)")
-    fleet = [(flavor or default_flavor(store), 4)]
-    return fleet, None, "No estimate for this scene and settings: using 4 workers. hf blender estimate chooses better."
+    fleet, why = rough_fleet(job, shots, store, flavor or default_flavor(store), max_usd)
+    return (
+        fleet,
+        None,
+        f"No estimate for this scene and settings: {why} hf blender estimate measures, and chooses better.",
+    )
+
+
+def rough_fleet(
+    job: RenderJob, shots: list[ShotFiles], store: Store, flavor: str, max_usd: float | None = None
+) -> tuple[list[tuple[str, int]], str]:
+    """(fleet, one sentence that says why) from the number of frames, their size and engine: nothing was measured."""
+    shots = [shot for shot in shots if shot.missing != []]
+    if not shots or any(shot.missing is None for shot in shots) or flavor not in hardware.data()["flavors"]:
+        count, why = USUAL_WORKERS, "a usual number, the frames are not known yet."
+        if shots and all(shot.missing for shot in shots):
+            count, why = min(count, sum(len(shot.missing) for shot in shots)), "a usual number."
+    else:
+        goal = Goal(max_workers=MAX_ROUGH_WORKERS, procs=job.procs)
+        found = plan_from(shots, replace(job, fleet=None), goal, store, quick=True, only=flavor)
+        count, frames = found.plan.choice.workers, sum(shot.frames for shot in found.work)
+        minutes = sum(shot.frames * next(iter(shot.seconds.values())) for shot in found.work) / 60
+        engines = " and ".join(sorted({{"cycles": "Cycles", "eevee": "EEVEE"}[shot.engine] for shot in found.work}))
+        why = (
+            f"{frames} frame{'s' * (frames != 1)} in {engines} are about {max(1, round(minutes))} min of work for one "
+            f"{hardware.data()['reference']} by a rule of thumb."
+        )
+    if max_usd:
+        prices, asked = jobs_api.prices(store.api), count
+        while count > 1 and least_cost([(flavor, count)], prices, jobs_api.COORDINATOR_FLAVOR) > max_usd / 2:
+            count -= 1
+        why += f" --max-usd allows no more than {count}." if count < asked else ""
+    return [(flavor, count)], f"{count} x {flavor}. {why}"
 
 
 def _expected(option: Option) -> str:
@@ -430,7 +471,7 @@ def prepare(
         on_progress(f"measured for ${spent:.3f}, its frames are kept. ${max_usd:.3f} left for the render")
         shots = _refreshed(job, shots, runs, store)
         timed = with_times(shots)
-    job.fleet, option, message = choose_fleet(job, timed, store, goal, flavor)
+    job.fleet, option, message = choose_fleet(job, timed, store, goal, flavor, max_usd)
     on_progress(message)
     guessed = {shot.remote["name"]: shot.probe["borrowed"] for shot in timed if "borrowed" in (shot.probe or {})}
     if option and guessed:

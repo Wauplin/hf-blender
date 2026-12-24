@@ -1,0 +1,15 @@
+{
+ "about": [
+  "What `hf blender draft` does by default. look: a key of remote/raw.py. seconds: of one frame on this GPU at this size, the first",
+  "one of a process apart (first), and the CPU time in it (cpu_seconds). Only used to size the fleet and to say the price."
+ ],
+ "look": "eevee",
+ "resolution": "480p",
+ "fps": 15,
+ "flavor": "t4-small",
+ "seconds": 0.4,
+ "load": 5,
+ "first": 5,
+ "cpu_seconds": 0.4,
+ "max_usd": 1.0
+}

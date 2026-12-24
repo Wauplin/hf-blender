@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 from dataclasses import asdict, dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 from .layout import slugify
@@ -76,6 +77,8 @@ PY_DEFAULTS = Settings(
 class Shot:
     """One continuous scene: a `.blend`, or a `.py` that defines `build(ctx)` (or builds the scene when executed).
 
+    With `base`, a `.blend`, the script starts from that scene instead of an empty one, and it keeps its render settings.
+
     `frames` is the full inclusive range (None: the scene's own). `only` renders a subset of it, for stills and probes,
     and shares its frames with the full render.
     """
@@ -84,15 +87,19 @@ class Shot:
     name: str = ""
     frames: tuple[int, int] | None = None
     only: list[int] | None = None
+    step: int = 1  # one frame in `step`, for drafts
     assets: list[str | Path] = field(default_factory=list)
     settings: Settings | None = None  # wins over the job's settings
     camera: str | None = None
     scene: str | None = None  # scene name inside a .blend
     context: str | None = None  # "module:function(basic_ctx) -> ctx", to give build() a richer ctx
     params: dict = field(default_factory=dict)  # JSON, available as ctx.params
+    base: str | Path | None = None  # the .blend that a script opens first
+    look: dict | None = None  # of a draft: {"name", "samples"} for remote/raw.py. None: the picture as it is meant
 
     def __post_init__(self):
         self.source = Path(self.source).expanduser()
+        self.base = Path(self.base).expanduser() if self.base else None
         self.name = slugify(self.name or self.source.stem)
 
     @property
@@ -104,6 +111,12 @@ class Shot:
             raise UserError(f"{self.source}: a scene is a .blend or a .py file.")
         if not self.source.is_file():
             raise UserError(f"{self.source} does not exist.")
+        if self.base and not (self.is_python and self.base.suffix == ".blend"):
+            raise UserError(
+                f"{self.source} on {self.base}: only a .py script can start from another scene, and only from a .blend."
+            )
+        if self.base and not self.base.is_file():
+            raise UserError(f"{self.base} does not exist.")
         if self.is_python:
             try:
                 compile(self.source.read_bytes(), str(self.source), "exec", flags=ast.PyCF_ONLY_AST)
@@ -120,7 +133,7 @@ class Shot:
         """`{path in src/: local file}`. Files next to the source keep their relative path, others go to assets/."""
         root = self.source.resolve().parent
         found = {self.source.name: self.source.resolve()}
-        for asset in self.assets:
+        for asset in [*self.assets, *([self.base] if self.base else [])]:
             asset = Path(asset).expanduser().resolve()
             if not asset.exists():
                 raise UserError(f"Asset {asset} does not exist.")
@@ -136,16 +149,24 @@ class Shot:
     def package_code(self) -> list[str]:
         """The files of this package that take part in building the scene: a new version of them means new frames.
 
-        These are the module of `context`, and the kit modules that the script, its helpers or that module use.
+        These are the module of `context`, and the kit modules that the script, its helpers or that module use. For a draft,
+        what makes it raw.
         """
+        raw = ["remote/raw.py"] if self.look else []
         if not self.is_python:
-            return []
+            return raw
         code = "\n".join(python_code(p) for p in self.files().values() if p.suffix == ".py")
         found = []
         if self.context and self.context.startswith("hf_blender."):
             found.append(self.context.partition(":")[0].partition(".")[2].replace(".", "/") + ".py")
-            code += "\n" + python_code(PACKAGE / found[0])
-        return sorted(found + [f"kit/{name}.py" for name in kit_modules(code)])
+            if found[0] == "film/runtime_blend.py":
+                found.append("film/runtime.py")
+            code += "\n" + "\n".join(python_code(PACKAGE / path) for path in found)
+        return sorted(raw + found + [f"kit/{name}.py" for name in kit_modules(code)])
+
+    def base_path(self) -> str | None:
+        """Where the .blend of `base` is among `files()`."""
+        return next(path for path, file in self.files().items() if file == self.base.resolve()) if self.base else None
 
     def identity(self, settings: Settings) -> dict:
         """Everything that can change a pixel, as JSON."""
@@ -160,6 +181,8 @@ class Shot:
             # build(ctx) may depend on the number of frames; a .blend does not
             "frames": self.frames if self.is_python else None,
         }
+        # what most shots do not have stays out: their frames keep their hash
+        identity |= {key: value for key, value in (("base", self.base_path()), ("look", self.look)) if value}
         if (around := environment()) != UNNAMED:
             identity["environment"] = around
         if code := self.package_code():
@@ -186,8 +209,11 @@ class Shot:
             "source": self.source.name,
             "frames": list(self.frames) if self.frames else None,
             "only": sorted(set(self.only)) if self.only else None,
+            "step": self.step,
             "settings": settings.explicit(),
-            "defaults": PY_DEFAULTS.explicit() if self.is_python else {},
+            "defaults": PY_DEFAULTS.explicit() if self.is_python and not self.base else {},
+            "base": self.base_path(),
+            "look": self.look,
             "camera": self.camera,
             "scene": self.scene,
             "context": self.context,
@@ -220,7 +246,9 @@ class RenderJob:
     finish: Finish = field(default_factory=Finish)
     coordinator: str | None = None  # its CPU flavor. None: cpu-upgrade, or no separate job when there is one worker
     slug: str = ""  # readable part of the run id
-    kind: str = "render"  # "render", "still" or "estimate"
+    kind: str = "render"  # "render", "draft", "still" or "estimate"
+    publish: str = ""  # what it becomes in the latest/ folder of the project: "film", "draft" or "stills"
+    project_files: dict[str, str | Path] = field(default_factory=dict)  # {path in the project: local file}
     procs: int | None = None  # Blender processes on each GPU. None: from the estimate, else 1
     timeout: str | float | None = (
         None  # hard limit of every job. None: 3 times the estimate, at least 20 minutes, else 1h
@@ -320,7 +348,13 @@ def changes(before: dict, now: dict) -> list[str]:
 
 
 def file_hash(path: Path) -> str:
-    """Hash of the content. Of its syntax tree for Python."""
+    """Hash of the content. Of its syntax tree for Python. Read once: the shots of a film may share a large .blend."""
+    state = path.stat()
+    return _file_hash(path, state.st_mtime_ns, state.st_size)
+
+
+@lru_cache(4096)
+def _file_hash(path: Path, *_) -> str:
     if path.suffix == ".py" and (tree := python_tree(path)):
         return hashlib.sha256(json.dumps(_plain(tree)).encode()).hexdigest()
     with open(path, "rb") as file:

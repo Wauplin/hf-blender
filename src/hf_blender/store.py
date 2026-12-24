@@ -17,6 +17,7 @@ from .layout import DEFAULT_BUCKET_NAME, parse_frame_name, run_dir, shot_dir
 from .spec import UserError
 
 disable_progress_bars()
+SENT_ONCE = 5_000_000  # bytes
 
 
 def _in_words(record: logging.LogRecord) -> bool:
@@ -58,6 +59,10 @@ class Store:
 
     def url(self, path: str = "") -> str:
         return f"hf://buckets/{self.bucket}/{path}"
+
+    def link(self, path: str) -> str:
+        """Opens or plays in a browser where somebody who may read the bucket is logged in."""
+        return f"{self.api.endpoint}/buckets/{self.bucket}/resolve/{quote(path)}"
 
     def create(self) -> None:
         """Private, unless it exists already: then it stays as it is, see `private`."""
@@ -106,9 +111,23 @@ class Store:
             raise UserError(f"Bucket {self.bucket} does not exist or is not yours. Run: hf blender init") from None
 
     def upload(self, files: dict[str, str | Path | bytes]) -> None:
-        """`{path in the bucket: local file or bytes}`."""
-        if files:
-            self.api.batch_bucket_files(self.bucket, add=[(source, target) for target, source in files.items()])
+        """`{path in the bucket: local file or bytes}`. A large file that goes to several places is sent once."""
+        first: dict[Path, str] = {}
+        copies = {}
+        for target, source in files.items():
+            if (
+                isinstance(source, Path)
+                and source.stat().st_size > SENT_ONCE
+                and first.setdefault(source, target) != target
+            ):
+                copies[target] = first[source]
+        if add := [(source, target) for target, source in files.items() if target not in copies]:
+            self.api.batch_bucket_files(self.bucket, add=add)
+        if copies:
+            found = self.api.get_bucket_paths_info(self.bucket, sorted(set(copies.values())))
+            hashes = {info.path: info.xet_hash for info in found}
+            same = [("bucket", self.bucket, hashes[source], target) for target, source in copies.items()]
+            self.api.batch_bucket_files(self.bucket, copy=same)
 
     def write_json(self, path: str, data: dict) -> None:
         self.upload({path: json.dumps(data, indent=1).encode()})
@@ -133,13 +152,13 @@ class Store:
         except ValueError:
             return None
 
-    def download(self, folder: str, target: Path) -> list[Path]:
-        """Everything under a bucket folder, into a local folder."""
+    def download(self, folder: str, target: Path, skip: str | None = None) -> list[Path]:
+        """Everything under a bucket folder, into a local folder. `skip`: but what starts with that."""
         prefix = f"{folder.rstrip('/')}/" if folder else ""
         root = target.resolve()
         files = {}
         for path in self.files(prefix):
-            if not path.startswith(prefix):
+            if not path.startswith(prefix) or (skip and path.startswith(prefix + skip)):
                 continue
             relative = Path(path[len(prefix) :])
             local = target / relative

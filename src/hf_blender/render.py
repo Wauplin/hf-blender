@@ -27,8 +27,10 @@ from .spec import RenderJob, UserError
 from .store import Store
 
 RAMP_FRAMES = 8  # for each Blender process that a GPU may get without an estimate
+ENGINES = {"CYCLES": "Cycles", "BLENDER_EEVEE": "EEVEE", "BLENDER_WORKBENCH": "Workbench"}
 PROGRESS_SECONDS = 15  # one line of progress that often, and at each change of stage
 ENDED = ("done", "failed", "stopped")
+LEADS = ("coordinator", "run", "solo")  # roles of the job that says how a run goes. solo: before 24 December 2026
 
 
 class RenderError(Exception):
@@ -66,7 +68,7 @@ class ShotFiles:
         if self.remote["only"]:
             wanted = self.remote["only"]
         elif span:
-            wanted = range(span[0], span[1] + 1)
+            wanted = range(span[0], span[1] + 1, self.remote.get("step", 1))
         else:
             return None
         return [frame for frame in wanted if frame not in self.frames]
@@ -95,6 +97,10 @@ def inspect_shots(job: RenderJob, store: Store) -> list[ShotFiles]:
         return list(pool.map(one, job.shots))
 
 
+def opens_blend(remote: dict) -> bool:
+    return bool(remote.get("base")) or remote["source"].endswith(".blend")
+
+
 def listed(names: list[str], limit: int = 4) -> str:
     more = f" and {len(names) - limit} more" if len(names) > limit else ""
     return ", ".join(names[:limit]) + more
@@ -112,8 +118,9 @@ def render(
 ) -> "Run":
     """Start a run. `estimate` is only recorded, to be compared with reality; `max_usd` stops the run when reached.
 
-    With several workers, scenes never seen before are first opened on the coordinator's CPU: a missing texture or a
-    script that raises costs a fraction of a cent, not a fleet.
+    One CPU job, the coordinator, shares out the frames, saves each one in the bucket and makes the video: never a GPU job.
+    Scenes never seen before are first opened there when a fleet would wait for them: a missing texture or a script that
+    raises costs a fraction of a cent, not a fleet.
     """
     launched = time.time()
     job.validate()
@@ -129,11 +136,10 @@ def render(
     left = None if None in known or job.on_request else sum(map(len, known))
     lead = job.coordinator or jobs_api.COORDINATOR_FLAVOR
     fleet = trim_fleet(job.fleet, left, lead)
-    solo = sum(count for _, count in fleet) == 1 and (left == 0 or not job.coordinator)
-    if left != 0 and any(shot.info is None and shot.remote["source"].endswith(".blend") for shot in shots):
-        solo = False  # we know nothing of a new .blend: look at it on a CPU before a GPU starts, even for one still
     procs = procs_per_gpu(job, fleet, estimate, left)
-    check = not solo and any(shot.info is None for shot in shots)
+    # one GPU opens a script itself, sooner; but we know nothing of a new .blend: look at it first, even for one still
+    several = sum(count for _, count in fleet) > 1
+    check = left != 0 and any(shot.info is None and (several or opens_blend(shot.remote)) for shot in shots)
 
     run_id = new_run_id(job.slug)
     folder = run_dir(job.project, run_id)
@@ -145,10 +151,10 @@ def render(
         "on_request": job.on_request,
         "check_scenes": check,
         "start_timeout": job.queue_timeout + 60,
-        "coordinator_flavor": fleet[0][0] if solo else lead,
+        "coordinator_flavor": lead,
         "prices": prices,
         "max_usd": max_usd,
-        "fleet": [] if solo else fleet,
+        "fleet": fleet if left != 0 else [],
         "finish_minutes": math.ceil((estimate.finish_s if estimate else 60) / 60),
         "ramp": 1 if estimate or job.procs else ramp_limit(job, fleet, left),
     }
@@ -158,6 +164,7 @@ def render(
         "shots": [shot.remote for shot in shots],
         "finish": asdict(job.finish),
         "options": options,
+        "publish": job.publish,
     }
     meta = {
         "run": run_id,
@@ -169,6 +176,7 @@ def render(
         "shots": {shot.remote["name"]: shot.remote["key"] for shot in shots},
         "settings": job.settings.explicit(),
         "command": job.command,
+        "publish": job.publish,
         "max_usd": max_usd,
         "estimate": asdict(estimate) if estimate else None,
         "actual": None,
@@ -176,6 +184,7 @@ def render(
     uploads: dict = {f"{folder}/job.json": _encode(remote_job), f"{folder}/run.json": _encode(meta)}
     uploads |= {f"{folder}/code/{path}": file for path, file in _package_files().items()}
     uploads |= {f"{folder}/{path}": file for path, file in job.files.items()}
+    uploads |= {f"{job.project}/{path}": file for path, file in job.project_files.items()}
     for shot in shots:
         for path, file in shot.files.items():
             uploads[f"{folder}/source/{shot.remote['name']}/{path}"] = file
@@ -192,25 +201,26 @@ def render(
     try:
         with jobs_api.Launch(store.api) as launch:
             launcher = jobs_api.Launcher(launch, store.bucket, job.project, run_id, timeout, job.queue_timeout)
-            if solo:
-                started = [launcher.solo(fleet[0][0])]
-            else:
-                started = [launcher.coordinator(lead)]
+            started = [launcher.coordinator(lead)]
+            if left != 0:
                 launcher.wait_until_running(started[0])
                 if check:
                     on_progress("checking the scenes on CPU before starting GPUs")
                     left = run._wait_for_check(on_progress)
                     fleet = fleet if job.on_request else trim_fleet(fleet, left, lead)
-                started += launcher.workers(fleet)
+                started += launcher.workers(fleet) if left != 0 or job.on_request else []
             meta |= {"fleet": fleet, "jobs": [started_job.id for started_job in started], "submitted": time.time()}
             run.save()
     except (RenderError, jobs_api.JobsLeft):
         raise
     except Exception as error:
         raise UserError(f"Could not start the jobs, everything was cancelled: {error}") from error
-    described = " + ".join(f"{count} x {flavor}{procs_note(procs.get(flavor, 1))}" for flavor, count in fleet)
-    on_progress(f"run {run_id}: {described}")
+    on_progress(f"run {run_id}: {fleet_text(fleet, procs)}")
     return run if detach else run.wait(on_progress)
+
+
+def fleet_text(fleet: list, procs: dict[str, int] | None = None) -> str:
+    return " + ".join(f"{count} x {flavor}{procs_note((procs or {}).get(flavor, 1))}" for flavor, count in fleet)
 
 
 def trim_fleet(
@@ -240,7 +250,7 @@ def procs_per_gpu(job: RenderJob, fleet: list, estimate: Option | None, frames: 
 def ramp_limit(job: RenderJob, fleet: list, frames: int | None) -> int:
     """Without an estimate, up to how many processes a worker may try on its GPU. Each needs enough frames to pay for
     its start."""
-    if job.on_request or job.kind != "render" or all(flavor.startswith("cpu") for flavor, _ in fleet):
+    if job.on_request or job.kind == "still" or all(flavor.startswith("cpu") for flavor, _ in fleet):
         return 1
     share = frames // max(1, sum(count for _, count in fleet)) if frames is not None else MAX_PROCS * RAMP_FRAMES
     return max(1, min(MAX_PROCS, share // RAMP_FRAMES))
@@ -303,7 +313,37 @@ class Run:
 
     def state(self) -> dict | None:
         """The coordinator's latest report, a few seconds old. None before it starts."""
+        if self.meta.get("kind") == "run":
+            return self._state_of_jobs()
         return self.store.read_json(f"{self.folder}/state.json")
+
+    def _state_of_jobs(self) -> dict | None:
+        """The same report for somebody's own command, which has no coordinator: from the Jobs API."""
+        if not (ours := self.jobs()):
+            return None
+        active = [job for job in ours if jobs_api.is_active(job)]
+        bad = [job for job in ours if job not in active and job.status.stage != "COMPLETED"]
+        cancelled = bad and all(job.status.stage == "CANCELED" for job in bad)
+        status = "running" if active else "stopped" if cancelled else "failed" if bad else "done"
+        ends = [job.finished_at.timestamp() for job in ours if job.finished_at]
+        lines = [f"Job {job.id} ended as {job.status.stage}: {job.status.message or 'no message'}" for job in bad[:5]]
+        frames = {"done": 0, "total": 0, "known": False, "reused": 0, "reissued": 0}
+        workers = [
+            {"job": j.id, "flavor": str(j.flavor), "alive": j in active, "frames": 0} for j in ours if j.started_at
+        ]
+        return {
+            "run": self.id,
+            "status": status,
+            "stage": f"{len(ours) - len(active)} of {len(ours)} jobs ended" if active else status,
+            "error": "\n".join(lines) if status == "failed" else None,
+            "checked": True,
+            "frames": frames,
+            "spend_usd": sum(jobs_api.cost(job, self.prices) for job in ours),
+            "times": {"finished": max(ends)} if ends and not active else {},
+            "workers": workers,
+            "shots": {},
+            "finish": {},
+        }
 
     def jobs(self) -> list:
         return jobs_api.list_jobs(self.store.api, run=self.id)
@@ -338,8 +378,8 @@ class Run:
             time.sleep(1)
 
     def _coordinator_active(self) -> bool:
-        lead = [job for job in self.jobs() if (job.labels or {}).get("role") in ("coordinator", "solo")]
-        return not lead or jobs_api.is_active(lead[0])
+        lead = [job for job in self.jobs() if (job.labels or {}).get("role") in LEADS]
+        return not lead or any(map(jobs_api.is_active, lead))
 
     def wait(self, on_progress: Callable[[str], None] = lambda message: None, poll: float = 1.0) -> "Run":
         """Block until the run ends, clean up its jobs, record the actual cost. Raises RenderError if it failed."""
@@ -359,14 +399,14 @@ class Run:
                 on_progress(progress_line(state, self.meta))
                 shown = now
             time.sleep(poll)
-        if not self._is_solo(state):  # a job alone ends by itself, a second after its report: do not wait for it
+        if not self._is_alone(state):  # a job alone ends by itself, a second after its report: do not wait for it
             self._clean_up()
         self.finalize(state)
         if not state or state["status"] != "done":
             self._raise(state or {})
         return self
 
-    def _is_solo(self, state: dict | None) -> bool:
+    def _is_alone(self, state: dict | None) -> bool:
         return bool(state and "ended" in state["times"]) and len(self.meta.get("jobs", [])) == 1
 
     def _clean_up(self, patience: float = 20) -> None:
@@ -383,7 +423,7 @@ class Run:
             return self.meta["actual"]
         state = state or self.state() or {}
         ours = self.jobs()
-        if not ours or not self._is_solo(state) and any(jobs_api.is_active(job) for job in ours):
+        if not ours or not self._is_alone(state) and any(jobs_api.is_active(job) for job in ours):
             return None
         times = state.get("times", {})
         finished = times.get("finished")
@@ -411,10 +451,13 @@ class Run:
 
     def _raise(self, state: dict) -> None:
         reason = state.get("error")
+        if reason and self.meta["kind"] == "run":
+            bad = next(job for job in self.jobs() if job.status.stage not in ("COMPLETED", "CANCELED"))
+            reason += "\n" + "\n".join(self.store.api.fetch_job_logs(job_id=bad.id, tail=20))
         if not reason and state.get("status") == "stopped":
             reason = "The run was stopped."
         if not reason:
-            lead = [job for job in self.jobs() if (job.labels or {}).get("role") in ("coordinator", "solo")]
+            lead = [job for job in self.jobs() if (job.labels or {}).get("role") in LEADS]
             tail = []
             if lead:
                 tail = [
@@ -438,8 +481,10 @@ class Run:
         }
         found, target = {}, Path(target)
         for name, key in self.meta["shots"].items():
+            if name not in asked:  # frames of another run, that this one only assembled
+                continue
             span = asked[name]["frames"] or ((state["shots"].get(name) or {}).get("info") or {}).get("frames")
-            only = asked[name]["only"] or (range(span[0], span[1] + 1) if span else None)
+            only = asked[name]["only"] or (range(span[0], span[1] + 1, asked[name].get("step", 1)) if span else None)
             folder = target / name if len(self.meta["shots"]) > 1 else target
             prefix = f"{shot_dir(self.project, key)}/frames/"
             for path, size in self.store.files(prefix).items():
@@ -453,8 +498,14 @@ class Run:
         prefix = f"{self.folder}/out/"
         return {path[len(prefix) :]: self.store.url(path) for path in self.store.files(prefix)}
 
+    def links(self) -> list[str]:
+        """What this run published for people, as links that open in a browser. The next run of its kind replaces the files."""
+        result = (self.meta.get("actual") or {}).get("result") or {}
+        return [self.store.link(f"{self.project}/{path}") for path in result.get("latest", [])]
+
     def download(self, target: str | Path) -> list[Path]:
-        return self.store.download(f"{self.folder}/out", Path(target))
+        """What the finish step made. The video of each shot stays in the bucket: the film holds them."""
+        return self.store.download(f"{self.folder}/out", Path(target), skip="shots/")
 
 
 def how_to_finish(state: dict, command: str | None) -> str:
@@ -475,8 +526,9 @@ def describe(shots: dict[str, tuple[dict, dict]]) -> list[str]:
     Blender said)}. Then what looks like a mistake."""
     lines, groups = [], {}
     for name, (asked, info) in shots.items():
-        engine = {"CYCLES": "Cycles", "BLENDER_EEVEE": "EEVEE"}.get(info["engine"], info["engine"])
+        engine = ENGINES.get(info["engine"], info["engine"])
         look = f"{info['width']}x{info['height']}, {engine}, {info['samples']} samples"
+        look += f", raw look {info['look']}" if info.get("look") else ""
         first, last = asked["frames"] or info["frames"]
         only = asked["only"]
         frames = (
@@ -569,6 +621,15 @@ def quote_actual(meta: dict, state: dict) -> str | None:
     day = time.strftime("%Y-%m-%d", time.gmtime(meta["launched"]))
     reused = f" ({actual['frames_reused']} more reused)" if actual["frames_reused"] else ""
     count = actual["frames_rendered"]
+    if meta["kind"] == "run":
+        return f"{fleet_text(meta['fleet'])} worked {duration(actual['time_s'])} for ${actual['cost_usd']:.3f} (measured, {day})."
+    if meta["kind"] == "assemble":
+        made = (state.get("finish") or {}).get("check", {})
+        what = f"{made.get('frames')} pictures at {made.get('width')}x{made.get('height')}"
+        return (
+            f"{what} assembled in {duration(actual['time_s'])} for ${actual['cost_usd']:.4f} on {fleet_text(meta['fleet'])} "
+            f"(measured, {day})."
+        )
     return (
         f"{count} frame{'s' * (count != 1)}{size} rendered{reused} in {duration(actual['time_s'])} "
         f"for ${actual['cost_usd']:.3f} on {fleet} (measured, {day})."

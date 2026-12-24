@@ -259,6 +259,12 @@ class Uploader:
         if self.error:
             raise CoordinatorGone(f"upload failed: {self.error}")
 
+    def flush(self, seconds: float) -> None:
+        """Let the frames that are ready reach the bucket before this process ends: they are paid."""
+        deadline = time.monotonic() + seconds
+        while self.queue.unfinished_tasks and not self.error and time.monotonic() < deadline:
+            time.sleep(0.05)
+
     def send(self, path: Path, **query) -> None:
         self.check()
         self.queue.put((path, query))
@@ -313,6 +319,7 @@ class Worker:
             if self.warm:
                 self.gpu.count(-1)
             self.blender.kill()
+            self.uploader.flush(10)
 
     def load(self, name: str, frame: int | None = None) -> bool:
         """Bring the shot in memory, for this frame. False: it failed and the coordinator knows."""
@@ -545,6 +552,8 @@ def main(url: str, project: str, run: str) -> int:
         log("cancelled")
         for worker in workers:
             worker.leave()
+        for worker in workers:
+            worker.uploader.flush(1)  # the system leaves us about 2 seconds
         os._exit(143)
 
     signal.signal(signal.SIGTERM, cancelled)

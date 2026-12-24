@@ -483,7 +483,7 @@ def test_durations_are_seconds_everywhere(monkeypatch):
     api = SimpleNamespace(run_job=lambda **options: sent.update(options) or SimpleNamespace(id="x"))
     job = spec.RenderJob(project="p", shots=[], slug="x", timeout="1m30s", queue_timeout="10")
     launcher = jobs_api.Launcher(jobs_api.Launch(api), "me/b", "p", "r", job.timeout, job.queue_timeout)
-    launcher.solo("gpu")
+    launcher.coordinator("gpu")
     assert sent["timeout"] == 90 and sent["scheduling_timeout"] == 600
 
 

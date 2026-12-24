@@ -149,7 +149,7 @@ def surroundings() -> str:
 
 def test_what_surrounds_the_scenes_did_not_change_silently():
     """Failed? If finished frames would now look different, give spec.ENVIRONMENT a new name. Then write the new hash."""
-    assert (spec.ENVIRONMENT, surroundings()) == ("blender-5.2.6", "e177f6794fba")
+    assert (spec.ENVIRONMENT, surroundings()) == ("blender-5.2.6", "7a9d74582e7f")
     dockerfile = spec.PACKAGE.parent.parent / "runtime" / "image" / "Dockerfile"
     assert f"BLENDER_VERSION={spec.ENVIRONMENT.split('-')[1]}" in dockerfile.read_text()
 

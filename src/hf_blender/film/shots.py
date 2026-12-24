@@ -21,7 +21,8 @@ from .timeline import FIRST_FRAME, Timeline
 FINISH = "hf_blender.film.post.finisher:finish"
 STILLS = "hf_blender.film.post.finisher:stills"
 FILM_FOLDER = "film"  # copy of the film in the folder of the run
-CONTEXT = "hf_blender.film.runtime:context"
+SOURCE_FOLDER = "source"  # the latest one in the folder of the project
+CONTEXT, CONTEXT_ON_BLEND = "hf_blender.film.runtime:context", "hf_blender.film.runtime_blend:context"
 # CPU seconds of post per megapixel: reading a frame and giving it its look, then each encode.
 LOOK_CPU, ENCODE_CPU = 0.06, 0.08
 LAST_SECONDS = 12.0  # the last chunk, joining the chunks, the animated previews
@@ -34,8 +35,8 @@ def render_name(film: Film, shot_id: str, format: str) -> str:
     return shot_id if format == main else f"{shot_id}-{format.replace(':', 'x')}"
 
 
-def render_shots(film: Film, step: int = 1, preview: bool = False) -> list[RenderShot]:
-    """`step` renders one frame in `step`, for animatics. `preview` leaves out what only costs time (motion blur)."""
+def render_shots(film: Film, step: int = 1, look: dict | None = None) -> list[RenderShot]:
+    """`step` renders one frame in `step`, for drafts. `look`: the raw look of a draft, see remote/raw.py."""
     timeline = timeline_module.build(film)
     shots = []
     for name in dict.fromkeys(film.sources.values()):
@@ -45,38 +46,32 @@ def render_shots(film: Film, step: int = 1, preview: bool = False) -> list[Rende
             settings = Settings(width=fmt.width, height=fmt.height, fps=film.fps)
             if film.engine != "cycles":  # the default stays out of the hash
                 settings.engine = film.engine
-            frames = sorted({FIRST_FRAME + (f - FIRST_FRAME) // step * step for f in clip.scene_frames})
+            shift = shot.first - FIRST_FRAME
+            frames = sorted({FIRST_FRAME + (f - FIRST_FRAME) // step * step + shift for f in clip.scene_frames})
+            if frames[0] < 0:
+                raise FilmError(
+                    film.root / "film.toml",
+                    [f'[[shot]] "{shot.id}": its transition needs {clip.head} frames before blend_start = '
+                     f"{shot.first}; start later in the .blend or use a transition without overlap"],
+                )  # fmt: skip
             common = {"name": render_name(film, shot.id, name), "settings": settings}
-            if shot.blend:
-                shift = shot.blend_start - FIRST_FRAME
-                if frames[0] + shift < 0:
-                    raise FilmError(
-                        film.root / "film.toml",
-                        [f'[[shot]] "{shot.id}": its transition needs {clip.head} frames before blend_start = '
-                         f"{shot.blend_start}; start later in the .blend or use a transition without overlap"],
-                    )  # fmt: skip
-                shots.append(
-                    RenderShot(
-                        film.root / shot.blend,
-                        frames=(frames[0] + shift, frames[-1] + shift),
-                        only=[f + shift for f in frames],
-                        camera=shot.camera,
-                        **common,
-                    )
-                )
+            common |= {"only": frames, "look": look, "camera": shot.camera if shot.blend else None}
+            own = [film.root / path for path in shot.assets]
+            if not shot.script:
+                shots.append(RenderShot(film.root / shot.blend, frames=(frames[0], frames[-1]), assets=own, **common))
                 continue
             # The range is fixed by the visible part alone: a longer transition adds frames and changes no hash.
-            wide = (1, FIRST_FRAME + clip.length + WIDE)
-            params = {"film": script_context(film, timeline, index) | ({"preview": True} if preview else {})}
+            wide = (min(1, 1 + shift), FIRST_FRAME + clip.length + WIDE + shift)
+            params = {"film": script_context(film, timeline, index)}
             assets = [film.root / a for a in params["film"]["assets"]]
             assets += helpers(film.root / shot.script)
             shots.append(
                 RenderShot(
                     film.root / shot.script,
+                    base=film.root / shot.blend if shot.blend else None,
                     frames=wide,
-                    only=frames,
-                    assets=assets,
-                    context=CONTEXT,
+                    assets=[*assets, *own],
+                    context=CONTEXT_ON_BLEND if shot.blend else CONTEXT,
                     params=params,
                     **common,
                 )
@@ -98,19 +93,25 @@ def script_context(film: Film, timeline: Timeline, index: int) -> dict:
         "params": shot.params,
         "assets": used_assets(film.root, source),
     }
+    shift = shot.first - FIRST_FRAME  # scene frames, for a script on a .blend that starts elsewhere
+    if shift:
+        context["first"] = shot.first
     if re.search(r"\b(palette|color)\b", source):
         context["palette"] = film.palette
     if re.search(r"\bfont\b", source):
         context["fonts"] = film.fonts
     if re.search(r"\bbeats?\b", source):
-        context["beats"] = beat_frames(film, clip.start, clip.length)
+        context["beats"] = [frame + shift for frame in beat_frames(film, clip.start, clip.length)]
     # The place of the shot in the film: only for the scripts that write ctx.film_..., since moving the shot renders them again.
     if re.search(r"\bctx\.film_(start|time|beat)\b", source):
         context["film_start"] = clip.start
     if re.search(r"\bctx\.film_beat\b", source):
-        context["film_beats"] = film_beats(film, clip.start, clip.length)
+        context["film_beats"] = beats = film_beats(film, clip.start, clip.length)
+        if beats and shift:
+            beats["frames"] = [round(frame + shift, 3) for frame in beats["frames"]]
     if re.search(r"\bctx\.words?\b", source):
-        context["words"] = spoken_words(film, clip.start, clip.length)
+        words = spoken_words(film, clip.start, clip.length)
+        context["words"] = [[text, said + shift, end + shift] for text, said, end in words]
     return context
 
 
@@ -188,31 +189,38 @@ def render_job(
     project: str,
     step: int = 1,
     overrides: dict | None = None,
-    preview: bool = False,
+    look: dict | None = None,
     only: list[str] | None = None,
     formats: list[str] | None = None,
     **options,
 ) -> RenderJob:
     """The complete job for the render layer. `options` go to RenderJob (fleet, timeout, slug, settings...).
 
-    `overrides` are the ones that `film` was loaded with. `preview` leaves out what only costs time (motion blur).
+    `overrides` are the ones that `film` was loaded with. `look`: the raw look of a draft.
     `only` and `formats`: some shots, some aspect ratios. Their frames are those of the whole film.
     """
-    skipped = {"runs", "out", "__pycache__"}
-    files = {}
-    for path in sorted(film.root.rglob("*")):
-        parts = path.relative_to(film.root).parts
-        if path.is_file() and not skipped & set(parts) and not any(p.startswith(".") for p in parts):
-            files["/".join((FILM_FOLDER, *parts))] = path
+    copies = film_files(film.root)
+    files = {f"{FILM_FOLDER}/{name}": path for name, path in copies.items()}
+    options.setdefault("project_files", {f"{SOURCE_FOLDER}/{name}": path for name, path in copies.items()})
     timeline = timeline_module.build(film)
     chosen = timeline_module.parts(timeline, only)
     params = {"step": step, "overrides": overrides or {}}
     params |= {key: value for key, value in (("shots", only), ("formats", formats)) if value}
     finish = Finish(FINISH, params, *post_seconds(film, sum(map(len, chosen)), formats))
-    shots = render_shots(film, step, preview=preview)
+    shots = render_shots(film, step, look)
     if only or formats:
         shots = pick(shots, needed(film, timeline, [f for part in chosen for f in part], formats, step))
     return RenderJob(project=project, shots=shots, finish=finish, files=files, **options)
+
+
+def film_files(root: Path) -> dict[str, Path]:
+    """{path in the film: local file}, without what the commands made there."""
+    skipped, files = {"runs", "out", "__pycache__"}, {}
+    for path in sorted(root.rglob("*")):
+        parts = path.relative_to(root).parts
+        if path.is_file() and not skipped & set(parts) and not any(p.startswith(".") for p in parts):
+            files["/".join(parts)] = path
+    return files
 
 
 def post_seconds(film: Film, frames: int, formats: list[str] | None = None) -> tuple[float, float]:
@@ -241,8 +249,7 @@ def needed(
     wanted: dict[str, set[int]] = {}
     for index, scene_frame in {need for moment in moments for need in timeline.sources(moment)}:
         shot = timeline.clips[index].shot
-        frame = FIRST_FRAME + (scene_frame - FIRST_FRAME) // step * step
-        frame += shot.blend_start - FIRST_FRAME if shot.blend else 0
+        frame = shot.first + (scene_frame - FIRST_FRAME) // step * step
         for source in sources:
             wanted.setdefault(render_name(film, shot.id, source), set()).add(frame)
     return wanted

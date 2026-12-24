@@ -2,7 +2,7 @@
 
     python3 -m hf_blender.remote.coordinator <project folder> <run> <run folder> [--solo]
 
-`--solo` also starts a worker in the same job (stills, probes, one-worker renders). The job needs no token: the bucket
+It is always a CPU job: no GPU waits for a video to be encoded. `--solo` also starts a worker here, for the tests. The job needs no token: the bucket
 is mounted. Everything it knows is in `runs/<run>/state.json`, rewritten every few seconds.
 """
 
@@ -31,6 +31,7 @@ from .worker import Blender, BlenderDied, Gpu
 PORT = int(os.environ.get("HFB_PORT", 8765))
 WORK = Path(os.environ.get("HFB_WORK", "/tmp/hfb"))  # local disk
 STATE_SECONDS = 3
+CHECKERS = 4  # Blender processes that open new scenes at once, before the GPUs start
 REMEMBERED = 50  # replies of each worker, to give them again when they were lost
 
 
@@ -93,7 +94,11 @@ class Coordinator:
 
     def set_range(self, shot: str, frame_range: list[int]) -> None:
         first, last = frame_range
-        frames = [] if self.options["on_request"] else self.shots[shot]["only"] or range(first, last + 1)
+        frames = (
+            []
+            if self.options["on_request"]
+            else self.shots[shot]["only"] or range(first, last + 1, self.shots[shot].get("step", 1))
+        )
         self._want(shot, list(frames))
 
     def _want(self, shot: str, frames: list[int]) -> None:
@@ -315,23 +320,33 @@ class Coordinator:
         """Open every new scene here, on a cheap CPU: the launcher starts the GPUs only once `checked` is true."""
         self.stage = "checking scenes"
         self.write_state()
-        blender = Blender(Gpu())
-        for name, shot in self.shots.items():
-            if name in self.info:
-                continue
-            folder = self.project / "shots" / shot["key"] / "src"
-            try:
-                answer = blender.ask(cmd="load", shot=shot, folder=str(folder), allow_cpu=True)
-            except BlenderDied as error:
-                answer = {"ok": False, "error": f"{error}\n{blender.tail(15)}"}
-            with self.changed:
-                if not answer["ok"]:
-                    self.log(answer["error"])
-                    self.dispatcher.fail(f"{name} cannot be rendered:\n{answer['error']}")
+        todo = [name for name in self.shots if name not in self.info]
+
+        def check() -> None:
+            blender = Blender(Gpu())
+            while todo and not self.dispatcher.error:
+                try:
+                    name = todo.pop(0)
+                except IndexError:
                     break
-                answer["info"].pop("device")
-                self._learn(name, answer["info"])
-        blender.kill()
+                shot = self.shots[name]
+                folder = self.project / "shots" / shot["key"] / "src"
+                try:
+                    answer = blender.ask(cmd="load", shot=shot, folder=str(folder), allow_cpu=True)
+                except BlenderDied as error:
+                    answer = {"ok": False, "error": f"{error}\n{blender.tail(15)}"}
+                with self.changed:
+                    if not answer["ok"]:
+                        self.log(answer["error"])
+                        self.dispatcher.fail(f"{name} cannot be rendered:\n{answer['error']}")
+                        break
+                    answer["info"].pop("device")
+                    self._learn(name, answer["info"])
+            blender.kill()
+
+        with ThreadPoolExecutor(CHECKERS) as pool:
+            for checker in [pool.submit(check) for _ in range(min(CHECKERS, len(todo)))]:
+                checker.result()
         self.checked, self.stage = True, "waiting for workers"
         self.dispatcher.started = self.dispatcher.clock()
 
@@ -346,6 +361,7 @@ class Coordinator:
             self.wait(lambda: self.dispatcher.finished)
             if any(out.iterdir()):
                 shutil.copytree(out, self.run_folder / "out", copy_function=shutil.copyfile, dirs_exist_ok=True)
+                self._publish(out, result)
             self.times["finished"] = time.time()
             self.result = result
         except RunFailed as error:
@@ -360,6 +376,23 @@ class Coordinator:
                 self.dispatcher.hold = False
                 if self.error:
                     self.dispatcher.fail(self.error)
+
+    def _publish(self, out: Path, result: dict) -> None:
+        """What people look at, always at the same place of the project: latest/film.mp4, latest/draft.mp4, latest/stills/."""
+        name, latest, published = self.job.get("publish"), self.project / "latest", []
+        try:
+            if name == "stills":
+                shutil.rmtree(latest / name, ignore_errors=True)
+                published = [(image, f"{name}/{image}") for image in result.get("images", [])]
+            elif name and result.get("video"):
+                stem = Path(result["video"]).stem.split("-")[0]  # film.mp4, and film-9x16.mp4 for another format
+                published = [(file.name, name + file.name[len(stem) :]) for file in sorted(out.glob(f"{stem}*.mp4"))]
+            for source, target in published:
+                (latest / target).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(out / source, latest / target)
+            result["latest"] = [f"latest/{target}" for _, target in published]
+        except OSError as error:  # the run has its files anyway
+            self.log(f"cannot write latest/: {error}")
 
     def _keep_times(self) -> None:
         """A shot rendered without an estimate leaves its times for the next one."""

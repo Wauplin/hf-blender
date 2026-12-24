@@ -14,7 +14,7 @@ from hf_blender.film import catalog, formats, narrate, soundtrack, spec, timelin
 from hf_blender.film.cli import _part_folder, still_frames
 from hf_blender.film.shots import helpers, render_job, render_shots, still_job
 from hf_blender.film.units import BeatGrid, Time
-from hf_blender.spec import UserError
+from hf_blender.spec import Settings, UserError
 
 ROOT = Path(__file__).parent.parent
 FILMS = [ROOT / "src/hf_blender/film/templates/totem", ROOT / "examples/transitions", ROOT / "examples/text-styles"]
@@ -279,7 +279,7 @@ AUDIO_SECONDS = {"solzu": 14, "flight": 40}  # other films may come and go
 )
 def test_compressed_music_is_measured_without_any_tool(path, monkeypatch):
     if path.suffix in (".flac", ".ogg"):
-        monkeypatch.setattr(soundtrack.shutil, "which", lambda name: None)
+        monkeypatch.setattr(soundtrack.subprocess, "run", None)
         assert soundtrack.seconds_of(path) == pytest.approx(AUDIO_SECONDS[path.stem], abs=0.01)
 
 
@@ -411,3 +411,26 @@ def test_another_resolution_has_its_own_folder(film):
 
     assert place(None) == "" and place("1080p") == "" and place("720p") == "720p"
     assert place("4k", ["a"]) == "4k/a" and place(None, ["a"]) == "a"
+
+
+def test_a_script_on_a_blend_starts_at_the_frame_of_the_blend(film, tmp_path):
+    """An existing scene with one script per shot: the frames keep their numbers, both files are in the hash."""
+    (tmp_path / "set.blend").write_bytes(b"BLENDER")
+    extra = 'script = "shots/a.py"\nblend = "set.blend"\nblend_start = 250'
+    source = "def build(ctx):\n    ctx.words\n    ctx.film_time\n"
+    [one] = render_shots(film(HEAD + shot("a", 1, extra), {"a": source}))
+    assert one.source.name == "a.py" and one.base.name == "set.blend" and one.only == list(range(250, 280))
+    assert one.params["film"]["first"] == 250 and "runtime_blend" in one.context
+    [alone] = render_shots(film(HEAD + shot("a", 1), {"a": source}))
+    assert alone.base is None and "first" not in alone.params["film"] and alone.key(Settings()) != one.key(Settings())
+    before = one.key(Settings())
+    (tmp_path / "set.blend").write_bytes(b"BLENDER2")
+    [changed] = render_shots(film(HEAD + shot("a", 1, extra), {"a": source}))
+    assert changed.key(Settings()) != before
+
+
+def test_a_draft_renders_the_film_with_a_raw_look(film):
+    one = film(HEAD + shot("a", 1) + shot("b", 1), resolution="480p", outputs=["preview"])
+    job = render_job(one, "p", 2, {"resolution": "480p"}, {"name": "eevee"}, kind="draft", publish="draft")
+    assert {s.look["name"] for s in job.shots} == {"eevee"} and job.finish.params["step"] == 2
+    assert "source/film.toml" in job.project_files and "source/shots/a.py" in job.project_files

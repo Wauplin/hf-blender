@@ -14,13 +14,18 @@ the GPUs are still rendering. What it writes in `context.out` lands in `runs/<ru
 import itertools
 import json
 import os
+import re
+import shutil
 import subprocess
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 CONTACT_IMAGES = 12
 DARK = 16  # of 255
+PICTURES = (".png", ".jpg", ".jpeg")
+MOTION_FPS, MOTION_SHEETS = 6, 20
 
 
 class RunFailed(Exception):
@@ -115,26 +120,79 @@ def stills(context: FinishContext) -> dict:
 
 
 def video(context: FinishContext) -> dict:
-    """All shots one after the other as an mp4, plus poster.jpg, contact.jpg, preview.gif and a delivery check."""
-    name = context.params.get("name", "video") + ".mp4"
-    target = context.out / name
-    fps = context.params.get("fps") or context.info(context.shots[0])["fps"]
+    """All shots one after the other, see make_video. `audio`: a sound file of the run folder."""
+
+    def frames() -> Iterator[Path]:
+        return (path for shot in context.shots for path in context.frames(shot))
+
+    # a draft renders one frame in `step`
+    fps = context.params.get("fps") or context.info(context.shots[0])["fps"] / context.params.get("step", 1)
+    audio = context.params.get("audio")
+    return make_video(frames, context.out, fps, audio and context.run_folder / audio, context.params.get("crf", 16))
+
+
+def assemble(context: FinishContext) -> dict:
+    """Pictures that were rendered elsewhere, in the order of their names: `frames`: their folders, one after the other."""
+    folders = [context.run_folder / name for name in context.params["frames"]]
+    pictures = [(number, path) for number, folder in enumerate(folders) for path in pictures_of(folder)]
+    if not pictures:
+        raise RunFailed(f"No PNG or JPG in {context.params['source']}.")
+    audio = context.params.get("audio")
+    audio = audio and context.run_folder / audio
+
+    def frames() -> Iterator[Path]:
+        """Read ahead: a mounted bucket is 15 times slower one file after the other."""
+        with ThreadPoolExecutor(16) as pool:
+            for start in range(0, len(pictures), 64):
+                yield from pool.map(fetch, pictures[start : start + 64])
+
+    def fetch(picture: tuple[int, Path]) -> Path:
+        number, path = picture
+        local = context.frames_folder / str(number) / path.name
+        if not local.exists():
+            temporary = local.with_suffix(f".{threading.get_ident()}")
+            shutil.copyfile(path, temporary)
+            temporary.rename(local)
+        return local
+
+    for number in range(len(folders)):
+        (context.frames_folder / str(number)).mkdir(parents=True, exist_ok=True)
+    return make_video(frames, context.out, context.params["fps"], audio, context.params.get("crf", 16))
+
+
+def pictures_of(folder: Path) -> list[Path]:
+    """In the order of their numbers: frame_2.png comes before frame_10.png."""
+    found = (path for path in folder.iterdir() if path.suffix.lower() in PICTURES)
+    return sorted(
+        found, key=lambda path: [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", path.name)]
+    )
+
+
+def make_video(
+    frames: Callable[[], Iterator[Path]], out: Path, fps: float, audio: Path | None = None, crf: int = 16
+) -> dict:
+    """video.mp4, plus poster.jpg, contact.jpg, motion-01.jpg..., preview.gif and a delivery check. `frames` gives the
+    pictures in order, as they arrive."""
+    target, silent = out / "video.mp4", out / "silent.mp4"
     paths: list[Path] = []
 
     def images() -> Iterator[bytes]:
-        for shot in context.shots:
-            for path in context.frames(shot):
-                paths.append(path)
-                yield path.read_bytes()
+        for path in frames():
+            paths.append(path)
+            yield path.read_bytes()
 
-    small = threading.Thread(target=preview, args=(context, context.out / "preview.gif", fps), daemon=True)
+    small = threading.Thread(target=preview, args=(frames(), out / "preview.gif", fps), daemon=True)
     small.start()  # with the encoding: it only needs the beginning
-    encode(images(), target, fps, crf=context.params.get("crf", 16))
+    encode(images(), silent if audio else target, fps, crf=crf)
+    if audio:
+        add_sound(silent, audio, target, len(paths) / fps)
+        silent.unlink()
     count = min(CONTACT_IMAGES, len(paths))
     picks = [paths[i * (len(paths) - 1) // max(1, count - 1)] for i in range(count)]
     jobs = [
-        threading.Thread(target=save_jpg, args=(paths[len(paths) * 2 // 5], context.out / "poster.jpg", 1920)),
-        threading.Thread(target=contact_sheet, args=(list(dict.fromkeys(picks)), context.out / "contact.jpg")),
+        threading.Thread(target=save_jpg, args=(paths[len(paths) * 2 // 5], out / "poster.jpg", 1920)),
+        threading.Thread(target=contact_sheet, args=(list(dict.fromkeys(picks)), out / "contact.jpg")),
+        threading.Thread(target=motion_sheets, args=(target, out)),
     ]
     for job in jobs:
         job.start()
@@ -142,12 +200,16 @@ def video(context: FinishContext) -> dict:
     for job in [*jobs, small]:
         job.join()
     return {
-        "video": name,
+        "video": target.name,
+        "audio": bool(audio),
         "poster": "poster.jpg",
         "contact": "contact.jpg",
+        "motion": [path.name for path in sorted(out.glob("motion-*.jpg"))],
         "preview": "preview.gif",
         "check": delivery,
-        "warnings": dark({f"{path.parent.name} frame {int(path.stem)}": path for path in dict.fromkeys(picks)}),
+        "warnings": dark(
+            {f"{path.parent.name} frame {path.stem.lstrip('0') or 0}": path for path in dict.fromkeys(picks)}
+        ),
     }
 
 
@@ -236,10 +298,46 @@ def contact_sheet(sources: list[Path], target: Path, columns: int = 4, width: in
     sheet.save(target, quality=85)
 
 
-def preview(context: FinishContext, target: Path, fps: float, seconds: float = 6) -> None:
+def add_sound(video: Path, audio: Path, target: Path, seconds: float) -> None:
+    """The video with its sound: cut at the end of the pictures, or followed by silence."""
+    command = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(audio), "-map", "0:v", "-map", "1:a:0"]
+    command += ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-af", "apad", "-t", f"{seconds:.4f}"]
+    run_ffmpeg([*command, "-movflags", "+faststart", str(target)])
+
+
+def motion_sheets(video: Path, out: Path) -> None:
+    """motion-01.jpg, motion-02.jpg...: consecutive pictures of the video, to judge its movements without playing it.
+    Six per second, read from left to right; a sheet of 8 x 8 holds 10.7 seconds."""
+    look = f"fps={MOTION_FPS},scale=w=240:h=240:force_original_aspect_ratio=decrease,tile=8x8:padding=4"
+    limit = ["-frames:v", str(MOTION_SHEETS)]
+    run_ffmpeg(
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            str(video),
+            "-an",
+            "-vf",
+            look,
+            *limit,
+            "-q:v",
+            "4",
+            str(out / "motion-%02d.jpg"),
+        ]
+    )
+
+
+def run_ffmpeg(command: list[str]) -> None:
+    done = subprocess.run(command, capture_output=True, text=True)
+    if done.returncode:
+        raise RuntimeError(f"ffmpeg failed: {done.stderr[-1500:]}")
+
+
+def preview(frames: Iterator[Path], target: Path, fps: float, seconds: float = 6) -> None:
     """A small GIF of the beginning, at about 10 images per second."""
     step = max(1, round(fps / 10))
-    frames = (path for shot in context.shots for path in context.frames(shot))
     images = (path.read_bytes() for path in itertools.islice(frames, 0, round(seconds * fps), step))
     look = "scale=360:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer"
     command = ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps / step), "-i", "-"]

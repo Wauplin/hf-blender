@@ -58,10 +58,12 @@ class Context:
     """What `build(ctx)` receives. A shot may replace it with its own (`context` in the shot)."""
 
     def __init__(self, shot: dict, folder: Path):
-        settings = {**shot["defaults"], **shot["settings"]}
-        first, last = shot["frames"] or (1, 120)
         self.name = shot["name"]
-        self.scene = bpy.context.scene
+        self.scene = scene = bpy.context.scene
+        self.opened = bool(shot.get("base"))  # the script starts from a .blend: what nobody asks is what that says
+        first, last = shot["frames"] or ((scene.frame_start, scene.frame_end) if self.opened else (1, 120))
+        size = {"width": scene.render.resolution_x, "height": scene.render.resolution_y, "fps": scene.render.fps}
+        settings = {**(size if self.opened else {}), **shot["defaults"], **shot["settings"]}
         self.fps = settings["fps"]
         self.frame_start, self.frame_end = first, last
         self.frames = last - first + 1
@@ -81,19 +83,20 @@ class Context:
 
 
 def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
-    printed, own_range = [], None
-    if shot["source"].endswith(".blend"):
-        bpy.ops.wm.open_mainfile(filepath=str(folder / shot["source"]), load_ui=False)
+    printed, own_range, script = [], None, shot["source"].endswith(".py")
+    if blend := shot.get("base") or (None if script else shot["source"]):
+        bpy.ops.wm.open_mainfile(filepath=str(folder / blend), load_ui=False)
         if shot["scene"]:
             if shot["scene"] not in bpy.data.scenes:
                 raise SceneError(f"No scene named {shot['scene']!r}. Scenes: {', '.join(bpy.data.scenes.keys())}.")
             bpy.context.window.scene = bpy.data.scenes[shot["scene"]]
-        own_range = [bpy.context.scene.frame_start, bpy.context.scene.frame_end]
+        own_range = None if script else [bpy.context.scene.frame_start, bpy.context.scene.frame_end]
         for repaired in shipped.relink():
             print("relinked", repaired, flush=True)
     else:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         apply_settings(bpy.context.scene, shot["defaults"])
+    if script:
         apply_settings(bpy.context.scene, shot["settings"])
         with contextlib.redirect_stdout(Tee(sys.stdout)) as tee:
             run_script(shot, folder)
@@ -104,8 +107,9 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
         scene.frame_start, scene.frame_end = shot["frames"]
     prepare_output(scene)
     check_scene(scene, shot)
+    draft = make_draft(scene, shot["look"]) if shot.get("look") else None
     device = select_device(scene, allow_cpu)
-    visible = shot["only"] or list(range(scene.frame_start, scene.frame_end + 1))
+    visible = shot["only"] or list(range(scene.frame_start, scene.frame_end + 1, shot.get("step", 1)))
     return {
         "frames": [scene.frame_start, scene.frame_end],
         "device": device,
@@ -115,12 +119,27 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
         "height": scene.render.resolution_y * scene.render.resolution_percentage // 100,
         "fps": round(scene.render.fps / scene.render.fps_base, 3),
         "percentage": scene.render.resolution_percentage,
-        "samples": scene.cycles.samples if scene.render.engine == "CYCLES" else scene.eevee.taa_render_samples,
+        "samples": (draft and draft["samples"])
+        or (scene.cycles.samples if scene.render.engine == "CYCLES" else scene.eevee.taa_render_samples),
+        "look": draft and draft["look"],
         "camera": scene.camera.name if scene.camera else "chosen by markers",
         "own_range": own_range,  # what a .blend says, whatever --frames asks
         "warnings": physics.unbaked(scene) + meshes.remeshed(scene, visible) + view.hidden(scene, visible),
-        "printed": printed,
+        "printed": printed + [f"draft: {note}" for note in (draft or {}).get("notes", [])],
     }
+
+
+def make_draft(scene, look: dict) -> dict:
+    """The raw look: engine and samples are its own from here on."""
+    from hf_blender.remote.raw import make_raw
+
+    if short := look.get("short_side"):  # never larger than the scene
+        render = scene.render
+        size = [side * render.resolution_percentage / 100 for side in (render.resolution_x, render.resolution_y)]
+        factor = min(1.0, short / min(size))
+        render.resolution_x, render.resolution_y = (round(side * factor / 2) * 2 for side in size)
+        render.resolution_percentage = 100
+    return make_raw(scene, look["name"], look.get("samples"))
 
 
 def run_script(shot: dict, folder: Path, function: str = "build", out: Path | None = None) -> None:

@@ -1,21 +1,23 @@
-"""`hf blender film ...`: init, check, narrate, preview, still, estimate, render."""
+"""`hf blender film ...`: init, check, narrate, draft, still, estimate, render, push."""
 
 from __future__ import annotations
 
 import json
-import re
 import shutil
 import sys
 from dataclasses import replace
 from pathlib import Path
 
-from ..spec import Settings, UserError, parse_fleet
+from ..spec import UserError, parse_fleet
+from .. import draft
+from ..layout import slugify
+from ..spec import Settings
 from . import catalog, soundtrack, spec
 from . import timeline as timeline_module
+from .formats import RESOLUTIONS
 from .shots import render_job, render_shots, still_job
 
 TEMPLATES = Path(__file__).parent / "templates"
-PREVIEW_FPS = 6  # frames rendered per second of film
 
 
 def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> None:
@@ -42,14 +44,16 @@ def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> Non
     sub.add_argument("--speed", type=float, help="instead of film.toml's")
     sub.add_argument("--project")
 
-    sub = command("preview", cmd_preview, "Animatic and contact sheet for about a cent, to check timing and framing")
+    usual = draft.choice()
+    sub = command("draft", cmd_draft, "The whole film early: small and raw, with its real timing, text and sound. To send to the user")
     add_part_arguments(sub)
-    sub.add_argument("--fps", type=float, default=PREVIEW_FPS, help="frames rendered per second of film (default 6)")
-    sub.add_argument("--engine", choices=("eevee", "cycles"), default="eevee")
-    sub.add_argument("--resolution", default="360p", choices=("360p", "480p", "540p", "720p"))
-    sub.add_argument("--flavor", default="t4-small")
-    sub.add_argument("--workers", type=int, default=1)
-    sub.add_argument("--out", help="local folder (default: <film>/out/preview)")
+    add_draft_arguments(sub, usual["resolution"], usual["fps"])
+    sub.add_argument("--project", help="folder in your bucket (default: name of the film folder)")
+
+    sub = command("preview", cmd_draft, "A smaller draft, with fewer pictures per second: timing and framing for about a cent")
+    add_part_arguments(sub)
+    add_draft_arguments(sub, "360p", 6)
+    sub.add_argument("--engine", choices=catalog.ENGINES, help="with the light and materials of the film, in this engine")
     sub.add_argument("--project", help="folder in your bucket (default: name of the film folder)")
 
     sub = command("still", cmd_still, "Finished pictures at a few moments, at full size and quality, to judge the look")
@@ -58,8 +62,8 @@ def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> Non
     sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
     sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
     sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
-    sub.add_argument("--flavor", help="GPU of the job (default: the one for stills)")
-    sub.add_argument("--workers", type=int, default=1)
+    sub.add_argument("--flavor", help="GPU of the jobs (default: the one for stills)")
+    sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the number of pictures and their weight)")
     sub.add_argument("--out", help="local folder (default: <film>/out/stills)")
     sub.add_argument("--project")
 
@@ -93,6 +97,23 @@ def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> Non
     sub.add_argument("--timeout", default="1h", help="hard limit of each job (default 1h)")
     sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
     sub.add_argument("--out", help="local folder (default: <film>/out)")
+
+    sub = command("push", cmd_push, "Send the film folder to <project>/source/ in your bucket. No job")
+    sub.add_argument("--project")
+
+
+def add_draft_arguments(sub, resolution: str, fps: float) -> None:
+    """For `film draft`, `film preview` and `draft`."""
+    usual = draft.choice()
+    sub.add_argument("--resolution", default=resolution, choices=list(RESOLUTIONS), help=f"default {resolution}")
+    sub.add_argument("--fps", type=float, default=fps, help=f"pictures rendered per second of video (default {fps:g})")
+    sub.add_argument("--look", help=f"raw look, see remote/raw.py (default {usual['look']})")
+    sub.add_argument("--flavor", help=f"hardware of the jobs (default {usual['flavor']})")
+    sub.add_argument("--workers", type=int, help="number of jobs (default: from the number of frames)")
+    sub.add_argument("--max-usd", type=float, default=usual["max_usd"], help=f"never more (default {usual['max_usd']:g})")
+    sub.add_argument("--timeout", default="30m", help="hard limit of each job (default 30m)")
+    sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
+    sub.add_argument("--out", help="local folder (default: out/draft next to the source)")
 
 
 def add_part_arguments(sub) -> None:
@@ -145,7 +166,7 @@ def cmd_init(args) -> None:
         {"film": str(target)},
         f"Created {target}/film.toml and {len(list((target / 'shots').glob('*.py')))} files in {target}/shots\n"
         f"Next: hf blender film check {target}   (free)\n"
-        f"      hf blender film preview {target} (about a cent)\n"
+        f"      hf blender film draft {target}   (a few cents: the whole film, raw, to show early)\n"
         f"      hf blender film render {target}",
     )
 
@@ -218,25 +239,40 @@ def cmd_narrate(args) -> None:
     _emit(args, result.to_dict(), "\n".join(lines))
 
 
-def cmd_preview(args) -> None:
-    from ..render import render
+def cmd_draft(args) -> None:
+    """The scenes are built as for the film, then remote/raw.py strips what is slow. Text, transitions and sound are the real ones."""
+    from ..cli import launch_draft
 
-    overrides = {"resolution": args.resolution, "outputs": ["preview"], "engine": args.engine}
+    name = args.film_command
+    engine = getattr(args, "engine", None)
+    overrides = {"resolution": args.resolution, "outputs": ["preview"]} | ({"engine": engine} if engine else {})
     film = spec.load(args.film, **overrides)
-    step = max(round(film.fps / args.fps), 1)
-    settings = Settings(samples=16 if args.engine == "eevee" else 24, noise_threshold=0.1)
-    fleet = [(args.flavor, args.workers)]
+    args.format = args.format or [film.formats[0].name]  # one is enough to judge a film
+    look = None if engine else draft.look(args.look)
+    settings = Settings(samples=16, noise_threshold=0.1) if engine else Settings()
     job = render_job(
-        film, _project(args), step, overrides, preview=True, settings=settings, fleet=fleet, slug="preview", timeout="30m",
-        allow_cpu=args.flavor.startswith("cpu"), **_part(args, film),
+        film, _project(args), draft.step_of(film.fps, args.fps), overrides, look, settings=settings, kind="draft", slug=name,
+        publish="" if args.shot else "draft", timeout=args.timeout, command=args.typed, **_part(args, film),
     )  # fmt: skip
-    _finish(args, render(job, on_progress=_say), Path(args.out or film.root / "out" / "preview" / _part_folder(args)))
+    launch_draft(args, job, Path(args.out or film.root / "out" / name / _part_folder(args)))
+
+
+def cmd_push(args) -> None:
+    from ..command import push
+    from ..store import Store
+    from .shots import film_files
+
+    film = spec.load(args.film)
+    files, store = film_files(film.root), Store()
+    url = push(_project(args), files, store)
+    size = sum(path.stat().st_size for path in files.values()) / 1e6
+    _emit(args, {"url": url, "files": len(files)}, f"{len(files)} files ({size:.1f} MB) in {url}")
 
 
 def cmd_still(args) -> None:
     """The frames go to the same folders as those of `render`, which reuses them when nothing changed."""
-    from ..estimate import default_flavor
-    from ..render import render
+    from ..estimate import default_flavor, rough_fleet
+    from ..render import inspect_shots, render
     from ..store import Store
 
     overrides = {k: v for k in ("quality", "engine", "resolution") if (v := getattr(args, k))}
@@ -245,14 +281,20 @@ def cmd_still(args) -> None:
     if unknown:
         raise UserError(f"--format {', '.join(sorted(unknown))}: the film has {', '.join(film.sources)}.")
     moments = still_frames(film, args.at)
-    fleet = [(args.flavor or default_flavor(Store()), args.workers)]
-    job = still_job(film, _project(args), moments, args.format, overrides, fleet=fleet, slug="still", timeout="30m",
-                    kind="still")  # fmt: skip
-    run = render(job, on_progress=_say)
+    store = Store()
+    job = still_job(film, _project(args), moments, args.format, overrides, slug="still", timeout="30m", kind="still",
+                    publish="stills", command=args.typed)  # fmt: skip
+    shots, flavor = inspect_shots(job, store), args.flavor or default_flavor(store)
+    if args.workers:
+        job.fleet = [(flavor, args.workers)]
+    else:
+        job.fleet, why = rough_fleet(job, shots, store, flavor)
+        _say(why)
+    run = render(job, store=store, shots=shots, on_progress=_say)
     target = Path(args.out or film.root / "out" / "stills")
     images = [str(path) for path in run.download(target)]
     actual = run.meta["actual"]
-    _emit(args, {"images": images, "run": run.id, **actual}, "\n".join([*images, *(f"WARNING: {w}" for w in actual["result"].get("warnings", []))]) + f"\n${actual['cost_usd']:.3f}")  # fmt: skip
+    _emit(args, {"images": images, "run": run.id, **actual}, "\n".join([*images, *(f"WARNING: {w}" for w in actual["result"].get("warnings", [])), *run.links()]) + f"\n${actual['cost_usd']:.3f}")  # fmt: skip
 
 
 def still_frames(film, moments: str) -> list[int]:
@@ -313,6 +355,7 @@ def cmd_render(args) -> None:
     explicit = args.flavor and (args.workers or ":" in args.flavor)
     slug = f"film-{args.resolution}" if args.resolution else "film"
     job = render_job(film, _project(args), overrides=overrides, slug=slug, timeout=args.timeout, command=args.typed,
+                     publish="" if args.shot else "film",
                      **_part(args, film))  # fmt: skip
     job.fleet = parse_fleet(args.flavor, args.workers) if explicit else None
     store = Store()
@@ -344,7 +387,7 @@ def _finish(args, run, target: Path, sizes=(), lines=()) -> None:
 
 def _project(args) -> str:
     name = args.project or Path(args.film).resolve().name
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    return slugify(name)
 
 
 def _say(message: str) -> None:

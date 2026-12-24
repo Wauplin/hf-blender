@@ -6,7 +6,6 @@ The first half runs on the laptop, with the standard library. `mix` runs in the 
 from __future__ import annotations
 
 import json
-import shutil
 import struct
 import subprocess
 import wave
@@ -17,11 +16,15 @@ from .spec import Film, FilmError
 from .timeline import Timeline
 
 TOLERANCE = 0.25  # seconds that nobody misses: the padding of an mp3, a last note that rings
+MP3_KBPS = {  # by MPEG 1 or 2, then by the index in the header of a frame
+    True: (32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320),
+    False: (8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160),
+}
 FADE_SECONDS = 1.5  # at the end of a music that is cut
 
 
-def seconds_of(path: Path) -> float | None:
-    """Length of an audio file. None when nothing on this machine can read it."""
+def seconds_of(path: Path, in_job: bool = False) -> float | None:
+    """Length of an audio file. None when only ffprobe could tell, which is used in jobs alone (`in_job`)."""
     data = path.read_bytes()
     try:
         if data[:4] == b"RIFF":
@@ -37,9 +40,11 @@ def seconds_of(path: Path) -> float | None:
                 return granule / struct.unpack_from("<I", data, head + 12)[0]
             if (head := data.find(b"OpusHead", 0, 200)) >= 0:
                 return (granule - struct.unpack_from("<H", data, head + 10)[0]) / 48000
+        if path.suffix.lower() == ".mp3":
+            return mp3_seconds(data)
     except (wave.Error, EOFError, struct.error, ZeroDivisionError):
         pass  # an unusual file: ffprobe knows better
-    if not shutil.which("ffprobe"):
+    if not in_job:
         return None
     command = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(path)]
     try:
@@ -49,15 +54,32 @@ def seconds_of(path: Path) -> float | None:
         return None
 
 
-def check(film: Film, timeline: Timeline) -> str:
+def mp3_seconds(data: bytes) -> float | None:
+    """The length of its frames, one after the other."""
+    at, seconds = 0, 0.0
+    if data[:3] == b"ID3":
+        size = data[6:10]
+        at = 10 + (size[0] << 21 | size[1] << 14 | size[2] << 7 | size[3])
+    while at + 4 <= len(data) and data[at] == 0xFF and data[at + 1] & 0xE6 == 0xE2:  # layer III
+        version, bits, rate = data[at + 1] >> 3 & 3, data[at + 2] >> 4, data[at + 2] >> 2 & 3
+        if version == 1 or bits in (0, 15) or rate == 3:
+            return None
+        hertz = (44100, 48000, 32000)[rate] >> {3: 0, 2: 1, 0: 2}[version]
+        samples = 1152 if version == 3 else 576
+        at += samples // 8 * 1000 * MP3_KBPS[version == 3][bits - 1] // hertz + (data[at + 2] >> 1 & 1)
+        seconds += samples / hertz
+    return seconds or None
+
+
+def check(film: Film, timeline: Timeline, in_job: bool = False) -> str:
     """One sentence about the music. Raises FilmError when it is not as long as the film and nobody said what to do."""
     if film.mood:
         return f"{film.mood}, composed for the film"
     if not film.audio:
         return "none" if not film.sounds else "none, only the sounds"
-    length, wanted = seconds_of(film.root / film.audio), timeline.seconds
+    length, wanted = seconds_of(film.root / film.audio, in_job), timeline.seconds
     if length is None:
-        return f"{film.audio}, length unknown here (install ffmpeg to check it now): the job checks it before the GPUs work"
+        return f"{film.audio}, length unknown here: the job checks it when it starts"
     if abs(length - wanted) <= TOLERANCE:
         return f"{film.audio}, {length:.2f} s"
     how = {"bars": "whole bars are cut or repeated", "cut": "cut with a fade" if length > wanted else "then silence"}

@@ -11,21 +11,22 @@ from pathlib import Path
 
 from huggingface_hub.utils import get_session, hf_raise_for_status
 
-from . import __version__, cleanup, hardware
+from . import __version__, cleanup, draft, hardware
 from . import jobs as jobs_api
 from .assets import recall_assets
 from .bake import bake
-from .estimate import DEFAULT_FLAVORS, AllRendered, Goal, default_flavor, estimate, prepare
-from .film.cli import add_film_commands
+from .command import assemble, run_command
+from .estimate import DEFAULT_FLAVORS, AllRendered, Goal, default_flavor, estimate, prepare, rough_fleet
+from .film.cli import add_draft_arguments, add_film_commands
 from .layout import slugify, studio_url
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
-from .render import RenderError, Run, progress_line, render
+from .render import RenderError, Run, inspect_shots, progress_line, render
 from .sizes import after_render, by_size, next_step, table
 from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames, python_tree
 from .store import Store
 
-FAST_TIME_VALUE = 1.0  # dollars per minute of waiting, for --fast
+FAST_TIME_VALUE = 2.0  # dollars per minute of waiting, for --fast
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,7 +62,8 @@ def point_to_studio(args, bucket: str, project: str = "", for_agents: bool = Fal
 # ---- shared arguments
 
 
-def add_scene_arguments(parser) -> None:
+def add_scene_arguments(parser, quality: bool = True) -> None:
+    """`quality` False: for drafts, which have their own."""
     parser.add_argument(
         "scenes", nargs="*", metavar="SCENE", help=".blend, or .py with build(ctx). Several = one after the other"
     )
@@ -73,9 +75,15 @@ def add_scene_arguments(parser) -> None:
         default=[],
         help="files or folders that the scene needs, remembered for the next commands (none: forget them)",
     )
+    parser.add_argument("--blend", help="with .py scenes: open this .blend first, then run build(ctx) on it")
     parser.add_argument("--camera", help="name of the camera to use")
     parser.add_argument("--scene", help="scene name in the .blend")
     parser.add_argument("--params", default="{}", help="JSON object, available as ctx.params")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
+    if not quality:
+        parser.set_defaults(size=None, engine=None, samples=None, noise_threshold=None, denoiser=None, format=None)
+        parser.set_defaults(color_depth=None)
+        return
     look = parser.add_argument_group("quality (default: what the .blend says; 1080p, 128 samples for a .py)")
     look.add_argument("--size", help="like 1920x1080")
     look.add_argument("--fps", type=int)
@@ -87,7 +95,6 @@ def add_scene_arguments(parser) -> None:
     look.add_argument("--denoiser", choices=Settings.DENOISERS)
     look.add_argument("--format", choices=Settings.FORMATS, help="format of the frames (default png)")
     look.add_argument("--color-depth", type=int, choices=(8, 16))
-    parser.add_argument("--json", action="store_true", help="machine-readable output")
 
 
 def add_frames_arguments(parser) -> None:
@@ -166,6 +173,7 @@ def make_job(args, **options) -> RenderJob:
             camera=args.camera,
             scene=args.scene,
             params=params,
+            base=getattr(args, "blend", None),
         )
         for scene in args.scenes
     ]
@@ -260,7 +268,7 @@ def cmd_doctor(args) -> int:
                     command=["blender", "--version"],
                     flavor="cpu-basic",
                     timeout="5m",
-                    labels={**jobs_api.LABEL, "role": "doctor", **jobs_api.extra_labels()},
+                    labels={"role": "doctor"},
                 )
                 stage = store.api.wait_for_job(job.id, timeout=300).status.stage
             results.append({"check": "test job", "ok": stage == "COMPLETED", "detail": f"{stage} {job.url}"})
@@ -290,22 +298,118 @@ def _image_state(store: Store) -> str:
 
 def cmd_still(args) -> None:
     frames = sorted({int(f) for f in args.at.split(",")}) if args.at else None
+    store = Store()
     job = make_job(
         args,
-        fleet=[(args.flavor or default_flavor(Store()), 1)],
         kind="still",
+        publish="stills",
         slug="still",
         finish=Finish("hf_blender.remote.finish:stills", {"max_size": args.max_size}),
     )
     for shot in job.shots:
         shot.only = frames or [shot.frames[0] if shot.frames else 1]
-    run = render(job, on_progress=say)
+    shots, flavor = inspect_shots(job, store), args.flavor or default_flavor(store)
+    if args.workers:
+        job.fleet = [(flavor, args.workers)]
+    else:
+        job.fleet, why = rough_fleet(job, shots, store, flavor)
+        say(why)
+    run = render(job, store=store, shots=shots, on_progress=say)
     target = Path(args.out or "hf-blender-out") / run.project / run.id
     images = [str(path) for path in run.download(target)]
     actual = run.meta["actual"]
     warnings = [f"WARNING: {warning}" for warning in actual["result"].get("warnings", [])]
-    text = "\n".join([*images, *warnings]) + f"\n{duration(actual['time_s'])}, ${actual['cost_usd']:.3f}"
+    text = "\n".join([*images, *warnings, *run.links()]) + f"\n{duration(actual['time_s'])}, ${actual['cost_usd']:.3f}"
     emit(args, {"images": images, "run": run.id, **actual}, text)
+
+
+def cmd_draft(args) -> None:
+    """Scenes without a film.toml: one after the other, with --audio."""
+    drawn, args.fps = args.fps, args.source_fps
+    job = make_job(args, kind="draft", publish="draft", slug="draft", timeout=args.timeout, command=args.typed)
+    step = draft.step_of(args.source_fps, drawn)
+    for shot in job.shots:
+        shot.look, shot.step = draft.look(args.look, args.resolution), step
+    job.finish, files = with_audio(Finish(params={"step": step, "crf": 26}), args.audio)
+    job.files |= files
+    launch_draft(args, job, Path(args.out or Path(args.scenes[0]).parent / "out" / "draft"))
+
+
+def launch_draft(args, job: RenderJob, target: Path) -> None:
+    """Also for films: size the fleet, say the price, render, publish, and say what to do with it."""
+    store = Store()
+    job.allow_cpu = bool(args.flavor and args.flavor.startswith("cpu"))
+    shots = inspect_shots(job, store)
+    option, message = draft.plan_draft(job, shots, store, args.flavor, args.workers, args.max_usd)
+    say(message)
+    run = render(
+        job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=args.max_usd, on_progress=say
+    )
+    link = store.link(f"{run.project}/latest/draft.mp4") if job.publish else ""
+    if args.detach:
+        text = [run.url, f"Follow: hf blender status {run.project} {run.id}"]
+        text += [draft.goodbye(link, duration(option.time_p50) if option else "a minute")] if link else []
+        emit(args, {"project": run.project, "link": link, **run.meta}, "\n".join(text))
+        return
+    files = [str(path) for path in run.download(target)]
+    text = [summary(run, links=False), *files, "Look at contact.jpg, and at motion-01.jpg for the movements."]
+    text += [draft.goodbye(link)] if link else []
+    emit(args, {**run.meta, "downloaded": files, "link": link}, "\n".join(text))
+
+
+def with_audio(finish: Finish, audio: str | None) -> tuple[Finish, dict]:
+    """A sound file for the built-in video, and the file to send with the run."""
+    if not audio:
+        return finish, {}
+    path = Path(audio).expanduser()
+    if not path.is_file():
+        raise UserError(f"--audio {audio} does not exist.")
+    finish.params["audio"] = f"source/{path.name}"
+    return finish, {f"source/{path.name}": path}
+
+
+def cmd_run(args) -> None:
+    env = dict(pair.partition("=")[::2] for pair in args.env)
+    run = run_command(
+        args.project,
+        args.words[1:] if args.words[:1] == ["--"] else args.words,
+        flavor=args.flavor,
+        workers=args.workers,
+        timeout=args.timeout,
+        files=args.files,
+        env=env,
+        image=args.image,
+        max_usd=args.max_usd,
+        typed=args.typed,
+        on_progress=say,
+    )
+    follow_command(args, run)
+
+
+def cmd_assemble(args) -> None:
+    run = assemble(
+        args.project or Path(args.frames[0].rstrip("/")).name,
+        args.frames,
+        fps=args.fps,
+        audio=args.audio,
+        flavor=args.flavor,
+        crf=args.crf,
+        timeout=args.timeout,
+        typed=args.typed,
+        on_progress=say,
+    )
+    follow_command(args, run)
+
+
+def follow_command(args, run: Run) -> None:
+    """The end of `run` and `assemble`."""
+    if args.detach:
+        text = f"{run.url}\nFollow: hf blender status {run.project} {run.id}\nStop:   hf blender stop {run.id}"
+        emit(args, {"project": run.project, **run.meta}, text)
+        return
+    run.wait(say)
+    files = [str(path) for path in run.download(args.out)] if args.out else []
+    emit(args, {**run.meta, "outputs": run.outputs(), "downloaded": files}, "\n".join([summary(run), *files]))
 
 
 def cmd_estimate(args) -> None:
@@ -403,6 +507,9 @@ def option_table(options: list[Option], choice: Option, rows: int = 12) -> str:
 def cmd_render(args) -> None:
     store = Store()
     finish, files = make_finish(args.finish)
+    if args.audio and args.finish not in ("video", "loop"):
+        raise UserError("--audio is for the built-in video: your own finish step adds its sound itself.")
+    finish, sound = with_audio(finish, args.audio)
     if args.workers and not args.flavor:
         args.flavor = default_flavor(store)
     explicit = args.flavor and (args.workers or ":" in args.flavor)
@@ -410,7 +517,8 @@ def cmd_render(args) -> None:
         args,
         fleet=parse_fleet(args.flavor, args.workers) if explicit else None,
         finish=finish,
-        files=files,
+        files=files | sound,
+        publish="film",
         slug=args.name or "",
         timeout=args.timeout,
         queue_timeout=args.queue_timeout,
@@ -445,7 +553,7 @@ def cmd_render(args) -> None:
     point_to_studio(args, store.bucket, run.project, for_agents=True)
 
 
-def summary(run: Run) -> str:
+def summary(run: Run, links: bool = True) -> str:
     """What a finished run gave, and how good its estimate was."""
     actual = run.meta["actual"]
     lines = []
@@ -459,6 +567,7 @@ def summary(run: Run) -> str:
     lines += [actual["quote"]] if actual["quote"] else []
     if result.get("video"):
         lines.append(f"{run.url}/out/{result['video']}")
+        lines += [f"Link for the user: {link}" for link in run.links() if links]
     if check := result.get("check"):
         fine = f"{check['frames']} frames, {check['fps']:g} fps, {check['duration']}s, {check['size_mb']} MB"
         lines.append(
@@ -480,6 +589,8 @@ def summary(run: Run) -> str:
 
 def frames_text(run: Run) -> list[str]:
     """Where the frames are, and how to get them."""
+    if run.meta.get("kind") in ("run", "assemble"):
+        return [f"Files: {run.url}/out"]
     folders = run.frame_folders()
     if len(folders) > 1:
         root = run.store.url(f"{run.project}/shots")
@@ -693,7 +804,18 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--scale", type=int, help="percent of the resolution, like 50")
     sub.add_argument("--max-size", type=int, default=1600, help="longest side of the JPG")
     sub.add_argument("--flavor", help=f"GPU (default: first available of {', '.join(DEFAULT_FLAVORS)})")
+    sub.add_argument(
+        "--workers", type=int, help="number of GPU jobs (default: from the number of frames and their weight)"
+    )
     sub.add_argument("--out", help="local folder (default: hf-blender-out)")
+
+    sub = command("draft", cmd_draft, "The whole video early: small and raw, to send to the user while you go on")
+    add_scene_arguments(sub, quality=False)
+    add_draft_arguments(sub, draft.choice()["resolution"], draft.choice()["fps"])
+    sub.add_argument("--audio", help="sound file, cut at the end of the video")
+    sub.add_argument(
+        "--source-fps", type=int, help="frames per second of the scene (default: 24 for a .py, about 30 for a .blend)"
+    )
 
     sub = command("bake", cmd_bake, "Run a simulation once on a CPU job, and keep the result for all workers")
     sub.add_argument("scenes", nargs="*", metavar="FILE", help=".py with bake(ctx), or a .blend with physics")
@@ -738,6 +860,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     add_frames_arguments(sub)
     sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
+    sub.add_argument("--audio", help="sound file for the video, cut at its end")
     sub.add_argument("--out", help="download the results into this folder")
     sub.add_argument("--frames-out", help="download the frames into this folder")
     sub.add_argument("--name", help="readable part of the run id")
@@ -758,6 +881,42 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--allow-cpu", action="store_true", help="accept to render on CPU, much slower")
 
     add_film_commands(commands, add_goal_arguments, add_frames_arguments)
+
+    sub = command(
+        "run", cmd_run, "Your own command in jobs, with the project folder at /project: seen by status, stop, costs"
+    )
+    sub.add_argument("project", help="folder in your bucket")
+    sub.add_argument("--flavor", required=True, help="hardware, see hf blender hardware")
+    sub.add_argument("--timeout", type=duration_argument, required=True, help="hard limit of each job, like 20m")
+    sub.add_argument(
+        "--workers", type=int, default=1, help="so many jobs, each with WORKER=0, 1... and WORKERS in its environment"
+    )
+    sub.add_argument("--files", nargs="+", default=[], help="files or folders to send: the command starts next to them")
+    sub.add_argument("--env", action="append", default=[], metavar="NAME=VALUE")
+    sub.add_argument("--image", help="Docker image (default: the one of hf-blender, with Blender and ffmpeg)")
+    sub.add_argument(
+        "--max-usd", type=float, help="refuse to start when the jobs could cost more, all running until --timeout"
+    )
+    sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
+    sub.add_argument("--out", help="download what the jobs wrote in $OUT into this folder")
+    sub.add_argument("--json", action="store_true")
+    sub.add_argument("words", nargs=argparse.REMAINDER, metavar="-- COMMAND", help="after --, what each job executes")
+
+    sub = command("assemble", cmd_assemble, "A video from frames made elsewhere, with a sound file, in one CPU job")
+    sub.add_argument(
+        "frames", nargs="+", help="folder of PNG or JPG, here or hf://buckets/...; several: one after the other"
+    )
+    sub.add_argument("--fps", type=float, required=True)
+    sub.add_argument("--audio", help="sound file, here or hf://buckets/..., cut at the end of the video")
+    sub.add_argument("--project", help="folder in your bucket (default: name of the first folder)")
+    sub.add_argument(
+        "--flavor", default=jobs_api.COORDINATOR_FLAVOR, help=f"CPU (default {jobs_api.COORDINATOR_FLAVOR})"
+    )
+    sub.add_argument("--crf", type=int, default=16, help="quality of H.264: lower is better and larger (default 16)")
+    sub.add_argument("--timeout", type=duration_argument, default="1h")
+    sub.add_argument("--detach", action="store_true", help="return once the job is started")
+    sub.add_argument("--out", help="download the results into this folder")
+    sub.add_argument("--json", action="store_true")
 
     sub = command(
         "status", cmd_status, "Progress of a run (default: the latest of the project; no project: active jobs)"
