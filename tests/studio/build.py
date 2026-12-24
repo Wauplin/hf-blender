@@ -4,7 +4,7 @@
     python tests/studio/build.py --shots DIR   # also the thumbnails of the shots, from the public videos in DIR (needs ffmpeg)
 
 Prices, times, fleets and frame counts of the renders are measured, see each source below. Invented:
-file sizes (a typical PNG of that size), how a total of many small runs is split between them, and the run that is "live".
+file sizes (a typical PNG of that size), how a total of many small runs is split between them, the drafts, and the run that is "live".
 """
 
 import argparse
@@ -109,6 +109,16 @@ class Project:
             self.row(f"{prefix}/out/{file}", 1, bytes_, at)
             if url:
                 self.media[f"{prefix}/out/{file}"] = url if url.startswith("./") else MEDIA + url
+
+    def draft(self, name, shots, usd, time, seconds, video, poster):
+        """`hf blender film draft`: the whole film, small and rough. Its price and time are invented."""
+        out = [("film.mp4", 2_900_000, video), ("poster.jpg", 60_000, poster)]
+        self.run(name, "draft", {shot: f"{shot}-{0xDA:08x}" for shot in shots}, usd, time, [("rtx-pro-6000", 4)], out, "film.mp4", rendered=sum(shots.values()), seconds=seconds, size=(854, 480), engine="BLENDER_EEVEE")  # fmt: skip
+        self.row("latest/draft.mp4", 1, 2_900_000, epoch(name))
+        self.media["latest/draft.mp4"] = MEDIA + video
+        self.row("source/film.toml", 1, 2_000, epoch(name))
+        for shot, count in shots.items():
+            self.frames(f"{shot}-{0xDA:08x}", count, epoch(name), "480p")
 
     def text(self, path, file):
         content = (ROOT / file).read_text()
@@ -401,8 +411,10 @@ def museum_live():
     )
     p.last = epoch("20261224-0330-x")
     p.rows[0][3] = p.last
+    p.draft("20261224-0312-draft-d4a7", {"arrival": 120, "hall": 110, "helmet": 105, "orrery": 115}, 0.12, 75, 15.0, "films/space-museum/space-museum-v1.mp4", "./sample/shots/space-museum-poster.webp")  # fmt: skip
     for shot in ("arrival", "hall", "helmet", "orrery"):
         p.media[f"shots/{shot}-{4:08x}/frames/"] = f"./sample/shots/space-museum-{shot}.webp"
+    p.clip = MEDIA + "films/space-museum/space-museum-v1.mp4"  # stands for each shot of the run in progress
     p.live = {"slug": "film-4k", "frames": 450, "seconds": 494, "usd": 2.94, "stage_s": 60, "fleet": [["rtx-pro-6000", 8]], "shots": {shot: f"{shot}-{4:08x}" for shot in ("arrival", "hall", "helmet", "orrery")},
               "estimate": {"time_p50": 422, "time_p90": 500, "cost_p50": 2.80, "cost_p90": 3.21}}  # fmt: skip
     return p
@@ -457,10 +469,11 @@ def main():
                    {"arrival": 120, "hall": 110, "helmet": 105, "orrery": 115}, 0.92, 192, {"time_p50": 172, "time_p90": 220, "cost_p50": 0.93, "cost_p90": 1.1}, 1.10, True, 30, 15.0, [("rtx-pro-6000", 6)])  # fmt: skip
     first = small("first-film", "The film of film init", "What `hf blender film init` gives: a small totem builds itself, then a garden of them.", ("readme/first-film-1.mp4", 8_748_228, "./sample/shots/first-film-poster.webp", "readme/first-film-1.webp"),
                   {"stack": 95, "detail": 92, "garden": 138}, 0.37, 110, None, 0.39, True, 30, 10.2, [("rtx-pro-6000", 4)], at="20261224-0220")  # fmt: skip
+    first.draft("20261224-0310-draft-9c1e", {"stack": 95, "detail": 92, "garden": 138}, 0.05, 60, 10.2, "readme/first-film-1.mp4", "./sample/shots/first-film-poster.webp")  # fmt: skip
     moves = small("transitions", "Every transition", "Twelve ways to go from one shot to the next.", ("film/v2/transitions.mp4", 18_871_762, "film/v2/transitions-poster.jpg", "film/v2/transitions-preview.webp"),
                   {"a": 270, "b": 270, "c": 270}, 0.92, 281, None, 0.92, False, 30, 25.5, [("rtx-pro-6000", 4)], at="20261224-0030")  # fmt: skip
     projects = [paper_plane(), how_it_works(), social_ad(), museum, museum_live(), first, moves, loops()]
-    data = [{**p.dump(), "live": getattr(p, "live", None)} for p in projects]
+    data = [{**p.dump(), "live": getattr(p, "live", None), "clip": getattr(p, "clip", None)} for p in projects]
     (HERE / "data.json").write_text(
         json.dumps({"about": __doc__.split("\n\n")[-1].strip(), "projects": data}, separators=(",", ":"))
     )

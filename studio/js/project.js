@@ -1,5 +1,6 @@
 // One project: the film first, then what it took to make it.
 import { path } from "./app.js";
+import { shotsOnAir } from "./arrivals.js";
 import { ago, bytes, command, count, dialog, duration, fill, h, icon, toast, usd, when } from "./dom.js";
 import { code, markdown } from "./markdown.js";
 import { height, isPicture, isVideo, PARTS } from "./model.js";
@@ -7,13 +8,13 @@ import { filmMoney, lazy, legend, money, picture, reelBar, spendBar } from "./pa
 import { download, player } from "./player.js";
 
 const quote = (text) => (/^[\w./:-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`);
-const KINDS = { still: "Stills", estimate: "Estimate", render: "Render" };
-const kindOf = (run) => (run.preview ? "Animatic" : run.film ? "Film" : KINDS[run.kind] ?? run.kind);
+const KINDS = { still: "Stills", estimate: "Estimate", render: "Render", run: "Own command", assemble: "Assembly" };
+const kindOf = (run) => (run.draft ? "Draft" : run.preview ? "Animatic" : run.film ? "Film" : KINDS[run.kind] ?? run.kind);
 
 export function projectView({ library }, name) {
-  const { source } = library, bucket = source.bucket;
+  const { source } = library, bucket = source.bucket, onAir = h("div", { id: "live" });
   const root = h("div.project", {}, h("div.stage.skeleton"));
-  let drawn = null;
+  let drawn = null, shape = null, timer = null;
 
   function draw() {
     const project = library.projects.get(name);
@@ -23,11 +24,23 @@ export function projectView({ library }, name) {
     }
     if (project.error) return fill(root, h("div.center", {}, h("h1", {}, name), h("p", {}, project.error), h("button.button", { type: "button", onclick: () => library.read(project) }, icon("refresh"), "Try again")));
     if (!project.ready || drawn === project.runs) return;
-    // a run in progress rewrites its numbers: do not stop the film you watch for that
-    if (drawn && root.querySelector("video")?.currentTime > 0) return;
+    // a run in progress rewrites its numbers and publishes its shots: only its own part of the page changes for that
+    drawLive(project);
+    const now = project.runs.map((run) => `${run.id} ${run.live} ${run.videos.length}`).join();
+    if (now === shape || (shape !== null && root.querySelector(".player video")?.currentTime > 0)) return;
+    shape = now;
     drawn = project.runs;
     library.details(project);
     fill(root, page(project));
+  }
+
+  const arrivals = shotsOnAir(source);
+  function drawLive(project) {
+    const live = project.live[0];
+    onAir.hidden = !live;
+    if (live) fill(onAir,
+      h("a.on-air", { href: path(bucket, "~live") }, h("i.dot"), h("b", {}, live.draft ? "Draft" : live.slug), h("span", {}, live.progress.total ? `${live.progress.done} of ${live.progress.total} frames` : live.progress.stage), h("span.meter", {}, h("i", { style: { width: `${live.progress.total ? (100 * live.progress.done) / live.progress.total : 3}%` } })), h("span", {}, `${usd(live.cost)} so far`)),
+      arrivals(live));
   }
 
   function page(project) {
@@ -42,13 +55,12 @@ export function projectView({ library }, name) {
       ["files", "Source", project.files.length && filesSection(project)],
       ["commands", "Commands", commandsSection(project)],
     ].filter(([, , node], index) => index === 0 || node);
-    const live = project.live[0];
     return [
       h("header.project-head", {},
         h("a.back", { href: path(bucket) }, icon("back"), "Projects"),
         h("h1", {}, project.name),
         h("nav.anchors", { "aria-label": "On this page" }, sections.map(([id, text]) => h("button", { type: "button", onclick: () => document.getElementById(id).scrollIntoView({ behavior: "smooth" }) }, text)))),
-      live && h("a.on-air", { href: path(bucket, "~live") }, h("i.dot"), h("b", {}, live.slug), h("span", {}, live.progress.total ? `${live.progress.done} of ${live.progress.total} frames` : live.progress.stage), h("span.meter", {}, h("i", { style: { width: `${live.progress.total ? (100 * live.progress.done) / live.progress.total : 3}%` } })), h("span", {}, `${usd(live.cost)} so far`)),
+      onAir,
       h("section.top", { id: "film" }, screen ? screen.node : h("div.stage", {}, project.poster ? picture(source, project.poster, `A picture of ${project.name}`) : h("p.no-film", {}, project.runs.length ? "No film yet. Its pictures are below." : "Nothing was rendered yet.")), facts(project, run)),
       sections.slice(1).map(([, , node]) => node),
     ];
@@ -62,7 +74,7 @@ export function projectView({ library }, name) {
         h("p", {}, h("strong", {}, money(project)), ` with all tests and versions, ${count(project.runs.length, "run")}`)),
       spendBar(project.spend),
       h("dl", {},
-        row("Film", run?.seconds && `${duration(run.seconds)}, ${[height(run), run.fps && `${run.fps} fps`].filter(Boolean).join(", ")}`),
+        row(run?.draft ? "Draft" : "Film", run?.seconds && `${duration(run.seconds)}, ${[height(run), run.fps && `${run.fps} fps`].filter(Boolean).join(", ")}`),
         row("Look", cycles),
         row("Last render", run?.time && duration(run.time), run?.cost !== null && run?.cost !== undefined && usd(run.cost)),
         row("Stored", bytes(project.size), `${bytes(project.freeable)} can be freed`),
@@ -90,9 +102,9 @@ export function projectView({ library }, name) {
           h("i", { style: { width: `${costly ? (100 * (run.cost ?? 0)) / Math.max(costly, 0.01) : 0}%` } }), guess && h("em", { style: { left: `${Math.min(100, (100 * guess.usd) / Math.max(costly, 0.01))}%` } }))),
         h("td", {}, h("button.icon-button", { type: "button", "aria-label": `Details of ${run.id}`, title: "Details", onclick: () => runDialog(project, run) }, icon("more"))));
     };
-    const important = project.runs.filter((run) => run.film || run.live || run.kind === "estimate" || run.status === "failed"), all = project.runs;
+    const important = project.runs.filter((run) => run.film || run.live || run.kind === "estimate" || run.draft || run.status === "failed"), all = project.runs;
     const body = h("tbody", {}, (all.length > 12 && important.length ? important : all).map(row));
-    const more = all.length > 12 && important.length && important.length < all.length ? h("button.button.quiet", { type: "button", onclick: () => { fill(body, all.map(row)); more.remove(); } }, `Show the ${all.length - important.length} others, stills and animatics`) : null;
+    const more = all.length > 12 && important.length && important.length < all.length ? h("button.button.quiet", { type: "button", onclick: () => { fill(body, all.map(row)); more.remove(); } }, `Show the ${all.length - important.length} others, stills, animatics and other tests`) : null;
     return h("section", { id: "runs" }, h("h2", {}, "Runs"), h("p.lead", {}, `${count(all.length, "run")} in ${duration(project.time)} of waiting. The bar is the real price, the line is what was announced before.`),
       h("div.scroll", { tabindex: "0", role: "region", "aria-label": "Runs" }, h("table.runs", {}, h("thead", {}, h("tr", {}, ["Run", "Machines", "Look", "Time", "Price", "", ""].map((text, index) => h("th", { scope: "col", class: index === 3 || index === 4 ? "number" : "" }, text)))), body)), more);
   }
@@ -144,7 +156,7 @@ export function projectView({ library }, name) {
     if (!items.length) return null;
     const grid = h("div.gallery", {}, items.slice(0, 18).map(shot));
     const more = items.length > 18 ? h("button.button.quiet", { type: "button", onclick: () => { for (const item of items.slice(18, 300)) grid.append(shot(item)); more.remove(); } }, `Show ${items.length - 18} more`) : null;
-    return h("section", { id: "pictures" }, h("h2", {}, "Pictures"), h("p.lead", {}, "Stills, contact sheets and animatics, the latest first."), grid, more);
+    return h("section", { id: "pictures" }, h("h2", {}, "Pictures"), h("p.lead", {}, "Stills, contact sheets, animatics and drafts, the latest first."), grid, more);
   }
 
   // ---- source and notes
@@ -189,13 +201,19 @@ export function projectView({ library }, name) {
     const run = project.lead, main = run?.videos[0];
     const folder = run && project.files.some((file) => file.path.startsWith(`${name}/runs/${run.id}/film/`)) ? "film" : "source";
     return h("section", { id: "commands" }, h("h2", {}, "Commands"), h("p.lead", {}, "For your terminal, or your agent."),
-      main && command(`hf buckets cp ${quote(`hf://buckets/${bucket}/${main.path}`)} ${quote(`${name}.mp4`)}`, "Get the film"),
+      main && command(`hf buckets cp ${quote(`hf://buckets/${bucket}/${main.path}`)} ${quote(`${name}${run.draft ? "-draft" : ""}.mp4`)}`, run.draft ? "Get the draft" : "Get the film"),
       run && command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/runs/${run.id}/${folder}`)} ${quote(`./${name}`)}`, "Get its source, to go on"),
       run && command(folder === "film" ? `${prefix()}hf blender film render ${quote(`./${name}`)} --project ${quote(name)}` : run.command ?? `${prefix()}hf blender status ${quote(name)}`, folder === "film" ? "Render again: only what changed" : "As it was rendered"),
       command(`${prefix()}hf blender clean ${quote(name)} --level films --dry-run`, "The same cleanup, in the terminal"));
   }
 
+  async function tick() {
+    const project = library.projects.get(name);
+    if (!document.hidden && project?.ready && project.live.length) await library.refreshLive([project]).catch(() => {});
+    if (timer !== null) timer = setTimeout(tick, 10000);
+  }
   library.addEventListener("change", draw);
   draw();
-  return { node: root, title: name, stop: () => library.removeEventListener("change", draw) };
+  timer = setTimeout(tick, 10000);
+  return { node: root, title: name, stop: () => { clearTimeout(timer); timer = null; library.removeEventListener("change", draw); } };
 }

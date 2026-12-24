@@ -40,8 +40,10 @@ export class Hub {
     return [...this.projects.values()].map((project) => ({ path: project.name, uploaded: Math.max(...project.rows.map((row) => row[3])) }));
   }
 
-  async files(name) {
+  async files(folder) {
     await this.load();
+    const name = folder.split("/")[0];
+    if (name !== folder) return (await this.files(name)).filter((file) => file.path.startsWith(`${folder}/`));
     if (!this.trees.has(name)) {
       const files = [];
       for (const [path, count, size, uploaded] of this.projects.get(name).rows) {
@@ -57,7 +59,9 @@ export class Hub {
     const run = `${name}/runs/${live.id}`;
     const done = live.state.frames.done;
     const frames = Object.values(live.meta.shots).flatMap((key, index) => Array.from({ length: Math.max(0, Math.min(112, done - index * 112)) }, (_, n) => ({ path: `${name}/shots/${key}/frames/${String(n + 1).padStart(4, "0")}.png`, size: 9_400_000, hash: null, uploaded: Date.now() / 1000 })));
-    return [...this.trees.get(name), ...frames, ...["run.json", "state.json"].map((file) => ({ path: `${run}/${file}`, size: 3000, hash: null, uploaded: null }))];
+    // a shot is published once its last frame is there
+    const clips = Object.keys(live.meta.shots).filter((_, index) => done >= (index + 1) * 112).map((shot) => ({ path: `${run}/out/shots/${shot}.mp4`, size: 4_000_000, hash: null, uploaded: Date.now() / 1000 }));
+    return [...this.trees.get(name), ...frames, ...clips, ...["run.json", "state.json"].map((file) => ({ path: `${run}/${file}`, size: 3000, hash: null, uploaded: null }))];
   }
 
   /** The run in progress: real estimate and price, simulated progress. */
@@ -108,6 +112,7 @@ export class Hub {
   async url(path) {
     await this.load();
     const [name, ...rest] = path.split("/");
+    if (/\/out\/shots\//.test(path)) return this.projects.get(name).clip;
     const file = rest.join("/"), media = this.projects.get(name).media;
     const found = media[file] ?? media[file.replace(/[^/]+$/, "")];
     if (!found || !(found.startsWith(MEDIA) || found.startsWith("./sample/"))) throw new Error("This version is not part of the sample data.");
@@ -123,14 +128,16 @@ export class Hub {
 
   async jobs() {
     await this.load();
-    return [...this.projects.keys()].flatMap((name) => {
+    // a job of `hf blender run`, and one of an older version without the label `group`
+    const alone = [{ id: "sample-own", labels: { "hf-blender": "1", group: "paper-plane", role: "run" } }, { id: "sample-old", labels: { "hf-blender": "1", project: "loops", run: "20261224-0400-still-0ld1", role: "worker" } }].map((job) => ({ ...job, namespace: "you", flavor: "t4-small", status: { stage: "RUNNING" }, startedAt: new Date().toISOString() }));
+    return [...this.stopped ? [] : alone, ...[...this.projects.keys()].flatMap((name) => {
       const live = this.live(name);
       if (!live) return [];
       const started = new Date((live.meta.launched + 8) * 1000).toISOString();
-      const labels = { "hf-blender": "1", project: name, run: live.id };
+      const labels = { "hf-blender": "1", group: name, project: name, run: live.id };
       return [{ id: "sample-coordinator", namespace: "you", flavor: "cpu-upgrade", status: { stage: "RUNNING" }, startedAt: started, labels: { ...labels, role: "coordinator" } },
         ...live.state.workers.map((worker) => ({ id: worker.job, namespace: "you", flavor: worker.flavor, status: { stage: "RUNNING" }, startedAt: started, labels: { ...labels, role: "worker" } }))];
-    });
+    })];
   }
 
   async cancel() {

@@ -7,7 +7,7 @@ export const PARTS = [
   ["frames", "Frames of the films", 1, ["frames_current"]],
   ["old", "Frames of older takes", 2, ["frames_old"]],
   ["tests", "Tests and work in progress", 3, ["frames_tests", "test_out", "recent_tests", "frames_unfinished"]],
-  ["films", "Films and results", 4, ["film", "film_old", "result", "frames_only"]],
+  ["films", "Films and results", 4, ["film", "film_old", "result", "frames_only", "latest"]],
   ["source", "Source, audio, assets", 5, ["source", "shared"]],
   ["rest", "Everything else", 0, ["engine", "record", "bake", "bake_kept", "frames_unsure", "other"]],
 ];
@@ -19,9 +19,10 @@ export const SPEND = [
   ["film", "The film as it is now", 1],
   ["renders", "In progress, or records missing", 1],
   ["earlier", "Earlier versions of films", 2],
-  ["tests", "Stills and animatics", 3],
+  ["tests", "Stills, animatics and drafts", 3],
   ["estimates", "Estimates", 4],
   ["bakes", "Simulations", 5],
+  ["commands", "Your own commands", 0],
   ["failed", "Failed or stopped", 0],
 ];
 
@@ -46,6 +47,8 @@ const finite = (value) => (typeof value === "number" && Number.isFinite(value) ?
 const VIDEO = /\.(mp4|webm|mov)$/i, PICTURE = /\.(jpe?g|png|webp|gif)$/i;
 export const isVideo = (path) => VIDEO.test(path);
 export const isPicture = (path) => PICTURE.test(path);
+/** One shot alone, that a run publishes while the others still render: the name of the shot, else null */
+const clipOf = (name) => name.match(/^shots\/([a-z0-9][\w-]*)\.mp4$/)?.[1] ?? null;
 
 export class Project {
   constructor(name, uploaded = 0) {
@@ -80,7 +83,8 @@ export class Project {
     this.films = this.runs.filter((run) => run.current);
     this.versions = this.runs.filter((run) => run.film);
     this.live = this.runs.filter((run) => run.live);
-    this.lead = this.films[0] ?? this.runs.find((run) => run.videos.length) ?? null;
+    this.drafts = this.findDrafts(); // newest first
+    this.lead = this.films[0] ?? this.drafts.find((run) => run.id) ?? this.runs.find((run) => run.videos.length) ?? null;
     this.last = Math.max(this.uploaded, ...this.runs.map((run) => run.launched), 0);
     const chosen = new Set(select(this.analysis, this.analysis.hasFilm ? "films" : "tidy"));
     this.freeable = [...chosen].reduce((sum, item) => sum + item.size, 0);
@@ -92,6 +96,20 @@ export class Project {
     this.time = this.runs.reduce((sum, run) => sum + (run.time ?? 0), 0);
     this.poster = this.picture();
     this.ready = true;
+  }
+
+  /** The drafts that can be watched. Once their runs are cleaned, the copy in `latest/` is still there. */
+  findDrafts() {
+    const drafts = this.runs.filter((run) => run.draft && run.videos.length);
+    const file = this.byPath.get(`${this.name}/latest/draft.mp4`);
+    if (drafts.length || !file) return drafts;
+    return [{ id: null, slug: "draft", draft: true, launched: file.uploaded ?? this.uploaded, videos: [{ path: file.path, label: "Draft", main: true, small: false }], engineName: null, samples: null, width: null, height: null }];
+  }
+
+  /** The newest draft, when it shows a version that no film shows yet. */
+  get ahead() {
+    const [draft] = this.drafts;
+    return draft && this.films.every((film) => film.launched < draft.launched) ? draft : null;
   }
 
   /**
@@ -121,7 +139,7 @@ export class Project {
     const spend = Object.fromEntries(SPEND.map(([id]) => [id, 0]));
     for (const run of this.runs) {
       const id = run.live && !run.test && run.kind === "render" ? "renders" : run.film ? (run.current ? "film" : "earlier") : run.status === "failed" || run.status === "stopped" ? "failed"
-        : run.kind === "estimate" ? "estimates" : run.test ? "tests" : "earlier";
+        : run.kind === "run" ? "commands" : run.kind === "estimate" ? "estimates" : run.test ? "tests" : "earlier";
       spend[id] += run.cost ?? 0;
     }
     const renders = spend.film + spend.earlier;
@@ -187,7 +205,7 @@ export class Project {
   gallery() {
     const runs = new Map(this.runs.map((run) => [run.id, run]));
     return this.analysis.items
-      .filter((item) => item.what === "out" && (isPicture(item.path) || isVideo(item.path)) && !/preview[^/]*\.(gif|webp)$/.test(item.path))
+      .filter((item) => item.what === "out" && (isPicture(item.path) || isVideo(item.path)) && !/\/out\/shots\/[^/]+\.mp4$/.test(item.path) && !/preview[^/]*\.(gif|webp)$/.test(item.path))
       .map((item) => ({ ...item, run: runs.get(item.id) }))
       .sort((a, b) => (b.run?.launched ?? 0) - (a.run?.launched ?? 0) || (a.path < b.path ? -1 : 1));
   }
@@ -208,7 +226,9 @@ function describe(run, project) {
   const actual = plain(meta.actual), estimate = plain(meta.estimate), result = { ...plain(state.finish), ...plain(actual.result) };
   const check = plain(result.check), times = plain(state.times);
   const prefix = `${project.name}/runs/${run.id}/out/`;
-  const outputs = project.analysis.items.filter((item) => item.what === "out" && item.id === run.id).map((item) => item.path);
+  const all = project.analysis.items.filter((item) => item.what === "out" && item.id === run.id).map((item) => item.path);
+  const clips = all.map((path) => ({ path, shot: clipOf(path.slice(prefix.length)) })).filter((clip) => clip.shot);
+  const outputs = all.filter((path) => !clipOf(path.slice(prefix.length)));
   const named = (pattern) => outputs.find((path) => pattern.test(path.slice(prefix.length)));
   const info = Object.values(plain(state.shots)).map((shot) => plain(plain(shot).info)).find((one) => one.engine) ?? {};
   const fleet = (Array.isArray(meta.fleet) ? meta.fleet : []).filter((one) => Array.isArray(one)).map(([flavor, number]) => ({ flavor: String(flavor), count: finite(number) ?? 0 }));
@@ -216,7 +236,7 @@ function describe(run, project) {
   const finished = finite(times.finished);
   return {
     ...run,
-    outputs,
+    outputs, clips,
     videos: outputs.filter(isVideo).map((path) => ({ path, label: label(path.slice(prefix.length), check), main: path === prefix + run.video, small: /(^|\/)(preview|social)[^/]*$/.test(path.slice(prefix.length)) }))
       .sort((a, b) => b.main - a.main || a.small - b.small),
     poster: named(/^poster\.(jpg|png)$/) ?? named(/^poster[^/]*$/) ?? named(/^contact\.jpg$/) ?? outputs.find(isPicture) ?? null,

@@ -17,7 +17,7 @@ hf_oauth_scopes:
 
 # hf-blender studio
 
-**[Open the studio](https://wauplin-hf-blender-studio.static.hf.space)**: every project of your [hf-blender](https://github.com/Wauplin/hf-blender) bucket on one page. Watch and compare versions, see the price and the time of each run and shot, follow live renders, and delete what a finished film no longer needs. Sign in with Hugging Face: it finds your bucket by itself.
+**[Open the studio](https://wauplin-hf-blender-studio.static.hf.space)**: every project of your [hf-blender](https://github.com/Wauplin/hf-blender) bucket on one page. Watch the draft while the film renders and its shots as they arrive, compare versions, see the price and the time of each run and shot, follow live renders, and delete what a finished film no longer needs. Sign in with Hugging Face: it finds your bucket by itself.
 
 ## Two prices
 

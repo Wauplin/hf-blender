@@ -88,8 +88,8 @@ export class Library extends EventTarget {
   }
 
   /** Only the reports of the runs at work, not the whole project. */
-  async refreshLive() {
-    const live = this.list.filter((project) => project.ready && project.live.length);
+  async refreshLive(only = this.list) {
+    const live = only.filter((project) => project.ready && project.live.length);
     await Promise.all(live.map(async (project) => {
       const before = project.live.length;
       await Promise.all(project.live.map(async ({ id }) => {
@@ -97,11 +97,18 @@ export class Library extends EventTarget {
         const [meta, state] = await Promise.all([read("run.json"), read("state.json")]);
         if (meta) project.metas[id] = meta;
         if (state) project.states[id] = state;
+        await this.arrived(project, id).catch(() => {}); // a listing that fails comes back at the next turn
       }));
       project.compute(now(), this.active);
       if (project.live.length < before) await this.read(project); // it ended: its film is there
       else this.changed(project.name);
     }));
+  }
+
+  /** The shots that a run at work has published since the last listing. */
+  async arrived(project, id) {
+    const files = await this.source.files(`${project.name}/runs/${id}/out`);
+    if (files.some((file) => fingerprint(project.byPath.get(file.path)) !== fingerprint(file))) project.setFiles([...new Map([...project.files, ...files].map((file) => [file.path, file])).values()]);
   }
 
   async readJobs(token) {

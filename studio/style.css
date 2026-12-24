@@ -185,6 +185,11 @@ section { margin-top: clamp(36px, 5vw, 64px); }
 .badge { left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; }
 .badge.live { background: #d23a30; }
 .badge.bad { background: #8c1d16; }
+.badge.draft { background: var(--lamp); color: var(--on-lamp); } .screen > .badge.draft { bottom: auto; top: 10px; }
+.stage.is-draft { outline: 2px dashed var(--lamp); outline-offset: 3px; } .stage > .badge.draft { left: 12px; top: 12px; bottom: auto; z-index: 2; pointer-events: none; }
+.draft-note { margin-top: 14px; font-size: 14px; color: var(--soft); } .draft-note b { color: var(--ink); }
+.run-card .badge.draft { position: static; }
+.arrivals { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 24px; padding: 0; list-style: none; } .arrivals .button { min-height: 40px; }
 td .badge, th .badge { position: static; margin-left: 10px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 1.6s infinite; flex: none; }
 @keyframes pulse { 50% { opacity: .3; } }

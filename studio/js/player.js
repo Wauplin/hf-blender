@@ -1,5 +1,5 @@
 // The screen of a project: one version, one format; or two versions, played together.
-import { bytes, fill, h, icon, when } from "./dom.js";
+import { ago, bytes, fill, h, icon, when } from "./dom.js";
 import { segmented } from "./parts.js";
 
 const ratio = (label, run) => {
@@ -8,6 +8,7 @@ const ratio = (label, run) => {
 };
 export const versionName = (run, all) => {
   const number = all.length - all.indexOf(run);
+  if (run.draft) return all.length > 1 ? `Draft ${number}` : "Draft";
   return `Version ${number}${run.current ? "" : ", replaced"}`;
 };
 
@@ -43,7 +44,9 @@ function film(source, video, run, extra = {}) {
 }
 
 export function player(source, project) {
-  const versions = project.versions.length ? project.versions : project.runs.filter((run) => run.videos.length);
+  // a draft is never one of the versions: it has its own side of the switch, and its own mark on the picture
+  const films = project.versions.length || project.drafts.length ? project.versions : project.runs.filter((run) => run.videos.length);
+  let versions = films.length ? films : project.drafts;
   if (!versions.length) return null;
   const root = h("div.player");
   let run = project.lead?.videos.length ? project.lead : versions[0], video = run.videos[0], comparing = false;
@@ -54,11 +57,19 @@ export function player(source, project) {
     return box;
   };
 
+  const modes = films.length > 0 && project.drafts.length > 0 ? () => segmented("Film or draft", [["film", "Film"], ["draft", project.ahead ? "Newer draft" : "Draft"]], run.draft ? "draft" : "film", (id) => {
+    versions = id === "draft" ? project.drafts : films;
+    run = id === "draft" ? versions[0] : project.lead;
+    video = run.videos[0];
+    single();
+  }) : () => null;
+
   function single() {
     const { box } = film(source, video, run, { controls: true });
     const file = project.byPath.get(video.path);
-    fill(root, h("div.stage", {}, box),
-      h("div.player-tools", {},
+    fill(root, h("div.stage", { class: run.draft ? "is-draft" : "" }, box, run.draft && h("span.badge.draft", {}, "Draft")),
+      run.draft && h("p.draft-note", {}, h("b", {}, `Draft, ${ago(run.launched)}.`), " Judge the order, the rhythm, the words, the music and the framing. It is small and rough on purpose: light, reflections and textures come with the film."),
+      h("div.player-tools", {}, modes(),
         versions.length > 1 && choice(run, "Version", (one) => { run = one; video = one.videos.find((other) => other.label === video.label) ?? one.videos[0]; single(); }),
         run.videos.length > 1 && segmented("Format", run.videos.map((one, index) => [index, one.label]), run.videos.indexOf(video), (index) => { video = run.videos[index]; single(); }),
         h("div.end", {}, versions.length > 1 && h("button.button.quiet", { type: "button", onclick: () => { comparing = true; compare(); } }, icon("split"), "Compare"),

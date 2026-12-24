@@ -1,5 +1,6 @@
 // What runs now, and what it has cost so far.
 import { path } from "./app.js";
+import { shotsOnAir } from "./arrivals.js";
 import * as auth from "./auth.js";
 import { command, count, duration, fill, h, icon, toast, usd } from "./dom.js";
 
@@ -7,6 +8,7 @@ const EVERY = 10000;
 
 export function liveView({ library }) {
   const { source } = library, root = h("div.live"), jobsBox = h("section.jobs");
+  const arrivals = new Map(); // {run id: its shots}, kept from one drawing to the next
   let timer = null;
 
   function draw() {
@@ -15,7 +17,7 @@ export function liveView({ library }) {
     fill(root, h("h1", {}, "Live"),
       h("p.lead", {}, library.state === "loading" ? "Reading your projects…" : live.length ? "From the reports that the runs write in your bucket every few seconds." : "Nothing is running. A run appears here as soon as your agent starts it."),
       live.map(({ project, run }) => card(project, run)),
-      lonely.length > 0 && h("section.jobs", {}, h("h2", {}, "Other hf-blender jobs"), h("ul.job-list", {}, lonely.map((job) => h("li", {}, h("b", {}, job.labels?.project ?? "no project"), h("span", {}, `${job.labels?.run ?? job.id}, ${job.flavor}`), h("button.button.quiet", { type: "button", onclick: () => stop([job]) }, icon("stop"), "Stop"))))),
+      lonely.length > 0 && h("section.jobs", {}, h("h2", {}, "Other hf-blender jobs"), h("ul.job-list", {}, lonely.map((job) => h("li", {}, h("b", {}, job.labels?.project ?? job.labels?.group ?? "no project"), h("span", {}, [job.labels?.role === "run" && "own command", job.labels?.run ?? job.id, job.flavor].filter(Boolean).join(", ")), h("button.button.quiet", { type: "button", onclick: () => stop([job]) }, icon("stop"), "Stop"))))),
       jobsBox);
     if (!live.length && !library.jobs.length && library.state === "ready") root.append(command("hf blender status", "In the terminal"));
     drawJobs(live.length);
@@ -24,17 +26,20 @@ export function liveView({ library }) {
   function card(project, run) {
     const { progress, guess } = run, elapsed = Date.now() / 1000 - run.launched;
     const jobs = library.jobs.filter((job) => job.labels?.run === run.id);
+    const own = run.kind === "run"; // somebody's own command: it says nothing of its frames
+    if (!arrivals.has(run.id)) arrivals.set(run.id, shotsOnAir(source));
     const share = progress.total ? progress.done / progress.total : 0;
     const silent = progress.updated && Date.now() / 1000 - progress.updated > 180;
     const number = (value, name, note) => h("div.figure", {}, h("b", {}, value), h("span", {}, name), note && h("small", {}, note));
     return h("article.run-card", {},
-      h("header", {}, h("i.dot"), h("h2", {}, h("a", { href: path(source.bucket, project.name) }, project.name)), h("span", {}, progress.stage), h("span.fine", {}, run.id)),
+      h("header", {}, h("i.dot"), h("h2", {}, h("a", { href: path(source.bucket, project.name) }, project.name)), run.draft && h("span.badge.draft", {}, "Draft"), h("span", {}, own ? "own command" : progress.stage), h("span.fine", {}, run.id)),
       h("div.figures", {},
-        number(`${Math.floor(100 * share)}%`, progress.total ? `${progress.done} of ${progress.total} frames` : "no frame yet"),
+        !own && number(`${Math.floor(100 * share)}%`, progress.total ? `${progress.done} of ${progress.total} frames` : "no frame yet"),
         number(usd(run.cost), "so far", run.cap ? `stops at ${usd(run.cap)}` : guess && `announced ${usd(guess.usd)}`),
         number(duration(Math.round(elapsed)), "since launch", guess && `announced ${duration(guess.time)}`),
-        number(progress.left === null ? "–" : duration(Math.round(progress.left)), "left, about", `${count(progress.workers, "machine")} at work`)),
-      h("div.meter.big", { role: "progressbar", "aria-label": `Frames of ${project.name}`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": Math.floor(100 * share) }, h("i", { style: { width: `${100 * share}%` } })),
+        own ? number(String(jobs.length || run.fleet.reduce((sum, one) => sum + one.count, 0) || "–"), "jobs") : number(progress.left === null ? "–" : duration(Math.round(progress.left)), "left, about", `${count(progress.workers, "machine")} at work`)),
+      !own && h("div.meter.big", { role: "progressbar", "aria-label": `Frames of ${project.name}`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": Math.floor(100 * share) }, h("i", { style: { width: `${100 * share}%` } })),
+      arrivals.get(run.id)(run),
       silent && h("p.problem", {}, icon("warn"), `Its last report is ${duration(Date.now() / 1000 - progress.updated)} old. Look at its jobs.`),
       h("div.row", {}, jobs.length > 0 ? h("button.button", { type: "button", onclick: () => stop(jobs) }, icon("stop"), `Stop its ${count(jobs.length, "job")}`) : command(`hf blender stop ${run.id}`, "Stop it"),
         h("p.fine", {}, "Finished frames are kept: the same command goes on from there.")));

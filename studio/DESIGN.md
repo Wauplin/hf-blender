@@ -13,15 +13,16 @@ bar is on the card, in the project and in the cleanup, so "what would go" always
 |---|---|---|
 | Landing, signed out | what is this, can I trust it | the official sign-in button, what you get, what it asks for, how to install hf-blender. No sample data: the interface is for your own films |
 | Home | what do I have | films, spend, storage, what can be freed; what runs now; posters that play on hover; search, sort, filters |
-| Project | is it good, what did it take | player with formats, versions, side by side; cost split; runs with estimate against actual; shots with s/frame and price; stills; storage; source; commands |
+| Project | is it good, what did it take | player with formats, versions, side by side; cost split; runs with estimate against actual; shots with s/frame and price; stills; storage; source; commands. A draft has its own side of the player, a mark on the picture and a dashed edge: it is never a version, never counted as a film. The shots of a run at work, one by one as they arrive |
 | Clean up | what goes, what do I lose | three levels in plain words, exact files, GB freed, price to render it again, held confirmation, progress, report |
-| Live | what is burning money | active runs, progress, spend; stop, once Jobs access is given |
+| Live | what is burning money | active runs, progress, spend, finished shots to watch; stop, once Jobs access is given. Jobs are found by the label `hf-blender=1`, and named by `project`, else `group` |
 
 **Rules for deletion** (`src/hf_blender/cleanup.py` and `js/plan.js`, the same cases test both)
 
 1. Allow list: only frames, engine copies, `out/` of tests, simulation results. A file we do not recognise is shown as "not managed" and stays.
-2. Never proposed by a level: films, `run.json`, source, `PROJECT.md`, audio, assets. Earlier versions of a film are a separate choice.
-3. Frames that are the only result (a render without video, an unreadable run) stay. So does work newer than the last film.
+2. Never proposed by a level: films, `run.json`, source, `PROJECT.md`, audio, assets, `latest/`, `source/`. Earlier versions of a film are a separate choice.
+3. Frames that are the only result (a render without video, an unreadable run) stay, and so does what somebody's own command wrote (kind `run`).
+   A draft (kind `draft`) goes with the tests, once a later film shows all its shots. So does work newer than the last film.
 4. Refused: a run or bake that may be live, a file written in the last 5 minutes.
 5. List again just before deleting. Delete only what is in the preview **and** in the new plan, under `<project>/`, in batches of 1,000, then list again and report.
 6. Say the loss in dollars, from the recorded seconds per frame. Unknown is written "unknown", never 0.

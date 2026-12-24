@@ -6,7 +6,8 @@ const KEY = /^([a-z0-9-]+)-[0-9a-f]{8}$/;
 const FRAME = /^-?\d{4,}\.(png|jpg|exr)$/;
 const PROJECT = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const ENDED = new Set(["done", "failed", "stopped"]);
-const TESTS = new Set(["still", "estimate"]);
+const FILMS = new Set(["render", "assemble"]); // `assemble`: a film from frames made elsewhere
+const TESTS = new Set(["still", "estimate", "draft"]);
 export const QUIET_SECONDS = 300; // a file written since then: something may still work here
 export const LIVE_SECONDS = 24 * 3600; // a run that never said it ended is dead after that time
 
@@ -21,10 +22,11 @@ export const CATEGORIES = {
   frames_unfinished: ["Frames not in a film yet", "Rendered after your last film, or never put in one"],
   frames_only: ["Frames you asked for", "A render without a video: these pictures are the result"],
   frames_unsure: ["Frames we cannot place", "No readable run uses them"],
-  test_out: ["Stills and animatics", "Pictures and drafts made on the way to the film"],
-  recent_tests: ["Recent stills and animatics", "Made after your last film, or before any"],
+  test_out: ["Stills, animatics and drafts", "Pictures and videos made on the way to the film"],
+  recent_tests: ["Recent stills, animatics and drafts", "Made after your last film, or before any"],
   bake: ["Simulations", "Results of baked physics"],
   engine: ["Engine copies", "The hf-blender code that each run carried"],
+  latest: ["Latest copies", "The last draft, film and stills, always at the same address"],
   source: ["Source", "Scenes, scripts, films as they were at each run"],
   shared: ["Audio and assets", "Shared files of the project"],
   record: ["Records and logs", "PROJECT.md, prices, times, logs"],
@@ -45,6 +47,7 @@ export function locate(path) {
   const [top, id, area, ...rest] = parts;
   if (path === "PROJECT.md") return ["record"];
   if ((top === "audio" || top === "assets") && parts.length > 1) return ["shared"];
+  if ((top === "source" || top === "latest") && parts.length > 1) return [top]; // `film push`, and copies that each run replaces
   if (top === "runs" && RUN.test(id ?? "") && area) {
     if (!rest.length) return ["run.json", "job.json", "state.json"].includes(area) ? ["record"] : ["other"];
     if (area === "logs") return ["record"];
@@ -81,7 +84,7 @@ export function readRun(id, meta, state) {
   const result = plain(actual?.result) ? actual.result : plain(live?.finish) ? live.finish : {};
   const check = plain(result.check) ? result.check : {};
   return {
-    id, kind: meta.kind, launched: meta.launched, shots: meta.shots, status, slug: slugOf(id),
+    id, kind: meta.kind, draft: meta.kind === "draft", launched: meta.launched, shots: meta.shots, status, slug: slugOf(id),
     preview: meta.kind === "render" && slugOf(id) === "preview",
     video: typeof result.video === "string" ? result.video : null,
     size: number(check.width) && number(check.height) ? `${check.width}x${check.height}` : "",
@@ -130,7 +133,7 @@ export function analyse({ project, files, runs = {}, states = {}, bakes = {}, ac
     else run.live = run.launched > now - LIVE_SECONDS || (run.updated ?? 0) > now - 3600;
     if (run.live) refusals.push({ code: "live", run: run.id, text: `${run.id} may still be running.` });
     const video = run.video && outputs.get(`${prefix}runs/${run.id}/out/${run.video}`);
-    run.film = run.kind === "render" && !run.preview && run.status === "done" && Boolean(video);
+    run.film = FILMS.has(run.kind) && !run.preview && run.status === "done" && Boolean(video);
     run.test = TESTS.has(run.kind) || run.preview;
     run.result = !run.film && !run.test && (run.kind !== "render" || run.status === "done"); // frames only, or a kind we do not know
   }
