@@ -20,6 +20,7 @@ from .bake import bake
 from .command import assemble, run_command
 from .estimate import DEFAULT_FLAVORS, AllRendered, Goal, default_flavor, estimate, prepare, rough_fleet
 from .film.cli import add_draft_arguments, add_film_commands
+from .generate.cli import add_generate_commands
 from .images.cli import add_image_command
 from .layout import slugify, studio_url
 from .planner import DEFAULT_TIME_VALUE, Option, duration
@@ -40,6 +41,7 @@ from .spec import (
 )
 from .store import Store
 
+MAKES = ("asset", "motion", "song")  # runs that made an asset or a song, see generate/
 FAST_TIME_VALUE = 2.0  # dollars per minute of waiting, for --fast
 
 
@@ -614,6 +616,8 @@ def summary(run: Run, links: bool = True) -> str:
 
 def frames_text(run: Run) -> list[str]:
     """Where the frames are, and how to get them."""
+    if run.meta.get("kind") in MAKES:
+        return []  # its files are in assets/ or audio/
     if run.meta.get("kind") in ("run", "assemble"):
         return [f"Files: {run.url}/out"]
     folders = run.frame_folders()
@@ -838,6 +842,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--out", help="local folder (default: hf-blender-out)")
 
     add_image_command(command)
+    add_generate_commands(commands, command)
 
     sub = command("draft", cmd_draft, "The whole video early: small and raw, to send to the user while you go on")
     add_scene_arguments(sub, quality=False)

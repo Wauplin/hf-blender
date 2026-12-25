@@ -1,0 +1,37 @@
+# What `--preset NAME` means: the only place that knows which models we use.
+# recipe: a folder of recipes/. settings: given to it. space: our Space that runs the same recipe, on ZeroGPU.
+# flavors: the first is used, the next ones when no machine comes. Seconds, measured on the first flavor on 25 December 2026
+# (benchmarks/data/asset_runs.json and song_runs.json): `load` from the creation of the Job to the first work, `each` per asset, or
+# per take of one minute of song; `sentence`, once, to draw the picture first.
+
+[asset.best]
+for = "one object as it is in your photo: colours, materials, what is written on it"
+recipe = "assets"
+settings = { quality = "best" }
+space = "hf-blender-assets"
+flavors = ["rtx-pro-6000", "l40sx1"]
+load = 80
+sentence = 25
+each = 18
+models = ["Comfy-Org/Pixal3D", "Comfy-Org/SDForcer", "Comfy-Org/BiRefNet", "Comfy-Org/MoGe", "Comfy-Org/Z-Image-Turbo"]
+
+[asset.fast]
+for = "light files for sets, crowds and things that are small in the picture: 30,000 faces, 2 MB. Not cheaper for one asset"
+recipe = "assets"
+settings = { quality = "fast" }
+space = "hf-blender-assets"
+flavors = ["rtx-pro-6000", "l40sx1"]
+load = 80
+sentence = 25
+each = 13
+models = ["Comfy-Org/Pixal3D", "Comfy-Org/SDForcer", "Comfy-Org/BiRefNet", "Comfy-Org/MoGe", "Comfy-Org/Z-Image-Turbo"]
+
+[song.best]
+for = "sung or instrumental, as long as the film, at the tempo asked"
+recipe = "songs"
+settings = {}
+space = "hf-blender-songs"
+flavors = ["rtx-pro-6000", "l40sx1"]
+load = 75
+each = 3.5
+models = ["ACE-Music/acestep-v15-xl-turbo-diffusers", "KimberleyJSN/melbandroformer", "SajayR/omniasr-ctc-300m-forced-aligner", "CohereLabs/cohere-transcribe-2.0"]

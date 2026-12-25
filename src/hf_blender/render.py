@@ -30,6 +30,7 @@ RAMP_FRAMES = 8  # for each Blender process that a GPU may get without an estima
 ENGINES = {"CYCLES": "Cycles", "BLENDER_EEVEE": "EEVEE", "BLENDER_WORKBENCH": "Workbench"}
 CHECK_SECONDS = 1800  # opening new scenes on CPU: a machine that says nothing for longer is lost
 PROGRESS_SECONDS = 15  # one line of progress that often, and at each change of stage
+OWN_COMMANDS = ("run", "asset", "motion", "song")  # kinds without a coordinator: the Jobs API says how they are
 ENDED = ("done", "failed", "stopped")
 MAX_LINKS = 4  # more: the address of their folder
 LEADS = ("coordinator", "run", "solo")  # roles of the job that says how a run goes. solo: before 24 December 2026
@@ -330,13 +331,14 @@ class Run:
 
     def state(self) -> dict | None:
         """The coordinator's latest report, a few seconds old. None before it starts."""
-        if self.meta.get("kind") == "run":
+        if self.meta.get("kind") in OWN_COMMANDS:
             return self._state_of_jobs()
         return self.store.read_json(f"{self.folder}/state.json")
 
     def _state_of_jobs(self) -> dict | None:
         """The same report for somebody's own command, which has no coordinator: from the Jobs API."""
-        if not (ours := self.jobs()):
+        known = self.meta.get("jobs")  # not a Job of this run that was given up because no machine came
+        if not (ours := [job for job in self.jobs() if not known or job.id in known]):
             return None
         active = [job for job in ours if jobs_api.is_active(job)]
         bad = [job for job in ours if job not in active and job.status.stage != "COMPLETED"]
@@ -489,7 +491,7 @@ class Run:
 
     def _raise(self, state: dict) -> None:
         reason = state.get("error")
-        if reason and self.meta["kind"] == "run":
+        if reason and self.meta["kind"] in OWN_COMMANDS:
             bad = next(job for job in self.jobs() if job.status.stage not in ("COMPLETED", "CANCELED"))
             reason += "\n" + "\n".join(self.store.api.fetch_job_logs(job_id=bad.id, tail=20))
         if not reason and state.get("status") == "stopped":
@@ -632,7 +634,7 @@ def progress_line(state: dict | None, meta: dict) -> str:
         what = "frames that the stills need" if meta.get("kind") == "still" else "frames"
         what = "pictures" if meta.get("pictures") else what
         parts.append(f"{frames['done']}/{frames['total']} {what}")
-    if meta.get("kind") == "run":
+    if meta.get("kind") in OWN_COMMANDS:
         return " | ".join(parts + ([f"${state['spend_usd']:.3f}"] if state.get("spend_usd") else []))
     alive = sum(worker["alive"] for worker in workers)
     arrived = len({worker["job"] for worker in workers})  # a job may run several Blender processes
@@ -669,7 +671,7 @@ def quote_actual(meta: dict, state: dict) -> str | None:
     day = time.strftime("%Y-%m-%d", time.gmtime(meta["launched"]))
     reused = f" ({actual['frames_reused']} more reused)" if actual["frames_reused"] else ""
     count = actual["frames_rendered"]
-    if meta["kind"] == "run":
+    if meta["kind"] in OWN_COMMANDS:
         return f"{fleet_text(meta['fleet'])} worked {duration(actual['time_s'])} for ${actual['cost_usd']:.3f} (measured, {day})."
     if meta["kind"] == "assemble":
         made = (state.get("finish") or {}).get("check", {})

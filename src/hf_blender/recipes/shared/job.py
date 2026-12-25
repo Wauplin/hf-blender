@@ -11,6 +11,7 @@ Relative paths start at its folder. The models are loaded once: more takes in on
 import json
 import os
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -18,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import host
+import takes
 
 FILES = ("image", "audio")  # the inputs that are files
 AT_ONCE = 3  # requests: one on the GPU, while the files of the ones before are written
@@ -54,16 +56,19 @@ def one(recipe, generate, request: dict, number: int, folder: Path, loaded: floa
     inputs = {k: folder / v if k in FILES and v else v for k, v in request["inputs"].items()}
     out = folder / request.get("out", ".")
     try:
-        steps = host.make(recipe, generate, inputs, request.get("settings", {}), out)
-        _, facts = host.drain(steps, lambda share, text: print(f"[{number}] {share:.0%} {text}", flush=True))
-        facts["seconds"]["load"] = loaded
+        with tempfile.TemporaryDirectory() as made:
+            steps = host.make(recipe, generate, inputs, request.get("settings", {}), Path(made))
+            files, facts = host.drain(steps, lambda share, text: print(f"[{number}] {share:.0%} {text}", flush=True))
+            facts["seconds"]["load"] = loaded
+            takes.spread(files.values(), facts, out)
     except host.Refused as error:
         facts = {"error": str(error)}
     except Exception as error:  # one bad request must not lose the others
         traceback.print_exc()
         facts = {"error": f"{type(error).__name__}: {error}"}
-    out.mkdir(parents=True, exist_ok=True)
-    host.write_facts(facts, out, "result.json")
+    if "error" in facts:
+        out.mkdir(parents=True, exist_ok=True)
+        host.write_facts(facts, out, "result.json")
     print(json.dumps(facts), flush=True)
     return "error" not in facts
 
