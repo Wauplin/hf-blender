@@ -97,9 +97,8 @@ class Shot:
     params: dict = field(default_factory=dict)  # JSON, available as ctx.params
     base: str | Path | None = None  # the .blend that a script opens first
     look: dict | None = None  # of a draft: {"name", "samples"} for remote/raw.py. None: the picture as it is meant
-    picture: dict | None = (
-        None  # a finished picture, not a frame of a video: see images/pictures.py and remote/picture.py
-    )
+    # a finished picture, not a frame of a video: see images/pictures.py and remote/picture.py
+    picture: dict | None = None
 
     def __post_init__(self):
         self.source = Path(self.source).expanduser()
