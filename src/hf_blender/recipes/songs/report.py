@@ -88,7 +88,7 @@ def judge(take: dict) -> tuple[float, list[str]]:
     """A score of 0 to 1, and what is wrong in words. Words count most, then tempo, a real ending, no long silence."""
     warnings, quality = [], take["quality"]
     if take["missing"]:
-        warnings.append(f"{len(take['missing'])} of {take['words']} words are not in the song: {said(take['missing'])}")
+        warnings.append(f"not in the song, {len(take['missing'])} of {take['words']} words: {said(take['missing'])}")
     if len(take["unsure"]) > (1 - ENOUGH_SURE) * take["words"]:
         warnings.append(
             f"the times of {len(take['unsure'])} words are not sure, and some may not be sung as written: do not cut on them"

@@ -145,7 +145,7 @@ def generate(work: dict, settings: dict):
             if any(report.enough(take["done"].facts, settings["language"]) for take in takes):
                 break
         if name not in singer.pipes:
-            yield start, f"some words are missing: getting the second singer, {name}"
+            yield start, f"no take is good enough: getting the second singer, {name}"
             singer.load(name, fetch(singer.model(name), ["transformer/*"]))
         new: list[dict] = []
         yield from sing(name, len(takes), new, work, settings, start, (start + end) / 2)
