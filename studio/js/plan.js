@@ -85,7 +85,8 @@ export function readRun(id, meta, state) {
   const check = plain(result.check) ? result.check : {};
   return {
     id, kind: meta.kind, draft: meta.kind === "draft", launched: meta.launched, shots: meta.shots, status, slug: slugOf(id),
-    preview: meta.kind === "render" && slugOf(id) === "preview",
+    // drafts have their own kind since runs say what they publish: a later film may be called "preview"
+    preview: meta.kind === "render" && slugOf(id) === "preview" && !("publish" in meta),
     video: typeof result.video === "string" ? result.video : null,
     size: number(check.width) && number(check.height) ? `${check.width}x${check.height}` : "",
     engine: Object.values(plain(live?.shots) ? live.shots : {}).map((shot) => shot?.info?.engine).find((name) => typeof name === "string") ?? "",
@@ -133,8 +134,12 @@ export function analyse({ project, files, runs = {}, states = {}, bakes = {}, ac
     else run.live = run.launched > now - LIVE_SECONDS || (run.updated ?? 0) > now - 3600;
     if (run.live) refusals.push({ code: "live", run: run.id, text: `${run.id} may still be running.` });
     const video = run.video && outputs.get(`${prefix}runs/${run.id}/out/${run.video}`);
-    run.film = FILMS.has(run.kind) && !run.preview && run.status === "done" && Boolean(video);
-    run.test = TESTS.has(run.kind) || run.preview;
+    run.film = FILMS.has(run.kind) && run.status === "done" && Boolean(video);
+  }
+  const finals = [...known.values()].some((run) => run.film && !run.preview);
+  for (const run of known.values()) {
+    if (finals && run.preview) run.film = false; // else these previews are the only finished videos: they are the films
+    run.test = TESTS.has(run.kind) || (run.preview && !run.film);
     run.result = !run.film && !run.test && (!FILMS.has(run.kind) || run.status === "done"); // frames only, or a kind we do not know
   }
   if (unreadable.length) notes.push({ code: "unreadable", text: `${unreadable.length} run(s) without a readable run.json: no frame is proposed, one of them may need it.` });

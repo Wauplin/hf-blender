@@ -207,6 +207,15 @@ def test_what_has_no_time_is_measured_alone(world, monkeypatch):
     assert option and asked == [(["new"], "t4-small")] and left == 0.99
 
 
+def test_a_cap_that_measuring_used_up_starts_nothing(world, monkeypatch):
+    world.render()
+    (world.scenes / "new.py").write_text("Y = 1\n")
+    spent = SimpleNamespace(meta={"shots": {}, "actual": {"cost_usd": 0.05}})
+    monkeypatch.setattr(estimate, "measure", lambda *_: [spent])
+    with pytest.raises(UserError, match="nothing is left of --max-usd 0.05"):
+        world.prepare(world.job(), max_usd=0.05)
+
+
 def film_shot(name, source="a.py", frames=10, **params):
     remote = {
         "name": name,

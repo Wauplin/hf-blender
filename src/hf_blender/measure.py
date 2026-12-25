@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 
 from . import jobs as jobs_api
+from .remote.budget import least_cost
 from .render import RenderError, Run, ShotFiles, render
 from .spec import Finish, RenderJob, UserError
 from .store import Store
@@ -37,8 +38,15 @@ def measure(
     if samples < 2:
         raise UserError("--samples must be at least 2 (5 is a good default).")
     follow = resemblances(shots, todo, flavor)
-    price = jobs_api.prices(store.api).get(flavor, 0)
+    prices = jobs_api.prices(store.api)
+    price = prices.get(flavor, 0)
     batches = share(todo, follow, samples, seconds, WORTH_A_JOB if price < DEAR else WORTH_A_DEAR_JOB)
+    least = len(batches) * least_cost([(flavor, 1)], prices, jobs_api.COORDINATOR_FLAVOR)
+    if max_usd is not None and least > max_usd:
+        raise UserError(
+            f"Not launched: only to start, measuring {len(todo)} shots on {len(batches)} x {flavor} costs ${least:.3f}, above "
+            f"--max-usd {max_usd:g}. Use a higher cap, or --force to render without measuring."
+        )
     if follow or len(batches) > 1:
         text = f"measuring {len(todo)} shots on {flavor}: {len(todo) - len(follow)} in full"
         text += f", {len(follow)} with 2 or 3 frames since they resemble another" if follow else ""

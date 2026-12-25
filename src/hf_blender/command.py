@@ -15,7 +15,7 @@ from .layout import PROJECT_MOUNT, new_run_id, run_dir, slugify
 from .projects import update_project_page
 from .remote.finish import PICTURES
 from .render import Run, _encode, _package_files
-from .spec import UserError
+from .spec import UserError, check_dollars
 from .store import Store
 
 BUCKET_URL = re.compile(r"hf://buckets/([^/]+/[^/]+)/(.+?)/?")
@@ -45,6 +45,7 @@ def run_command(
         raise UserError(
             "Give the command after --, for example: hf blender run my-film --flavor t4-small -- blender --version"
         )
+    check_dollars(max_usd)
     if not 1 <= workers <= 99:
         raise UserError(f"--workers must be from 1 to 99, not {workers}.")
     store, project = store or Store(), slugify(project)

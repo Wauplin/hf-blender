@@ -4617,6 +4617,216 @@
      ]
     }
    }
+  },
+  {
+   "name": "the only finished video of a project is its film, even from a run called preview",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0900-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-preview-aaaa/out/film.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000"
+   ],
+   "runs": {
+    "20270110-0900-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799967600,
+     "shots": {
+      "a": "a-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 640,
+        "height": 360
+       }
+      }
+     }
+    }
+   },
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-0900-preview-aaaa"
+    ],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-preview-aaaa/code/hf_blender/cli.py"
+     ],
+     "films": [
+      "film/runs/20270110-0900-preview-aaaa/code/hf_blender/cli.py",
+      "film/shots/a-11111111/frames/0001.png"
+     ]
+    },
+    "extras": {
+     "recent_tests": [],
+     "frames_unfinished": []
+    }
+   }
+  },
+  {
+   "name": "a film called preview is a film since drafts have their own kind, next to a preview of before",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0900-preview-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-preview-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-preview-aaaa/out/film.mp4|100|90000",
+    "film/runs/20270110-1000-preview-bbbb/run.json|10|90000",
+    "film/runs/20270110-1000-preview-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-1000-preview-bbbb/out/film.mp4|100|90000",
+    "film/shots/b-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000"
+   ],
+   "runs": {
+    "20270110-0900-preview-aaaa": {
+     "kind": "render",
+     "launched": 1799967600,
+     "shots": {
+      "a": "a-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 640,
+        "height": 360
+       }
+      }
+     }
+    },
+    "20270110-1000-preview-bbbb": {
+     "kind": "render",
+     "launched": 1799971200,
+     "shots": {
+      "b": "b-11111111"
+     },
+     "publish": {
+      "video": "film.mp4"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4",
+       "check": {
+        "ok": true,
+        "width": 640,
+        "height": 360
+       }
+      }
+     }
+    }
+   },
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-1000-preview-bbbb"
+    ],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-preview-bbbb/code/hf_blender/cli.py"
+     ],
+     "films": [
+      "film/runs/20270110-0900-preview-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-preview-bbbb/code/hf_blender/cli.py",
+      "film/shots/b-11111111/frames/0001.png"
+     ]
+    },
+    "extras": {
+     "recent_tests": [
+      "film/runs/20270110-0900-preview-aaaa/out/film.mp4"
+     ],
+     "frames_unfinished": [
+      "film/shots/a-11111111/frames/0001.png"
+     ]
+    }
+   }
+  },
+  {
+   "name": "frames of an assembled film that was replaced are old, not tests",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0900-assemble-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-assemble-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-assemble-aaaa/out/video.mp4|100|90000",
+    "film/runs/20270110-1000-assemble-bbbb/run.json|10|90000",
+    "film/runs/20270110-1000-assemble-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-1000-assemble-bbbb/out/video.mp4|100|90000",
+    "film/shots/a-11111111/frames/0001.png|1000|90000",
+    "film/shots/a-22222222/frames/0001.png|1000|90000"
+   ],
+   "runs": {
+    "20270110-0900-assemble-aaaa": {
+     "kind": "assemble",
+     "launched": 1799967600,
+     "shots": {
+      "a": "a-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "video.mp4",
+       "check": {
+        "ok": true,
+        "width": 640,
+        "height": 360
+       }
+      }
+     }
+    },
+    "20270110-1000-assemble-bbbb": {
+     "kind": "assemble",
+     "launched": 1799971200,
+     "shots": {
+      "a": "a-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "video.mp4",
+       "check": {
+        "ok": true,
+        "width": 640,
+        "height": 360
+       }
+      }
+     }
+    }
+   },
+   "states": {},
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-1000-assemble-bbbb"
+    ],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-assemble-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-assemble-bbbb/code/hf_blender/cli.py"
+     ]
+    },
+    "extras": {
+     "frames_unfinished": []
+    }
+   }
   }
  ]
 }

@@ -8,6 +8,7 @@ docstrings and formatting are ignored. Same key = same frames, so finished frame
 import ast
 import hashlib
 import json
+import math
 import re
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
@@ -397,17 +398,23 @@ def _plain(node) -> object:
 
 def parse_duration(text: str | float) -> float:
     """`90s`, `5m`, `1h`, `1m30s` -> seconds. A text with a bare number is minutes, a number is seconds already."""
-    if not isinstance(text, str):
-        return float(text)
-    match = re.fullmatch(r"(?:(\d+)h)?(?:([\d.]+)m?)?(?:(\d+)s)?", text.strip())
-    if re.fullmatch(r"\d+s", text.strip()):
-        return float(text.strip()[:-1])
-    if not match or not any(match.groups()):
-        raise UserError(f"{text!r} is not a duration: use 90s, 5m, 1m30s or 1h.")
-    hours, minutes, seconds = (float(group or 0) for group in match.groups())
-    if not (total := hours * 3600 + minutes * 60 + seconds):
+    if isinstance(text, str):
+        match = re.fullmatch(r"(?:(\d+)h)?(?:(\d+(?:\.\d+)?)(?:m|$))?(?:(\d+)s)?", text.strip())
+        if not match or not any(match.groups()):
+            raise UserError(f"{text!r} is not a duration: use 90s, 5m, 1m30s or 1h.")
+        hours, minutes, seconds = (float(group or 0) for group in match.groups())
+        total = hours * 3600 + minutes * 60 + seconds
+    else:
+        total = float(text)
+    if not 0 < total < math.inf:
         raise UserError(f"{text!r}: a duration must be more than nothing.")
     return total
+
+
+def check_dollars(value: float | None, name: str = "--max-usd") -> None:
+    """A cap that is not a number, or infinite, would stop nothing."""
+    if value is not None and not 0 < value < math.inf:
+        raise UserError(f"{name} must be more than nothing and finite, not {value:g}.")
 
 
 def parse_frames(text: str) -> tuple[int, int]:

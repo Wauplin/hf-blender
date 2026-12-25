@@ -190,7 +190,8 @@ def _read_run(name: str, meta, state) -> RunFacts | None:
         shots=shots,
         status=next((s for s in (actual.get("status"), state.get("status")) if s in ENDED), None),
         slug=_slug(name),
-        preview=meta["kind"] == "render" and _slug(name) == "preview",
+        # drafts have their own kind since runs say what they publish: a later film may be called "preview"
+        preview=meta["kind"] == "render" and _slug(name) == "preview" and "publish" not in meta,
         video=result["video"] if isinstance(result.get("video"), str) else None,
         size=f"{check['width']}x{check['height']}" if sized else "",
         engine=next((name for name in engines if isinstance(name, str)), ""),
@@ -245,8 +246,12 @@ def analyse(
         if run.live:
             refusals.append(("live", f"{run.id} may still be running."))
         video = run.video and outputs.get(f"{prefix}runs/{run.id}/out/{run.video}")
-        run.film = run.kind in FILMS and not run.preview and run.status == "done" and bool(video)
-        run.test = run.kind in TESTS or run.preview
+        run.film = run.kind in FILMS and run.status == "done" and bool(video)
+    if any(run.film and not run.preview for run in known.values()):
+        for run in known.values():  # else these previews are the only finished videos: they are the films
+            run.film = run.film and not run.preview
+    for run in known.values():
+        run.test = run.kind in TESTS or run.preview and not run.film
         run.result = not run.film and not run.test and (run.kind not in FILMS or run.status == "done")
     if unreadable:
         text = f"{len(unreadable)} run(s) without a readable run.json: no frame is proposed, one of them may need it."

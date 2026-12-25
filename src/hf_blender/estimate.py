@@ -28,7 +28,7 @@ from .planner import (
 )
 from .remote.budget import least_cost
 from .render import Run, ShotFiles, describe, inspect_shots, scene_warnings
-from .spec import RenderJob, UserError
+from .spec import RenderJob, UserError, check_dollars
 from .store import Store
 from .versions import Outdated, borrowed, explain, outdated
 from .versions import find as find_versions
@@ -56,6 +56,9 @@ class Goal:
     time_value: float | None = None  # dollars per minute of waiting
     max_workers: int = 50
     procs: int | None = None  # Blender processes on each GPU. None: the planner chooses
+
+    def __post_init__(self):
+        check_dollars(self.budget, "--budget")
 
 
 @dataclass
@@ -403,8 +406,7 @@ def starting(option: Option) -> str:
 
 def check_cap(max_usd: float, option: Option | None) -> None:
     """Refuse a run that will probably cost more than its cap."""
-    if max_usd <= 0:
-        raise UserError(f"--max-usd must be more than nothing, not {max_usd:g}.")
+    check_dollars(max_usd)
     if option and option.cost_p90 > max_usd:
         raise UserError(
             f"Not launched: {option.text} may cost ${option.cost_p90:.3f} (p90), above --max-usd {max_usd:.2f}. "
@@ -472,7 +474,12 @@ def prepare(
         on_progress(f"--max-usd: measuring what changed since the estimate: {names}")
         runs = _measure(job, timed, [_known_flavor(timed) or default_flavor(store)], 3, store, on_progress, max_usd)
         spent = sum(run.meta["actual"]["cost_usd"] for run in runs)
-        max_usd = max(max_usd - spent, 0.0001)
+        if spent >= max_usd:
+            raise UserError(
+                f"Not launched: measuring cost ${spent:.3f} and nothing is left of --max-usd {max_usd:g}. Its frames are "
+                "kept: the same command with a new cap goes on from there."
+            )
+        max_usd -= spent
         on_progress(f"measured for ${spent:.3f}, its frames are kept. ${max_usd:.3f} left for the render")
         shots = _refreshed(job, shots, runs, store)
         timed = with_times(shots)
