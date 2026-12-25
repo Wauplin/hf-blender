@@ -6,20 +6,29 @@ grade and sound are added after the render, so changing them never renders a sho
 ```bash
 hf blender film init my-film        # a small film that works as it is
 hf blender film check my-film       # free: validates, prints the timeline
-hf blender film preview my-film     # animatic + contact sheet, about a cent for light scenes
+hf blender film draft my-film       # the whole film in about a minute, raw, for a few cents: show this first
 hf blender film still my-film --at 0.5,detail:1.2   # finished pictures at full quality, to judge the look
 hf blender film estimate my-film    # price and duration of every fleet; heavy shots: --probe rtx-pro-6000
 hf blender film render my-film      # only renders what changed
 hf blender film render my-film --resolution 720p             # the same film, smaller, in out/720p/, then the price in 1080p and 4K
 hf blender film render my-film --shot detail --format 9:16   # one shot in one format, with its sound, in out/detail/
 hf blender film narrate my-film     # speaks audio/narration.txt, see Narration
+hf blender film push my-film        # keeps film.toml, the shots and assets in the bucket, in <project>/source/
 ```
 
-The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/preview/contact.jpg` before paying for the render. The animatic is for
-**timing and framing only**: it is rendered in EEVEE, where metal, glass and soft light look different. Judge materials and light on `film still`, which uses the
-real engine. Nearly black frames and cameras inside of an object are reported.
+The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/draft/contact.jpg` before paying for the render. Judge materials and light on `film still`, which uses the
+real engine and has the frames of one call rendered by several GPUs. Nearly black frames and cameras inside of an object are reported.
 
-`estimate` shares the shots between up to 6 inexpensive GPUs, one job per 3 minutes of work (6 on dear GPUs), and keeps the frames it renders.
+**The draft** has the true timing, cameras, transitions, text and sound, in 480p with every picture of the film (24 per second at most; `--resolution`, `--fps`). Light and materials are raw:
+`cycles` with 4 samples and direct light, or `eevee` for a film made for it and for shots with so much geometry that Cycles would spend seconds
+preparing each frame ([draft.md](draft.md) has the measures). When no GPU comes within a minute, CPUs draw it (not with `--detach` or `--flavor`): for light scenes
+`--flavor cpu-upgrade` is as fast and several times cheaper, interiors need a GPU. `--max-usd` is $1 by default. `film preview` is a smaller draft: 360p, 6 pictures per second.
+Next to the video, `contact.jpg` has one picture per moment, and `motion-01.jpg`, `motion-02.jpg`... follow each shot closely: read them to check a movement without playing the video.
+
+**What you can share**: each `draft`, `still` and `render` prints a link that opens in a browser for whoever may read the bucket. `<project>/latest/draft.mp4`, `latest/film.mp4` and
+`latest/stills/` keep the same address and always hold the last version. Each finished shot appears alone in `runs/<run>/out/shots/<shot>.mp4` while the others are still rendered.
+
+`estimate` shares the shots between up to 12 inexpensive GPUs, one job per 3 minutes of work (6 on dear GPUs), and keeps the frames it renders.
 Shots that resemble each other cost little: the same script with other `params`, or the same shot in another format, is measured with
 2 or 3 frames and compared with the shot that was measured in full. The 20 shots of `examples/films/social-ad`, against the times of its real renders:
 
@@ -243,5 +252,7 @@ finds every frame in the bucket and runs this step alone, in one CPU job.
       print(Finisher("my-film", Folder("frames"), "out").close())
   ```
   It needs numpy, opencv-python-headless, pillow and ffmpeg (all in the runtime image). Shots still need a script or a .blend to exist.
-- **Your own scenes**: `blend = "assets/x.blend"` shots mix freely with scripts.
+- **Your own scenes**: `blend = "assets/x.blend"` shots mix freely with scripts. With `script` too, the .blend is opened first, then `build(ctx)` changes it:
+  `ctx.frame_start` and `ctx.frame_end` are the frames of the shot, `blend_start` the frame of it that is the first visible one, `assets = ["assets/hdri"]` what it needs next to it.
+- **Pictures that you rendered yourself**, in the bucket or on this machine: `hf blender assemble FOLDER... --fps 24 --audio mix.wav` makes one video of them, in a CPU job.
 - **One picture**: `Compositor(film, film.formats[0], Folder("frames")).picture(42)` is film frame 42, finished, as an array.

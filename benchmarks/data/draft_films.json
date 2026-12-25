@@ -1,5 +1,5 @@
 {
- "note": "Whole runs of 24 December 2026, launched with `hf blender film draft|render`, `draft --blend`, `render` and `assemble` from one machine; time_s from the command to the finished video, cost_usd for all jobs of the run. The drafts of 22:46 left out frames (12 to 15 per second); the first ones waited for a check of the scenes and for GPUs.",
+ "note": "Whole runs of 24 December 2026, launched with `hf blender film draft|render`, `draft --blend`, `render` and `assemble` from one machine; time_s from the command to the finished video, cost_usd for all jobs of the run. The drafts of 22:46 left out frames (12 to 15 per second); the first ones waited for a check of the scenes and for GPUs. The runs of 25 December are of the final code: at least 150 frames per GPU, except the first draft, on 8 GPUs.",
  "geometry_of_paper_plane": {
   "canyon": {
    "instances": 9603,
@@ -601,6 +601,96 @@
    "seconds_per_frame": {},
    "frame_step": null,
    "look": []
+  },
+  {
+   "film": "totem-film",
+   "kind": "draft",
+   "run": "20261225-0004-draft-686b",
+   "fleet": [
+    [
+     "l4x1",
+     3
+    ]
+   ],
+   "procs": {
+    "l4x1": 3
+   },
+   "size": "480p",
+   "time_s": 37.0,
+   "cost_usd": 0.081,
+   "frames": 329,
+   "first_frame_s": 17.7,
+   "last_frame_s": 30.0
+  },
+  {
+   "film": "paper-plane",
+   "kind": "draft",
+   "run": "20261225-0004-draft-751d",
+   "fleet": [
+    [
+     "l4x1",
+     4
+    ],
+    [
+     "t4-small",
+     3
+    ]
+   ],
+   "procs": {
+    "l4x1": 3,
+    "t4-small": 2
+   },
+   "size": "480p",
+   "time_s": 126.4,
+   "cost_usd": 0.2215,
+   "frames": 984,
+   "first_frame_s": 33.7,
+   "last_frame_s": 110.8
+  },
+  {
+   "film": "totem-film",
+   "kind": "draft",
+   "run": "20261225-0002-draft-2ae7",
+   "fleet": [
+    [
+     "l4x1",
+     4
+    ],
+    [
+     "t4-small",
+     4
+    ]
+   ],
+   "procs": {
+    "l4x1": 1,
+    "t4-small": 1
+   },
+   "size": "480p",
+   "time_s": 38.9,
+   "cost_usd": 0.161,
+   "frames": 329,
+   "first_frame_s": 19.0,
+   "last_frame_s": 33.2
+  },
+  {
+   "film": "totem-film",
+   "kind": "render",
+   "run": "20261225-0003-film-480p-16c1",
+   "fleet": [
+    [
+     "t4-small",
+     18
+    ]
+   ],
+   "procs": {
+    "t4-small": 1
+   },
+   "size": "480p",
+   "time_s": 74.3,
+   "cost_usd": 0.161,
+   "frames": 329,
+   "first_frame_s": 31.5,
+   "last_frame_s": 67.2
   }
  ]
 }

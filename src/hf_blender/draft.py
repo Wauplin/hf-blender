@@ -63,6 +63,7 @@ def plan_draft(
         option = evaluate(work, [(machines[0], workers)], finish=job.finish)
     else:
         lead, dearest, limit = hardware.coordinators(store.api)[0], machines[0], usual["max_jobs"]
+        limit = min(limit, math.ceil(sum(counts) / usual["frames_per_job"]))  # each GPU is paid from its start
         prices = {dearest.name: dearest.price, lead.name: lead.price}
         while limit > 1 and least_cost([(dearest.name, limit)], prices, lead.name) > max_usd:
             limit -= 1

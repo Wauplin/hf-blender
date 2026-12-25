@@ -10,7 +10,7 @@
 | Distribute frames | HTTP dispatcher in one network group | 3-5 ms round trip, >150 MB/s per worker; re-issues frames of dead workers |
 | Claim frames through a mounted bucket | **Never** | No lock across jobs: 5 jobs "won" the same 30 files with `O_CREAT\|O_EXCL` |
 | Static split | Only as a fallback | Safe, but the slowest or never-scheduled job decides the end |
-| Start order | Coordinator first, wait for `RUNNING`, then workers | Otherwise DNS misses are cached for 30 s |
+| Start order | All jobs at once; a worker looks up the coordinator only when its `state.json` is in the bucket | A name that is looked up too early stays unknown for 30 s; waiting for `RUNNING` before starting the workers cost 15 s |
 | Workers to ask for | As many as still get 2 min of work each ([hardware.md](hardware.md#decide)); 5-10 min each when the price matters more than the wait | Each started worker costs about 1 extra minute |
 | Retries | None by the platform: `hf blender` does not set `attempts` | The dispatcher re-issues the frames of a dead worker; each attempt would be billed separately |
 | Tokens in jobs | None | Mounts are authorized at creation; workers exit by themselves |
@@ -70,10 +70,23 @@ Peak jobs really running at once **[M]** (GPU fleets of the same size ran togeth
 - Memory: cpu-basic was killed at about 15 GB, "exit code: 137. Reason: OOMKilled" **[M]**.
 - `os.cpu_count()` returned **16 on cpu-basic (2 vCPU)** with Python 3.12 **[M]**. Give Blender `-t $CPU_CORES`.
 - Environment names need 2 characters or more (`N` gives HTTP 400) **[M]**. Labels: letters, digits, `-`, `_`, max 100 **[D]**.
+- A job has **at most 20 volumes** **[M]** (22 gave "too many volumes"): mount a bucket once, not once per folder.
 - `hf jobs wait` **[S]** polls the jobs one after the other and does not stop at the first failure. For a fleet, poll `GET /api/jobs/<user>?label=run=<id>` once
   for all (100 per page; repeated `label` = AND).
 - Logs API: an endless stream. Use `fetch_job_logs(follow=False)`, or write logs to the bucket.
 - Metrics API **[M]**: about one sample per second, only while running, no history: CPU %, memory, network, GPU use and memory. Sample it from inside the job if you need a record.
+
+## Jobs: how `hf blender` uses them
+
+- One function creates every job (`Launch.start` in `jobs.py`) and labels it `hf-blender=1`, `group` (the project), `project`, `run` and `role`: `stop`, `costs` and the studio find jobs by them.
+  `HF_BLENDER_LABELS="agent=me"` adds more, and cannot replace these.
+- **A GPU never assembles a video**: a `cpu-upgrade` job shares out the frames, saves each in the bucket and encodes. 1200 pictures in 1080p with sound **[M, one run each]**:
+  `cpu-basic` 2m22s for $0.0005, `cpu-upgrade` 1m42s for $0.0010, `cpu-xl` 42 s for $0.0167. Against one GPU doing everything, 60 frames took 4m24s and $0.036 instead of 4m10s and $0.033.
+- **Every frame stays**: a run stopped by hand had 65 of its 65 rendered frames in the bucket, one stopped by `--max-usd` 81 of 81.
+- From the command to the first worker: 36 to 94 s when the files, the coordinator, the check of the scenes and the workers came one after the other, 12 to 13 s since they overlap **[M, drafts]**.
+  A final whose scenes were never opened still waits for their check on the CPU (10 to 45 s): an error there costs no GPU.
+- `hf blender run PROJECT --flavor t4-small --files tools -- python3 tools/farm.py` runs your own command with these labels, the project mounted at `/project` and `$OUT` saved. The data is in
+  `benchmarks/data/draft_films.json`.
 
 ## Network groups
 

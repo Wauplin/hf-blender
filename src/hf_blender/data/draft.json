@@ -16,6 +16,7 @@
  "first": 4,
  "error": 0.6,
  "max_jobs": 18,
+ "frames_per_job": 150,
  "cpu": {"look": "cycles-fast", "frames_per_job": 20, "min_jobs": 8, "max_jobs": 60},
  "max_usd": 1.0
 }
