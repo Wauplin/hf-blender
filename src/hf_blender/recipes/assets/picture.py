@@ -80,7 +80,7 @@ ARMS_OUT = re.compile(
     r"\bt-?\s?pose\b|\barms\b[^.;,]*\b(out(?! of)|outstretched|stretched|raised|spread|apart|horizontal\w*|away|sideways)\b"
     r"|\b(outstretched|raised|spread|stretched)\s(\w+\s)?arms\b", re.IGNORECASE,
 )  # fmt: skip
-ARMS_UP = 0.5  # the hands are in the upper half of the figure. Of 45 pictures: 0.47 at most for arms out, 0.54 at least for arms down
+ARMS_UP = 0.5  # the hands are in the upper half of the figure. Of 75 pictures: 0.47 at most for arms out, 0.54 at least for arms down
 
 
 def firmly(sentence: str) -> str:
