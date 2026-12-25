@@ -77,7 +77,8 @@ def read(path) -> Image.Image:
 
 
 def gpu_seconds(work, settings: dict) -> int:
-    return {"best": 75, "fast": 45}[settings["quality"]]
+    """Measured on ZeroGPU's half card: 30 to 45 s for best, 31 s for fast when the models must also be copied to a new worker."""
+    return {"best": 55, "fast": 40}[settings["quality"]]
 
 
 def tensors(photo: Image.Image):
