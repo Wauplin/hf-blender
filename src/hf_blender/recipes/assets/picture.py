@@ -131,7 +131,8 @@ def brighten(colour: torch.Tensor, photo: torch.Tensor, usable: torch.Tensor, sh
         group = torch.cdist(seen, centres).argmin(1)
         centres = torch.stack([seen[group == i].mean(0) if (group == i).any() else centres[i] for i in range(groups)])
     group = torch.cdist(seen, centres).argmin(1)
-    known = [gain[group == i] for i in range(groups)]
+    used = group.unique()  # a picture of three flat colours has three groups
+    centres, known = centres[used], [gain[group == i] for i in used]
     more = share * torch.stack([g.median().clamp(0, 1.8) if len(g) > 100 else torch.tensor(0.0) for g in known])
     weight = torch.softmax(-((torch.cdist(lab.reshape(-1, 3), centres) / 8) ** 2), 1)
     linear = to_linear(colour) * (weight @ more).exp().reshape(*colour.shape[:-1], 1)

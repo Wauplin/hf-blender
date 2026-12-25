@@ -113,35 +113,21 @@ def test_stats_see_a_hole_and_two_pieces(assets):
 
 @pytest.mark.parametrize(
     "middle, cells, strays",
-    [((0, -0.8, 0), 6, 1), ((0.4, 0.4, 0.4), 6, 0), ((0.4, 0.4, 0.4), 1, 1), ((0.26, 0.0, 0.0), 1, 0)],
+    [((0.5, -0.2, 0.5), 2, 1), ((0.5, 0.5, 0.5), 2, 0), ((0.5, 0.5, 0.5), 1, 1), ((0.5, 0.02, 0.5), 1, 0)],
     ids=["a slab below", "a bulb inside", "a crumb that floats", "a crumb that touches"],
 )
 def test_strays(assets, middle, cells, strays):
-    """The main part is two walls far from each other, linked by a bar: its box is mostly empty."""
-    from scipy.spatial import cKDTree
-
-    main = [box((0.5, 0.5, 0.5), 40), box((0.05, 0.05, 1.0), 12, (0, 0.475, 0)), box((1, 1, 0.02), 4, (0, 0, -0.49))]
-    points = np.concatenate([p for p, _ in main])
-    faces = np.concatenate([f + sum(len(p) for p, _ in main[:i]) for i, (_, f) in enumerate(main)])
-    _, first, place = np.unique(np.round(points, 5), axis=0, return_index=True, return_inverse=True)
-    points, faces = points[first], place.ravel()[faces]
-    # one part only: a triangle between each piece and the first one
-    label = assets.glb.stats(points, faces)["pieces"]
-    pieces = [box((0.5, 0.5, 0.5), 40)[0], *(p for p, _ in main[1:])]
-    tree = cKDTree(points)
-    anchor = tree.query(pieces[0][0])[1]
-    bridges = [[anchor, tree.query(p[0])[1], tree.query(p[1])[1]] for p in pieces[1:]]
-    faces = np.concatenate([faces, bridges])
-    assert label == 3 and assets.glb.stats(points, faces)["pieces"] == 1
-
+    """The main part is a floor and a wall in one piece: the box around it is mostly empty."""
+    line = np.arange(101)
+    u, v = (a.ravel() for a in np.meshgrid(line, line, indexing="ij"))
+    row = (line[:-1, None] * 101 + line[:-1]).ravel()
+    faces = np.concatenate([np.stack([row, row + 1, row + 101], 1), np.stack([row + 1, row + 102, row + 101], 1)])
+    points = np.stack([v / 100, np.maximum(u - 50, 0) / 50, np.minimum(u, 50) / 50], 1).astype(np.float32)
     part, triangles = box((0.02, 0.02, 0.02), cells, middle)
     _, first, place = np.unique(np.round(part, 5), axis=0, return_index=True, return_inverse=True)
     part, triangles = part[first], place.ravel()[triangles]
-    both = (
-        torch.from_numpy(np.concatenate([points, part])),
-        torch.from_numpy(np.concatenate([faces, triangles + len(points)])),
-    )
-    kept, left, count = assets.shape.drop_strays(*both)
+    both = np.concatenate([points, part]), np.concatenate([faces, triangles + len(points)])
+    kept, left, count = assets.shape.drop_strays(*map(torch.from_numpy, both))
     assert count == strays
     assert len(left) == len(faces) + (0 if strays else len(triangles))
     assert int(left.max()) == len(kept) - 1
