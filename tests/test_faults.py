@@ -612,6 +612,14 @@ def test_the_coordinator_waits_for_its_files(tmp_path, late):
     assert process.communicate(timeout=20)[0] == "started\n"
 
 
+def test_a_cancelled_job_without_an_end_does_not_cost_until_now():
+    start = datetime(2026, 12, 24, 22, 49, 10, tzinfo=timezone.utc)
+    job = SimpleNamespace(started_at=start, finished_at=None, flavor="gpu", status=SimpleNamespace(stage="CANCELED"))
+    assert jobs_api.seconds(job) == 0 and jobs_api.cost(job, {"gpu": 1.0}) == 1
+    ended = start.timestamp() + 90
+    assert jobs_api.seconds(job, ended) == 90 and jobs_api.cost(job, {"gpu": 1.0}, ended) == 2
+
+
 def test_a_large_coordinator_that_does_not_come_is_replaced(no_waiting):
     """A run used to fail after 5 minutes when no large CPU machine was free."""
     hub, said = Hub(), []

@@ -463,6 +463,7 @@ class Run:
             return None
         times = state.get("times", {})
         finished = times.get("finished")
+        ended = times.get("ended") or times.get("updated")  # for jobs whose end the Hub does not say
         launched = self.meta["launched"]
         gpu = [job for job in ours if not str(job.flavor).startswith("cpu")]
         status = state.get("status", "failed")
@@ -471,8 +472,8 @@ class Run:
             "status": "stopped" if status == "running" else status,
             "error": state.get("error"),
             "time_s": round(finished - launched, 1) if finished else None,
-            "cost_usd": round(sum(jobs_api.cost(job, self.prices, times.get("ended")) for job in ours), 4),
-            "gpu_minutes": round(sum(map(jobs_api.seconds, gpu)) / 60, 2),
+            "cost_usd": round(sum(jobs_api.cost(job, self.prices, ended) for job in ours), 4),
+            "gpu_minutes": round(sum(jobs_api.seconds(job, ended) for job in gpu) / 60, 2),
             "frames_rendered": frames.get("done", 0) - frames.get("reused", 0),
             "frames_reused": frames.get("reused", 0),
             "first_frame_s": round(times["first_frame"] - launched, 1) if "first_frame" in times else None,

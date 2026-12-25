@@ -229,10 +229,12 @@ def is_active(job: JobInfo) -> bool:
     return job.status.stage in ACTIVE
 
 
-def seconds(job: JobInfo) -> float:
-    """Running time so far."""
+def seconds(job: JobInfo, ended: float | None = None) -> float:
+    """Running time so far. The Hub does not say when a cancelled job ended: `ended`, else it counts for nothing."""
     if not job.started_at:
         return 0.0
+    if not job.finished_at and not is_active(job):
+        return max(0.0, ended - job.started_at.timestamp()) if ended else 0.0
     return ((job.finished_at or datetime.now(timezone.utc)) - job.started_at).total_seconds()
 
 
@@ -242,7 +244,10 @@ def cost(job: JobInfo, prices: dict[str, float], ended: float | None = None) -> 
     if not job.started_at:
         return 0.0
     start = job.started_at.timestamp()
-    end = job.finished_at.timestamp() - STATUS_LAG_SECONDS if job.finished_at else ended or time.time()
+    if job.finished_at:
+        end = job.finished_at.timestamp() - STATUS_LAG_SECONDS
+    else:  # cancelled, and nobody knows when: at least a minute was paid
+        end = ended or (time.time() if is_active(job) else start)
     return billed_minutes(start, max(end, start + 1)) * prices.get(str(job.flavor), 0.0)
 
 
