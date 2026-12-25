@@ -304,3 +304,51 @@ def test_a_program_may_leave_inputs_out(space):
     make = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "make")
     defaults = {arg.arg: value for arg, value in zip(reversed(make.args.args), reversed(make.args.defaults))}
     assert all(defaults[name].value is None for name in ("image", "text", "settings"))
+
+
+def figure(low):
+    """A standing figure whose hands are at this share of its height."""
+    mask = np.zeros((100, 100), bool)
+    mask[:, 42:58] = True
+    mask[95:, 5:95] = True  # wide feet are not hands
+    mask[int(low * 100) - 4 : int(low * 100) + 4, 10:90] = True
+    return mask
+
+
+@pytest.mark.parametrize(
+    "sentence, asked",
+    [
+        ("a red tin toy robot, arms stretched out to the sides, legs apart", True),
+        ("a doll in a T-pose", True),
+        ("a knight, arms away from the body", True),
+        ("a bear with outstretched arms", True),
+        ("a chair with arms out of oak", False),
+        ("a brass desk lamp with a jointed arm", False),
+        ("a small dog lying down, ears out", False),
+    ],
+)
+def test_arms_asked_out(assets, sentence, asked):
+    assert bool(assets.picture.ARMS_OUT.search(sentence)) == asked
+
+
+@pytest.mark.parametrize("lows, drawn, warned", [([0.3], 1, 0), ([0.65, 0.33], 2, 0), ([0.65, 0.6, 0.7], 3, 1)])
+def test_arms_that_hang_down_are_drawn_again(assets, monkeypatch, lows, drawn, warned):
+    said, left = [], iter(lows)
+    monkeypatch.setattr(assets.picture, "draw", lambda sentence, seed: said.append((sentence, seed)))
+
+    def cut_out(photo, alpha):
+        low = next(left)
+        return low, torch.from_numpy(figure(low))[None].float(), {"pixels": 900, "cut": 0}
+
+    monkeypatch.setattr(assets.picture, "cut_out", cut_out)
+    steps = assets.drawn("a wooden bear, arms out to the sides.", 7)
+    while True:
+        try:
+            next(steps)
+        except StopIteration as end:
+            image, _, found = end.value
+            break
+    assert (len(said), found["drawn"], image) == (drawn, drawn, min(lows))
+    assert len(set(said)) == drawn and all("a wooden bear, arms out to the sides. Its arms" in text for text, _ in said[1:])
+    facts = {**found, "lost": 0, "resolution": assets.shape.RESOLUTION}
+    assert len([w for w in assets.warnings(facts, {"base": 1, "tilt": 0}) if "arms hang down" in w]) == warned

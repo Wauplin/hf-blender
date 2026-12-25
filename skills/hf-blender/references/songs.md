@@ -9,7 +9,7 @@ hf blender song --name monday --use take-3                       # another take,
 hf blender song --audio theirs.mp3 --lyrics theirs.txt           # a song that exists: only its beats and word times
 ```
 
-About 2 minutes and $0.09 on a Job, 1 minute on free quota. It prints the lines for `film.toml`: `[audio] file, beats` and `[captions] file`.
+About 2 minutes and $0.09 on a Job, 1 minute on free quota. It prints the lines for `film.toml`: `[audio] file, beats` and `[captions] file`. The captions are whole lines in one box: leave their look alone unless asked. `film check` says how long the last shot must be to end with the song.
 **Song first, film second**: lengths in beats (`"16b"`), then `ctx.beats`, `ctx.words`, `ctx.word("lamp")` in the shots.
 
 Write lyrics that get sung:

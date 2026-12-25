@@ -106,12 +106,11 @@ def generate(work: dict, settings: dict):
 def make(work: dict, settings: dict):
     quality, seed = QUALITY[settings["quality"]], settings["seed"]
     if "text" in work:
-        yield 0.02, "drawing the picture"
-        photo, alpha = picture.draw(work["text"], seed), None
+        image, mask, found = yield from drawn(work["text"], seed)
     else:
         photo, alpha = tensors(work["photo"])
-    yield 0.1, "cutting out the object"
-    image, mask, found = picture.cut_out(photo, alpha)
+        yield 0.1, "cutting out the object"
+        image, mask, found = picture.cut_out(photo, alpha)
     yield 0.15, "reading its materials"
     maps = picture.materials(image, mask)
     yield 0.25, "looking at it"
@@ -138,6 +137,25 @@ def make(work: dict, settings: dict):
     result["voxels"]["size"] = int(voxels.resolution)
     facts = {**found, "lost": lost, "strays": strays, "resolution": resolution}
     return {**result, "input": picture.to_pil(image, mask), "facts": facts}
+
+
+def drawn(sentence: str, seed: int):
+    """The picture of a sentence, cut out. Arms that were asked out to the sides and hang down are drawn again, in firmer words:
+    8 s, and with arms along the body the clothes tear as soon as it moves."""
+    yield 0.02, "drawing the picture"
+    made = picture.cut_out(picture.draw(sentence, seed), None)
+    if not picture.ARMS_OUT.search(sentence):
+        return made
+    tries = [made]
+    while hands_of(tries[-1]) > picture.ARMS_UP and len(tries) < 3:
+        yield 0.04 * len(tries), "the arms hang down in the picture: drawing it again"
+        tries.append(picture.cut_out(picture.draw(picture.firmly(sentence), seed + len(tries) - 1), None))
+    image, mask, found = min(tries, key=hands_of)
+    return image, mask, {**found, "hands": min(map(hands_of, tries)), "drawn": len(tries)}
+
+
+def hands_of(made) -> float:
+    return picture.hands(made[1][0].numpy() > 0.5)
 
 
 def finish(result: dict, settings: dict, folder: Path):
@@ -190,6 +208,11 @@ def warnings(found: dict, pose: dict) -> list[str]:
         said.append("The frame of the photo cuts the object: what is outside is missing or invented.")
     if found["pixels"] < SMALL:
         said.append(f"The object is only {found['pixels']} pixels large in the photo: its texture is coarse.")
+    if found.get("hands", 0) > picture.ARMS_UP:
+        said.append(
+            f"The arms hang down, not out to the sides, in {found['drawn']} pictures out of {found['drawn']}: clothes tear when they "
+            "rise. Look at input.png; other words, or a photo of the pose, help."
+        )
     if found["lost"] > 0.03:
         said.append(f"{found['lost']:.0%} of the object in the photo is not in the asset: look at its thin parts.")
     if found["resolution"] < shape.RESOLUTION:

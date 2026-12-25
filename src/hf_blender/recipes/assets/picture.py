@@ -1,5 +1,7 @@
 """The picture: made from a sentence, cut out, and its materials without the light of the photo. All on the GPU."""
 
+import re
+
 import engine
 import numpy as np
 import torch
@@ -72,6 +74,35 @@ def place(mask: np.ndarray) -> dict:
     height, width = rows[-1] - rows[0] + 1, columns[-1] - columns[0] + 1
     frame = sum(int(side.sum()) for side in (mask[0], mask[-1], mask[:, 0], mask[:, -1]))
     return {"pixels": int(max(height, width)), "cut": round(frame / (height + width), 3)}
+
+
+ARMS_OUT = re.compile(
+    r"\bt-?\s?pose\b|\barms\b[^.;,]*\b(out(?! of)|outstretched|stretched|raised|spread|apart|horizontal\w*|away|sideways)\b"
+    r"|\b(outstretched|raised|spread|stretched)\s(\w+\s)?arms\b", re.IGNORECASE,
+)  # fmt: skip
+ARMS_UP = 0.5  # the hands are in the upper half of the figure. Of 45 pictures: 0.47 at most for arms out, 0.54 at least for arms down
+
+
+def firmly(sentence: str) -> str:
+    """The same figure, in words that the painter obeys: 15 of 15 pictures, against 4 of 15 for the words of a user."""
+    return (
+        "Front view of one figure with both arms raised sideways to shoulder height, hands far away from the body. It stands free "
+        f"on its own two feet, legs apart, nothing between the legs. It is {sentence.rstrip(' .')}. Its arms are held up "
+        "horizontally, far from the hips"
+    )
+
+
+def hands(mask: np.ndarray) -> float:
+    """How low the lower one of the two hands is: 0 at the top of the figure, 1 on the ground. The hands are the outermost parts
+    left and right, feet not counted."""
+    rows, columns = np.nonzero(mask.any(1))[0], np.nonzero(mask.any(0))[0]
+    figure = mask[rows[0] : rows[-1] + 1, columns[0] : columns[-1] + 1]
+    body = figure[: max(1, int(len(figure) * 0.8))]
+    columns = np.nonzero(body.any(0))[0]
+    left, right = columns[0], columns[-1] + 1
+    edge = max(2, int((right - left) * 0.06))
+    sides = (body[:, left : left + edge], body[:, right - edge : right])
+    return round(float(max(np.nonzero(side)[0].mean() for side in sides) / len(figure)), 3)
 
 
 def material_model():

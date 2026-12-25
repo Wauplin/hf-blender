@@ -60,6 +60,7 @@ A line is still missing: more seconds (30 % more gave 6 points), then other take
 - 10 to 240 s, lyrics of at most 6,000 letters. `--duration 30` is exact to the sample: whole bars without a voice are taken out, never a word. One take in five then ends over 2 s early, in silence (a warning says so). **Better: make the song first, then cut the film to it.**
 - A bar with a round length is easier: 120 bpm = 2 s, 96 = 2.5 s, 80 = 3 s. `--bpm` was right within 2 % in 183 of 184 takes. Cut on the beats of `beats.json`, not on the tempo you asked.
 - **The first beat of the bar is right in 78 % of the cases**, else one beat off: check it against the picture. "No clear beat" is common in slow music.
+- **The song is longer than the film?** `film check` says the length that the last shot needs for both to end together.
 - Word times: median error 16 ms in English and 18 ms in French, on synthetic songs with known times; 97 % and 94.5 % within 100 ms. Enough for captions and gestures.
 - English and French were tested most, Spanish and German on one song each. **Japanese: do not use the word times.**
 - `sung` in `song.json` is not a proof: the words are looked for, not written down by a listener. For a name or a joke that must be there, listen.

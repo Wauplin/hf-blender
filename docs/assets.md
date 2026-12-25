@@ -75,7 +75,8 @@ Raw data: [asset_runs.json](../benchmarks/data/asset_runs.json), [motion_runs.js
 5. JPG, PNG, WebP, AVIF or TIFF. Not the HEIC of a phone: save it as JPG first.
 6. The cut-out is wrong? Give a picture with a transparent background: it is used as it is.
 
-A sentence: the object, its material, its colours, its pose. Nothing about light or camera. The picture made from it is `input.png`: when that one is wrong, change the words.
+A sentence: the object, its material, its colours, its pose. Nothing about light or camera. When you ask for arms out to the sides and they hang down in the picture, it is drawn again by itself, up to
+twice, before the 3D step; a warning says when that did not help. The picture made from it is `input.png`: when that one is wrong, change the words.
 
 | Works | Weak | Does not work |
 |---|---|---|
@@ -99,7 +100,10 @@ A warning is printed for a cut object, a small one, thin parts that got lost, a 
 | Lamps, boxes, kettles, any thing | dance, hop, nod, spin, sing | the kit, without a skeleton | always works |
 | Fish, birds, cars | swim, fly, drive | the kit, with bones made for the shape | good; wheels need a look in close-up |
 
-- `--subject "a small dog"` when the name does not say what it is. `--route clips|code|video|any` to choose the way yourself. `--takes N`: more tries of the skeleton or of the video.
+- It looks at the mesh: two legs or four decide, not the word "bear". It says what it takes the thing for; when that is wrong, `--subject "a toy robot standing on two legs"` wins over everything else.
+- A video costs about $0.27, a skeleton with clips about $0.05: when it chooses the video, it says the difference and the cheaper command.
+- Interrupted (Ctrl-C, a closed laptop)? The Job goes on. The same command later takes what it made, without paying again.
+- `--route clips|code|video|any` to choose the way yourself. `--takes N`: more tries of the skeleton or of the video.
 - **Robots, toys of tin or wood, statues** keep a stiff body: only the joints bend. The words of the sentence or of the name decide ("robot", "tin", "wooden"); for another one, `--subject "a wooden puppet"`; for a soft one, `--subject "a plush robot"`.
   A take that has its skeleton keeps it: make another take to change that.
 - A hand that waves is kept out of the face. With very short arms and a very large head it may still touch it: look at `motion.jpg`.

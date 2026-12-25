@@ -134,7 +134,8 @@ Common keys: `position` (`top-left` ... `center` ... `bottom-right`), `offset`, 
 `leave` (seconds of the exit, 0.35; 0 keeps the words until a hard cut, for fast films),
 `portrait = { position = "top", width = 0.8 }` (other values for vertical formats).
 **Captions of a narration**: `[captions]` (`file = "audio/captions.json"` by default, which `film narrate` writes) makes one caption
-per spoken line, word by word. Its other keys are the look, as in `[[text]]`: `size`, `color`, `highlight`, `plate`, `max_words`... A new recording changes the file, not `film.toml`.
+per spoken line, word by word. Its other keys are the look, as in `[[text]]`: `size`, `color`, `highlight`, `plate`, `max_words`... For a song, each caption is a whole line; `max_words = 4` cuts it into groups of four words. There is never more than one
+on screen, all have the same box, and a highlight that cannot be read on it is replaced by one that can. A new recording changes the file, not `film.toml`.
 Over a busy picture use `plate = 0.9` and a light `color`: the plate follows the words on screen.
 **Words stay readable by themselves.** `color = "auto"` (the default) is `ink`, or `bg` where the picture behind is too close to `ink`.
 A `subtitle`, `lower_third` or `callout` also gets a plate over a bright or busy picture. Both are decided once per text, from its first
