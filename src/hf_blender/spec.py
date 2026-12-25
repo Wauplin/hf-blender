@@ -99,6 +99,9 @@ class Shot:
     look: dict | None = None  # of a draft: {"name", "samples"} for remote/raw.py. None: the picture as it is meant
     # a finished picture, not a frame of a video: see images/pictures.py and remote/picture.py
     picture: dict | None = None
+    folder: str = (
+        ""  # the name in its key, when it is not its own: the same frames under another name are not paid again
+    )
 
     def __post_init__(self):
         self.source = Path(self.source).expanduser()
@@ -204,7 +207,7 @@ class Shot:
 
     def _key(self, identity: dict) -> str:
         digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
-        return f"{self.name}-{digest[:8]}"
+        return f"{self.folder or self.name}-{digest[:8]}"
 
     def remote(self, settings: Settings) -> dict:
         """The description of this shot that the jobs read. `files` and `package` (hashes) tell later why it changed."""

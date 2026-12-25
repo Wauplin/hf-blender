@@ -63,6 +63,14 @@ def names(**asked) -> list[str]:
     return [picture.name for picture in expand(Request(**{"scenes": ["Can_v2.py"], **asked}), known)]
 
 
+def test_words_are_drawn_on_the_frame_of_the_plain_picture():
+    asked = {"scenes": ["can.py"], "vary": ["cap=red,blue"], "size": "square"}
+    plain, words = expand(Request(**asked)), expand(Request(**asked, text="Hello"))
+    assert [one.folder for one in words] == [one.folder for one in plain] == [one.name for one in plain]
+    twice = expand(Request(["can.py"], vary=["cap=red,red"], text="Hello"))  # two pictures never write in one folder
+    assert [one.folder for one in twice] == ["can-red", ""] and twice[1].name == "can-red-text-2"
+
+
 def test_a_name_holds_what_was_asked_and_no_more():
     assert names() == ["can-v2"]
     assert names(size="square") == ["can-v2-square"]
@@ -130,7 +138,11 @@ def test_helpers_in_a_folder_are_read_too(tmp_path):
 
 def test_a_scene_is_opened_with_the_first_variant(tmp_path):
     asked = Request([tmp_path / "can.py"], camera="all", vary=["cap=red,blue"], params={"mood": "calm"})
-    assert lookup(tmp_path / "can.py", asked).params == {"mood": "calm", "cap": "red"}
+    opened = lookup(tmp_path / "can.py", asked)
+    assert opened.params == {"mood": "calm", "cap": "red"}
+    # and with the size and the samples of a picture: what the scene then says makes the price
+    assert opened.defaults().items() >= DEFAULTS.items()
+    assert lookup(tmp_path / "can.blend", asked).picture == {"lookup": True}
 
 
 def test_cameras_of_a_blend():
@@ -461,9 +473,14 @@ def test_what_is_typed_reaches_the_api(monkeypatch):
         assert asked["vary"] == ["a=1"] and asked["params"] == {"b": 2}
     known = make.render_images.__kwdefaults__
     assert set(asked) - {"scenes"} <= set(known)
-    for typed in (["can.py", "--params", "{"], ["can.py", "--transparent", "yes"]):
+    for typed in (["can.py", "--params", "{"], ["can.py", "--params", "[1]"], ["can.py", "--transparent", "yes"]):
         with pytest.raises(UserError, match="--params|--transparent yes"):
             cli.cmd_image(options(*typed))
+
+
+def test_no_gpu_is_not_a_number_of_gpus(scene, store):
+    with pytest.raises(UserError, match="--workers 0"):
+        make.render_images(scene, workers=0, store=store)
 
 
 def test_what_is_said_after(scene, store):

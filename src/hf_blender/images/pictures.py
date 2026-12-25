@@ -73,6 +73,7 @@ class Picture:
     frame: int
     size: Size | None  # None: what the scene says
     params: dict
+    folder: str = ""  # its name without its text: the words are drawn later, on the same frame
 
     def described(self) -> dict:
         """For the finish step."""
@@ -96,11 +97,11 @@ def expand(request: Request, known: dict[Path, dict] | None = None) -> list[Pict
             parts = [camera and slugify(camera)] if camera else []
             parts += [_word(key, value) for key, value in variant.items()]
             parts += [f"{frame:04d}"] if frame is not None else []
-            parts += kinds + ([size.name] if size else [])
-            name = _name(title_of(scene), parts)
-            pictures.append(
-                Picture(name, scene, camera, usual if frame is None else frame, size, {**request.params, **variant})
-            )
+            end = [size.name] if size else []
+            name = _name(title_of(scene), parts + kinds + end)
+            plain = _name(title_of(scene), parts + [kind for kind in kinds if kind != "text"] + end)
+            moment, params = usual if frame is None else frame, {**request.params, **variant}
+            pictures.append(Picture(name, scene, camera, moment, size, params, plain))
     if len(pictures) > MOST:
         raise UserError(f"{len(pictures)} pictures: at most {MOST} for one command.")
     return _unique(pictures)
@@ -123,6 +124,7 @@ def to_shots(pictures: list[Picture], request: Request) -> list[Shot]:
             Shot(
                 source=picture.source,
                 name=picture.name,
+                folder=picture.folder,
                 frames=request.frames,
                 only=[picture.frame],
                 assets=request.assets_of(picture.source),
@@ -147,7 +149,7 @@ def lookup(scene: Path, request: Request) -> Shot:
         scene=request.scene,
         params={**request.params, **parse_variants(request.vary)[0]},
         base=request.base,
-        picture={"lookup": True},
+        picture={"lookup": True} | ({"defaults": DEFAULTS} if scene.suffix == ".py" and not request.base else {}),
     )
 
 
@@ -280,5 +282,6 @@ def _unique(pictures: list[Picture]) -> list[Picture]:
         while picture.name in taken:
             number += 1
             picture.name = f"{name[: LONGEST - 1 - len(str(number))].strip('-')}-{number}"
+            picture.folder = ""  # two pictures of one run never share a folder
         taken.add(picture.name)
     return pictures

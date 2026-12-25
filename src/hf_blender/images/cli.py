@@ -90,6 +90,8 @@ def cmd_image(args) -> None:
         params = json.loads(args.params)
     except ValueError as error:
         raise UserError(f"--params is not valid JSON: {error}") from None
+    if not isinstance(params, dict):
+        raise UserError(f'--params {args.params}: write a JSON object, like --params \'{{"cap": "red"}}\'.')
     same = ("camera", "at", "vary", "size", "frames", "engine", "samples", "noise", "denoiser", "format", "color_depth")
     same += ("text", "assets", "blend", "scene", "draft", "max_usd", "flavor", "workers", "out", "project", "detach")
     options = {name: getattr(args, name) for name in same}

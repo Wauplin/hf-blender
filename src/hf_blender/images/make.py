@@ -124,6 +124,8 @@ def render_images(
     request.validate()
     request.settings.validate()
     check_dollars(max_usd)
+    if workers is not None and workers < 1:
+        raise UserError(f"--workers {workers}: at least 1, or leave it out.")
     store = store or Store()
     project = slugify(project) if project else title_of(request.scenes[0])
     words, fonts = poster.read(text) if text else (None, {})

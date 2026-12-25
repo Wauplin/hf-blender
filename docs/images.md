@@ -49,7 +49,7 @@ Finished: 1 picture on 1 x rtx-pro-6000: about $0.09, at most $0.10, in about 48
 Without a draft the price is a rule of thumb, which can be wrong by three times. Nothing goes above `--max-usd`, **$1 unless you say more**: what will probably cost more is not started, and a run
 stops at the cap.
 
-**A finished picture is not paid twice.** Ask for one more size and only that one is rendered. Another `--text`, or `--format jpg` after a PNG, renders nothing: a CPU job makes the file from the picture in your bucket,
+**A finished picture is not paid twice.** Ask for one more size and only that one is rendered. A `--text` on it, other words, or `--format jpg` after a PNG, renders nothing: a CPU job makes the file from the picture in your bucket,
 for less than a cent.
 
 ## What to expect
