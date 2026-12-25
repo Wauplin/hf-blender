@@ -92,7 +92,7 @@ Leave them alone first. At 4K, **256 samples and the denoiser look like a pictur
 
 - Light through glass or water (caustics), many small lights in a dark room: `--samples 2048` or more. At 256 the bright lines in the shadow of the glass are blurred.
 - Four times the samples is four times the time, and is rarely seen elsewhere.
-- `--noise 0.02` stops each pixel when it is clean enough: about as good as 256 samples, faster on simple pictures and slower on hard ones, so harder to announce. It is not the default.
+- `--noise 0.02` stops each pixel when it is clean enough: about as good as 256 samples, as fast on simple pictures and up to 6 times slower on hard ones, so nobody can say the price before. It is not the default.
 - `--engine eevee` is another picture, not a faster one: light does not bounce the same way. It takes 2 s for flat shapes, where it looks the same.
 
 ## Cut-outs
