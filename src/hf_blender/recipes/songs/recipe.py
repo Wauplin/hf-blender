@@ -28,7 +28,7 @@ CARD = {
     "settings": {
         # seconds of one song. 0: from the lyrics; the whole song when `audio` is given
         "duration": (0.0, 0, fit.LONGEST),
-        "takes": (2, 1, 4),  # each with its own seed: seed, seed + 1...
+        "takes": (4, 1, 4),  # each with its own seed: seed, seed + 1...
         "seed": (0, 0, 2**31 - 8),
         "bpm": (0, 0, 300),  # 0: the model chooses
         "key": ("",),  # "C major". Empty: the model chooses
