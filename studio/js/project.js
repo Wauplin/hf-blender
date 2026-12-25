@@ -11,6 +11,8 @@ import { download, player } from "./player.js";
 
 const quote = (text) => (/^[\w./:-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`);
 const KINDS = { still: "Stills", estimate: "Estimate", image: "Pictures", render: "Render", run: "Own command", assemble: "Assembly" };
+/** "$0.04, at most $0.05": once when both are written the same */
+const said = ({ usd: price, usdMax: most }) => (most && usd(most) !== usd(price) ? `${usd(price)}, at most ${usd(most)}` : usd(price));
 const kindOf = (run) => (run.draft ? (run.ofPictures ? "Draft of pictures" : "Draft") : run.preview ? "Animatic" : run.film && run.kind !== "image" ? "Film" : KINDS[run.kind] ?? run.kind);
 
 export function projectView({ library }, name) {
@@ -105,8 +107,8 @@ export function projectView({ library }, name) {
         h("td", {}, gpus, h("small", {}, [run.rendered !== null && count(run.rendered, run.ofPictures ? "picture" : "frame"), run.reused > 0 && `${run.reused} reused`].filter(Boolean).join(", "))),
         h("td", {}, [run.engineName, height(run)].filter(Boolean).join(", "), run.samples && h("small", {}, `${run.samples} samples`)),
         h("td.number", {}, run.time ? duration(run.time) : "", guess && h("small", { class: late ? "over" : "" }, `announced ${duration(guess.time)}`)),
-        h("td.number", {}, run.cost === null ? "not recorded" : usd(run.cost), guess && h("small", { class: over ? "over" : "" }, `announced ${usd(guess.usd)}${guess.usdMax ? `, at most ${usd(guess.usdMax)}` : ""}`)),
-        h("td.versus", {}, h("div.bullet", { tabindex: "0", "data-tip": `${usd(run.cost)}${guess ? `\nAnnounced ${usd(guess.usd)}${guess.usdMax ? `, at most ${usd(guess.usdMax)}` : ""}` : "\nNo estimate recorded"}`, "aria-label": `${usd(run.cost)}${guess ? `, announced ${usd(guess.usd)}` : ""}` },
+        h("td.number", {}, run.cost === null ? "not recorded" : usd(run.cost), guess && h("small", { class: over ? "over" : "" }, `announced ${said(guess)}`)),
+        h("td.versus", {}, h("div.bullet", { tabindex: "0", "data-tip": `${usd(run.cost)}${guess ? `\nAnnounced ${said(guess)}` : "\nNo estimate recorded"}`, "aria-label": `${usd(run.cost)}${guess ? `, announced ${usd(guess.usd)}` : ""}` },
           h("i", { style: { width: `${costly ? (100 * (run.cost ?? 0)) / Math.max(costly, 0.01) : 0}%` } }), guess && h("em", { style: { left: `${Math.min(100, (100 * guess.usd) / Math.max(costly, 0.01))}%` } }))),
         h("td", {}, h("button.icon-button", { type: "button", "aria-label": `Details of ${run.id}`, title: "Details", onclick: () => runDialog(project, run) }, icon("more"))));
     };

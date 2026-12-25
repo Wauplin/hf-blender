@@ -17,10 +17,12 @@ export function readPicture(row, prefix, has) {
   };
 }
 
-/** a3 -> A3, square -> Square, 16:9 -> 16:9. null when no size was asked for, or when it only repeats the pixels. */
+/** a3 -> A3, square -> Square, 16x9 -> 16:9, a1-150dpi -> A1. null when no size was asked for, or when it only repeats the pixels. */
 function sizeName(size) {
+  const [, wide, high] = size?.match(/^(\d{1,2}(?:-\d+)?)x(\d{1,2}(?:-\d+)?)$/) ?? [];
+  if (wide) return `${wide}:${high}`.replaceAll("-", ".");
   if (!size || /^\d+x\d+$/.test(size)) return null;
-  const words = size.replace("-", " ");
+  const words = size.replace(/-\d+dpi$/, "").replace("-", " ");
   return /^(a\d|\dk|hd)\b/.test(words) ? words.replace(/^\w+/, (word) => word.toUpperCase()) : words[0].toUpperCase() + words.slice(1);
 }
 

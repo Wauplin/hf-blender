@@ -29,7 +29,13 @@ def distance(job):
     a, b = read(reference), read(path)
     errors = flip_evaluator.evaluate(a, b, "LDR", applyMagma=False)[0]
     psnr = 10 * np.log10(1 / max(np.mean((a - b) ** 2), 1e-12))
-    return {"scene": scene, "tag": tag, "flip": round(float(errors.mean()), 4), "flip99": round(float(np.percentile(errors, 99)), 4), "psnr": round(float(psnr), 2)}
+    return {
+        "scene": scene,
+        "tag": tag,
+        "flip": round(float(errors.mean()), 4),
+        "flip99": round(float(np.percentile(errors, 99)), 4),
+        "psnr": round(float(psnr), 2),
+    }
 
 
 def worst_place(folder):
@@ -60,7 +66,9 @@ def main():
     Path("/bench/sheets").mkdir(exist_ok=True)
     for folder in sorted(root.glob("quality-*")):
         scene = folder.name.partition("-")[2]
-        jobs += [(scene, path.stem, path, folder / "ref.png") for path in sorted(folder.glob("*.png")) if path.stem != "ref"]
+        jobs += [
+            (scene, path.stem, path, folder / "ref.png") for path in sorted(folder.glob("*.png")) if path.stem != "ref"
+        ]
         sheet(folder, Path("/bench/sheets") / f"{scene}.png")
     with ProcessPoolExecutor(8) as pool:
         for row in pool.map(distance, jobs):

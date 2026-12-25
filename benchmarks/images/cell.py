@@ -86,7 +86,13 @@ def main():
     module.build(C.make_ctx(24, 120, width, height, 0))
     scene = bpy.context.scene
     device = use_gpu(scene)
-    say(event="scene", device=device, build_s=round(time.time() - started, 2), blender_s=round(started - START, 2), own_samples=getattr(module, "SAMPLES", 128))
+    say(
+        event="scene",
+        device=device,
+        build_s=round(time.time() - started, 2),
+        blender_s=round(started - START, 2),
+        own_samples=getattr(module, "SAMPLES", 128),
+    )
     os.makedirs(A["out"], exist_ok=True)
     steps = [{**A["steps"][0], "first": True}, *A["steps"]]
     for step in steps:
@@ -99,7 +105,13 @@ def main():
         scene.render.filepath = path
         try:
             bpy.ops.render.render(write_still=True)
-            say(event="picture", seconds=round(time.time() - started, 3), vram_mb=vram["peak"], bytes=os.path.getsize(path), **step)
+            say(
+                event="picture",
+                seconds=round(time.time() - started, 3),
+                vram_mb=vram["peak"],
+                bytes=os.path.getsize(path),
+                **step,
+            )
         except RuntimeError as error:
             say(event="failed", error=str(error)[:300], vram_mb=vram["peak"], **step)
 

@@ -38,7 +38,18 @@ def start(plan, name, flavor, timeout, cell):
     else:
         cell = {"out": f"/bench/out/{name}", **cell}
         script = cell.pop("script", "cell.py")
-        command = ["blender", "-b", "--gpu-backend", "vulkan", "--factory-startup", "-noaudio", "-P", f"/bench/code/{script}", "--", json.dumps(cell)]
+        command = [
+            "blender",
+            "-b",
+            "--gpu-backend",
+            "vulkan",
+            "--factory-startup",
+            "-noaudio",
+            "-P",
+            f"/bench/code/{script}",
+            "--",
+            json.dumps(cell),
+        ]
         command = ["bash", "-c", 'exec "$0" -t "$CPU_CORES" "$@"', *command]
     volume = Volume(type="bucket", source=BUCKET, path=FOLDER, mount_path="/bench")
     return api.run_job(image=IMAGE, command=command, flavor=flavor, timeout=timeout, scheduling_timeout="20m",
@@ -82,7 +93,10 @@ def main():
                 row = record(title, todo[title][0], job, price)
                 with raw.open("a") as file:
                     file.write(json.dumps(row) + "\n")
-                print(f"{row['stage']:9} {title:40} {len(row['rows'])} rows ${row['usd']:.3f} ({len(active)} left)", flush=True)
+                print(
+                    f"{row['stage']:9} {title:40} {len(row['rows'])} rows ${row['usd']:.3f} ({len(active)} left)",
+                    flush=True,
+                )
 
 
 if __name__ == "__main__":

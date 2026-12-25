@@ -114,3 +114,8 @@ test("what a run of pictures says of its size", () => {
   const { runs } = make([["image", 1, [row("can-lemon", "16:9"), row("can-lemon", "a3")]], ["image", 1, [row("can-lime", "16:9")]]]);
   assert.deepEqual(runs.map(height), ["3840 × 2160", "2 sizes"]);
 });
+
+test("the names of sizes are shown as they are asked", () => {
+  const said = (size, dpi = null) => shapeOf(make([["image", 1, [{ ...row("can-lemon", null), size, dpi }]]]).pictures[0]);
+  assert.deepEqual([said("16x9"), said("2-35x1"), said("a1-150dpi", 150), said("a3-wide", 300), said("1200x630")], ["16:9", "2.35:1", "A1, 150 dpi", "A3 wide, 300 dpi", "1000 × 1000"]);
+});

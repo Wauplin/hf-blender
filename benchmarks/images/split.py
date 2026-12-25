@@ -1,7 +1,7 @@
 """Runs inside Blender: one heavy picture shared between several GPUs. Is it worth it?
 
-    -- '{"scene": "interior", "size": [w, h], "samples": 2048, "part": 0, "parts": 4, "out": "/bench/out/split"}'    one range of the samples, not denoised
-    -- '{..., "merge": true}'                                                                                        adds the ranges, denoises once
+-- '{"scene": "interior", "size": [w, h], "samples": 2048, "part": 0, "parts": 4, "out": "/bench/out/split"}'    one range of the samples, not denoised
+-- '{..., "merge": true}'                                                                                        adds the ranges, denoises once
 """
 
 import glob
@@ -54,10 +54,18 @@ def part(scene):
         if hasattr(settings, "media_type"):
             settings.media_type = "MULTI_LAYER_IMAGE"
         settings.file_format, settings.color_depth, settings.exr_codec = "OPEN_EXR_MULTILAYER", "16", "ZIP"
-    scene.render.filepath = os.path.join(A["out"], f"part{A['parts']}-{A['part']}" + (".exr" if A["parts"] > 1 else ".png"))
+    scene.render.filepath = os.path.join(
+        A["out"], f"part{A['parts']}-{A['part']}" + (".exr" if A["parts"] > 1 else ".png")
+    )
     started = time.time()
     bpy.ops.render.render(write_still=True)
-    say(event="picture", part=A["part"], seconds=round(time.time() - started, 2), bytes=os.path.getsize(scene.render.filepath), tag=f"split{A['parts']}")
+    say(
+        event="picture",
+        part=A["part"],
+        seconds=round(time.time() - started, 2),
+        bytes=os.path.getsize(scene.render.filepath),
+        tag=f"split{A['parts']}",
+    )
 
 
 def merge(scene):
@@ -73,7 +81,12 @@ def merge(scene):
     denoised = time.time()
     image = bpy.data.images.load(clean)
     say(event="layers", layers=image.is_multiview, size=list(image.size))
-    say(event="merge", merge_s=round(merged - started, 1), denoise_s=round(denoised - merged, 1), blender_s=round(started - START, 1))
+    say(
+        event="merge",
+        merge_s=round(merged - started, 1),
+        denoise_s=round(denoised - merged, 1),
+        blender_s=round(started - START, 1),
+    )
 
 
 merge(setup()) if A.get("merge") else part(setup())

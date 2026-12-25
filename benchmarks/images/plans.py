@@ -10,7 +10,9 @@ def quality():
     jobs = {}
     for scene in SCENES:
         steps = [{"tag": f"c{n:04d}", "samples": n} for n in (16, 32, 64, 128, 256, 512, 1024, 2048, 4096)]
-        steps += [{"tag": f"a{int(noise * 1000):03d}", "samples": 4096, "noise": noise} for noise in (0.02, 0.01, 0.005)]
+        steps += [
+            {"tag": f"a{int(noise * 1000):03d}", "samples": 4096, "noise": noise} for noise in (0.02, 0.01, 0.005)
+        ]
         steps += [{"tag": "ref", "samples": 8192, "seed": 7}]
         steps += [{"tag": f"e{n:04d}", "samples": n, "engine": "eevee"} for n in (32, 128)]
         steps = [{"size": UHD, "crop": 0.5, **step} for step in steps]
@@ -45,7 +47,9 @@ def split(parts=4):
     """One heavy picture (4K, 2048 samples) on one GPU, and shared between four."""
     base = {"script": "split.py", "scene": "interior", "size": UHD, "samples": 2048, "out": "/bench/out/split"}
     jobs = {"split-one": ("rtx-pro-6000", "30m", {**base, "part": 0, "parts": 1})}
-    return jobs | {f"split-{parts}-{n}": ("rtx-pro-6000", "30m", {**base, "part": n, "parts": parts}) for n in range(parts)}
+    return jobs | {
+        f"split-{parts}-{n}": ("rtx-pro-6000", "30m", {**base, "part": n, "parts": parts}) for n in range(parts)
+    }
 
 
 def merge(parts=4):

@@ -56,6 +56,23 @@ def test_assets_are_given_once(folder, monkeypatch):
     assert shot("none")[0].assets == [] and shot()[1] is None
 
 
+def test_a_helper_that_was_forgotten_costs_no_job(folder):
+    (folder / "scene.py").write_text("import math\nfrom helper import SIZE\n\ndef build(ctx):\n    import looks.neon\n")
+    (folder / "looks").mkdir()
+    (folder / "looks" / "neon.py").write_text("import deeper\n")
+    (folder / "deeper.py").write_text("")
+
+    def give(*assets):
+        return recall_assets(Shot(folder / "scene.py"), [str(folder / name) for name in assets], "p", Memory())
+
+    with pytest.raises(UserError, match="imports helper.py, looks, .*: add --assets /.*/helper.py /.*/looks$"):
+        give()
+    with pytest.raises(UserError, match="imports deeper.py"):
+        give("helper.py", "looks")
+    assert give("helper.py", "looks", "deeper.py") is None
+    assert recall_assets(Shot(folder / "scene.py"), ["none"], "p", Memory()) is None
+
+
 def test_finish_takes_your_own_file(folder):
     (folder / "my_step.py").write_text("def ending(context):\n    return {}\n")
     finish, files = cli.make_finish(f"{folder}/my_step.py:ending")
