@@ -20,7 +20,8 @@ MOVE = """examples:
   hf blender asset animate lamp --motion "dances"
   hf blender asset animate rex --motion "trots" --subject "a small dog"
 
-It prints the lines to paste in build(ctx), and motion.jpg shows what they do."""
+It prints the lines to paste in build(ctx), and motion.jpg shows what they do.
+A person or a robot that moves needs a picture with the arms away from the body and the legs apart: say so in the sentence."""
 SONG = """examples:
   hf blender song --lyrics monday.txt --style "bouncy indie pop, female voice, handclaps"
   hf blender song --instrumental --style "calm piano, warm strings" --duration 30 --name calm

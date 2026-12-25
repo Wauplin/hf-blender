@@ -1,5 +1,6 @@
 """Lyrics and a style -> a song in the project: audio/<name>/song.flac, with its beats and the times of its words."""
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 
@@ -74,6 +75,8 @@ def tell_length(words: str, style: str, duration: float | None, audio: str | Non
     """A singer who gets too little time drops lines: said before it costs anything."""
     if audio or not words:
         return
+    if not re.search(r"^\s*\[.+\]\s*$", words, re.M):
+        say("Note: no [verse] or [chorus] line in the lyrics. With them, fewer words get lost.")
     if not duration:
         say(f"{len(fit.parse(words)[0])} words: a song of about {fit.suggest(words, style)} s (--duration to choose).")
     elif warning := fit.warning(words, style, duration):
