@@ -13,7 +13,7 @@ from ..render import Run, ShotFiles, _encode, _package_files, inspect_shots, ren
 from ..spec import Finish, RenderJob, Settings, Shot, UserError, check_dollars, parse_frames
 from ..store import Store
 from . import plan, poster
-from .pictures import Picture, Request, expand, lookup, title_of, to_shots
+from .pictures import Picture, Request, check_params, expand, lookup, title_of, to_shots
 
 FINISH = "hf_blender.remote.pictures:finish"
 LOOKUP = "hf_blender.remote.pictures:scene_only"
@@ -32,6 +32,7 @@ class Result:
     price: plan.Price | None = None  # what was said before
     finished: plan.Price | None = None  # of a draft: what the finished pictures would cost
     link: str = ""  # to show them to somebody
+    wait_s: float | None = None  # from the call to the files on the disk
 
     @property
     def files(self) -> list[Path]:
@@ -53,6 +54,7 @@ class Result:
             "link": self.link,
             "warnings": self.warnings,
             "status": actual.get("status", "running"),
+            "wait_s": self.wait_s,
             "time_s": self.time_s,
             "cost_usd": self.cost_usd,
             "estimate": self.price and self.price.to_dict(),
@@ -99,6 +101,7 @@ def render_images(
     `vary`: {"flavour": ["lemon", "lime"]}. `transparent`: True, or "clean" for no shadow. `draft`: small ones, and the price of the
     finished ones. `detach`: come back once the jobs have started, `result.run.wait()` follows them.
     """
+    began = time.monotonic()
     if isinstance(vary, dict):
         vary = [f"{key}={json.dumps(list(values))}" for key, values in vary.items()]
     request = Request(
@@ -133,15 +136,17 @@ def render_images(
     for shot in shots:
         shot.info = shot.info or info_from(seen, shot)
     price = plan.price(job, shots, store, seen, flavor, workers)
-    on_progress(("Draft: " if draft else "") + price.text)
     plan.check(price, max_usd, shots, seen)
+    on_progress(("Draft: " if draft else "") + price.text)
     run = render(
         job, store=store, shots=shots, estimate=price.option, max_usd=max_usd, detach=detach, on_progress=on_progress
     )
     result = Result([], run, price=price, link=link_of(run, draft))
     if detach:
         return result
-    return collect(result, request, pictures, known, flavor, Path(out) if out else folder_for(request))
+    collect(result, request, pictures, known, flavor, Path(out) if out else folder_for(request))
+    result.wait_s = round(time.monotonic() - began, 1)
+    return result
 
 
 def folder_for(request: Request) -> Path:
@@ -170,6 +175,7 @@ def open_scenes(request: Request, project: str, store: Store, on_progress) -> di
         if message := recall_assets(shot, request.assets, project, store):
             on_progress(message)
         request.remembered[scene] = list(shot.assets)
+        check_params(scene, request)
         if scene.suffix == ".blend" or request.base or (request.camera or "").strip().lower() == "all":
             todo[scene] = lookup(scene, request)
     if not todo:
@@ -218,6 +224,8 @@ def prepare(
     """The run, and what the bucket already has of it."""
     shots = to_shots(pictures, request)
     described = [picture.described() for picture in pictures]
+    if request.draft:  # too small to print
+        described = [{key: value for key, value in one.items() if key != "dpi"} for one in described]
     job = RenderJob(
         project=project,
         shots=shots,
@@ -264,7 +272,7 @@ def info_from(seen: list[dict], shot: ShotFiles) -> dict | None:
 
 def collect(
     result: Result, request: Request, pictures: list[Picture], known: dict, flavor: str | None, out: Path
-) -> Result:
+) -> None:
     """Bring the files here, and for a draft say what the finished pictures cost."""
     run, store = result.run, result.run.store
     made = run.meta["actual"]["result"]
@@ -281,7 +289,6 @@ def collect(
     result.warnings = made.get("warnings", []) + ([] if request.draft else replaced)
     if request.draft:
         result.finished = price_of_finished(request, pictures, known, run, flavor)
-    return result
 
 
 def keep_record(path: Path, rows: list[dict], run: str) -> list[str]:

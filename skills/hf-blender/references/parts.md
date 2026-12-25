@@ -9,6 +9,7 @@
 | **The fleet**, with your own `.blend` | `hf blender render scene.blend` |
 | **The fleet, without a video** | `--finish none`: frames only. `--finish my_step.py:function`: your own last step |
 | **EXR for a compositor** | `--format exr --finish none` |
+| **Pictures**, no video | `hf blender image` ([images.md](https://github.com/Wauplin/hf-blender/blob/main/docs/images.md)); in Python `from hf_blender.images import render_images` |
 | **The price** alone | `hf blender estimate`; `--quick` without any job, can be 3 times wrong |
 | **The kit** | copy one file of `src/hf_blender/kit/` next to your script: each works alone |
 | **Transitions, text, grade** on pictures that you have | `Finisher` in [film.md](https://github.com/Wauplin/hf-blender/blob/main/docs/film.md#use-only-one-part) |

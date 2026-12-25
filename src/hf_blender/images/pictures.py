@@ -84,6 +84,7 @@ def expand(request: Request, known: dict[Path, dict] | None = None) -> list[Pict
     """`known`: {scene: what Blender said of it}, for its cameras and its current frame. A name holds what was asked and no
     more, so that the same command gives the same names."""
     sizes, variants, pictures = parse_sizes(request.size), parse_variants(request.vary), []
+    kinds = _kinds(request)
     for scene in map(Path, request.scenes):
         said = (known or {}).get(scene) or {}
         cameras = _cameras(request.camera, scene, said)
@@ -95,7 +96,7 @@ def expand(request: Request, known: dict[Path, dict] | None = None) -> list[Pict
             parts = [camera and slugify(camera)] if camera else []
             parts += [_word(key, value) for key, value in variant.items()]
             parts += [f"{frame:04d}"] if frame is not None else []
-            parts += [size.name] if size else []
+            parts += kinds + ([size.name] if size else [])
             name = _name(title_of(scene), parts)
             pictures.append(
                 Picture(name, scene, camera, usual if frame is None else frame, size, {**request.params, **variant})
@@ -149,6 +150,28 @@ def lookup(scene: Path, request: Request) -> Shot:
     )
 
 
+def check_params(scene: Path, request: Request) -> None:
+    """A name that the scene never reads would give the same picture several times."""
+    asked = [(name, "--vary") for variant in parse_variants(request.vary)[:1] for name in variant]
+    asked += [(name, "--params") for name in request.params]
+    if not asked:
+        return
+    if scene.suffix != ".py":
+        raise UserError(
+            f"{asked[0][1]} {asked[0][0]}: a .blend has no parameters. Write a build(ctx) that reads ctx.params and changes "
+            f"the scene, then: hf blender image change.py --blend {scene} {asked[0][1]} ..."
+        )
+    code = "\n".join(python_code(file) for file in _scripts(scene, request.assets_of(scene)))
+    known = sorted(set(re.findall(r"\bparams\s*(?:\[|\.get\(|\.setdefault\()\s*['\"](\w+)", code)))
+    words = set(re.findall(r"\w+", code))
+    for name, option in asked:
+        if name not in words and (known or "params" not in words):
+            raise UserError(
+                f"{option} {name}: {scene.name} never reads ctx.params[{name!r}]"
+                + (f". It reads: {', '.join(known)}." if known else ".")
+            )
+
+
 def title_of(scene: str | Path) -> str:
     """The name of a scene, for its project and its files. `my-picture/scene.py`, as `hf blender init` writes it: my-picture."""
     scene = Path(scene).expanduser()
@@ -159,8 +182,11 @@ def shape_aware(scene: Path, assets: list) -> bool:
     """Whether a script looks at the size of the picture: it then frames each shape itself."""
     if scene.suffix != ".py" or not scene.is_file():
         return False
-    files = [scene, *(Path(asset) for asset in assets if str(asset).endswith(".py") and Path(asset).is_file())]
-    return any(SHAPE_AWARE.search(python_code(file)) for file in files)
+    return any(SHAPE_AWARE.search(python_code(file)) for file in _scripts(scene, assets))
+
+
+def _scripts(scene: Path, assets: list) -> list[Path]:
+    return [scene, *(Path(asset) for asset in assets if str(asset).endswith(".py") and Path(asset).is_file())]
 
 
 # ---- what is typed
@@ -195,6 +221,13 @@ def _value(text: str):
         return json.loads(text)
     except ValueError:
         return text
+
+
+def _kinds(request: Request) -> list[str]:
+    """A cut-out, a poster and the plain picture are different files: one does not replace the other."""
+    cut = {"shadow": "cutout", "clean": "clean"}.get(request.transparent or "")
+    deep = "16bit" if request.settings.color_depth == 16 and request.format == "png" else None
+    return [word for word in (cut, deep, "text" if request.text else None) if word]
 
 
 def _word(key: str, value) -> str:

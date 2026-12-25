@@ -11,6 +11,7 @@ from hf_blender.images import cli, make, plan, poster
 from hf_blender.images.pictures import (
     DEFAULTS,
     Request,
+    check_params,
     expand,
     lookup,
     parse_variants,
@@ -72,6 +73,9 @@ def test_a_name_holds_what_was_asked_and_no_more():
         "can-v2-lime-cap-2-4k",
     ]
     assert names(at="60,1", camera="Front,Side") == [f"can-v2-{c}-{n}" for c in ("front", "side") for n in ("0001", "0060")]  # fmt: skip
+    assert names(size="a3", transparent="shadow") == ["can-v2-cutout-a3"]
+    assert names(transparent="clean", settings=Settings(color_depth=16)) == ["can-v2-clean-16bit"]
+    assert names(text="Hello") == ["can-v2-text"]
     long = names(vary=["flavour=" + "y" * 60 + "," + "y" * 61], size="a3")
     assert all(len(name) <= 40 for name in long) and len(set(long)) == 2
     with pytest.raises(UserError, match="at most 200"):
@@ -91,6 +95,26 @@ def test_variants_are_json_or_words():
     for wrong in (["cap"], ["cap="], ["a b=1"], ["cap=1", "cap=2"], ["cap=[1,"]):
         with pytest.raises(UserError, match="--vary"):
             parse_variants(wrong)
+
+
+def test_a_name_that_the_scene_never_reads_is_not_paid(tmp_path):
+    scene, helper = tmp_path / "can.py", tmp_path / "looks.py"
+    scene.write_text("def build(ctx):\n    ctx.params.get('colour', 'red')\n    ctx.params['cap']\n")
+    helper.write_text("def look(params):\n    return params.get('mood')\n")
+
+    def ask(source=scene, assets=(), **asked):
+        check_params(source, Request([source], assets=list(assets), **asked))
+
+    ask(vary=["colour=red,blue"], params={"cap": 1})
+    ask(vary=["mood=calm,wild"], assets=[helper])
+    with pytest.raises(UserError, match="--vary color: can.py never reads .*'color'.*It reads: cap, colour."):
+        ask(vary=["color=red,blue"])
+    with pytest.raises(UserError, match="--params mood: can.py never reads"):
+        ask(params={"mood": 1})
+    with pytest.raises(UserError, match="a .blend has no parameters.*--blend"):
+        ask(tmp_path / "robot.blend", vary=["colour=red,blue"])
+    scene.write_text("def build(ctx):\n    for name, value in ctx.params.items():\n        print(name)\n")
+    ask(vary=["anything=1,2"])
 
 
 def test_cameras_of_a_blend():
@@ -268,6 +292,9 @@ def test_a_price_above_the_cap_is_refused_with_what_to_change(scene, store):
     with pytest.raises(UserError, match=r"Not launched: 1 picture .*--samples 512 instead of 4096.*--max-usd \d+"):
         plan.check(found, 0.5, shots, seen)
     plan.check(found, 1000, shots, seen)
+    small = price(scene, store, seen=[row()])
+    with pytest.raises(UserError, match=r"--max-usd 0\.\d+\."):
+        plan.check(small, 0.01, prepared(scene, store)[1], [row()])
 
 
 # ---- what is there already
@@ -432,4 +459,8 @@ def test_what_is_said_after(scene, store):
     said = cli.text_of(result, options("can.py", "--draft"))
     assert "out/images/can.png  1280x720 (300 dpi), 2.5 MB\n" in said and "only the shadow stays: Floor" in said
     assert "34s, $0.046 (said before: about $" in said and said.endswith("\n  hf blender image can.py")
+    result.wait_s = 51.2
+    assert "51s, $0.046" in cli.text_of(result, options("can.py"))
+    detached = cli.text_of(result, options("can.py", "--draft", "--detach"))
+    assert "hf buckets sync hf://b/x/out out/images/draft" in detached
     assert result.to_dict()["images"] == images and result.files == [Path("out/images/can.png")]

@@ -138,7 +138,8 @@ def draw(master: Path, data: dict, picture: dict, root: Path):
             text = plain
         elif text.color == "auto" or text.plate is None:
             text = legibility.choose(film, text, look)
-        STYLES[text.style](film, text, fmt, LONG).draw(pixels, LONG * 0.98, _nowhere)
+        shown = readable_accent(film, text, look) if nobody_chose else film
+        STYLES[text.style](shown, text, fmt, LONG).draw(pixels, LONG * 0.98, _nowhere)
     return Image.fromarray(cv2.cvtColor(pixels, cv2.COLOR_BGR2RGB))
 
 
@@ -154,6 +155,16 @@ def without_shade(film, text, look):
             found.append((contrast(film.color(color), behind), color, version))
     best = max(found, default=(0, "", None))
     return best[2] if best[0] >= READABLE else None
+
+
+def readable_accent(film, text, look):
+    """The small line above a title has the accent colour of the palette, or that of the title where one could not read it."""
+    from ..film.post.legibility import READABLE_LARGE, contrast
+
+    behind = look(text)
+    if not behind or contrast(film.color("accent"), behind) >= READABLE_LARGE:
+        return film
+    return replace(film, palette={**film.palette, "accent": film.color(text.color)})
 
 
 def _nowhere(name: str, first: bool = False) -> None:

@@ -19,6 +19,8 @@
 
 In 720p noise shows more: same preset for clean scenes, the next one for interiors, fog and forests (or render them in 1080p).
 
+**Finished pictures** (`hf blender image`): 256 samples at 4K, whatever the scene, but 2048 for light through glass. Leave the rest to the command.
+
 **GPU.** Leave it to `estimate`. By hand: under 1 s per frame `t4-small` or `l4x1`; above 5 s `rtx-pro-6000`; never `a100-large` or `h200`. CPU jobs ($0.01 to $0.03/h) work and are no saving: a frame takes at least 20 times longer, for the same bill or more ([measured](https://github.com/Wauplin/hf-blender/blob/main/docs/hardware.md#rendering-on-cpus)).
 
 **One job or many.** The tool decides, and by default pays up to $0.50 to save a minute of waiting (`--time-value`): expect 12 to 40 GPUs for 30 s in Cycles. Each job costs about one billed minute more. Fleets of T4, L4, A10G or L40S often arrive incomplete,

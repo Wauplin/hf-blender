@@ -216,7 +216,8 @@ def check(found: Price, max_usd: float, shots: list[ShotFiles], seen: list[dict]
         return
     looks = [look_of(shot, seen) for shot in shots if shot.missing]
     heavy = max(looks, key=lambda look: look.megapixels * look.samples)
-    advice = [f"--max-usd {math.ceil(option.cost_p90 * 1.2)}"]
+    enough = max(option.cost_p90, option.price) * 1.2
+    advice = [f"--max-usd {math.ceil(enough) if enough > 1 else math.ceil(enough * 100) / 100:g}"]
     if heavy.samples > 512:
         advice.insert(0, f"--samples 512 instead of {heavy.samples} (rarely visible)")
     elif heavy.megapixels > 9:

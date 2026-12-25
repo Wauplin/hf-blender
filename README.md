@@ -2,7 +2,7 @@
 
 **Your coding agent makes a Blender video, or a picture, on Hugging Face Jobs, and tells you the price before you pay.**
 
-> **Agents: read [the skill](skills/hf-blender/SKILL.md) before anything else.** Send the user a raw draft of the whole film, with sound and text, before any full-price render, and go on without waiting.
+> **Agents: read [the skill](skills/hf-blender/SKILL.md) before anything else.** Send the user a raw draft of the whole film, with sound and text, before any full-price render, and go on without waiting. Only pictures wanted: [`hf blender image`](docs/images.md), no film.
 > Never write your own farm over raw `hf jobs`: the tool shares the work between many GPUs by itself, also for an existing `.blend` with scripts, or for any command.
 
 [![A paper plane crosses a neon city, a canyon, a clockwork, a reef and a sea of clouds](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1-highlight.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1.mp4)
@@ -20,6 +20,13 @@ You need a Hugging Face account with [credits for Jobs](https://huggingface.co/d
 Read https://raw.githubusercontent.com/Wauplin/hf-blender/main/skills/hf-blender/SKILL.md and follow it.
 Make me a 10-second video: <what it shows, for whom, the mood, where it will be posted>.
 Send me a rough draft of the whole video early, and go on without waiting. Tell me the price and the time before the final render. Stay under $3 in total.
+```
+
+**Only a picture, or a few?** The same first line, then: `Make me a picture: <what it shows, the mood, where it will be used, which sizes>.` Or without an agent, from a `.blend` or a Python scene:
+
+```bash
+hf blender image robot.blend --draft          # small, half a minute, about a cent; says the price of the finished one
+hf blender image robot.blend                  # out/images/robot.png, in its own size. More: docs/images.md
 ```
 
 **Install it for good:**
@@ -44,13 +51,6 @@ The draft costs a few cents ([measured](docs/draft.md): 1m19s and $0.04 for 10 s
 
 **Tested on a new agent, given only this README**: first picture after 6 minutes, animatic after 11, finished film after 26m33s: 15 s in 1080p, four shots, titles and music.
 $1.10 in all. The final render took 3m12s and $0.92; 2m52s and $0.93 were estimated. It is the space museum below.
-
-**Only a picture?** One command, no film:
-
-```bash
-hf blender image robot.blend --draft          # small, half a minute, about a cent; says the price of the finished one
-hf blender image robot.blend                  # out/images/robot.png, in its own size
-```
 
 ## Pictures
 

@@ -27,7 +27,7 @@ It takes a `.blend`, or a [`.py` with a `build(ctx)`](scenes.md) (`hf blender in
 | Retouching | `--color-depth 16` (a PNG with 16 bits), or [`--format exr`](#files) |
 | Your own values for the scene | `--params '{"cap": "red"}'`: the same for all pictures, and not in their names |
 
-Options multiply: three colours in three sizes are nine pictures, on as many GPUs as it is worth. A page with all of them comes with the files: `contact.jpg`.
+A name that the scene never reads, like `--vary color=` when it says `colour`, is refused before anything is paid. Options multiply: three colours in three sizes are nine pictures, on as many GPUs as it is worth. A page with all of them comes with the files: `contact.jpg`.
 
 **Sizes**: `hd`, `4k`, `8k`; `square`, `portrait` (4:5), `story` (9:16) or any ratio like `3:2`, with a short side of 2160; paper from `a6` to `a1` and `letter` at 300 dpi, upright,
 `a3-wide` lying down, `a1@150` for less dpi; or pixels, `1200x630`. Without `--size`: the size of the `.blend`, 4K for a `.py`.
@@ -112,7 +112,7 @@ A scene that has its own shadow catchers or holdouts is respected. The command w
 palette = "midnight"            # or [palette] with bg, ink, muted, accent
 
 [fonts]
-display = "Instrument Serif"    # any Google font, or a .ttf next to this file
+display = "Instrument Serif"    # or MyFont.ttf, a file next to this one
 
 [[text]]
 text = "The Long Tide"
@@ -128,18 +128,19 @@ position = "bottom"
 grain = 0.1
 ```
 
-`only = ["story"]` keeps a text for some sizes, `portrait = { size = 120 }` changes it in the tall ones. Keep a calm area in the scene for the words. Changing them later renders nothing. Not with `--transparent`, EXR or 16 bits.
+Fonts by name: Inter, Space Grotesk, Bricolage Grotesque, Instrument Serif (and Italic), Anton, JetBrains Mono. `only = ["story"]` keeps a text for some sizes, `portrait = { size = 120 }` changes it in the tall ones. Keep a calm area in the scene for the words. Changing them later renders nothing. Not with `--transparent`, EXR or 16 bits.
 
 ## Files
 
 ```text
 out/images/                 next to the scene (--out for another folder)
-  can-lemon-square.png      <scene>-<camera>-<variant>-<frame>-<size>: only what you asked for
+  can-lemon-square.png      <scene>-<camera>-<variant>-<frame>-<cutout>-<text>-<size>: only what you asked for
   contact.jpg               all of them on one page
   images.json               how each was made: size, samples, seed, camera, parameters, GPU, seconds
   draft/                    never replaces a finished picture
 ```
 
+A change in the scene, other words or more samples **replace** the picture of the same name. To keep both, give `--out` another folder, or make them variants. (The bucket keeps the earlier ones, in `runs/`.)
 The same names are in your bucket, always at the same address: `<project>/latest/images/`. The [studio](https://wauplin-hf-blender-studio.static.hf.space) shows them side by side, with their versions and what each cost.
 `hf blender clean` never deletes a finished picture.
 
@@ -149,10 +150,11 @@ The same names are in your bucket, always at the same address: `<project>/latest
 
 ## For agents and programs
 
-`--json` prints one object: `images` (each with `path`, `link`, `width`, `height`, `bytes`, `params`...), `contact`, `link`, `warnings`, `cost_usd`, `time_s`, `estimate`, and after a draft `finished`, the price to say.
+`--json` prints one object: `images` (each with `path`, `link`, `width`, `height`, `bytes`, `params`...), `contact`, `link`, `warnings`, `cost_usd`, `wait_s`, `estimate`, and after a draft `finished`, the price to say.
 `--detach` comes back once the jobs have started.
 
 ```python
+# uv run --with git+https://github.com/Wauplin/hf-blender my_script.py
 from hf_blender.images import render_images
 
 result = render_images("can.py", vary={"flavour": ["lemon", "lime"]}, size="square,story", max_usd=1)

@@ -57,7 +57,7 @@ def add_image_command(command) -> None:
         help='"Title|A line under it", or a poster.toml with [[text]] like in film.toml',
     )
     look.add_argument("--engine", choices=Settings.ENGINES)
-    look.add_argument("--samples", type=int, help="samples per pixel: 1024 or more for light through glass")
+    look.add_argument("--samples", type=int, help="samples per pixel: 2048 or more for light through glass")
     look.add_argument("--noise", type=float, help="Cycles noise threshold, 0 = always all samples")
     look.add_argument("--denoiser", choices=Settings.DENOISERS)
     files = sub.add_argument_group("files")
@@ -104,7 +104,8 @@ def text_of(result: Result, args) -> str:
     """For people, and for agents that read it: the files first, then the price, then what to do."""
     run = result.run
     if args.detach:
-        get = f"hf buckets sync {run.url}/out {args.out or 'out/images'}"
+        source = f"{run.url}/out" if args.draft else run.store.url(f"{run.project}/latest/images")
+        get = f"hf buckets sync {source} {args.out or ('out/images/draft' if args.draft else 'out/images')}"
         return f"{run.url}\nFollow: hf blender status {run.project} {run.id}\nThen:   {get}\nStop:   hf blender stop {run.id}"
     lines = [_line(image) for image in result.images]
     if result.contact:
@@ -114,7 +115,7 @@ def text_of(result: Result, args) -> str:
     lines.append(f"Link: {result.link}")
     if result.time_s is not None:
         said = f" (said before: about ${result.price.option.price:.2f})" if result.price and result.price.option else ""
-        lines.append(f"{duration(result.time_s)}, ${result.cost_usd:.3f}{said}")
+        lines.append(f"{duration(result.wait_s or result.time_s)}, ${result.cost_usd:.3f}{said}")
     if args.draft:
         lines.append("This is a DRAFT: true light, materials and framing; small, and a little soft.")
         if result.finished:
@@ -127,7 +128,8 @@ def _line(image: dict) -> str:
     size = f"{image['width']}x{image['height']}"
     size += f" ({image['dpi']} dpi)" if image.get("dpi") else ""
     again = ", was finished before" if image.get("reused") else ""
-    return f"{image['path']}  {size}, {image['bytes'] / 1e6:.1f} MB{again}"
+    weight = f"{image['bytes'] / 1e6:.1f} MB" if image["bytes"] > 99_999 else f"{image['bytes'] / 1e3:.0f} KB"
+    return f"{image['path']}  {size}, {weight}{again}"
 
 
 def cut_outs(images: list[dict]) -> list[str]:
