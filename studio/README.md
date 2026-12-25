@@ -7,7 +7,7 @@ sdk: static
 app_file: index.html
 pinned: true
 license: apache-2.0
-short_description: See your Blender films, their price, and free the space
+short_description: Your Blender films and pictures, their price, free space
 hf_oauth: true
 hf_oauth_scopes:
   - read-repos
@@ -17,11 +17,11 @@ hf_oauth_scopes:
 
 # hf-blender studio
 
-**[Open the studio](https://wauplin-hf-blender-studio.static.hf.space)**: every project of your [hf-blender](https://github.com/Wauplin/hf-blender) bucket on one page. Watch the draft while the film renders and its shots as they arrive, compare versions, see the price and the time of each run and shot, follow live renders, and delete what a finished film no longer needs. Sign in with Hugging Face: it finds your bucket by itself.
+**[Open the studio](https://wauplin-hf-blender-studio.static.hf.space)**: every project of your [hf-blender](https://github.com/Wauplin/hf-blender) bucket on one page. Watch the draft while the film renders and its shots as they arrive, look at your finished pictures at full size, compare versions, see the price and the time of each run and shot, follow live renders, and delete what a finished film no longer needs. Sign in with Hugging Face: it finds your bucket by itself.
 
 ## Two prices
 
-**Film** is the film as it is now: each of its frames once, whichever run made it, and the run that finished it. **With all tests** is everything the project spent: earlier versions, stills, estimates, failed runs. When a run left no price, the film says "not known".
+**Film** is the film as it is now: each of its frames once, whichever run made it, and the run that finished it. **Pictures**: the same, each picture once. **With all tests** is everything the project spent: earlier versions, stills, estimates, failed runs. When a run left no price, the film says "not known".
 
 ## What it can reach
 

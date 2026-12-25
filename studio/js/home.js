@@ -120,7 +120,7 @@ export function homeView({ library }) {
         figure(String(lead[0]), lead[0] === 1 ? lead[1] : `${lead[1]}s`, `${also || ""}in ${count(library.list.length, "project")}`),
         figure(usd(sum("cost")), "spent", `${usd(sum("filmCost") + sum("pictureCost"))} for the ${results} as they are${ready.some((project) => project.films.length + project.pictures.length && project.resultCost === null) ? ", some not known" : ""}`),
         figure(bytes(known), "in projects", done || !library.listed ? `${ready.reduce((all, project) => all + project.files.length, 0).toLocaleString("en-US")} files` : `${library.listed.toLocaleString("en-US")} files listed so far`),
-        h("a.figure.free", { href: path(bucket, "~clean") }, h("b", {}, ready.length || done ? bytes(sum("freeable")) : "–"), h("span", {}, "can be freed"), h("small", {}, films && pictures ? "and every film and picture stays" : pictures ? "and every picture stays" : "and every film stays", icon("arrow")))),
+        h("a.figure.free", { href: path(bucket, "~clean") }, h("b", {}, ready.length || done ? bytes(sum("freeable")) : "–"), h("span", {}, "can be freed"), h("small", {}, films && pictures ? "films and pictures stay" : pictures ? "and every picture stays" : "and every film stays", icon("arrow")))),
       reelBar(parts, { big: true, label: "Storage of all projects" }),
       h("details.more", { open: summary.querySelector("details")?.open }, h("summary", {}, "Where the space and the money went"),
         h("div.two", {}, h("div", {}, h("h3", {}, "Stored"), legend(PARTS.filter(([id]) => parts[id].bytes).map(([id, name, slot]) => [name, slot, parts[id].bytes]), bytes),

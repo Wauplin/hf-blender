@@ -3,6 +3,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Hub } from "../js/hub.js";
 
+test("to show a file and to save it are two addresses", async () => {
+  const asked = [];
+  globalThis.fetch = async (address) => { asked.push(address); return Object.defineProperty(new Response("x"), "url", { value: `https://cdn.hf.co/${asked.length}` }); };
+  const hub = new Hub({ token: "t" }, "me/box");
+  assert.equal(await hub.url("p/a.png"), "https://cdn.hf.co/1");
+  assert.equal(await hub.url("p/a.png", { download: true }), "https://cdn.hf.co/2");
+  assert.equal(await hub.url("p/a.png"), "https://cdn.hf.co/1");
+  hub.forget("p/a.png");
+  assert.equal(await hub.url("p/a.png"), "https://cdn.hf.co/3");
+  assert.deepEqual(asked.map((address) => address.endsWith("?download=true")), [false, true, false]);
+});
+
 function imitate(paths, page) {
   const calls = [];
   const sorted = [...paths].sort();

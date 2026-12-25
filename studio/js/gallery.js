@@ -95,8 +95,8 @@ export function look(source, list, start) {
   async function show() {
     const mine = ++turn, picture = list[index], versions = picture.versions ?? [picture], now = versions[version];
     const sides = comparing ? [versions.find((one, place) => place > 0 && place === (version || 1)), versions[0]] : [now];
-    fill(stage, h("div.spinner"));
-    stage.className = `look-stage${full ? " full" : ""}${picture.transparent && !full ? " fit-clear" : ""}`;
+    fill(stage, h("div.wait", {}, h("div.spinner"), full && now.bytes && h("span", {}, `Reading ${bytes(now.bytes)}`)));
+    stage.className = "look-stage";
     try {
       const images = await Promise.all(sides.map(async (one) => {
         const path = full ? one.path : one.small;
@@ -108,8 +108,10 @@ export function look(source, list, start) {
       }));
       if (mine !== turn) return;
       const clear = picture.transparent ? "clear" : "";
-      if (full) fill(stage, h("div.whole", { class: clear }, images));
-      else {
+      if (full) {
+        stage.classList.add("full");
+        fill(stage, h("div.whole", { class: clear }, images));
+      } else {
         const shape = h("div.look-picture", { class: `${clear}${comparing ? " wipe" : ""}`, style: { "--ratio": images.at(-1).naturalWidth / images.at(-1).naturalHeight } }, images);
         const edge = comparing && h("input.edge", { type: "range", min: "0", max: "100", value: "50", "aria-label": "Edge between the two versions", oninput: () => shape.style.setProperty("--edge", `${edge.value}%`) });
         if (edge) shape.append(h("span.look-tag", {}, "Before"), h("span.look-tag.new", {}, "Now"), edge);
@@ -149,6 +151,7 @@ export function look(source, list, start) {
         row("Rendered", now.seconds !== null && `${duration(now.seconds)}${now.gpu ? ` on ${now.gpu}` : ""}`, now.usd !== null && usd(now.usd)),
         row("Made", run && when(run.launched), run && ago(run.launched)),
         row("Source", now.source, [now.blender && `Blender ${now.blender}`, now.seed !== null && `seed ${now.seed}`].filter(Boolean).join(", "))));
+    if (!side.contains(document.activeElement)) stage.focus({ preventScroll: true }); // what had the focus was drawn again: keep the keys working
     show();
   }
 
