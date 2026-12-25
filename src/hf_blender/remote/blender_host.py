@@ -79,6 +79,13 @@ class Context:
         """Frame number at `seconds` from the start of the shot, to place keyframes."""
         return self.frame_start + round(seconds * self.fps)
 
+    def asset(self, name: str) -> Path:
+        """A file of assets/, or the model that `hf blender asset` made: ctx.asset("lamp") is assets/lamp/lamp.glb."""
+        for path in (self.root / "assets" / name / f"{name}.glb", self.root / "assets" / name, self.root / name):
+            if path.is_file():
+                return path
+        raise FileNotFoundError(f"no asset {name!r} next to the scene: give its file with --assets")
+
 
 # ---- loading
 

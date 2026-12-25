@@ -11,6 +11,7 @@ import math
 import re
 from pathlib import Path
 
+from ..assets import made_assets
 from ..spec import Finish, RenderJob, Settings
 from ..spec import Shot as RenderShot
 from . import timeline as timeline_module
@@ -179,7 +180,10 @@ def used_assets(root: Path, source: str) -> list[str]:
     files = sorted(p for p in folder.rglob("*") if p.is_file()) if folder.is_dir() else []
     if not re.search(r"\basset\b", source):
         return []
-    named = [p for p in files if p.name in source]
+    made = made_assets(root, source)
+    around = {file for file in files if (folder / file.relative_to(folder).parts[0] / "asset.json").is_file()}  # previews, records
+    files = [file for file in files if file not in around or file.name == f"{file.parent.name}.glb"]
+    named = [p for p in files if p in made or p.name in source]
     computed = re.search(r"\basset\(\s*(?![\"'])", source)
     return [str(p.relative_to(root)) for p in (files if computed or not named else named)]
 

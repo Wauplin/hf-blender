@@ -160,7 +160,7 @@ def show(args, done: list, text) -> None:
 
 
 def file_line(made, name: str, about: str) -> str:
-    return f"{made.folder / name}  {about}"
+    return f"{asset.shown(made.folder / name)}  {about}"
 
 
 def others(made, command: str) -> list[str]:

@@ -24,11 +24,11 @@ def spread(files: list[Path], facts: dict, out: Path) -> list[Path]:
 
 
 def of_take(facts: dict, number: int) -> dict:
-    """The facts of one take: what they share, then its own."""
+    """The facts of one take: what they share, then its own. `timing`: what the work took, `seconds`: the length of the take."""
     if "takes" not in facts:
         return facts
     shared = {key: value for key, value in facts.items() if key not in ("takes", "best")}
     own = facts["takes"][number]
-    seconds = {**shared.get("seconds", {}), "takes": len(facts["takes"])}
+    timing = {**shared.get("seconds", {}), "takes": len(facts["takes"])}
     warnings = [*shared.get("warnings", []), *own.get("warnings", [])]
-    return {**shared, **own, "seconds": seconds, "warnings": warnings, "best": facts.get("best") == number + 1}
+    return {**shared, **own, "timing": timing, "warnings": warnings, "best": facts.get("best") == number + 1}

@@ -47,7 +47,10 @@ def load(path, height=None, at=(0, 0, 0), facing=0.0, size=None, front=None, nam
 
     `front`: where the model looks inside its own file, in degrees around the vertical from +Z of glTF, when the file does not say
     it or is wrong: try 90, 180, 270."""
-    if not Path(path).is_file():
+    path = Path(path)
+    if path.is_dir():  # ctx.asset("lamp") in a film is the folder of the asset
+        path /= f"{path.name}.glb"
+    if not path.is_file():
         raise FileNotFoundError(f"no model at {path}")
     scene = bpy.context.scene
     before = set(bpy.data.objects), set(bpy.data.actions)
@@ -63,7 +66,7 @@ def load(path, height=None, at=(0, 0, 0), facing=0.0, size=None, front=None, nam
             new.remove(shape)
             bpy.data.objects.remove(shape)
     model = Model()
-    model.name = name or Path(path).stem
+    model.name = name or path.stem
     model.rig, model.meshes = arm, [o for o in new if o.type == "MESH"]
     info = {k: v for o in new for k, v in o.items()}
     front = float(info.get("front", 0.0) if front is None else front)

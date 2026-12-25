@@ -40,8 +40,13 @@ class Asset:
         return self.place.store.link(f"{self.place.folder(self.kind, self.name)}/{file}")
 
     def to_dict(self) -> dict:
-        files = sorted(str(path) for path in self.folder.iterdir())
+        files = sorted(str(shown(path)) for path in self.folder.iterdir())
         return {**self.record, "project": self.place.project, "files": files, "made_now": self.takes, "failed": self.failed}
+
+
+def shown(path: Path) -> Path:
+    """From where one types, when it is below."""
+    return path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path
 
 
 def make(

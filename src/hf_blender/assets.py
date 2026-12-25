@@ -5,6 +5,7 @@ Paths are kept relative to the scene file, one small file per scene in the bucke
 
 import ast
 import os
+import re
 import shlex
 import sys
 from pathlib import Path
@@ -17,7 +18,17 @@ FORGET = ["none"]  # --assets none
 
 
 def recall_assets(shot: Shot, given: list[str], project: str, store: Store) -> str | None:
-    """Set `shot.assets`: what was given, which is remembered, else what was given the last time. Returns what to say."""
+    """Set `shot.assets`: what was given, which is remembered, else what was given the last time. Returns what to say.
+    The assets that `hf blender asset` made come by themselves, see made_assets."""
+    message = remembered(shot, given, project, store)
+    if shot.is_python:
+        code = "\n".join(path.read_text(errors="replace") for path in shot.files().values() if path.suffix == ".py")
+        sent = set(shot.files().values())
+        shot.assets = [*shot.assets, *(path for path in made_assets(shot.source.resolve().parent, code) if path not in sent)]
+    return message
+
+
+def remembered(shot: Shot, given: list[str], project: str, store: Store) -> str | None:
     path = assets_path(project, shot.source.name)
     known = (store.read_json(path) or {}).get("assets", [])
     root = shot.source.resolve().parent
@@ -41,6 +52,18 @@ def recall_assets(shot: Shot, given: list[str], project: str, store: Store) -> s
         )
     check_helpers(shot)
     return f"{shot.source.name}: same --assets as last time: {' '.join(known)} (--assets none to drop them)"
+
+
+def made_assets(root: Path, code: str) -> list[Path]:
+    """The assets of `hf blender asset` that a script asks for: `ctx.asset("lamp")` is assets/lamp/lamp.glb, next to it."""
+    found = []
+    for name in dict.fromkeys(re.findall(r"\.asset\(\s*[\"']([\w-]+)[\"']", code)):
+        path = root / "assets" / name / f"{name}.glb"
+        if path.is_file():
+            found.append(path)
+        elif not (root / "assets" / name).exists() and not (root / name).exists():
+            raise UserError(f'ctx.asset("{name}"): there is no {path}. Make it: hf blender asset make photo.jpg --name {name}')
+    return found
 
 
 def check_helpers(shot: Shot) -> None:

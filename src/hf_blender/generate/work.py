@@ -88,7 +88,7 @@ class Price:
         flavor = self.preset.flavors[0]
         if flavor not in self.prices:
             raise UserError(f"There is no hardware {flavor}. See: hf blender hardware")
-        return self.prices[flavor] * self.seconds / 60
+        return self.prices[flavor] * math.ceil(self.seconds / 60 + 0.5)  # whole minutes of the clock, half a one more on average
 
     @property
     def text(self) -> str:

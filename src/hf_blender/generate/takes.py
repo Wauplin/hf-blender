@@ -19,7 +19,7 @@ CHOSEN = {
     "song": {"song.flac": "song.flac", "beats.json": "beats.json", "captions.json": "captions.json", "lyrics.txt": "lyrics.txt"},
 }  # fmt: skip
 NOTE = "Check the licence of each model for your use."
-SAID = ("recipe", "version", "models", "note", "settings", "hardware", "place", "seconds", "gpu_steps", "gpu_peak_gb", "best", "take", "seed")
+SAID = ("recipe", "version", "models", "note", "settings", "hardware", "place", "seconds", "timing", "gpu_steps", "gpu_peak_gb", "best", "take", "seed")
 
 
 def read(place: Place, kind: str, name: str) -> dict | None:
@@ -43,7 +43,10 @@ def results(place: Place, kind: str, name: str, numbers: list[int]) -> dict[int,
 
 def described(number: int, made: dict, source: str, preset: str, run: str | None, cost: float | None) -> dict:
     """One row of `takes` in the record."""
-    seconds = made.get("seconds", {})
+    timing = made.get("timing") or made.get("seconds", {})
+    facts = {key: value for key, value in made.items() if key not in SAID}
+    if "timing" in made:
+        facts["seconds"] = made["seconds"]
     return {
         "take": number,
         "seed": made.get("seed", made.get("settings", {}).get("seed")),
@@ -52,12 +55,12 @@ def described(number: int, made: dict, source: str, preset: str, run: str | None
         "preset": preset,
         "place": made.get("place"),
         "hardware": made.get("hardware"),
-        "gpu_seconds": round(seconds.get("gpu", 0) / seconds.get("takes", 1), 1),
+        "gpu_seconds": round(timing.get("gpu", 0) / timing.get("takes", 1), 1),
         "cost_usd": cost,
         "run": run,
         "models": made.get("models", []),
         "settings": made.get("settings", {}),
-        "facts": {key: value for key, value in made.items() if key not in SAID},
+        "facts": facts,
     }
 
 
