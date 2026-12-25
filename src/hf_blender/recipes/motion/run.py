@@ -149,8 +149,9 @@ def draw_skeletons(requests, work) -> None:
         shutil.copyfile(r.file, folder / f"{r.number}.glb")
     takes = [r.takes or (2 if r.kind == "biped" else 4) for r in requests]
     files = [folder / f"{r.number}.glb" for r in requests]
+    stiff = [int(route.is_stiff(r.subject, r.name)) for r in requests]
     out = work / "bones"
-    script("rig.py", "--asset", *files, "--out", out / files[0].stem if len(files) == 1 else out, "--takes", *takes)
+    script("rig.py", "--asset", *files, "--out", out / files[0].stem if len(files) == 1 else out, "--takes", *takes, "--stiff", *stiff)
     each(requests, lambda r: use_skeleton(r, out / str(r.number)))
 
 
@@ -300,8 +301,9 @@ def lasts(r) -> float:
 
 def deliver(r) -> None:
     """Into the folder of the asset. motion.json comes last: who finds it finds the rest."""
+    run = {"run": r.asked.get("run")}  # whose answer this is: an older one may lie there
     if r.error:
-        (r.folder / "motion.json").write_text(json.dumps({"error": r.error, "warnings": r.warnings}, indent=1))
+        (r.folder / "motion.json").write_text(json.dumps({"error": r.error, "warnings": r.warnings} | run, indent=1))
         return
     needs = r.plan.kind in ("biped", "quadruped") or r.plan.route != "code"
     if needs:
@@ -309,7 +311,7 @@ def deliver(r) -> None:
     shutil.copyfile(r.work / "motion.jpg", r.folder / "motion.jpg")
     clips = [{"name": name, **clip} for name, clip in r.clips.items()]
     block = route.described(r.plan, clips, r.lines, r.warnings, "rigged.glb" if needs else "model.glb")
-    (r.folder / "motion.json").write_text(json.dumps(block, indent=1, ensure_ascii=False))
+    (r.folder / "motion.json").write_text(json.dumps(block | run, indent=1, ensure_ascii=False))
     r.say(1, "done")
 
 

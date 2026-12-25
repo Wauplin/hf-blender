@@ -451,7 +451,8 @@ def retarget(clip, rig, clear=True, lock=True):
     offset = rest[first] - rest[0] if first else np.zeros(3)
     at = rig.place(turns, hips - offset)
     if clear:
-        at = keep_out_of_head(rig, turns, keep_arms_out(rig, turns, at, loop), loop)
+        waves = "waves" in clip["info"].get("text", "")
+        at = keep_out_of_head(rig, turns, keep_arms_out(rig, turns, at, loop), loop, waves)
     moved = 0.0
     if lock:
         at, moved = plant_feet(rig, clip, turns, at, legs, loop, clip["info"]["travel"] * scale)
@@ -504,9 +505,10 @@ def keep_arms_out(rig, turns, at, loop):
     return rig.place(turns, at[:, 0])
 
 
-def keep_out_of_head(rig, turns, at, loop):
+def keep_out_of_head(rig, turns, at, loop, face=False):
     """A big head and short arms: a hand that waves next to the ear of a person would be inside the head. Opens the elbow and turns the
-    arm outwards, only as much and as long as needed."""
+    arm outwards, only as much and as long as needed. `face`: nor may it hide the face; a raised forearm then leans outwards, for as long as
+    it waves, and keeps its swing."""
     from scipy.ndimage import maximum_filter1d
 
     where, rest = rig.where, rig.rest
@@ -526,11 +528,12 @@ def keep_out_of_head(rig, turns, at, loop):
 
         def moved(amount, way):
             """Shoulder turn, elbow turn and the places of the elbow, wrist and fingers for a share (frames,) of a correction."""
-            roll, swing, open_ = way
+            roll, swing, open_, away = way
             frame = turns[:, max(rig.parents[a], 0)]
             shoulder = from_rotvec(np.einsum("nab,b->na", frame, [0, np.radians(swing) * sign, np.radians(roll) * sign]) * amount[:, None])
             upper, lower = at[:, b] - at[:, a], at[:, c] - at[:, b]
             elbow = from_rotvec(rotvec(between(lower, upper)) * (open_ * amount)[:, None])
+            elbow = from_rotvec(np.einsum("nab,b->na", frame, [0, 0, -np.radians(away) * sign]) * amount[:, None]) @ elbow
             up, low = np.einsum("nab,nb->na", shoulder, upper), np.einsum("nab,nb->na", shoulder @ elbow, lower)
             tip = low * reach / max(np.linalg.norm(rest[c] - rest[b]), 1e-6)
             wrist = at[:, a] + up + low
@@ -540,11 +543,14 @@ def keep_out_of_head(rig, turns, at, loop):
             hit = np.zeros(len(turns), bool)
             for p in places:
                 local = np.einsum("nba,nb->na", turns[:, head], p - at[:, head]) + rest[head] - middle
+                if face:
+                    local[:, 2] = np.minimum(local[:, 2], 0)
                 hit |= ((local / size) ** 2).sum(1) < 1
             return hit
 
         best = None
-        for way in ((0, 0, 1), (0, 60, 0.6), (45, 40, 0.8), (-45, 40, 0.8), (-60, 0, 0.5), (80, 0, 0.9)):
+        leans = ((0, 0, 0, 75), (0, 30, 0, 75), (25, 30, 0, 75)) if face else ()
+        for way in leans or ((0, 0, 1, 0), (0, 60, 0.6, 0), (45, 40, 0.8, 0), (-45, 40, 0.8, 0), (-60, 0, 0.5, 0), (80, 0, 0.9, 0)):
             need, todo = np.zeros(len(turns)), np.ones(len(turns), bool)
             for amount in np.linspace(0, 1, 13):
                 clear = todo & ~inside(moved(np.full(len(turns), amount), way)[2])
@@ -556,7 +562,7 @@ def keep_out_of_head(rig, turns, at, loop):
         _, need, way = best
         if need.max() == 0:
             continue
-        need = smooth(maximum_filter1d(need, 9, mode="wrap" if loop else "nearest"), 4, loop)
+        need = smooth(maximum_filter1d(need, 45 if face else 9, mode="wrap" if loop else "nearest"), 6 if face else 4, loop)
         shoulder, elbow, _ = moved(need, way)
         turns[:, arm & ~fore] = shoulder[:, None] @ turns[:, arm & ~fore]
         turns[:, fore] = (shoulder @ elbow)[:, None] @ turns[:, fore]

@@ -79,6 +79,7 @@ SUBJECTS = {
     "donut burger rock stone bin can jar crate barrel lantern globe camera television tv speaker microphone trophy gift present statue door bed shelf object "
     "stool bench pen pencil brush bucket broom basket",
 }  # fmt: skip
+STIFF = set("robot android mannequin nutcracker tin metal metallic steel iron brass wooden wood plastic porcelain ceramic".split())  # characters that do not bend
 SUBJECT_KINDS = {word: kind for kind, words in SUBJECTS.items() for word in words.split()}
 
 
@@ -98,11 +99,22 @@ class Plan(NamedTuple):
     warnings: tuple[str, ...] = ()
 
 
+def _main_words(text: str) -> list[str]:
+    """The words for the thing itself, not for what it holds, wears or sits on."""
+    main = re.split(r"\b(?:with|on|in|holding|wearing|who|that|which|and|of|made|from|under|next)\b|[,.;(]", text.lower().replace("_", " ").replace("-", " "))[0]
+    return re.findall(r"[a-z]+", main)
+
+
+def is_stiff(subject: str = "", name: str = "") -> bool:
+    """A tin robot keeps the shape of its body and bends at its joints only; a boy or a plush toy is soft."""
+    words = {w for text in (subject, name) for word in _main_words(text) for w in (word, word.removesuffix("s"))}
+    return bool(words & STIFF) and not words & {"soft", "plush", "knitted", "rubber"}
+
+
 def kind_of(subject: str = "", name: str = "") -> str:
     """biped, quadruped, bird, fish, vehicle, plush, object, or "" when the words do not say. "a fox lamp" is a lamp."""
     for text in (subject, name):
-        main = re.split(r"\b(?:with|on|in|holding|wearing|who|that|which|and|of|made|from|under|next)\b|[,.;(]", text.lower().replace("_", " ").replace("-", " "))[0]
-        words = re.findall(r"[a-z]+", main)
+        words = _main_words(text)
         found = [kind for word in words for w in (word, word[:-1] if word.endswith("s") else word) if (kind := SUBJECT_KINDS.get(w))]
         if found:
             return "plush" if "plush" in found else found[-1]

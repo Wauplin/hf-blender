@@ -28,6 +28,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -122,6 +123,30 @@ def relax_weights(weights, points, faces, radius=0.04):
     for _ in range(min(60, int(2 * (radius / max(length, 1e-6)) ** 2))):
         weights = 0.5 * weights + 0.5 * (near @ weights)
     return weights
+
+
+def stiff_weights(weights, names, parents, points, faces, seam=0.012):
+    """For what is made of tin or wood: each part follows one bone and keeps its shape, and only a thin seam between two parts bends.
+    Trunk, head with its neck, hands with their fingers and feet with their toes are one part each."""
+    whole = {"clavicle": "trunk", "hips": "trunk", "spine": "trunk", "root": "trunk", "neck": "head", "ear": "head", "finger": "hand", "toe": "foot"}
+    part = []
+    for j, name in enumerate(names):  # parents come first
+        limb = re.match(r"(clavicle|hips|spine|root|neck|head|ear|upper_arm|forearm|hand|finger|thigh|shin|foot|toe)(?:_end)?(?:_([LR])(?![a-z]))?", name)
+        if not limb:
+            part.append(part[parents[j]] if parents[j] >= 0 else "trunk")  # a hat, an antenna: stiff on what carries it
+            continue
+        kind = whole.get(limb[1], limb[1])
+        part.append(kind if kind in ("trunk", "head") else f"{kind}_{limb[2]}")
+    chest = next((parents[j] for j, name in enumerate(names) if name.startswith("upper_arm_")), 0)
+    while names[chest].startswith("clavicle") and parents[chest] >= 0:
+        chest = parents[chest]
+    kinds = sorted(set(part))
+    bone = [chest if kind == "trunk" else names.index(kind) if kind in names else part.index(kind) for kind in kinds]
+    share = np.stack([weights[:, [p == kind for p in part]].sum(1) for kind in kinds], 1)
+    hard = np.eye(len(kinds))[share.argmax(1)]
+    stiff = np.zeros_like(weights)
+    stiff[:, bone] = relax_weights(hard, points, faces, seam)
+    return stiff
 
 
 def welded_mesh(points, faces):
@@ -587,6 +612,7 @@ def main():
     parser.add_argument("--front", type=float, help="where the model looks, in degrees around Y from +Z of the file; found alone by default")
     parser.add_argument("--rename", action="store_true", help="the file already has a skeleton: keep it, only write our names (no GPU)")
     parser.add_argument("--smooth", type=float, help="how far the weights are softened, share of the size: 0.08, or 0.04 with --rename; 0 for none")
+    parser.add_argument("--stiff", type=int, nargs="+", default=[0], help="1 for a biped of tin or wood, whose body does not bend; one number, or one per asset")
     parser.add_argument("--cache", default="/tmp")
     args = parser.parse_args()
     begin = time.time()
@@ -604,7 +630,8 @@ def main():
     gpu = torch.cuda.get_device_name(0)
     print(f"model ready in {ready:.0f} s on {gpu}", flush=True)
     counts = args.takes if len(args.takes) == len(files) else args.takes[:1] * len(files)
-    for file, count in zip(files, counts):
+    stiff = args.stiff if len(args.stiff) == len(files) else args.stiff[:1] * len(files)
+    for file, count, hard in zip(files, counts, stiff):
         folder = out if len(files) == 1 else out / file.stem
         (folder / "takes").mkdir(parents=True, exist_ok=True)
         parts = Glb(file).parts()
@@ -628,7 +655,10 @@ def main():
                 take |= {"joints": len(joints), "torn": round(broken, 5), "stretch": round(worst, 2), "ok": True}
                 target = folder / "takes" / f"seed-{seed}.glb"
                 names, kind, front, notes = label(y_up, parents, single[:, [0, 2, 1]] * [1, 1, -1], weights, args.front)
-                write_rigged(file, target, y_up, parents, names, weights[same], {"rig": "SkinTokens", "seed": seed, "kind": kind, "front": front})
+                extras = {"rig": "SkinTokens", "seed": seed, "kind": kind, "front": front}
+                if hard and kind == "biped":
+                    weights, extras["stiff"] = stiff_weights(weights, names, parents, single, welded), True
+                write_rigged(file, target, y_up, parents, names, weights[same], extras)
                 take |= {"kind": kind, "front": front, "notes": notes, "names": names}
                 take["positions"], take["parents"] = np.round(y_up, 4).tolist(), parents.tolist()
             except (AssertionError, AttributeError, ValueError, IndexError, RuntimeError) as error:  # the sampler stopped before a whole rig
