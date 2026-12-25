@@ -1,6 +1,6 @@
 ---
 name: hf-blender
-description: "Make videos and finished pictures with Blender on Hugging Face Jobs, from an idea to an MP4 or a print-ready PNG, with the price and duration known before paying. Use when the user asks for a 3D video, animation, motion graphics, social ad, seamless loop, explainer or title sequence, or for a 3D picture: product shot, packshot, hero image, poster, thumbnail, cut-out with a transparent background, colour variants, several angles, made with Blender or rendered in the cloud; wants to render a .blend file or a bpy script faster or without a GPU; asks what a Blender render would cost or how long it would take; or mentions hf-blender, `hf blender` or film.toml. Not for editing filmed footage, for generative image or video models, or for driving an open Blender window."
+description: "Make videos and finished pictures with Blender on Hugging Face Jobs, from an idea to an MP4 or a print-ready PNG, with the price and duration known before paying. Use when the user asks for a 3D video, animation, motion graphics, social ad, seamless loop, explainer or title sequence, or for a 3D picture: product shot, packshot, hero image, poster, thumbnail, cut-out with a transparent background, colour variants, several angles, made with Blender or rendered in the cloud; wants to render a .blend file or a bpy script faster or without a GPU; asks what a Blender render would cost or how long it would take; wants a 3D model (GLB) from a photo or a sentence, animated or not, or a song on given words for such a film; or mentions hf-blender or film.toml. Not for filmed footage, generated images or videos, or an open Blender window."
 ---
 
 # Blender videos and pictures on Hugging Face Jobs
@@ -43,6 +43,19 @@ No storyboard, no `film.toml`, no sound: **skip the film workflow below**. One s
 
 They multiply, and share GPUs by themselves: one command for all, never a loop. A finished picture is not paid twice; new words cost nothing in 3D. Light through glass: `--samples 2048`.
 Deliver the files, their `Link:`, the real price, and every `WARNING:` that you did not fix. All of it: [images.md](https://raw.githubusercontent.com/Wauplin/hf-blender/main/docs/images.md).
+
+## The user's own object, a character, a song
+
+"Make my lamp dance to a song about Mondays" is three commands, typed in the film's folder. Each says its price or quota first, then prints the lines to paste:
+
+```bash
+hf blender asset make lamp.jpg                                    # or "a red tin robot, arms stretched out to the sides". 2 to 4 minutes
+hf blender asset animate lamp --motion "dances and sings"         # legs, no legs, an animal: it chooses the way
+hf blender song --lyrics monday.txt --style "bouncy indie pop, warm female voice"
+```
+
+**Open `preview.jpg` (its back is invented) and `motion.jpg`.** Give the user the links of the song's takes: you cannot hear. Make the song first, then cut the film to it. Simple shapes, glass, exact sizes: model them in Python instead.
+Before the first use: [references/assets.md](references/assets.md), [references/songs.md](references/songs.md).
 
 ## Golden rules
 
@@ -162,6 +175,8 @@ The frames: [references/storage.md](references/storage.md). A `.blend` runs the 
 | [references/choices.md](references/choices.md) | engine, samples, GPU, size, a price before anything exists |
 | [references/optimisation.md](references/optimisation.md) | too slow, too dear, or noisy |
 | [references/simulation.md](references/simulation.md) | cloth, rigid bodies, fluids, loops |
+| [references/assets.md](references/assets.md) | a 3D object from a photo or a sentence, and its motion |
+| [references/songs.md](references/songs.md) | a sung song, or music made by a model |
 | [references/audio.md](references/audio.md) | music, effects, a voice (`hf blender film narrate`), captions |
 | [references/storage.md](references/storage.md) | come back to a project, find files, free space |
 | [references/troubleshooting.md](references/troubleshooting.md) | an error, a black frame, a run that does not move |

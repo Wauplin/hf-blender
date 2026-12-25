@@ -87,6 +87,24 @@ Heavier scenes, a [benchmark](benchmarks/scenes) each. The price is that of a 5 
 
 <br clear="all">
 
+## Your own things, and songs
+
+A photo or a sentence becomes a 3D object; a sentence makes it move; your words become a song, with its beats and the time of each word. A picture to look at after each step:
+
+```bash
+hf blender asset make lamp.jpg                                         # the photo of my lamp: assets/lamp/lamp.glb
+hf blender asset animate lamp --motion "dances and sings"              # prints the lines for the scene
+hf blender song --lyrics monday.txt --style "bouncy indie pop, ukulele"   # prints the lines for film.toml
+```
+
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.webp" width="380" alt="A brass lamp on a desk dances and sings about Mondays"></a><br><b>A lamp that hates Mondays</b>, @@FILM@@</td></tr></table>
+<table align="left"><tr><td><a href="docs/assets.md"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/toys-v1.webp" width="380" alt="A red toy robot, a fox and a kettle"></a><br><b><a href="docs/assets.md">From a sentence or a photo</a></b>:<br>1m30s to 4 min, free quota or about $0.09</td></tr></table>
+
+<br clear="all">
+
+Free [ZeroGPU quota](https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers) while you have some, else a GPU Job; the command says which one and the price before it starts. The model invents the side that the photo does not show: look at it.
+[What works, what does not](docs/assets.md) · [songs](docs/songs.md)
+
 ## What will it cost?
 
 One final render of a 10, 30 or 60 s video at 30 fps, with the default balance between price and waiting: **about (≤ at most) time from launch to video**.
@@ -167,11 +185,13 @@ both list the files, and say what it would cost to render them again. Films, sou
 | Your own command | `hf blender run my-film --flavor t4-small --timeout 10m -- <command>`: labelled, limited, seen by `status`, `stop` and `costs` |
 | Your own scripts | the Docker image [`cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1`](runtime): Blender, ffmpeg, warm caches |
 | Rendered frames | `hf blender assemble frames/ --fps 24 --audio music.wav`, one CPU job; or the [post-production](docs/film.md#use-only-one-part) alone |
+| A photo of an object | `hf blender asset make photo.jpg`: a [GLB](docs/assets.md) for any 3D program |
+| Lyrics, or a song that you have | `hf blender song`: the [song, its beats, the time of each word](docs/songs.md) |
 | A silent video | the [soundtrack maker](docs/audio.md) alone |
 
 ## Limits, and when to use something else
 
-- **Blender is code here.** Objects, products, places, data, abstract worlds: yes. Convincing people and animals: no, take a generative video model.
+- **Blender is code here.** Objects, products, places, data, abstract worlds: yes. Toys, soft and stylised animals: [from a photo](docs/assets.md). Convincing people, fur and faces that talk: no, take a generative video model.
 - **Titles, charts or interface demos in 2D**: Remotion or HyperFrames are lighter. **A machine with a GPU at home**: Blender alone, or Flamenco.
 - **No human has listened to the music yet.** It was measured (loudness, tempo, key), not judged. Listen before you publish.
 - Prices and times come from one account, on two days of December 2026. GPUs may be scarce when you try.
@@ -179,6 +199,6 @@ both list the files, and say what it would cost to render them again. Films, sou
 
 ## Read more
 
-[All docs](docs/README.md) · [Films](docs/film.md) · [Pictures](docs/images.md) · [Costs](docs/costs.md) · [Studio](studio) · [Which GPU](docs/hardware.md) · [Best picture per second](docs/optimization.md) · [The skill](skills/hf-blender/SKILL.md) · [Contribute](CONTRIBUTING.md)
+[All docs](docs/README.md) · [Films](docs/film.md) · [Pictures](docs/images.md) · [3D assets](docs/assets.md) · [Songs](docs/songs.md) · [Costs](docs/costs.md) · [Studio](studio) · [Which GPU](docs/hardware.md) · [Best picture per second](docs/optimization.md) · [The skill](skills/hf-blender/SKILL.md) · [Contribute](CONTRIBUTING.md)
 
 Apache-2.0. Blender is a trademark of the Blender Foundation, which has no part in this project.

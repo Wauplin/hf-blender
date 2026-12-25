@@ -11,6 +11,8 @@
 | know what it will cost, and spend less | [costs.md](costs.md) |
 | choose the GPU and how many | [hardware.md](hardware.md) |
 | choose the engine, the samples, the codec | [optimization.md](optimization.md) |
+| make a 3D object from a photo or a sentence, and make it move | [assets.md](assets.md) |
+| have a song sung on my words, or music made by a model | [songs.md](songs.md) |
 | add music, effects, a voice | [audio.md](audio.md) |
 | know how Jobs, billing and buckets really behave | [platform.md](platform.md) |
 | compare with farms, code-to-video tools and generative models | [comparison.md](comparison.md) |

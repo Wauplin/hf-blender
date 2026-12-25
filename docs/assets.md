@@ -1,0 +1,153 @@
+# 3D assets from a photo or a sentence
+
+```bash
+hf blender asset make lamp.jpg                                # assets/lamp/lamp.glb, and preview.jpg to look at
+hf blender asset make "a red tin toy robot, arms stretched out to the sides, legs apart" --name robot
+hf blender asset animate robot --motion "walks in and waves"  # prints the lines for the scene, and motion.jpg to look at
+```
+
+Type them in the folder of your film (or add `--project my-film`). In a scene:
+
+```python
+lamp = kit.asset.load(ctx.asset("lamp"), height=0.4)   # on the floor, 40 cm high. at=(x, y, z), facing=degrees
+kit.asset.groove(lamp, ctx.beats)                      # dances to the music of the film
+```
+
+![A red toy robot, a fox and a kettle made by hf blender asset make, in one Blender scene](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/toys-v1.webp)
+
+*A sentence, a picture of a fox, a picture of a kettle. Rendered in Blender with Cycles.*
+
+**When not to**: a shape that you can say in ten lines of Python (a box, a bottle, a phone, a logo) is better modelled: exact, light, and free. So is everything that light goes through, that must open or turn, or that must have
+an exact size or a readable small text. Take `asset make` for what is long to model: toys, animals, plants, tools, furniture, vehicles, characters.
+
+## What you get
+
+`assets/<name>/` in your folder, the same in your bucket:
+
+| File | |
+|---|---|
+| `<name>.glb` | one textured mesh that stands on the ground, its front to the camera |
+| `preview.jpg` | the cut-out input, then the asset: front, side, back, other side, from above |
+| `motion.jpg` | after `animate`: twelve moments |
+| `input.png` | what the model saw: your photo without its background, or the picture drawn from your sentence |
+| `asset.json` | models and their revisions, settings, seed, price, warnings, every take |
+
+**Always look at the back in `preview.jpg`.** The model sees one side and invents the others. When the back is bad: keep the camera in front, or make other takes.
+
+```bash
+hf blender asset make lamp.jpg --takes 3              # other backs, the front stays. take-1.jpg, take-2.jpg... to compare
+hf blender asset make --name lamp --use take-2        # another choice, free
+hf blender asset make lamp.jpg chair.jpg plant.jpg    # a set in one Job
+hf blender asset make model.glb --name lamp           # a GLB made elsewhere: same folder, same record
+```
+
+A shot is rendered again when its asset changes, and only then. The takes that you did not choose stay in the bucket until `hf blender clean my-film --also takes_unused`; the chosen one is never deleted by `clean`.
+The [studio](../studio) shows each asset in 3D, with its takes, moves and price.
+
+## Where it runs, how long, how much
+
+By itself (`--on auto`) a Space with a free GPU while your [ZeroGPU day](https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers) lasts, else a GPU Job. It says which one, and the price or the quota, before it starts.
+
+| Measured on 25 December 2026, from Enter to the files | Time | Price |
+|---|---|---|
+| Space, one photo | 1m30s | $0, 34 s of quota |
+| Job, one sentence | 2m26s to 3m43s | $0.09 to $0.14 |
+| Job, one photo, three takes | 3m30s | $0.18 |
+| Job, three sentences, `--draft` | 3m01s | $0.14 |
+| `animate`, a lamp that dances | 1m30s | $0.01 |
+| `animate`, a robot that walks and waves, a dog that trots | 3m30s to 4m20s | $0.04 to $0.05 |
+| `animate`, a dog that sits down (a video drives it) | 4m50s | $0.23 |
+
+A Job spends most of its time on loading the models: each further picture takes 13 to 18 s. So give all your pictures at once. `--draft` gives 30,000 faces and 2 MB instead of 100,000 and 6 to 8 MB,
+for sets, crowds and small things; it is not cheaper for one asset. `--max-usd` (1 by default) refuses a dearer Job, and stops it before it costs more.
+Raw data: [asset_runs.json](../benchmarks/data/asset_runs.json), [motion_runs.json](../benchmarks/data/motion_runs.json).
+
+## A good photo
+
+1. Three quarters, a little from above. From straight in front the depth is a guess.
+2. The whole object, one object, at least 300 pixels large. A messy background is fine.
+3. Soft light: reflections stay in the colours as pale patches.
+4. **A character that must move: arms away from the body, legs apart, nothing in the hands.** With the arms along the body, a raised arm pulls the skin of the belly with it.
+5. The cut-out is wrong? Give a picture with a transparent background: it is used as it is.
+
+A sentence: the object, its material, its colours, its pose. Nothing about light or camera. The picture made from it is `input.png`: when that one is wrong, change the words.
+
+| Works | Weak | Does not work |
+|---|---|---|
+| Toys, tools, furniture, vehicles, plants, shoes, characters, animals | Backs. A grey or plain patch where the photo stops, on fur and on smooth objects | Glass and liquids: grey and solid |
+| Thin bars, wire, spokes | Glossy black, dark fur: blotches on the back | Small text, an exact size |
+| Large text on the side of the photo | | Parts that open or turn: it is one mesh |
+
+It has no real size: `height` gives it one. Things often look 20 to 40 degrees to the side, as in their photo: turn them with `facing`. The same seed does not give exactly the same asset again: keep the GLB.
+A warning is printed for a cut object, a small one, thin parts that got lost, a shaky base. **None is given for a bad back, two objects in one picture, or a photo from the front.** Seen on about 50 objects, from generated pictures: no real phone photo was tried.
+
+## Make it move
+
+`animate` chooses the way from what the asset is and what you ask, says why, and prints the lines to paste.
+
+| What | Ask | How | Expect |
+|---|---|---|---|
+| Two arms and two legs | walk, run, sneak, jump, wave, dance, cheer, bow, point, clap, talk, sing | a skeleton and 17 ready clips | good, the feet stay where they step |
+| the same | another sentence, "bows deeply" | a model makes the clip | simple, large movements only: "kicks a ball" hardly moved |
+| Animals on legs | walk, trot, run, sneak | a skeleton, then steps computed by the kit | very good |
+| Animals, soft toys | sit down, shake itself, stretch | a video drives the mesh | very good, one clip on the spot, $0.23 |
+| Lamps, boxes, kettles, any thing | dance, hop, nod, spin, sing | the kit, without a skeleton | always works |
+| Fish, birds, cars | swim, fly, drive | the kit, with bones made for the shape | good; wheels need a look in close-up |
+
+- `--subject "a small dog"` when the name does not say what it is. `--route clips|code|video|any` to choose the way yourself. `--takes N`: more tries of the skeleton or of the video.
+- A second `animate` on the same asset replaces the lines of the first. The ready clips are all in the GLB: `kit.asset.play(robot, "dance")` needs no other Job. After a video, the file holds that clip only: for another motion, first copy it,
+  `hf blender asset make assets/dog/dog.glb --name dog-sits`.
+- "Sings" means nods, bobs and gestures on the words, not a mouth: these meshes have none inside. `kit.asset.mouth` draws a simple one, on request.
+
+`kit.asset` in one table; more in the head of [kit/asset.py](../src/hf_blender/kit/asset.py):
+
+| Any model | `load`, `hop`, `groove`, `sing`, `spin`, `look`, `sway`, `squash`, `breathe`, `glide`, `walk`, `crowd` |
+|---|---|
+| With legs | `walk` (`gait="walk"`, `"trot"`, `"bound"`, `"tiptoe"`), `stand` |
+| With clips | `play`, `walk` |
+| With bones of its shape, `rig(fish, "long")` | `swim` (`"long"`), `flap` (`"wings"`), `roll` (`"wheels"`), `springs`, `turn_joint` |
+
+## The models
+
+Check the licence of each one for your use.
+
+- Shape and colours: [Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D). Materials without the light of the photo: [Qwen-Image 2.1 with SUPRA-Tex](https://huggingface.co/Comfy-Org/SDForcer). Cut-out: [BiRefNet](https://huggingface.co/Comfy-Org/BiRefNet).
+  Camera and depth: [MoGe](https://huggingface.co/Comfy-Org/MoGe). Picture of a sentence: [Z-Image-Turbo](https://huggingface.co/Comfy-Org/Z-Image-Turbo).
+- Skeleton: [SkinTokens](https://huggingface.co/VAST-AI/SkinTokens). Clips from a sentence: [Kimodo](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2) with a [small text reader](https://huggingface.co/ubaada/kimodo-qwen3-0.6b-adapter)
+  on [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B). `--route any`: [UniMate](https://huggingface.co/emojiiii98/UniMate-UniML3D-F60-v3-ONNX).
+- Video that drives a mesh: [MiniMax-H3](https://huggingface.co/multimodalart/MiniMax-H3-Pruned) with a [LoRA](https://huggingface.co/InstantX/MiniMax-H3-Turbo-Lora-Diffusers) makes the video,
+  [ActionMesh V2](https://huggingface.co/facebook/ActionMeshV2) the motion, with [DINOv2](https://huggingface.co/facebook/dinov2-large), [TripoSG](https://huggingface.co/VAST-AI/TripoSG) and [RMBG-1.4](https://huggingface.co/briaai/RMBG-1.4).
+
+Which one is behind `best` and `fast` is written in one table, [presets.toml](../src/hf_blender/recipes/presets.toml). `asset.json` says which ones made yours.
+
+## Another model
+
+**A recipe of yours**, one Python file that runs on a Job: `hf blender asset make lamp.jpg --preset mine.py --set height=2`. It gives the same files, so everything after works the same.
+
+```python
+# /// script
+# dependencies = ["torch", "trimesh", "pillow"]
+# ///
+# flavor = l4x1
+from host import Refused
+from PIL import Image
+
+CARD = {"name": "mine", "makes": "a photo -> a mesh", "models": [{"id": "owner/model", "revision": "abc123"}],
+        "settings": {"seed": (0, 0, 1000), "height": (1.0, 0.1, 10.0)}}     # name: (default, lowest, highest)
+
+def load(): ...                                       # the model, on "cuda"
+def prepare(inputs, settings):                        # inputs["image"] is a path, inputs["text"] a sentence
+    if not inputs.get("image"):
+        raise Refused("Give a picture.")
+    return Image.open(inputs["image"])
+def gpu_seconds(work, settings): return 60
+def generate(work, settings):                         # the GPU part. Each yield is a line of progress
+    yield 0.1, "making the mesh"
+    return MODEL(work)
+def finish(result, settings, folder):                 # writes model.glb, and preview.jpg if you can
+    result.export(folder / "model.glb")
+    return {"model.glb": folder / "model.glb"}, {"faces": len(result.faces), "warnings": []}
+```
+
+**A Space**: `--preset owner/space` calls a Space made from such a recipe (`recipes/shared/` has its page). **Your own copy** of ours: duplicate `Wauplin/hf-blender-assets` on ZeroGPU, then `export HF_BLENDER_SPACE_OWNER=<you>`.
+**Any other tool**: bring its GLB, `hf blender asset make model.glb --name lamp`.

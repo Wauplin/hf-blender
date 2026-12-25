@@ -206,7 +206,7 @@ def asset_text(made) -> str:
 
 def motion_text(made) -> str:
     motion = made.record["motion"]
-    lines = [file_line(made, made.record["file"], f"{len(motion['clips'])} clips inside: {', '.join(clip['name'] for clip in motion['clips'])}" if motion["clips"] else "moved by the code below")]
+    lines = [file_line(made, made.record["file"], f"{len(motion['clips'])} clip{'s' if len(motion['clips']) > 1 else ''} inside: {', '.join(clip['name'] for clip in motion['clips'])}" if motion["clips"] else "moved by the code below")]
     lines.append(file_line(made, "motion.jpg", "LOOK AT IT: twelve moments of the motion"))
     lines.append(f"Link for the user: {made.link('motion.jpg')}")
     lines += [f"WARNING: {warning}" for warning in motion.get("warnings", [])]

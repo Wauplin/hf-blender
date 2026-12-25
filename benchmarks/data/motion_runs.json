@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-25",
+ "what": "hf blender asset animate, run as a new user: wall time from Enter to the files, billed price",
+ "runs": [
+  {
+   "subject": "lamp",
+   "motion": "dances and sings",
+   "route": "code",
+   "flavor": "none",
+   "wall_s": 90,
+   "usd": 0.01,
+   "seen": "good"
+  },
+  {
+   "subject": "robot",
+   "motion": "walks in and waves",
+   "route": "clips",
+   "flavor": "l4x1",
+   "wall_s": 218,
+   "usd": 0.053,
+   "seen": "good; arms were along the body: a raised arm pulls the skin"
+  },
+  {
+   "subject": "robot, arms out",
+   "motion": "walks in and waves",
+   "route": "clips",
+   "flavor": "l4x1",
+   "wall_s": 208,
+   "usd": 0.04,
+   "seen": "good"
+  },
+  {
+   "subject": "dog",
+   "motion": "trots",
+   "route": "code",
+   "flavor": "l4x1",
+   "wall_s": 263,
+   "usd": 0.04,
+   "seen": "very good"
+  },
+  {
+   "subject": "dog",
+   "motion": "sits down",
+   "route": "video",
+   "flavor": "rtx-pro-6000",
+   "wall_s": 290,
+   "usd": 0.229,
+   "seen": "excellent"
+  },
+  {
+   "subject": "robot, arms out",
+   "motion": "kicks a ball",
+   "route": "clips, made from the sentence",
+   "flavor": "t4-small",
+   "wall_s": 190,
+   "usd": 0.027,
+   "seen": "weak: the kick cannot be seen"
+  }
+ ]
+}

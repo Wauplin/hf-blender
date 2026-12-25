@@ -33,5 +33,5 @@ It prints when each line is spoken and which ones do not fit: fix those before y
 `[captions] file = "audio/captions.json"` shows the words as they are said, and `ctx.word("light")` in a shot is the frame where a word starts. Over a music, `sound mix` lowers it
 under the voice. Record first, time the shots on the voice after. Voice and speed: `[narration]`, see [film.md](https://raw.githubusercontent.com/Wauplin/hf-blender/main/docs/film.md).
 
-**A fuller, generated track** on a GPU (ACE-Step 1.5, MIT, about $0.07 for six takes), models that we rejected and their licences, all options:
-[audio.md](https://raw.githubusercontent.com/Wauplin/hf-blender/main/docs/audio.md).
+**A song on given words, or a fuller music**: `hf blender song`, see [songs.md](songs.md).
+All options of this page: [audio.md](https://raw.githubusercontent.com/Wauplin/hf-blender/main/docs/audio.md).

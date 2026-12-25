@@ -2,18 +2,17 @@
 
 Three ways to give a film its sound, from the simplest:
 
-| | Where it runs | Time and price (measured 2026-12-23) | Cuts on the beat | Licence of the result |
-| --- | --- | --- | --- | --- |
-| **Procedural** `make_soundtrack` | locally or in the coordinator, CPU | 6 to 16 s for 60 s of music, no job | exact: you give the sections and events | yours, no model involved |
-| **Generated** `generate_music.py` | GPU job | 6 takes of 30 s for $0.067 | tempo held in most takes, structure not controlled | ACE-Step 1.5, MIT: commercial use allowed |
-| **Your own track** `fit`, `beats` | locally | seconds | on its detected beats | whatever your track allows |
+| | Where it runs | Time and price | Cuts on the beat |
+| --- | --- | --- | --- |
+| **Procedural** `make_soundtrack` | locally or in the coordinator, CPU | 6 to 16 s for 60 s of music, no job | exact: you give the sections and events |
+| **Generated** `hf blender song`, with or without a voice: [songs.md](songs.md) | a Space or a GPU job | 1 to 2 minutes, free quota or about $0.09 for four takes | on its detected beats |
+| **Your own track** `fit`, `beats` | locally | seconds | on its detected beats |
 
-Start with the procedural one: it follows the film, and a new version is free. Take the generated one for a fuller, more
-produced sound. **Nobody has listened to any of this yet**: see [What was checked](#what-was-checked), and do listen.
+Start with the procedural one: it follows the film, and a new version is free. Take the generated one for words that are sung, or for a fuller sound. **Nobody has listened to any of this yet**: see [What was checked](#what-was-checked), and do listen.
 
 Needs `numpy scipy soundfile` (`uv run --with numpy --with scipy --with soundfile python ...`). Everything is 48 kHz stereo.
 
-Demos: https://huggingface.co/buckets/Wauplin/hf-blender-media/tree/audio (four procedural, one generated, one narration).
+Demos: https://huggingface.co/buckets/Wauplin/hf-blender-media/tree/audio
 
 ## Make a soundtrack
 
@@ -76,34 +75,6 @@ finds the tempos whose beats fall on them.
 `bpm`, `offset`, `duration`, `beats` (seconds), `downbeats` (beat indices), `downbeat_times`, `sections` (name, start, end, start_beat, beats, energy),
 `events` (with `off_beat_ms`), `info` (key, seed, final_hit). `BeatGrid.load(path)` gives `time(beat)`, `beat(t)`, `frame(beat, fps)`, `snap(t)`.
 
-## Generate music on a GPU job
-
-```bash
-hf jobs uv run --flavor a10g-small --timeout 15m -l hf-blender=1 -v hf://buckets/<user>/blender-projects/<project>/audio:/out \
-  src/hf_blender/audio/generate_music.py --out /out --mood upbeat --bpm 120 --duration 30 --takes 6
-```
-
-`--prompt` replaces the mood's description, `--key "A minor"` sets the key. Each take is moved so that its first downbeat is at 0, cut to the exact
-length by removing whole bars from the middle (its real ending stays), and mastered. `takes.json` ranks them by tempo error and steadiness, not by taste.
-
-| Model, 60 s requests | Licence (read 2026-12-23) | Speed measured | Cost of one 60 s piece, model loaded | Tempo |
-| --- | --- | --- | --- | --- |
-| **[ACE-Step 1.5 XL Turbo](https://huggingface.co/ACE-Step/acestep-v15-xl-turbo-diffusers)**, recommended | MIT. Card: outputs "can be used for commercial purposes", trained on licensed, royalty-free and synthetic data | 2.1 s on a10g-small, 13 GB of GPU memory, 78 s to load | $0.0006 | 9 of 12 within 2% |
-| [ACE Music V1 Flash](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash) | Own licence: outputs are yours; free commercial use up to $500k yearly revenue; a product that uses it must show an "ACE Music" link | 35 s on a10g-large, plus 7 min to install and start | $0.015 | 5 of 6 within 2% |
-| [MiniMax Music 3](https://huggingface.co/MiniMaxAI/MiniMax-Music3) | Own licence: commercial use with the name displayed, a permission above $20M; published results must be disclosed as machine-made | 51 to 128 s on a100-large (out of memory on 24 GB) | $0.04 to $0.09 | 0 of 6 within 2%; pieces ended after 22 to 54 s |
-
-Tempo is measured by [beat_this](https://github.com/CPJKU/beat_this), a separate model. Ambient pieces without drums count as misses when it cannot follow them.
-Loading dominates: a job with one take costs almost the same as a job with ten. `--flavor t4-small` also works and is cheaper but slower: 4 takes of 30 s in
-about 3 minutes for $0.027 (15 s per take).
-
-Not used:
-- **Stable Audio 3** (music and the best open sound effects): gated, its terms must be accepted on the Hub by you, and commercial use needs a registration with
-  Stability AI (free under $1M of yearly revenue). Untested here. Worth a try for realistic effects (rain, doors, crowds), which the synthesizer cannot make.
-- **MusicGen, YuE2, Woosh**: non-commercial weights (CC-BY-NC).
-- **Magenta RealTime 3** (CC-BY 4.0, outputs not claimed): made to accompany live audio, untested.
-
-This is a reading of licences, not legal advice.
-
 ## Narration and word-by-word captions
 
 For a film, `hf blender film narrate` runs this and stores the files: [film.md](film.md#narration). By hand:
@@ -113,7 +84,7 @@ hf jobs uv run --flavor cpu-upgrade --timeout 15m -l hf-blender=1 -v hf://bucket
   src/hf_blender/audio/narrate.py --out /out --duration 20 --line "0.5: Every frame starts as an idea." --line "6: Then the light arrives."
 ```
 
-[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0): 17 s of speech in 4.4 s on a CPU, $0.001 for the job. It writes `narration.wav`,
+[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (check its licence for your use): 17 s of speech in 4.4 s on a CPU, $0.001 for the job. It writes `narration.wav`,
 `captions.json` (each word with start and end, and groups of up to 4 words), `captions.srt`, and `captions.toml`: `[[text]]` captions that light up word by
 word, to paste in `film.toml` (or leave them in their file: `[captions]` with `file = "audio/captions.json"`). Word times exist for the English voices only (`af_*`, `am_*`, `bf_*`, `bm_*`).
 
@@ -173,4 +144,4 @@ music rather than an epic trailer.
 
 **Not checked: whether a person likes it.** No human has listened.
 
-Known limits: 4/4 and constant tempo only; no vocals; synthetic strings and brass (take ACE-Step for a believable orchestra); ACE-Step output stops at 16 kHz.
+Known limits: 4/4 and constant tempo only; synthetic strings and brass; no voice. For these, [a generated song](songs.md).

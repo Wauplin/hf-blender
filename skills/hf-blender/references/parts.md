@@ -13,6 +13,8 @@
 | **The price** alone | `hf blender estimate`; `--quick` without any job, can be 3 times wrong |
 | **The kit** | copy one file of `src/hf_blender/kit/` next to your script: each works alone |
 | **Transitions, text, grade** on pictures that you have | `Finisher` in [film.md](https://github.com/Wauplin/hf-blender/blob/main/docs/film.md#use-only-one-part) |
+| **A 3D asset**, for Blender or anything else | `hf blender asset make photo.jpg`: a GLB ([assets.md](assets.md)) |
+| **A song**, its beats, the times of its words | `hf blender song`; for a song that exists `--audio` ([songs.md](songs.md)) |
 | **Music, effects, voice, beats** | [audio.md](audio.md) |
 | **Python instead of the shell** | `from hf_blender import RenderJob, Shot, render`, `from hf_blender.estimate import estimate` |
 

@@ -13,10 +13,11 @@ Real measured numbers only: each number states measured / extrapolated, with dat
 3. **plan**: `hf blender estimate` renders sampled frames as a probe job, fits a cost/time model, prints a table of flavor x jobs with Pareto front, recommends one (`--deadline`, `--budget`, default balanced).
 4. **film**: `film.toml` + one Python file per shot + post (transitions, text overlays, audio, encode) (`hf blender film ...`).
 5. **draft**: the same film, whole, small and raw, with its real cuts, text and sound (`hf blender film draft`, `hf blender draft`). It is what the user judges before any full-price render. `remote/raw.py` strips what is expensive.
-6. **skills**: `skills/hf-blender/SKILL.md` + reference files read on demand.
+6. **generate**: a photo or a sentence -> a GLB, a sentence -> its motion, lyrics -> a song with beats and word times (`hf blender asset make|animate`, `hf blender song`). One recipe per kind (`load, prepare, gpu_seconds, generate, finish`), run as it is on a ZeroGPU Space or on a GPU Job. The user never chooses a model or a GPU; results are plain files in the film folder and the bucket, so a film does not depend on any of it.
+7. **skills**: `skills/hf-blender/SKILL.md` + reference files read on demand.
 
 ## CLI (Python >=3.10 package, repo is an `hf` CLI extension: `hf extensions install Wauplin/hf-blender` -> `hf blender ...`)
-`init, doctor, still, draft, estimate, render, assemble, run, bake, film, status, stop, costs, hardware, projects`. `--json` on all reading commands. Only dependency: huggingface_hub (local side). Local machine needs neither Blender nor ffmpeg.
+`init, doctor, still, draft, estimate, render, assemble, run, bake, film, asset, song, status, stop, costs, hardware, projects`. `--json` on all reading commands. Only dependency: huggingface_hub (local side). Local machine needs neither Blender nor ffmpeg.
 
 ## Film format
 ```
@@ -36,7 +37,7 @@ Text, captions, transitions, grade happen in POST: changing them never re-render
   runs/<YYYYMMDD-HHMM>-<slug>/     one iteration: run.json (settings, estimate, ACTUAL time/cost, job ids, shot hashes), source/ (exact copy), out/ (film.mp4, poster.jpg, preview.gif, contact.jpg, shots/<shot>.mp4 as they finish), logs/. kind: render, draft, still, estimate, assemble, run
   latest/                          draft.mp4 (draft.jpg for pictures), film.mp4, stills/: replaced at each run; images/: each picture until another one of its name, images.json says how each was made
   source/                          the film folder, sent by `film push`
-  audio/  assets/                  shared inputs
+  audio/  assets/                  shared inputs, and what `song` and `asset` made: one folder each, its takes/, asset.json or song.json
 ```
 Unchanged shots are reused from their hash, so a new iteration only pays for what changed. Public media of this repo: `Wauplin/hf-blender-media` (public bucket).
 
