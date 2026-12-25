@@ -4,7 +4,9 @@ import json
 import logging
 import os
 import re
+import tempfile
 import time
+import warnings
 from functools import cached_property
 from pathlib import Path
 from urllib.parse import quote
@@ -44,6 +46,7 @@ class Store:
 
     def __init__(self, api: HfApi | None = None, bucket: str | None = None):
         self.api = api or HfApi(library_name="hf-blender")
+        self._detour = False  # see read
         self._bucket = bucket or os.environ.get("HF_BLENDER_BUCKET")
 
     @cached_property
@@ -150,8 +153,23 @@ class Store:
     def read(self, path: str) -> bytes | None:
         """A small file. One plain request: 5 times faster than download_bucket_files, which matters when polling.
 
-        A dropped connection or a busy server is tried again: it must not end the client of a run that goes on.
+        A dropped connection or a busy server is tried again: it must not end the client of a run that goes on. Small files
+        come from another server than large ones; where nobody can reach it (25 Dec 2026, for hours), the slower way works.
         """
+        if not self._detour:
+            try:
+                return self._read(path)
+            except HfHubHTTPError:
+                raise
+            except Exception:  # of the network: the client of huggingface_hub has its own classes for it
+                self._detour = True
+                warnings.filterwarnings("ignore", message="File .* not found in bucket")  # here that is an answer
+        with tempfile.TemporaryDirectory() as folder:
+            local = Path(folder) / "file"
+            self.api.download_bucket_files(self.bucket, [(path, local)])
+            return local.read_bytes() if local.is_file() else None
+
+    def _read(self, path: str) -> bytes | None:
         url = f"{self.api.endpoint}/buckets/{self.bucket}/resolve/{quote(path)}"
         response = http_backoff("GET", url, headers=self.api._build_hf_headers(), follow_redirects=True, timeout=30)
         if response.status_code == 404:

@@ -46,6 +46,24 @@ def test_reading_survives_a_dropped_connection_and_a_busy_server(flaky_hub):
     assert len(seen) == 4
 
 
+def test_small_files_have_a_second_way(monkeypatch):
+    asked, files = [], {"a.json": b"{}"}
+
+    def no_way(self, path):
+        asked.append(path)
+        raise ConnectionResetError
+
+    def download(bucket, wanted):
+        for path, local in wanted:
+            if path in files:
+                local.write_bytes(files[path])
+
+    monkeypatch.setattr(Store, "_read", no_way)
+    store = Store(SimpleNamespace(download_bucket_files=download), bucket="me/projects")
+    assert store.read_json("a.json") == {} and store.read("missing.json") is None
+    assert asked == ["a.json"]  # and never again the way that does not work
+
+
 def test_new_attempts_are_announced_once_in_plain_words(monkeypatch):
     monkeypatch.setattr(store._in_words, "quiet_until", 0)
     logger, seen = logging.getLogger("huggingface_hub.utils._http"), []
