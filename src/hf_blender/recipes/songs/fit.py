@@ -6,7 +6,7 @@ A singer who gets too little time drops lines, most often the first ones. `sugge
 import re
 import unicodedata
 
-# Syllables per second, over the whole song: above the first a take loses 15 % of its words or more, at the second about 4 %.
+# Syllables per second, over the whole song. Up to the second number a take loses about 5 % of its words, above the first 17 % or more.
 # Measured on 380 takes of 14 songs in 5 languages (benchmarks/data/song_runs.json, "lengths")
 RATES = {"sung": (1.9, 1.5), "rap": (3.3, 2.6)}
 AROUND = 4.0  # seconds for a beginning and an ending
