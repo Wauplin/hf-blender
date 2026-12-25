@@ -92,4 +92,4 @@ def test_who_is_stiff():
 
     assert all(map(is_stiff, ("a red toy robot", "two robots", "a wooden soldier", "a tin knight with a feather")))
     assert not any(map(is_stiff, ("a boy with a wooden sword", "a plush robot", "a small dog", "a knitted robot")))
-    assert is_stiff("", "red-robot") and not is_stiff("", "ironing-lady")
+    assert is_stiff("", "red-robot") and is_stiff("", "redbot-2") and not is_stiff("", "ironing-lady")

@@ -108,7 +108,7 @@ def _main_words(text: str) -> list[str]:
 def is_stiff(subject: str = "", name: str = "") -> bool:
     """A tin robot keeps the shape of its body and bends at its joints only; a boy or a plush toy is soft."""
     words = {w for text in (subject, name) for word in _main_words(text) for w in (word, word.removesuffix("s"))}
-    return bool(words & STIFF) and not words & {"soft", "plush", "knitted", "rubber"}
+    return (bool(words & STIFF) or any(word.endswith("bot") for word in words)) and not words & {"soft", "plush", "knitted", "rubber"}
 
 
 def kind_of(subject: str = "", name: str = "") -> str:
