@@ -79,7 +79,7 @@ SUBJECTS = {
     "donut burger rock stone bin can jar crate barrel lantern globe camera television tv speaker microphone trophy gift present statue door bed shelf object "
     "stool bench pen pencil brush bucket broom basket",
 }  # fmt: skip
-STIFF = set("robot android mannequin nutcracker tin metal metallic steel iron brass wooden wood plastic porcelain ceramic".split())  # characters that do not bend
+STIFF = set("robot android mannequin nutcracker tin metal metallic steel iron brass wooden wood plastic porcelain ceramic statue".split())  # characters that do not bend
 SUBJECT_KINDS = {word: kind for kind, words in SUBJECTS.items() for word in words.split()}
 
 

@@ -507,8 +507,8 @@ def keep_arms_out(rig, turns, at, loop):
 
 def keep_out_of_head(rig, turns, at, loop, face=False):
     """A big head and short arms: a hand that waves next to the ear of a person would be inside the head. Opens the elbow and turns the
-    arm outwards, only as much and as long as needed. `face`: nor may it hide the face; a raised forearm then leans outwards, for as long as
-    it waves, and keeps its swing."""
+    arm outwards, only as much and as long as needed. `face`: nor may it hide the face; the arm then goes to the side, for as long as it
+    waves, and keeps its swing. The forearm leans outwards only when its hand would touch the head there."""
     from scipy.ndimage import maximum_filter1d
 
     where, rest = rig.where, rig.rest
@@ -543,20 +543,23 @@ def keep_out_of_head(rig, turns, at, loop, face=False):
             hit = np.zeros(len(turns), bool)
             for p in places:
                 local = np.einsum("nba,nb->na", turns[:, head], p - at[:, head]) + rest[head] - middle
-                if face:
-                    local[:, 2] = np.minimum(local[:, 2], 0)
-                hit |= ((local / size) ** 2).sum(1) < 1
+                for slope in (0, 0.5) if face else (0,):  # seen from the front, and from 27 degrees on the side of this hand
+                    seen = local.copy()
+                    if face:
+                        seen[:, 0] -= sign * slope * np.maximum(local[:, 2], 0)
+                        seen[:, 2] = np.minimum(local[:, 2], 0)
+                    hit |= ((seen / size) ** 2).sum(1) < 1
             return hit
 
         best = None
-        leans = ((0, 0, 0, 75), (0, 30, 0, 75), (25, 30, 0, 75)) if face else ()
+        leans = ((0, 80, 0, 0), (0, 60, 0, 40), (0, 30, 0, 75), (0, 60, 0, 75)) if face else ()
         for way in leans or ((0, 0, 1, 0), (0, 60, 0.6, 0), (45, 40, 0.8, 0), (-45, 40, 0.8, 0), (-60, 0, 0.5, 0), (80, 0, 0.9, 0)):
             need, todo = np.zeros(len(turns)), np.ones(len(turns), bool)
             for amount in np.linspace(0, 1, 13):
                 clear = todo & ~inside(moved(np.full(len(turns), amount), way)[2])
                 need[clear], todo[clear] = amount, False
             need[todo] = 1
-            cost = need.mean() * (abs(way[0]) + abs(way[1]) + 60 * way[2]) / 100 + 4 * todo.mean()
+            cost = need.mean() * (abs(way[0]) + abs(way[1]) + 60 * way[2] + 2 * way[3]) / 100 + 4 * todo.mean()
             if best is None or cost < best[0]:
                 best = (cost, need, way)
         _, need, way = best
