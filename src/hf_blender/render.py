@@ -190,6 +190,7 @@ def render(
         "settings": job.settings.explicit(),
         "command": job.command,
         "publish": job.publish,
+        "pictures": any(shot.remote.get("picture") for shot in shots),
         "max_usd": max_usd,
         "estimate": asdict(estimate) if estimate else None,
         "actual": None,
@@ -266,7 +267,7 @@ def procs_per_gpu(job: RenderJob, fleet: list, estimate: Option | None, frames: 
 def ramp_limit(job: RenderJob, fleet: list, frames: int | None) -> int:
     """Without an estimate, up to how many processes a worker may try on its GPU. Each needs enough frames to pay for
     its start."""
-    if job.on_request or job.kind == "still" or all(flavor.startswith("cpu") for flavor, _ in fleet):
+    if job.on_request or job.kind in ("still", "image") or all(flavor.startswith("cpu") for flavor, _ in fleet):
         return 1
     share = frames // max(1, sum(count for _, count in fleet)) if frames is not None else MAX_PROCS * RAMP_FRAMES
     return max(1, min(MAX_PROCS, share // RAMP_FRAMES))
@@ -629,6 +630,7 @@ def progress_line(state: dict | None, meta: dict) -> str:
     parts = [state["stage"]]
     if frames["known"]:
         what = "frames that the stills need" if meta.get("kind") == "still" else "frames"
+        what = "pictures" if meta.get("pictures") else what
         parts.append(f"{frames['done']}/{frames['total']} {what}")
     if meta.get("kind") == "run":
         return " | ".join(parts + ([f"${state['spend_usd']:.3f}"] if state.get("spend_usd") else []))
@@ -650,7 +652,9 @@ def quote_actual(meta: dict, state: dict) -> str | None:
     if actual["status"] != "done" or not actual["time_s"]:
         return None
     info = next((shot["info"] for shot in state["shots"].values() if shot["info"]), {})
+    sizes = {(shot["info"]["width"], shot["info"]["height"]) for shot in state["shots"].values() if shot["info"]}
     size = f" at {info['width']}x{info['height']}" if info else ""
+    size = f" in {len(sizes)} sizes" if meta.get("pictures") and len(sizes) > 1 else size
     worked = Counter({worker["job"]: worker["flavor"] for worker in state["workers"] if worker["frames"]}.values())
     procs = meta.get("procs", {})
     seen = Counter(worker["job"] for worker in state["workers"] if worker["frames"])
@@ -675,6 +679,6 @@ def quote_actual(meta: dict, state: dict) -> str | None:
             f"(measured, {day})."
         )
     return (
-        f"{count} frame{'s' * (count != 1)}{size} rendered{reused} in {duration(actual['time_s'])} "
+        f"{count} {'picture' if meta.get('pictures') else 'frame'}{'s' * (count != 1)}{size} rendered{reused} in {duration(actual['time_s'])} "
         f"for ${actual['cost_usd']:.3f} on {fleet} (measured, {day})."
     )

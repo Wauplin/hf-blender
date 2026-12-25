@@ -378,12 +378,18 @@ class Coordinator:
                     self.dispatcher.fail(self.error)
 
     def _publish(self, out: Path, result: dict) -> None:
-        """What people look at, always at the same place of the project: latest/film.mp4, latest/draft.mp4, latest/stills/."""
+        """What people look at, always at the same place of the project: latest/film.mp4, latest/draft.mp4, latest/stills/,
+        latest/images/. Each finished picture stays there until another one of its name comes."""
         name, latest, published = self.job.get("publish"), self.project / "latest", []
         try:
             if name == "stills":
                 shutil.rmtree(latest / name, ignore_errors=True)
                 published = [(image, f"{name}/{image}") for image in result.get("images", [])]
+            elif name == "images":
+                published = [(row["file"], f"images/{row['file']}") for row in result["images"]]
+                self._add_images(latest / "images", result["images"])
+            elif name and result.get("images"):  # a draft of pictures
+                published = [(result["contact"], f"{name}.jpg")]
             elif name and result.get("video"):
                 stem = Path(result["video"]).stem.split("-")[0]  # film.mp4, and film-9x16.mp4 for another format
                 published = [(file.name, name + file.name[len(stem) :]) for file in sorted(out.glob(f"{stem}*.mp4"))]
@@ -393,6 +399,13 @@ class Coordinator:
             result["latest"] = [f"latest/{target}" for _, target in published]
         except OSError as error:  # the run has its files anyway
             self.log(f"cannot write latest/: {error}")
+
+    def _add_images(self, folder: Path, rows: list[dict]) -> None:
+        """images.json of latest/images/ says how each picture there was made."""
+        folder.mkdir(parents=True, exist_ok=True)
+        before = {row["file"]: row for row in self._read_json(folder / "images.json").get("images", [])}
+        before |= {row["file"]: {**row, "made_in": self.job["run"]} for row in rows}
+        self._write_json(folder / "images.json", {"images": list(before.values())})
 
     def _keep_times(self) -> None:
         """A shot rendered without an estimate leaves its times for the next one."""

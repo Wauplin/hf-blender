@@ -20,6 +20,7 @@ from .bake import bake
 from .command import assemble, run_command
 from .estimate import DEFAULT_FLAVORS, AllRendered, Goal, default_flavor, estimate, prepare, rough_fleet
 from .film.cli import add_draft_arguments, add_film_commands
+from .images.cli import add_image_command
 from .layout import slugify, studio_url
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
@@ -794,7 +795,8 @@ def cmd_projects(args) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hf blender",
-        description="Render Blender videos on Hugging Face Jobs. Typical use: init, still, estimate, render.",
+        description="Render Blender pictures and videos on Hugging Face Jobs. Typical use: init, then image for finished pictures; "
+        "still, draft, estimate, render for a video.",
     )
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
@@ -824,6 +826,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--workers", type=int, help="number of GPU jobs (default: from the number of frames and their weight)"
     )
     sub.add_argument("--out", help="local folder (default: hf-blender-out)")
+
+    add_image_command(command)
 
     sub = command("draft", cmd_draft, "The whole video early: small and raw, to send to the user while you go on")
     add_scene_arguments(sub, quality=False)

@@ -20,7 +20,7 @@ def update_project_page(store: Store, project: str, description: str = "") -> No
     path = f"{project}/PROJECT.md"
     page = (store.read(path) or b"").decode()  # at the last moment: others may write notes in it
     title, _, rest = page.partition("\n")
-    intro = description or rest.partition("\n## ")[0].strip() or "A Blender video made with hf-blender."
+    intro = description or rest.partition("\n## ")[0].strip() or "Made in Blender with hf-blender."
     notes = page[page.index(NOTES) :] if NOTES in page else f"{NOTES}\nKept when this page is rewritten.\n"
     lines = [title or f"# {project}", "", intro, "", "## Runs", ""]
     lines += ["| run | kind | status | frames | time | cost |", "|---|---|---|---|---|---|"]
@@ -37,6 +37,11 @@ def update_project_page(store: Store, project: str, description: str = "") -> No
         best = videos[-1]
         video = f"runs/{best['run']}/out/{best['actual']['result']['video']}"
         lines[4:4] = [f"Latest video: `{video}`", ""]
+    if any(meta["kind"] == "image" for meta in runs):
+        lines[4:4] = [
+            "Finished pictures, the last version of each: `latest/images/` (`images.json`: how they were made)",
+            "",
+        ]
     lines += ["", "For people, replaced at each run: `latest/draft.mp4`, `latest/film.mp4`, `latest/stills/`."]
     lines += ["", "## Continue", ""]
     lines += [f"- `hf blender status {project}`: the latest run", "- The scenes of a run are in `runs/<run>/source/`."]

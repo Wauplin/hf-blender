@@ -97,6 +97,9 @@ class Shot:
     params: dict = field(default_factory=dict)  # JSON, available as ctx.params
     base: str | Path | None = None  # the .blend that a script opens first
     look: dict | None = None  # of a draft: {"name", "samples"} for remote/raw.py. None: the picture as it is meant
+    picture: dict | None = (
+        None  # a finished picture, not a frame of a video: see images/pictures.py and remote/picture.py
+    )
 
     def __post_init__(self):
         self.source = Path(self.source).expanduser()
@@ -165,6 +168,11 @@ class Shot:
             code += "\n" + "\n".join(python_code(PACKAGE / path) for path in found)
         return sorted(raw + found + [f"kit/{name}.py" for name in kit_modules(code)])
 
+    def defaults(self) -> dict:
+        """What `build(ctx)` starts from. A `.blend` has its own."""
+        own = (self.picture or {}).get("defaults", {})
+        return {**PY_DEFAULTS.explicit(), **own} if self.is_python and not self.base else {}
+
     def base_path(self) -> str | None:
         """Where the .blend of `base` is among `files()`."""
         return next(path for path, file in self.files().items() if file == self.base.resolve()) if self.base else None
@@ -183,7 +191,8 @@ class Shot:
             "frames": self.frames if self.is_python else None,
         }
         # what most shots do not have stays out: their frames keep their hash
-        identity |= {key: value for key, value in (("base", self.base_path()), ("look", self.look)) if value}
+        rare = (("base", self.base_path()), ("look", self.look), ("picture", self.picture))
+        identity |= {key: value for key, value in rare if value}
         if (around := environment()) != UNNAMED:
             identity["environment"] = around
         if code := self.package_code():
@@ -212,9 +221,10 @@ class Shot:
             "only": sorted(set(self.only)) if self.only else None,
             "step": self.step,
             "settings": settings.explicit(),
-            "defaults": PY_DEFAULTS.explicit() if self.is_python and not self.base else {},
+            "defaults": self.defaults(),
             "base": self.base_path(),
             "look": self.look,
+            "picture": self.picture,
             "camera": self.camera,
             "scene": self.scene,
             "context": self.context,
@@ -247,8 +257,8 @@ class RenderJob:
     finish: Finish = field(default_factory=Finish)
     coordinator: str | None = None  # its CPU flavor. None: cpu-upgrade, or no separate job when there is one worker
     slug: str = ""  # readable part of the run id
-    kind: str = "render"  # "render", "draft", "still" or "estimate"
-    publish: str = ""  # what it becomes in the latest/ folder of the project: "film", "draft" or "stills"
+    kind: str = "render"  # "render", "image", "draft", "still" or "estimate"
+    publish: str = ""  # what it becomes in the latest/ folder of the project: "film", "images", "draft" or "stills"
     project_files: dict[str, str | Path] = field(default_factory=dict)  # {path in the project: local file}
     procs: int | None = None  # Blender processes on each GPU. None: from the estimate, else 1
     timeout: str | float | None = (

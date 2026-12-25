@@ -22,11 +22,12 @@ from pathlib import Path
 
 import bpy
 
-from hf_blender.remote import meshes, physics, shipped, view
+from hf_blender.remote import meshes, physics, picture, shipped, view
 
 STUCK_SECONDS = 60
 PRINTED_LINES = 100  # of build(ctx), kept for whoever launched the job
 ENGINES = {"cycles": "CYCLES", "eevee": "BLENDER_EEVEE"}
+PLAIN_SIZE = (1920, 1080)  # for which a script frames its scene when it does not say
 
 
 class SceneError(Exception):
@@ -83,7 +84,7 @@ class Context:
 
 
 def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
-    printed, own_range, script = [], None, shot["source"].endswith(".py")
+    printed, own_range, script, wish = [], None, shot["source"].endswith(".py"), shot.get("picture")
     if blend := shot.get("base") or (None if script else shot["source"]):
         bpy.ops.wm.open_mainfile(filepath=str(folder / blend), load_ui=False)
         if shot["scene"]:
@@ -93,23 +94,30 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
         own_range = None if script else [bpy.context.scene.frame_start, bpy.context.scene.frame_end]
         for repaired in shipped.relink():
             print("relinked", repaired, flush=True)
+        framed = picture.size_of(bpy.context.scene)
     else:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         apply_settings(bpy.context.scene, shot["defaults"])
+        framed = PLAIN_SIZE
     if script:
         apply_settings(bpy.context.scene, shot["settings"])
         with contextlib.redirect_stdout(Tee(sys.stdout)) as tee:
             run_script(shot, folder)
         shipped.relink()  # what the script took from another .blend
         printed = tee.lines(PRINTED_LINES)
+        framed = own_size(bpy.context.scene, shot) or framed
     scene = bpy.context.scene
+    own = picture.own_settings(scene, shot["settings"]) if wish else {}
     apply_settings(scene, shot["settings"])
     if shot["frames"]:
         scene.frame_start, scene.frame_end = shot["frames"]
     prepare_output(scene)
+    if wish:
+        picture.find_camera(scene, wish)
     check_scene(scene, shot)
     draft = make_draft(scene, shot["look"]) if shot.get("look") else None
     device = select_device(scene, allow_cpu)
+    asked = picture.prepare(scene, wish, framed, (shot["only"] or [scene.frame_current])[0]) if wish else None
     visible = shot["only"] or list(range(scene.frame_start, scene.frame_end + 1, shot.get("step", 1)))
     return {
         "frames": [scene.frame_start, scene.frame_end],
@@ -127,7 +135,13 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
         "own_range": own_range,  # what a .blend says, whatever --frames asks
         "warnings": physics.unbaked(scene) + meshes.remeshed(scene, visible) + view.hidden(scene, visible),
         "printed": printed + [f"draft: {note}" for note in (draft or {}).get("notes", [])],
-    }
+    } | ({"picture": {**asked, "own": own}} if asked else {})
+
+
+def own_size(scene, shot: dict) -> tuple[int, int] | None:
+    """The size that a script gave its scene, when it is not the one that was asked."""
+    now, asked = picture.size_of(scene), {**shot["defaults"], **shot["settings"]}
+    return now if now != (asked.get("width"), asked.get("height")) else None
 
 
 def make_draft(scene, look: dict) -> dict:
@@ -378,7 +392,8 @@ def answer(command: dict) -> dict:
             started = time.monotonic()
             info = load(command["shot"], Path(command["folder"]), command["allow_cpu"])
             return {"ok": True, "seconds": round(time.monotonic() - started, 3), "info": info}
-        return {"ok": True, **render(**{key: value for key, value in command.items() if key != "cmd"})}
+        done = render(**{key: value for key, value in command.items() if key != "cmd"})
+        return {"ok": True, **done, **picture.watch.read()}
     except GpuError as error:
         return {"ok": False, "kind": "gpu", "error": str(error)}
     except SceneError as error:
