@@ -164,7 +164,7 @@ def brightness(colour: torch.Tensor) -> torch.Tensor:
 
 
 def to_lab(colour: torch.Tensor) -> torch.Tensor:
-    x = to_linear(colour) @ XYZ.T.to(linear) / WHITE.to(linear)
+    x = to_linear(colour) @ XYZ.T.to(colour) / WHITE.to(colour)
     f = torch.where(x > 0.008856, x.clamp(min=1e-9) ** (1 / 3), 7.787 * x + 16 / 116)
     return torch.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
