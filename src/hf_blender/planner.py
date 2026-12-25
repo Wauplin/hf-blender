@@ -68,6 +68,11 @@ class ShotWork:
     trials: dict[str, tuple[int, float]] = field(default_factory=dict)  # flavor -> (processes, measured gain)
 
 
+# The upper figures, "usually under", must hold in 9 runs out of 10. The simulation alone was too low for films it was never tuned on
+# (docs/costs.md): 3 of 9 took 8 to 15% longer, and two later ones 18% longer and 3% dearer.
+LATE, DEARER = 1.2, 1.05
+
+
 @dataclass
 class Option:
     fleet: list[tuple[str, int]]  # [(flavor, jobs)]
@@ -91,6 +96,17 @@ class Option:
     def price(self) -> float:
         """The dollars to announce. Short jobs pay one clock minute or two, a coin flip that the median hides."""
         return max(self.cost_mean, self.cost_p50)
+
+    @property
+    def dollars(self) -> str:
+        """For people, the same words everywhere. The second figure is rounded up."""
+        digits = 3 if self.price < 0.1 else 2
+        most = math.ceil(max(self.cost_p90, self.price) * 10**digits - 1e-6) / 10**digits
+        return f"about ${self.price:.{digits}f}, usually under ${most:.{digits}f}"
+
+    @property
+    def wait(self) -> str:
+        return f"in about {duration(self.time_p50)}, usually under {duration(self.time_p90)}"
 
     @property
     def text(self) -> str:
@@ -247,9 +263,9 @@ def evaluate(
     return Option(
         fleet=names,
         time_p50=round(times[draws // 2], 1),
-        time_p90=round(times[draws * 9 // 10], 1),
+        time_p90=round(times[draws * 9 // 10] * LATE, 1),
         cost_p50=round(costs[draws // 2], 4),
-        cost_p90=round(costs[draws * 9 // 10], 4),
+        cost_p90=round(max(costs[draws * 9 // 10], mean(costs)) * DEARER, 4),
         cost_mean=round(mean(costs), 4),
         measured=all(shot.measured and flavor.name in shot.seconds for shot in work for flavor, _ in fleet),
         coordinator=coordinator.name if coordinator else None,
@@ -534,10 +550,10 @@ def choose(
         ]
         if good and deadline is not None:
             choice = min(good, key=lambda o: (o.price, o.time_p50))
-            return choice, goal, f"The least expensive option whose p90 time is within {duration(deadline)}."
+            return choice, goal, f"The least expensive option whose usual maximum is within {duration(deadline)}."
         if good:
             choice = min(good, key=lambda o: (o.time_p50, o.price))
-            return choice, goal, f"The fastest option whose p90 cost is within ${budget:.2f}."
+            return choice, goal, f"The fastest option usually under ${budget:.2f}."
         choice, why = _closest(options, deadline, budget)
         return choice, goal, why
 
@@ -566,15 +582,15 @@ def _closest(options: list[Option], deadline: float | None, budget: float | None
     compromise would be."""
 
     def words(option: Option) -> str:
-        return f"{option.text} takes up to {duration(option.time_p90)} for up to ${option.cost_p90:.3f}"
+        return f"{option.text} usually takes less than {duration(option.time_p90)} and ${option.cost_p90:.3f}"
 
     fastest = min(options, key=lambda o: (o.time_p90, o.cost_p90))
     cheapest = min(options, key=lambda o: (o.cost_p90, o.time_p90))
     if budget is None:
-        return fastest, "NOT REACHED: no option is that fast at p90. This is the fastest one."
+        return fastest, "NOT REACHED: no option is usually that fast. This is the fastest one."
     if cheapest.cost_p90 > budget:
         return cheapest, (
-            f"NOT REACHED: nothing costs less than ${budget:.2f} at p90. This is the least expensive option, ABOVE the "
+            f"NOT REACHED: nothing costs less than ${budget:.2f} in 9 runs out of 10. This is the least expensive option, ABOVE the "
             "budget."
         )
     within = min((o for o in options if o.cost_p90 <= budget), key=lambda o: (o.time_p90, o.cost_p90))

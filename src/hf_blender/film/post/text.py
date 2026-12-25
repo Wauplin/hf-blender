@@ -327,7 +327,9 @@ class Caption(Overlay):
 
 
 def _group(words, most: int):
-    """Phrases, cut at punctuation, in even parts of up to `most` words: no word is left alone at the end of one."""
+    """Phrases, cut at punctuation, in even parts of up to `most` words: no word is left alone at the end of one. 0: all together."""
+    if not most:
+        return [[(word, float(at)) for word, at in words]]
     phrases, phrase = [], []
     for word, at in words:
         phrase.append((word, float(at)))

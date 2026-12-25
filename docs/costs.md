@@ -4,17 +4,17 @@
 
 ## One final render
 
-30 fps, transitions, text and one MP4 included. Each cell: **about (≤ at most) time from launch to video**. "At most" is meant to hold in 9 runs out of 10: [the evidence](#checked-against-real-runs).
+30 fps, transitions, text and one MP4 included. Each cell: **about (≤ usually under) time from launch to video**. "Usually under" is meant to hold in 9 runs out of 10, `--max-usd` is the only hard limit: [the evidence](#checked-against-real-runs).
 At 24 fps, count 20% less.
 
 <!-- cost-table -->
 | | | **720p** | **1080p** | **4K** |
 |---|---|---|---|---|
-| **Motion graphics**<br>flat shapes, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.07&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.18&nbsp;(≤&nbsp;$0.18)&nbsp;1&nbsp;min<br>$0.45&nbsp;(≤&nbsp;$0.61)&nbsp;1&nbsp;min | $0.07&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.32&nbsp;(≤&nbsp;$0.43)&nbsp;1&nbsp;min<br>$0.35&nbsp;(≤&nbsp;$0.37)&nbsp;1&nbsp;min | $0.25&nbsp;(≤&nbsp;$0.25)&nbsp;1&nbsp;min<br>$0.47&nbsp;(≤&nbsp;$0.55)&nbsp;2&nbsp;min<br>$0.68&nbsp;(≤&nbsp;$0.81)&nbsp;3&nbsp;min |
-| **Social ad**<br>[SOLZU](../examples/films/social-ad), 10 shots, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.15&nbsp;(≤&nbsp;$0.19)&nbsp;1&nbsp;min<br>$0.46&nbsp;(≤&nbsp;$0.51)&nbsp;1&nbsp;min<br>$0.78&nbsp;(≤&nbsp;$1.06)&nbsp;2&nbsp;min | $0.19&nbsp;(≤&nbsp;$0.27)&nbsp;2&nbsp;min<br>$0.57&nbsp;(≤&nbsp;$0.69)&nbsp;2&nbsp;min<br>$0.95&nbsp;(≤&nbsp;$1.15)&nbsp;2&nbsp;min | $0.60&nbsp;(≤&nbsp;$0.65)&nbsp;2&nbsp;min<br>$1.20&nbsp;(≤&nbsp;$1.50)&nbsp;2&nbsp;min<br>$2.18&nbsp;(≤&nbsp;$2.69)&nbsp;3&nbsp;min |
-| **Product shot**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.49&nbsp;(≤&nbsp;$0.58)&nbsp;1&nbsp;min<br>$1.17&nbsp;(≤&nbsp;$1.56)&nbsp;2&nbsp;min<br>$1.75&nbsp;(≤&nbsp;$2.16)&nbsp;3&nbsp;min | $0.80&nbsp;(≤&nbsp;$1.06)&nbsp;2&nbsp;min<br>$1.93&nbsp;(≤&nbsp;$2.20)&nbsp;2&nbsp;min<br>$3.62&nbsp;(≤&nbsp;$4.36)&nbsp;3&nbsp;min | $2.75&nbsp;(≤&nbsp;$3.12)&nbsp;2&nbsp;min<br>$6.35&nbsp;(≤&nbsp;$6.96)&nbsp;5&nbsp;min<br>$12&nbsp;(≤&nbsp;$14)&nbsp;7&nbsp;min |
-| **Photoreal interior**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $1.41&nbsp;(≤&nbsp;$1.88)&nbsp;2&nbsp;min<br>$3.34&nbsp;(≤&nbsp;$3.90)&nbsp;3&nbsp;min<br>$5.66&nbsp;(≤&nbsp;$6.57)&nbsp;4&nbsp;min | $2.31&nbsp;(≤&nbsp;$2.84)&nbsp;3&nbsp;min<br>$5.78&nbsp;(≤&nbsp;$6.67)&nbsp;4&nbsp;min<br>$11&nbsp;(≤&nbsp;$12)&nbsp;6&nbsp;min | $7.03&nbsp;(≤&nbsp;$7.70)&nbsp;6&nbsp;min<br>$19&nbsp;(≤&nbsp;$21)&nbsp;12&nbsp;min<br>$35&nbsp;(≤&nbsp;$39)&nbsp;23&nbsp;min |
-| **Fog, moving lights**<br>Cycles, `high` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $4.06&nbsp;(≤&nbsp;$4.59)&nbsp;4&nbsp;min<br>$10&nbsp;(≤&nbsp;$12)&nbsp;7&nbsp;min<br>$19&nbsp;(≤&nbsp;$22)&nbsp;10&nbsp;min | $7.70&nbsp;(≤&nbsp;$8.80)&nbsp;7&nbsp;min<br>$21&nbsp;(≤&nbsp;$23)&nbsp;11&nbsp;min<br>$39&nbsp;(≤&nbsp;$45)&nbsp;21&nbsp;min | $27&nbsp;(≤&nbsp;$32)&nbsp;18&nbsp;min<br>$75&nbsp;(≤&nbsp;$89)&nbsp;41&nbsp;min<br>$146&nbsp;(≤&nbsp;$175)&nbsp;80&nbsp;min |
+| **Motion graphics**<br>flat shapes, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.07&nbsp;(≤&nbsp;$0.10)&nbsp;1&nbsp;min<br>$0.18&nbsp;(≤&nbsp;$0.19)&nbsp;1&nbsp;min<br>$0.45&nbsp;(≤&nbsp;$0.64)&nbsp;1&nbsp;min | $0.07&nbsp;(≤&nbsp;$0.10)&nbsp;1&nbsp;min<br>$0.32&nbsp;(≤&nbsp;$0.45)&nbsp;1&nbsp;min<br>$0.35&nbsp;(≤&nbsp;$0.39)&nbsp;1&nbsp;min | $0.25&nbsp;(≤&nbsp;$0.26)&nbsp;1&nbsp;min<br>$0.47&nbsp;(≤&nbsp;$0.58)&nbsp;2&nbsp;min<br>$0.68&nbsp;(≤&nbsp;$0.85)&nbsp;3&nbsp;min |
+| **Social ad**<br>[SOLZU](../examples/films/social-ad), 10 shots, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.15&nbsp;(≤&nbsp;$0.20)&nbsp;1&nbsp;min<br>$0.46&nbsp;(≤&nbsp;$0.53)&nbsp;1&nbsp;min<br>$0.78&nbsp;(≤&nbsp;$1.11)&nbsp;2&nbsp;min | $0.19&nbsp;(≤&nbsp;$0.28)&nbsp;2&nbsp;min<br>$0.57&nbsp;(≤&nbsp;$0.72)&nbsp;2&nbsp;min<br>$0.95&nbsp;(≤&nbsp;$1.21)&nbsp;2&nbsp;min | $0.60&nbsp;(≤&nbsp;$0.68)&nbsp;2&nbsp;min<br>$1.20&nbsp;(≤&nbsp;$1.58)&nbsp;2&nbsp;min<br>$2.18&nbsp;(≤&nbsp;$2.83)&nbsp;3&nbsp;min |
+| **Product shot**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.49&nbsp;(≤&nbsp;$0.61)&nbsp;1&nbsp;min<br>$1.17&nbsp;(≤&nbsp;$1.64)&nbsp;2&nbsp;min<br>$1.75&nbsp;(≤&nbsp;$2.26)&nbsp;3&nbsp;min | $0.80&nbsp;(≤&nbsp;$1.11)&nbsp;2&nbsp;min<br>$1.93&nbsp;(≤&nbsp;$2.31)&nbsp;2&nbsp;min<br>$3.62&nbsp;(≤&nbsp;$4.57)&nbsp;3&nbsp;min | $2.75&nbsp;(≤&nbsp;$3.27)&nbsp;2&nbsp;min<br>$6.35&nbsp;(≤&nbsp;$7.31)&nbsp;5&nbsp;min<br>$12&nbsp;(≤&nbsp;$14)&nbsp;7&nbsp;min |
+| **Photoreal interior**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $1.41&nbsp;(≤&nbsp;$1.97)&nbsp;2&nbsp;min<br>$3.34&nbsp;(≤&nbsp;$4.09)&nbsp;3&nbsp;min<br>$5.66&nbsp;(≤&nbsp;$6.90)&nbsp;4&nbsp;min | $2.31&nbsp;(≤&nbsp;$2.99)&nbsp;3&nbsp;min<br>$5.78&nbsp;(≤&nbsp;$7.01)&nbsp;4&nbsp;min<br>$11&nbsp;(≤&nbsp;$13)&nbsp;6&nbsp;min | $7.03&nbsp;(≤&nbsp;$8.09)&nbsp;6&nbsp;min<br>$19&nbsp;(≤&nbsp;$22)&nbsp;12&nbsp;min<br>$35&nbsp;(≤&nbsp;$41)&nbsp;23&nbsp;min |
+| **Fog, moving lights**<br>Cycles, `high` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $4.06&nbsp;(≤&nbsp;$4.82)&nbsp;4&nbsp;min<br>$10&nbsp;(≤&nbsp;$12)&nbsp;7&nbsp;min<br>$19&nbsp;(≤&nbsp;$23)&nbsp;10&nbsp;min | $7.70&nbsp;(≤&nbsp;$9.24)&nbsp;7&nbsp;min<br>$21&nbsp;(≤&nbsp;$24)&nbsp;11&nbsp;min<br>$39&nbsp;(≤&nbsp;$47)&nbsp;21&nbsp;min | $27&nbsp;(≤&nbsp;$34)&nbsp;18&nbsp;min<br>$75&nbsp;(≤&nbsp;$93)&nbsp;41&nbsp;min<br>$146&nbsp;(≤&nbsp;$184)&nbsp;80&nbsp;min |
 <!-- /cost-table -->
 
 - 480p, 10 s / 30 s *(extrapolated)*: motion graphics $0.05 / $0.10, social ad $0.12 / $0.22, product $0.19 / $0.43, interior $0.59 / $1.42, fog $1.73 / $4.82.
@@ -54,31 +54,31 @@ Those with a preset or a size in their name were made at the settings of the tab
 | Real run | Frames | Fleet | Table method | Actual | Price error | Time error |
 |---|---|---|---|---|---|---|
 | motion_graphics, EEVEE | 115 | 5 x t4-small | 45s, $0.04 (≤ $0.07) | 42s, $0.03 | -23% | -6% |
-| motion_graphics, EEVEE | 240 | 3 x rtx-pro-6000 (4 Blenders each) | 38s, $0.16 (≤ $0.28) | 41s, $0.28 | +68% | +8% |
-| isometric_room | 115 | 6 x rtx-pro-6000 | 49s, $0.39 (≤ $0.55) | 47s, $0.28 | -29% | -4% |
-| product | 115 | 3 x l40sx1 | 1m57s, $0.18 (≤ $0.24) | 2m04s, $0.21 | +17% | +5% |
-| product | 120 | 1 x rtx-pro-6000 | 3m01s, $0.19 (≤ $0.19) | 2m55s, $0.18 | -1% | -3% |
-| forest_or_city | 115 | 8 x rtx-pro-6000 | 2m20s, $1.10 (≤ $1.29) | 2m35s, $1.10 | +0% | +10% |
-| glass_caustics | 115 | 5 x rtx-pro-6000 | 3m30s, $0.97 (≤ $1.15) | 3m36s, $0.92 | -5% | +3% |
-| interior | 115 | 8 x rtx-pro-6000 | 4m38s, $1.94 (≤ $2.20) | 4m44s, $1.84 | -5% | +2% |
-| motion_graphics, EEVEE, 720p | 900 | 1 x rtx-pro-6000 (4 Blenders each) | 1m45s, $0.11 (≤ $0.14) | 1m40s, $0.14 | +28% | -5% |
-| product, `standard`, 1080p | 300 | 4 x rtx-pro-6000 | 2m46s, $0.61 (≤ $0.74) | 3m09s, $0.55 | -9% | +14% |
-| interior, `standard`, 720p | 300 | 5 x rtx-pro-6000 | 3m32s, $0.97 (≤ $1.15) | 3m32s, $0.92 | -5% | +0% |
-| product, `standard`, 4K | 90 | 4 x rtx-pro-6000 | 3m27s, $0.74 (≤ $0.83) | 3m45s, $0.74 | +0% | +9% |
-| how-it-works, a whole film, EEVEE, 1080p | 1135 | 1 x rtx-pro-6000 (4 Blenders each) | 2m14s, $0.14 (≤ $0.14) | 2m52s, $0.18 | +32% | +28% |
-| product, `standard`, 720p | 300 | 2 x rtx-pro-6000 | 2m28s, $0.29 (≤ $0.37) | 2m54s, $0.28 | -4% | +17% |
-| motion_graphics, EEVEE, 4K | 300 | 1 x rtx-pro-6000 (4 Blenders each) | 2m13s, $0.11 (≤ $0.14) | 2m14s, $0.14 | +24% | +0% |
-| how-it-works, a whole film, EEVEE, 720p | 1135 | 10 x t4-small (2 Blenders each) | 1m32s, $0.13 (≤ $0.13) | 2m34s, $0.12 | -10% | +68% |
-| how-it-works, a whole film, EEVEE, 480p | 1170 | 10 x t4-small | 1m34s, $0.13 (≤ $0.13) | 1m57s, $0.13 | +4% | +24% |
-| SOLZU, a whole film in 3 formats, EEVEE, 720p | 771 | 20 x t4-small | 2m07s, $0.27 (≤ $0.33) | 2m23s, $0.36 | +35% | +12% |
+| motion_graphics, EEVEE | 240 | 3 x rtx-pro-6000 (4 Blenders each) | 38s, $0.16 (≤ $0.29) | 41s, $0.28 | +68% | +8% |
+| isometric_room | 115 | 6 x rtx-pro-6000 | 49s, $0.39 (≤ $0.58) | 47s, $0.28 | -29% | -4% |
+| product | 115 | 3 x l40sx1 | 1m57s, $0.18 (≤ $0.25) | 2m04s, $0.21 | +17% | +5% |
+| product | 120 | 1 x rtx-pro-6000 | 3m01s, $0.19 (≤ $0.20) | 2m55s, $0.18 | -1% | -3% |
+| forest_or_city | 115 | 8 x rtx-pro-6000 | 2m20s, $1.10 (≤ $1.35) | 2m35s, $1.10 | +0% | +10% |
+| glass_caustics | 115 | 5 x rtx-pro-6000 | 3m30s, $0.97 (≤ $1.21) | 3m36s, $0.92 | -5% | +3% |
+| interior | 115 | 8 x rtx-pro-6000 | 4m38s, $1.94 (≤ $2.31) | 4m44s, $1.84 | -5% | +2% |
+| motion_graphics, EEVEE, 720p | 900 | 1 x rtx-pro-6000 (4 Blenders each) | 1m45s, $0.11 (≤ $0.15) | 1m40s, $0.14 | +28% | -5% |
+| product, `standard`, 1080p | 300 | 4 x rtx-pro-6000 | 2m46s, $0.61 (≤ $0.77) | 3m09s, $0.55 | -9% | +14% |
+| interior, `standard`, 720p | 300 | 5 x rtx-pro-6000 | 3m32s, $0.97 (≤ $1.21) | 3m32s, $0.92 | -5% | +0% |
+| product, `standard`, 4K | 90 | 4 x rtx-pro-6000 | 3m27s, $0.74 (≤ $0.87) | 3m45s, $0.74 | +0% | +9% |
+| how-it-works, a whole film, EEVEE, 1080p | 1135 | 1 x rtx-pro-6000 (4 Blenders each) | 2m14s, $0.14 (≤ $0.15) | 2m52s, $0.18 | +32% | +28% |
+| product, `standard`, 720p | 300 | 2 x rtx-pro-6000 | 2m28s, $0.29 (≤ $0.39) | 2m54s, $0.28 | -4% | +17% |
+| motion_graphics, EEVEE, 4K | 300 | 1 x rtx-pro-6000 (4 Blenders each) | 2m13s, $0.11 (≤ $0.15) | 2m14s, $0.14 | +24% | +0% |
+| how-it-works, a whole film, EEVEE, 720p | 1135 | 10 x t4-small (2 Blenders each) | 1m32s, $0.13 (≤ $0.14) | 2m34s, $0.12 | -10% | +68% |
+| how-it-works, a whole film, EEVEE, 480p | 1170 | 10 x t4-small | 1m34s, $0.13 (≤ $0.14) | 1m57s, $0.13 | +4% | +24% |
+| SOLZU, a whole film in 3 formats, EEVEE, 720p | 771 | 20 x t4-small | 2m07s, $0.27 (≤ $0.35) | 2m23s, $0.36 | +35% | +12% |
 <!-- /check-table -->
 
-16 of the 18 cost less than their "at most". The Cycles runs at our presets were within 9% of the price, and up to 17% longer. Small EEVEE runs are off by more, in dollars by cents:
+16 of the 18 cost less than their "usually under". The Cycles runs at our presets were within 9% of the price, and up to 17% longer. Small EEVEE runs are off by more, in dollars by cents:
 a job that crosses a clock minute pays one more. The planner itself, fed by a real estimate, is checked on 36 runs by [`benchmarks/estimates.py`](../benchmarks/estimates.py):
-36 cost less than their "at most", 34 were done within it. Some of these runs also served to tune the planner, so this is not an independent test. A later film,
+All 36 stayed under both upper figures. Some of these runs also served to tune the planner, so this is not an independent test. A later film,
 [Paper Plane](../examples/films/paper-plane/README.md#real-numbers), stayed under its price in 3 renders of 3, but exceeded its time in 2 of 3 (by 2 and 5%).
 The nine films [below](#720p-1080p-or-4k) are independent: against the plan printed at launch, 8 stayed under the price (the other cost 17% more) and 6 within the time (the others took 8 to 15% longer).
-Against the quote of the `estimate` before it, 7 of 9 in price: short jobs at small sizes are where one more minute weighs most.
+So the upper figures were raised on 25 December 2026, by 5% in price and 20% in time; the counts of the nine films are those before it. Against the quote of the `estimate` before it, 7 of 9 in price: short jobs at small sizes are where one more minute weighs most.
 
 Make this page again: `PYTHONPATH=src python3 benchmarks/cost_table.py --write` (1 minute, no job).
 
@@ -127,7 +127,7 @@ The first command ends with the price of the larger sizes, computed from its own
 
 It is the limit of **one `render` command**, not of the project:
 
-- Refused before any render: an estimate whose "at most" is above the cap or, without an estimate, a fleet that costs more only to start.
+- Refused before any render: an estimate whose "usually under" is above the cap or, without an estimate, a fleet that costs more only to start.
 - Counted in it: the GPU jobs, the coordinator, the post-production, and the frames that this command measures first because the scene changed.
 - Not counted: earlier `estimate`, `still` and `preview` commands, and earlier renders. `hf blender costs <project>` adds everything up.
 - The run stops before the clock minute that could cross the cap, and keeps the price of the post-production in reserve. So it can stop well below. Finished frames are saved.

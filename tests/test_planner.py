@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from hf_blender.billing import billed_minutes
@@ -222,3 +224,11 @@ def test_times_at_another_size():
     alone = resize_times({"l4x1": render}, "eevee", 9.0)["l4x1"]
     assert alone["mean_seconds"] == pytest.approx(2.5) and alone["error"] > 0.2
     assert resize_times({"t4-small": probe}, "cycles", 1.0) == {"t4-small": probe}
+
+
+def test_the_upper_figures_are_above_the_others():
+    for option in make_plan(work(), [L4, T4]).options:
+        assert option.cost_p90 > option.price and option.time_p90 > option.time_p50
+    option = replace(option, cost_mean=0.5581, cost_p50=0.551, cost_p90=0.5515)
+    assert option.dollars == "about $0.56, usually under $0.56"  # of an older version, for example
+    assert replace(option, cost_mean=0.021, cost_p50=0.02, cost_p90=0.0251).dollars == "about $0.021, usually under $0.026"

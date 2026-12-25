@@ -24,8 +24,7 @@ class SizePrice:
 
     @property
     def words(self) -> str:
-        most = f"${self.option.cost_p90:.2f}"
-        return f"about ${self.option.price:.2f}, at most {most}, in about {duration(self.option.time_p50)}"
+        return f"{self.option.dollars}, in about {duration(self.option.time_p50)}"
 
     def to_dict(self) -> dict:
         return {**asdict(self), "extrapolated": not self.current}
@@ -101,7 +100,7 @@ def after_render(
 
 
 def next_step(prices: list[SizePrice], command: Callable[[SizePrice], str]) -> list[str]:
-    """`4K would cost about $3.40, at most $4.10, in about 8m (...): hf blender ...`."""
+    """`4K would cost about $3.40, usually under $4.10, in about 8m (...): hf blender ...`."""
     return [
         f"{price.name} would cost {price.words} (extrapolated from this render): {command(price)}" for price in prices
     ]

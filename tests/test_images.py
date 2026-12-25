@@ -510,3 +510,12 @@ def test_what_is_said_after(scene, store):
     detached = cli.text_of(result, options("can.py", "--draft", "--detach"))
     assert "hf buckets sync hf://b/x/out out/images/draft" in detached
     assert result.to_dict()["images"] == images and result.files == [Path("out/images/can.png")]
+
+
+def test_a_picture_of_a_film_belongs_to_its_project(tmp_path):
+    from hf_blender.images.make import project_of
+
+    (tmp_path / "Toy Film" / "shots").mkdir(parents=True)
+    assert project_of(tmp_path / "Toy Film" / "poster.py") == "poster"
+    (tmp_path / "Toy Film" / "film.toml").touch()
+    assert {project_of(tmp_path / "Toy Film" / name) for name in ("poster.py", "shots/a.py")} == {"toy-film"}

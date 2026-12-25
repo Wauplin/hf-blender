@@ -59,6 +59,7 @@ class Request:
         rigged, model = self.folder / "rigged.glb", self.folder / "model.glb"
         facts = Glb(rigged).facts() if rigged.exists() else {}
         ready = bool(facts) and facts.get("made_by") != "video"  # a skeleton of a video does nothing else
+        ready = ready and self.kind in ("", route.FROM_RIG.get(facts.get("kind"), facts.get("kind")))  # nor one with four legs for a biped
         if not ready and not model.exists():
             raise ValueError(f"no model.glb in {self.folder}")
         self.file = self.work / "model.glb"
@@ -151,7 +152,7 @@ def draw_skeletons(requests, work) -> None:
     files = [folder / f"{r.number}.glb" for r in requests]
     stiff = [int(route.is_stiff(r.subject, r.name)) for r in requests]
     out = work / "bones"
-    script("rig.py", "--asset", *files, "--out", out / files[0].stem if len(files) == 1 else out, "--takes", *takes, "--stiff", *stiff)
+    script("rig.py", "--asset", *files, "--out", out / files[0].stem if len(files) == 1 else out, "--takes", *takes, "--stiff", *stiff, "--want", *(r.kind or "any" for r in requests))
     each(requests, lambda r: use_skeleton(r, out / str(r.number)))
 
 
@@ -169,9 +170,10 @@ def use_skeleton(r, folder) -> None:
     if found != before and (not before or before == "biped"):
         r.choose(found, True)
         if before:
-            r.warnings.append(f"its skeleton is not the one of a biped but of {route.a_kind(found)}: moved as such")
-        if r.plan.route == "video":
-            raise ValueError(f'this is {route.a_kind(found)}: ask again with --subject, "{r.motion}" needs the video route and a larger machine')
+            r.warnings.append(f"no skeleton with two arms and two legs was found in it: moved as {route.a_kind(found)}. --takes 6 tries more")
+        if r.plan.route == "video":  # needs a larger machine: what code can do is there now, the rest is said
+            r.plan = route.choose(r.motion, found, r.subject, r.name, "code", True)
+            r.warnings.append("for the rest: --route video, which costs several times more")
     if r.plan.kind in ("biped", "quadruped") or r.plan.route == "any":
         shutil.copyfile(drawn, r.file)
         r.made["skeleton"] = True
@@ -301,7 +303,7 @@ def lasts(r) -> float:
 
 def deliver(r) -> None:
     """Into the folder of the asset. motion.json comes last: who finds it finds the rest."""
-    run = {"run": r.asked.get("run")}  # whose answer this is: an older one may lie there
+    run = {"run": r.asked.get("run"), "asked": {key: value for key, value in r.asked.items() if key != "run"}}  # whose answer this is: an older one may lie there
     if r.error:
         (r.folder / "motion.json").write_text(json.dumps({"error": r.error, "warnings": r.warnings} | run, indent=1))
         return

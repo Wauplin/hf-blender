@@ -38,5 +38,5 @@ Twice the length, about twice the price. The whole project costs 2 to 10 times t
 hf blender film render my-film --resolution 720p --max-usd 1      # my-film/out/720p/film.mp4, a finished film
 ```
 
-It ends with `4K would cost about $X, at most $Y, in about Z` and the command. Show the film, repeat that price, **wait for the yes**, then run the command. Our test: proof $0.55, 4K announced $2.80, billed $2.94.
+It ends with `4K would cost about $X, usually under $Y, in about Z` and the command. Show the film, repeat that price, **wait for the yes**, then run the command. Our test: proof $0.55, 4K announced $2.80, billed $2.94.
 Nothing is reused between sizes: before a 1080p final, a proof adds about half of its price, so skip it unless there is a doubt.

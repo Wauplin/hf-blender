@@ -118,7 +118,7 @@ class Space:
             try:
                 info = self.api.space_info(self.name)
             except RepositoryNotFoundError:
-                raise SpaceError(f"Space {self.name} does not exist, or you cannot see it.", "missing") from None
+                raise SpaceError(f"Space {self.name} is not open to your account, or does not exist.", "missing") from None
             except (HfHubHTTPError, NetworkError) as error:
                 raise SpaceError(f"The Hub does not say how Space {self.name} is: {error}", "lost") from error
             self.host = (info.host or "").rstrip("/")
@@ -144,6 +144,16 @@ class Space:
                     pass
             self.follow(Event("waking", stage.lower().replace("_", " ")))
             time.sleep(min(3, max(0, end - time.monotonic())))
+
+    def is_open(self) -> bool:
+        """Whether this login may call it. Wakes nothing up."""
+        try:
+            info = self.api.space_info(self.name)
+        except RepositoryNotFoundError:
+            return False
+        if not info.runtime or info.runtime.stage not in ANSWERS or not info.host:
+            return True
+        return get_session().get(info.host, headers=self.headers(), timeout=30).status_code not in (401, 403, 404)
 
     def check_quota(self, need: float) -> float:
         """The user's ZeroGPU seconds left. Raises when they are fewer than `need`: ZeroGPU would refuse, or take the
@@ -334,7 +344,7 @@ class Space:
         if reply.status_code < 400:
             return
         if reply.status_code in (401, 403, 404) and "text/html" in reply.headers.get("content-type", ""):
-            raise SpaceError(f"Space {self.name} refuses your token. Run: hf auth login", "missing")
+            raise SpaceError(f"Space {self.name} is not open to your account.", "missing")
         try:
             detail = reply.json()["detail"]
         except (ValueError, KeyError, TypeError):

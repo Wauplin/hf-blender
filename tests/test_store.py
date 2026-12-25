@@ -64,17 +64,28 @@ def test_small_files_have_a_second_way(monkeypatch):
     assert asked == ["a.json"]  # and never again the way that does not work
 
 
-def test_new_attempts_are_announced_once_in_plain_words(monkeypatch):
-    monkeypatch.setattr(store._in_words, "quiet_until", 0)
+def test_new_attempts_are_announced_once_and_only_when_it_lasts(monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr(store.time, "monotonic", lambda: clock[0])
+    for name in ("quiet_until", "since", "last"):
+        monkeypatch.setattr(store._in_words, name, 0.0)
     logger, seen = logging.getLogger("huggingface_hub.utils._http"), []
     handler = logging.Handler()
     handler.emit = lambda record: seen.append(record.getMessage())
     logger.addHandler(handler)
-    for _ in range(3):
+    for _ in range(3):  # a minute apart: small troubles
         logger.warning("'boom' thrown while requesting GET https://huggingface.co/x")
-        logger.warning("Rate limited. Waiting 12.0s before retry [Retry 1/5].")
+        logger.warning("Retrying in 1s [Retry 1/5].")
+        clock[0] += 60
+    assert seen == []
+    for _ in range(4):  # one that lasts
+        logger.warning("Retrying in 8s [Retry 1/5].")
+        clock[0] += 8
+    assert seen == ["The Hub does not answer well: trying again by itself."]
+    clock[0] += 300
+    logger.warning("Rate limited. Waiting 45.0s before retry [Retry 1/5].")
     logger.removeHandler(handler)
-    assert seen == ["The Hub asks us to slow down (too many requests), 12 s to wait: trying again by itself."]
+    assert seen[1:] == ["The Hub asks us to slow down (too many requests), 45 s to wait: trying again by itself."]
 
 
 def test_download_only_takes_files_inside_the_requested_folder(tmp_path, monkeypatch):

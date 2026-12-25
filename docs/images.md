@@ -42,7 +42,7 @@ It is a little soft; small text and fine grain are not in it. It ends with the p
 
 ```text
 27s, $0.014 (said before: about $0.01)
-Finished: 1 picture on 1 x rtx-pro-6000: about $0.09, at most $0.10, in about 48s (from the times of its pictures so far).
+Finished: 1 picture on 1 x rtx-pro-6000: about $0.09, usually under $0.11, in about 48s (from the times of its pictures so far).
   hf blender image echeveria.py --transparent
 ```
 

@@ -20,24 +20,30 @@ from .spec import UserError
 
 disable_progress_bars()
 SENT_ONCE = 5_000_000  # bytes
+LASTS = 20  # seconds of trouble with the Hub before a word is said about it
 
 
 def _in_words(record: logging.LogRecord) -> bool:
     """huggingface_hub announces each new attempt of a request in technical words, and several requests run at once: say
-    once a minute what happens. The last failure still raises."""
+    what happens when it lasts, once a minute. A second attempt that works is nobody's business. The last failure still raises."""
     text = record.getMessage()
     limited = re.match(r"Rate limited. Waiting (\d+)", text)
     if not limited and not text.startswith("Retrying in"):
         return "thrown while requesting" not in text
-    if time.monotonic() < _in_words.quiet_until:
+    now, waits = time.monotonic(), float(limited[1]) if limited else 0
+    if now - _in_words.last > LASTS:
+        _in_words.since = now
+    _in_words.last = now + waits
+    if now < _in_words.quiet_until or now + waits - _in_words.since < LASTS:
         return False
-    _in_words.quiet_until = time.monotonic() + 60
+    _in_words.quiet_until = now + 60
     why = f"asks us to slow down (too many requests), {limited[1]} s to wait" if limited else "does not answer well"
     record.msg, record.args = f"The Hub {why}: trying again by itself.", ()
     return True
 
 
-_in_words.quiet_until = 0.0
+_in_words.quiet_until = _in_words.since = 0.0
+_in_words.last = -LASTS - 1
 logging.getLogger("huggingface_hub.utils._http").addFilter(_in_words)
 
 

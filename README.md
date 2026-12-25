@@ -38,7 +38,7 @@ npx skills add Wauplin/hf-blender             # the skill, for any agent
 
 **See your projects.** [**hf-blender studio**](https://wauplin-hf-blender-studio.static.hf.space) shows your films and pictures, their versions, what each shot cost and what you can delete. Sign in with Hugging Face: it finds your bucket by itself.
 
-**Or do it yourself.** Four commands to a first video:
+**Or do it yourself.** The scenes are Python, usually written by an agent with the skill: this film has some to change. Four commands to a first video:
 
 ```bash
 hf blender film init my-film                  # a small film, ready to edit
@@ -107,16 +107,16 @@ Free [ZeroGPU quota](https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers)
 
 ## What will it cost?
 
-One final render of a 10, 30 or 60 s video at 30 fps, with the default balance between price and waiting: **about (≤ at most) time from launch to video**.
+One final render of a 10, 30 or 60 s video at 30 fps, with the default balance between price and waiting: **about (≤ usually under) time from launch to video**.
 
 <!-- cost-table -->
 | | | **720p** | **1080p** | **4K** |
 |---|---|---|---|---|
-| **Motion graphics**<br>flat shapes, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.07&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.18&nbsp;(≤&nbsp;$0.18)&nbsp;1&nbsp;min<br>$0.45&nbsp;(≤&nbsp;$0.61)&nbsp;1&nbsp;min | $0.07&nbsp;(≤&nbsp;$0.09)&nbsp;1&nbsp;min<br>$0.32&nbsp;(≤&nbsp;$0.43)&nbsp;1&nbsp;min<br>$0.35&nbsp;(≤&nbsp;$0.37)&nbsp;1&nbsp;min | $0.25&nbsp;(≤&nbsp;$0.25)&nbsp;1&nbsp;min<br>$0.47&nbsp;(≤&nbsp;$0.55)&nbsp;2&nbsp;min<br>$0.68&nbsp;(≤&nbsp;$0.81)&nbsp;3&nbsp;min |
-| **Social ad**<br>[SOLZU](examples/films/social-ad), 10 shots, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.15&nbsp;(≤&nbsp;$0.19)&nbsp;1&nbsp;min<br>$0.46&nbsp;(≤&nbsp;$0.51)&nbsp;1&nbsp;min<br>$0.78&nbsp;(≤&nbsp;$1.06)&nbsp;2&nbsp;min | $0.19&nbsp;(≤&nbsp;$0.27)&nbsp;2&nbsp;min<br>$0.57&nbsp;(≤&nbsp;$0.69)&nbsp;2&nbsp;min<br>$0.95&nbsp;(≤&nbsp;$1.15)&nbsp;2&nbsp;min | $0.60&nbsp;(≤&nbsp;$0.65)&nbsp;2&nbsp;min<br>$1.20&nbsp;(≤&nbsp;$1.50)&nbsp;2&nbsp;min<br>$2.18&nbsp;(≤&nbsp;$2.69)&nbsp;3&nbsp;min |
-| **Product shot**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.49&nbsp;(≤&nbsp;$0.58)&nbsp;1&nbsp;min<br>$1.17&nbsp;(≤&nbsp;$1.56)&nbsp;2&nbsp;min<br>$1.75&nbsp;(≤&nbsp;$2.16)&nbsp;3&nbsp;min | $0.80&nbsp;(≤&nbsp;$1.06)&nbsp;2&nbsp;min<br>$1.93&nbsp;(≤&nbsp;$2.20)&nbsp;2&nbsp;min<br>$3.62&nbsp;(≤&nbsp;$4.36)&nbsp;3&nbsp;min | $2.75&nbsp;(≤&nbsp;$3.12)&nbsp;2&nbsp;min<br>$6.35&nbsp;(≤&nbsp;$6.96)&nbsp;5&nbsp;min<br>$12&nbsp;(≤&nbsp;$14)&nbsp;7&nbsp;min |
-| **Photoreal interior**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $1.41&nbsp;(≤&nbsp;$1.88)&nbsp;2&nbsp;min<br>$3.34&nbsp;(≤&nbsp;$3.90)&nbsp;3&nbsp;min<br>$5.66&nbsp;(≤&nbsp;$6.57)&nbsp;4&nbsp;min | $2.31&nbsp;(≤&nbsp;$2.84)&nbsp;3&nbsp;min<br>$5.78&nbsp;(≤&nbsp;$6.67)&nbsp;4&nbsp;min<br>$11&nbsp;(≤&nbsp;$12)&nbsp;6&nbsp;min | $7.03&nbsp;(≤&nbsp;$7.70)&nbsp;6&nbsp;min<br>$19&nbsp;(≤&nbsp;$21)&nbsp;12&nbsp;min<br>$35&nbsp;(≤&nbsp;$39)&nbsp;23&nbsp;min |
-| **Fog, moving lights**<br>Cycles, `high` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $4.06&nbsp;(≤&nbsp;$4.59)&nbsp;4&nbsp;min<br>$10&nbsp;(≤&nbsp;$12)&nbsp;7&nbsp;min<br>$19&nbsp;(≤&nbsp;$22)&nbsp;10&nbsp;min | $7.70&nbsp;(≤&nbsp;$8.80)&nbsp;7&nbsp;min<br>$21&nbsp;(≤&nbsp;$23)&nbsp;11&nbsp;min<br>$39&nbsp;(≤&nbsp;$45)&nbsp;21&nbsp;min | $27&nbsp;(≤&nbsp;$32)&nbsp;18&nbsp;min<br>$75&nbsp;(≤&nbsp;$89)&nbsp;41&nbsp;min<br>$146&nbsp;(≤&nbsp;$175)&nbsp;80&nbsp;min |
+| **Motion graphics**<br>flat shapes, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.07&nbsp;(≤&nbsp;$0.10)&nbsp;1&nbsp;min<br>$0.18&nbsp;(≤&nbsp;$0.19)&nbsp;1&nbsp;min<br>$0.45&nbsp;(≤&nbsp;$0.64)&nbsp;1&nbsp;min | $0.07&nbsp;(≤&nbsp;$0.10)&nbsp;1&nbsp;min<br>$0.32&nbsp;(≤&nbsp;$0.45)&nbsp;1&nbsp;min<br>$0.35&nbsp;(≤&nbsp;$0.39)&nbsp;1&nbsp;min | $0.25&nbsp;(≤&nbsp;$0.26)&nbsp;1&nbsp;min<br>$0.47&nbsp;(≤&nbsp;$0.58)&nbsp;2&nbsp;min<br>$0.68&nbsp;(≤&nbsp;$0.85)&nbsp;3&nbsp;min |
+| **Social ad**<br>[SOLZU](examples/films/social-ad), 10 shots, EEVEE | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.15&nbsp;(≤&nbsp;$0.20)&nbsp;1&nbsp;min<br>$0.46&nbsp;(≤&nbsp;$0.53)&nbsp;1&nbsp;min<br>$0.78&nbsp;(≤&nbsp;$1.11)&nbsp;2&nbsp;min | $0.19&nbsp;(≤&nbsp;$0.28)&nbsp;2&nbsp;min<br>$0.57&nbsp;(≤&nbsp;$0.72)&nbsp;2&nbsp;min<br>$0.95&nbsp;(≤&nbsp;$1.21)&nbsp;2&nbsp;min | $0.60&nbsp;(≤&nbsp;$0.68)&nbsp;2&nbsp;min<br>$1.20&nbsp;(≤&nbsp;$1.58)&nbsp;2&nbsp;min<br>$2.18&nbsp;(≤&nbsp;$2.83)&nbsp;3&nbsp;min |
+| **Product shot**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $0.49&nbsp;(≤&nbsp;$0.61)&nbsp;1&nbsp;min<br>$1.17&nbsp;(≤&nbsp;$1.64)&nbsp;2&nbsp;min<br>$1.75&nbsp;(≤&nbsp;$2.26)&nbsp;3&nbsp;min | $0.80&nbsp;(≤&nbsp;$1.11)&nbsp;2&nbsp;min<br>$1.93&nbsp;(≤&nbsp;$2.31)&nbsp;2&nbsp;min<br>$3.62&nbsp;(≤&nbsp;$4.57)&nbsp;3&nbsp;min | $2.75&nbsp;(≤&nbsp;$3.27)&nbsp;2&nbsp;min<br>$6.35&nbsp;(≤&nbsp;$7.31)&nbsp;5&nbsp;min<br>$12&nbsp;(≤&nbsp;$14)&nbsp;7&nbsp;min |
+| **Photoreal interior**<br>Cycles, `standard` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $1.41&nbsp;(≤&nbsp;$1.97)&nbsp;2&nbsp;min<br>$3.34&nbsp;(≤&nbsp;$4.09)&nbsp;3&nbsp;min<br>$5.66&nbsp;(≤&nbsp;$6.90)&nbsp;4&nbsp;min | $2.31&nbsp;(≤&nbsp;$2.99)&nbsp;3&nbsp;min<br>$5.78&nbsp;(≤&nbsp;$7.01)&nbsp;4&nbsp;min<br>$11&nbsp;(≤&nbsp;$13)&nbsp;6&nbsp;min | $7.03&nbsp;(≤&nbsp;$8.09)&nbsp;6&nbsp;min<br>$19&nbsp;(≤&nbsp;$22)&nbsp;12&nbsp;min<br>$35&nbsp;(≤&nbsp;$41)&nbsp;23&nbsp;min |
+| **Fog, moving lights**<br>Cycles, `high` | 10&nbsp;s<br>30&nbsp;s<br>60&nbsp;s | $4.06&nbsp;(≤&nbsp;$4.82)&nbsp;4&nbsp;min<br>$10&nbsp;(≤&nbsp;$12)&nbsp;7&nbsp;min<br>$19&nbsp;(≤&nbsp;$23)&nbsp;10&nbsp;min | $7.70&nbsp;(≤&nbsp;$9.24)&nbsp;7&nbsp;min<br>$21&nbsp;(≤&nbsp;$24)&nbsp;11&nbsp;min<br>$39&nbsp;(≤&nbsp;$47)&nbsp;21&nbsp;min | $27&nbsp;(≤&nbsp;$34)&nbsp;18&nbsp;min<br>$75&nbsp;(≤&nbsp;$93)&nbsp;41&nbsp;min<br>$146&nbsp;(≤&nbsp;$184)&nbsp;80&nbsp;min |
 <!-- /cost-table -->
 
 - **Not sure? Render it in 720p first**, `--resolution 720p`: the finished film, enough for a feed or a phone. It ends with the price of the same film in 1080p and 4K, measured on it. On the space museum:
@@ -124,8 +124,8 @@ One final render of a 10, 30 or 60 s video at 30 fps, with the default balance b
 - 480p costs 20 to 50% less than 720p *(extrapolated, 30 s)*, and saved nothing on a real light film: for quick tests of heavy scenes.
 - **Measured**: seconds per frame, at every size for motion graphics, product and interior, at 1080p for the two others. **Extrapolated**: their other sizes, and all fleets, prices and times. Eighteen real runs [check it](docs/costs.md#checked-against-real-runs).
   Your scene will differ by a lot: `hf blender estimate` measures it for a cent or two when it is light.
-- "At most" is meant to hold in 9 runs out of 10. On our 36 checked runs, 36 stayed under it in price and 34 in time, but some of them served to tune the planner.
-  On nine later films in 480p, 720p and 4K, 8 stayed under it in price and 6 in time. `--max-usd` refuses to start above a price,
+- "Usually under" is meant to hold in 9 runs out of 10; **`--max-usd` is the only hard limit**. On our 36 checked runs all stayed under it, in price and in time, but some of them served to tune the planner.
+  On nine later films in 480p, 720p and 4K, 8 stayed under the figure of that time in price and 6 in time: it is higher since. `--max-usd` refuses to start above a price,
   and stops the run before the minute that would cross it. It counts [one render](docs/costs.md#what---max-usd-does), not the whole project.
 - **Iterations cost more than the final render.** The ad above: $1.47 for its last Cycles render, **$10.89** for the whole project. The film below: $0.18, **$1.70** in all.
   Count 2 to 10 times the final. [Details, and how to spend less](docs/costs.md).

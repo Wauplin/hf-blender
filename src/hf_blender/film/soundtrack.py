@@ -86,9 +86,12 @@ def check(film: Film, timeline: Timeline, in_job: bool = False) -> str:
     if film.audio_fit:
         return f"{film.audio}, {length:.2f} s for a film of {wanted:.2f} s: {how[film.audio_fit]}"
     late = f"the last {wanted - length:.2f} s would be silent" if length < wanted else "it would stop in the middle"
+    last = timeline.clips[-1]
+    ends = last.length / film.fps + length - wanted
+    equal = f'Make them equal, with duration = {ends:.2f} for the last shot, "{last.shot.id}"' if ends > 0 else "Make them equal"
     raise FilmError(
         film.root / "film.toml",
-        [f"[audio]: {film.audio} lasts {length:.2f} s and the film {wanted:.2f} s, so {late}. Make them equal, or set "
+        [f"[audio]: {film.audio} lasts {length:.2f} s and the film {wanted:.2f} s, so {late}. {equal}, or set "
          'fit = "bars" (cuts or repeats whole bars, keeps the ending) or fit = "cut" (fades out, or leaves silence)'],
     )  # fmt: skip
 

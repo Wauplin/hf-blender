@@ -127,7 +127,7 @@ def render_images(
     if workers is not None and workers < 1:
         raise UserError(f"--workers {workers}: at least 1, or leave it out.")
     store = store or Store()
-    project = slugify(project) if project else title_of(request.scenes[0])
+    project = slugify(project) if project else project_of(request.scenes[0])
     words, fonts = poster.read(text) if text else (None, {})
     known = open_scenes(request, project, store, on_progress)
     pictures = expand(request, known)
@@ -149,6 +149,13 @@ def render_images(
     collect(result, request, pictures, known, flavor, Path(out) if out else folder_for(request))
     result.wait_s = round(time.monotonic() - began, 1)
     return result
+
+
+def project_of(scene: str | Path) -> str:
+    """The film that the scene lies in, so that its costs are all together; else the name of the scene."""
+    folder = Path(scene).expanduser().resolve().parent
+    film = next((place for place in (folder, folder.parent) if (place / "film.toml").is_file()), None)
+    return slugify(film.name) if film else title_of(scene)
 
 
 def folder_for(request: Request) -> Path:

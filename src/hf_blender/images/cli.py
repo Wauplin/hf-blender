@@ -69,7 +69,7 @@ def add_image_command(command) -> None:
     files.add_argument("--blend", help="with a .py: open this .blend first, then run build(ctx) on it")
     files.add_argument("--scene", help="scene name in the .blend")
     files.add_argument("--frames", help="range of an animated .py, when it has one: the --frames of its video")
-    files.add_argument("--project", help="folder in your bucket (default: name of the scene)")
+    files.add_argument("--project", help="folder in your bucket (default: the film it lies in, else the name of the scene)")
     run = sub.add_argument_group("money and machines (default: chosen for the price and the wait)")
     run.add_argument("--max-usd", type=float, default=MAX_USD, help=f"never pay more (default {MAX_USD:g})")
     run.add_argument("--flavor", help="GPU, see hf blender hardware")

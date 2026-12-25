@@ -14,8 +14,8 @@ import { songsSection } from "./songs.js";
 
 const quote = (text) => (/^[\w./:-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`);
 const KINDS = { still: "Stills", estimate: "Estimate", image: "Pictures", render: "Render", run: "Own command", assemble: "Assembly", asset: "Assets", motion: "Motion", song: "Song" };
-/** "$0.04, at most $0.05": once when both are written the same */
-const said = ({ usd: price, usdMax: most }) => (most && usd(most) !== usd(price) ? `${usd(price)}, at most ${usd(most)}` : usd(price));
+/** "$0.04, usually under $0.05": once when both are written the same */
+const said = ({ usd: price, usdMax: most }) => (most && usd(most) !== usd(price) ? `${usd(price)}, usually under ${usd(most)}` : usd(price));
 const kindOf = (run) => (run.draft ? (run.ofPictures ? "Draft of pictures" : "Draft") : run.preview ? "Animatic" : run.film && run.kind !== "image" ? "Film" : KINDS[run.kind] ?? run.kind);
 
 export function projectView({ library }, name) {

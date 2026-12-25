@@ -613,6 +613,7 @@ def main():
     parser.add_argument("--rename", action="store_true", help="the file already has a skeleton: keep it, only write our names (no GPU)")
     parser.add_argument("--smooth", type=float, help="how far the weights are softened, share of the size: 0.08, or 0.04 with --rename; 0 for none")
     parser.add_argument("--stiff", type=int, nargs="+", default=[0], help="1 for a biped of tin or wood, whose body does not bend; one number, or one per asset")
+    parser.add_argument("--want", nargs="+", default=["any"], help="the kind that it should be (biped, quadruped): a take of this kind is preferred; one, or one per asset")
     parser.add_argument("--cache", default="/tmp")
     args = parser.parse_args()
     begin = time.time()
@@ -631,7 +632,8 @@ def main():
     print(f"model ready in {ready:.0f} s on {gpu}", flush=True)
     counts = args.takes if len(args.takes) == len(files) else args.takes[:1] * len(files)
     stiff = args.stiff if len(args.stiff) == len(files) else args.stiff[:1] * len(files)
-    for file, count, hard in zip(files, counts, stiff):
+    wanted = args.want if len(args.want) == len(files) else args.want[:1] * len(files)
+    for file, count, hard, want in zip(files, counts, stiff, wanted):
         folder = out if len(files) == 1 else out / file.stem
         (folder / "takes").mkdir(parents=True, exist_ok=True)
         parts = Glb(file).parts()
@@ -675,7 +677,7 @@ def main():
         if good:
             usual = np.median([t["joints"] for t in good])  # a take with far fewer joints than the others misses a limb
             kinds = [t["kind"] for t in good]
-            common = max(sorted(set(kinds)), key=kinds.count)
+            common = want if want in kinds else max(sorted(set(kinds)), key=kinds.count)
             best = min(good, key=lambda t: t["torn"] * 100 + max(usual * 0.8 - t["joints"], 0) * 0.2 + len(t["notes"]) + 2 * (t["kind"] != common))
             record |= {"chosen": best["seed"], "kind": best["kind"], "front": best["front"], "notes": best["notes"]}
             (folder / "rigged.glb").write_bytes((folder / "takes" / f"seed-{best['seed']}.glb").read_bytes())

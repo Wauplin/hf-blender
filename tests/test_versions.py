@@ -171,7 +171,7 @@ def test_one_measurement_prices_every_size(world):
     larger = sizes.after_render(job, Goal(), world.store)  # what a finished proof says of the final
     assert [p.name for p in larger] == ["720p", "1080p", "4K"]
     [*_, line] = sizes.next_step(larger, lambda price: f"--size {price.width}x{price.height}")
-    assert line.startswith("4K would cost about $") and "at most $" in line and line.endswith("--size 3840x2160")
+    assert line.startswith("4K would cost about $") and "usually under $" in line and line.endswith("--size 3840x2160")
 
 
 def test_a_shot_without_times_has_no_price_at_other_sizes(world):

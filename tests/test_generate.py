@@ -442,6 +442,88 @@ def test_a_motion_of_another_run_is_not_taken_for_this_one(film):
     assert [one.name for one in caught.value.done] == ["toy-robot"]
 
 
+def standing(path: Path, feet: list[tuple[float, float]], body: tuple[float, float], deep: float = 0.3) -> None:
+    """A model made of boxes: legs at `feet`, and a body from `body` over them. One high."""
+    points, order = [], []
+    for x, z, wide, long, low, high in [(x, z, 0.12, 0.12, 0.0, 0.5) for x, z in feet] + [(0, 0, *body, 0.45, 1.0)]:
+        first = len(points) // 3
+        for a, b, c in ((a, b, c) for a in (-1, 1) for b in (low, high) for c in (-1, 1)):
+            points += [x + a * wide / 2, b, z + c * long / 2]
+        for a, b, c, d in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+            order += [first + i for i in (a, b, c, a, c, d)]
+    data = struct.pack(f"<{len(points)}f", *points) + struct.pack(f"<{len(order)}I", *order)
+    scene = {
+        "accessors": [{"bufferView": 0, "componentType": 5126, "count": len(points) // 3}, {"bufferView": 1, "componentType": 5125, "count": len(order)}],
+        "bufferViews": [{"byteOffset": 0}, {"byteOffset": 4 * len(points)}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}, "indices": 1}]}],
+    }
+    text = json.dumps(scene).encode()
+    path.write_bytes(b"glTF" + struct.pack("<II", 2, 0) + struct.pack("<I", len(text)) + b"JSON" + text + struct.pack("<I", len(data)) + b"BIN\0" + data)
+
+
+TWO, FOUR = [(-0.12, 0), (0.12, 0)], [(x, z) for x in (-0.15, 0.15) for z in (-0.4, 0.4)]
+
+
+def test_legs_are_counted_on_the_mesh(tmp_path):
+    for feet, body, legs in ((TWO, (0.4, 0.3), 2), (FOUR, (0.4, 1.0), 4), ([(0, 0)], (0.4, 0.3), 2), ([(0, -0.4), (0, 0.4)], (0.3, 1.0), 0), ([], (0.9, 0.9), 0)):
+        standing(tmp_path / "a.glb", feet, body)
+        assert animate.body.legs(tmp_path / "a.glb") == legs
+    (tmp_path / "a.glb").write_bytes(b"no model")
+    assert animate.body.legs(tmp_path / "a.glb") == 0
+
+
+def test_a_bear_on_two_legs_is_no_animal_on_four(film):
+    def job(request, folder):
+        said = {"route": "clips", "kind": request.get("kind"), "file": "rigged.glb", "clips": [], "scene": [], "warnings": [], "run": request["run"]}
+        (folder / "rigged.glb").write_bytes(b"bones")
+        (folder / "motion.json").write_text(json.dumps(said | {"asked": {k: v for k, v in request.items() if k != "run"}}))
+
+    asset.make(["a wooden toy bear", "a brown bear walking"], **film.options)
+    standing(film.here / "assets/toy-bear/toy-bear.glb", TWO, (0.4, 0.3))
+    standing(film.here / "assets/bear-walking/bear-walking.glb", FOUR, (0.4, 1.0))
+    film.job = job
+    animate.animate(["toy-bear"], "walks in, waves and dances", say=film.said.append)
+    assert film.asked[-1]["kind"] == "biped" and any("it stands on two legs. If not: --subject" in text for text in film.said)
+    assert not any("video" in text for text in film.said)
+
+    animate.animate(["bear-walking"], "waves", say=film.said.append)  # the dearer way, with the difference
+    assert film.asked[-1]["kind"] == "quadruped" and any("dearer: about $0." in text and "instead of $0." in text for text in film.said)
+    animate.animate(["bear-walking"], "waves", subject="a toy robot with two arms", way="clips", say=film.said.append)
+    assert film.asked[-1]["kind"] == "biped"  # whatever it was taken for before
+    with pytest.raises(UserError, match="this is an animal on four legs"):
+        animate.animate(["toy-bear"], "waves", subject="a small dog", way="clips")
+    assert len(film.asked) == 5  # that one was refused before a job
+
+
+def test_a_motion_made_after_its_command_was_closed_is_not_paid_again(film):
+    asset.make(["a desk lamp"], name="lamp", **film.options)
+
+    def job(request, folder):
+        said = {"route": "code", "kind": "object", "file": "model.glb", "clips": [], "scene": [], "warnings": [], "run": request["run"]}
+        (folder / "motion.json").write_text(json.dumps(said | {"asked": {k: v for k, v in request.items() if k != "run"}}))
+
+    def closed(request, folder):
+        job(request, folder)
+        raise KeyboardInterrupt
+
+    film.job = closed
+    with pytest.raises(KeyboardInterrupt):
+        animate.animate(["lamp"], "dances")
+    film.job, before = job, len(film.asked)
+    [lamp] = animate.animate(["lamp"], "dances", say=film.said.append)
+    assert len(film.asked) == before and "nothing to pay" in film.said[-1] and lamp.record["motion"]["route"] == "code" and "asked" not in lamp.record["motion"]
+    animate.animate(["lamp"], "dances")  # another one is another Job
+    animate.animate(["lamp"], "hops")
+    assert len(film.asked) == before + 2
+
+
+def test_a_long_sentence_is_no_file(film):
+    said = "a wooden toy doll with a bear head. " + "It stands like a person, both arms straight out to the sides, " * 4 + "empty hands"
+    assert len(said) > 280
+    [doll] = asset.make([said], **film.options)
+    assert doll.chosen["from"] == said and len(doll.name) < 30
+
+
 def test_odd_files_and_settings_are_refused_before_a_job(film):
     def problem(source, **options):
         with pytest.raises(UserError) as error:

@@ -302,6 +302,29 @@ def test_sounds_follow_their_shot_and_change_no_frame(film, tmp_path):
         film(HEAD + shot("a", 1) + '[[sound]]\ntype = "woosh"\n')
 
 
+def test_captions_of_a_song(film, tmp_path):
+    words = [["Bring", 0.4, 0.7, 0], ["toys,", 0.8, 1.1, 0], ["old", 1.2, 1.4, 0], ["ones.", 1.5, 1.8, 0], ["Hey", 1.9, 2.6, 1]]
+    song = {"voice": "sung", "words": [dict(zip(("text", "start", "end", "line"), w)) for w in words]}
+    (tmp_path / "captions.json").write_text(json.dumps(song))
+    head = HEAD + '[captions]\nfile = "captions.json"\n'
+    first, second = film(head + shot("a", 3)).texts
+    assert first.options["max_words"] == 0 and (first.color, first.plate) == (second.color, second.plate) == ("#FFFFFF", 0.85)
+    assert first.at.value + first.duration.value <= second.at.value  # never two at once
+    dark = '[palette]\nbase = "clay"\naccent = "#40210A"\n'  # brown words on a black box
+    assert film(dark + head + shot("a", 3)).texts[0].options["highlight"] == "#FFD35A"
+    chosen = head + 'color = "#101010"\nhighlight = "accent"\nmax_words = 3\n'
+    assert film(dark + chosen + shot("a", 3)).texts[0].options == first.options | {"highlight": "accent", "max_words": 3}
+
+
+def test_a_song_that_is_longer_says_what_the_last_shot_needs(film, tmp_path):
+    with wave.open(str(tmp_path / "song.wav"), "wb") as file:
+        file.setparams((1, 2, 8000, 0, "NONE", ""))
+        file.writeframes(bytes(2 * 8000 * 4))
+    made = film(HEAD + '[audio]\nfile = "song.wav"\n' + shot("a", 2) + shot("b", 1.5))
+    with pytest.raises(spec.FilmError, match='duration = 2.00 for the last shot, "b"'):
+        soundtrack.check(made, timeline.build(made))
+
+
 def test_captions_come_from_the_narration(film, tmp_path):
     words = [["Hello", 0.4, 0.7, 0], ["there.", 0.8, 1.1, 0], ["Bye.", 1.5, 1.8, 1]]
     narration = {"words": [dict(zip(("text", "start", "end", "line"), w)) for w in words]}

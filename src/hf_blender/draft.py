@@ -8,7 +8,7 @@ from functools import cache
 from importlib.resources import files
 
 from . import hardware
-from .estimate import check_cap, price_range, starting
+from .estimate import check_cap, starting
 from .film.formats import RESOLUTIONS
 from .planner import Option, ShotWork, duration, evaluate, make_plan
 from .remote.budget import least_cost
@@ -56,7 +56,7 @@ def plan_draft(
         job.fleet = [(flavor, workers or count)]
         return (
             None,
-            f"Draft: {sum(counts)} small frames on {job.workers} x {flavor}, at an unknown price: at most ${max_usd:.2f}.",
+            f"Draft: {sum(counts)} small frames on {job.workers} x {flavor}, at an unknown price: --max-usd {max_usd:.2f} stops it.",
         )
     work = [_work(shot, count) for shot, count in zip(shots, counts) if count]
     if workers:
@@ -76,7 +76,7 @@ def plan_draft(
     except UserError as error:
         raise UserError(f"{error} For a draft: --resolution 360p, --fps 10, or a higher --max-usd.") from None
     return option, (
-        f"Draft: {sum(counts)} small frames shared by {option.text}: {price_range(option)}, in about "
+        f"Draft: {sum(counts)} small frames shared by {option.text}: {option.dollars}, in about "
         f"{duration(option.time_p50)}{starting(option)} (from the usual time of such frames)."
     )
 

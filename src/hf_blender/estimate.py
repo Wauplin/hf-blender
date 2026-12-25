@@ -20,7 +20,6 @@ from .planner import (
     Plan,
     ShotWork,
     burden,
-    duration,
     evaluate_all,
     finish_alone,
     fixed_share,
@@ -76,9 +75,8 @@ class Estimate:
         choice, frames = self.plan.choice, sum(shot.frames for shot in self.work)
         tag = "measured on this GPU type, extrapolated to all frames" if choice.measured else "extrapolated"
         return (
-            f"Rendering {frames} frames should cost {price_range(choice)} and take about {duration(choice.time_p50)} "
-            f"(up to {duration(choice.time_p90)}) on {choice.text}{starting(choice)} ({tag}; {self.source}). "
-            "The upper figures hold in 9 runs out of 10."
+            f"Rendering {frames} frames should cost {choice.dollars}, {choice.wait}, on {choice.text}{starting(choice)} ({tag}; {self.source}). "
+            '"Usually" is 9 runs out of 10: --max-usd is the only hard limit.'
         )
 
     def to_dict(self) -> dict:
@@ -341,7 +339,7 @@ def choose_fleet(
         result = plan_from(shots, job, goal, store, only=flavor, second=time.time() % 60)
         choice = result.plan.choice
         if goal.budget is not None and choice.cost_p90 > goal.budget:
-            raise UserError(f"Not launched. {result.plan.why} It is {choice.text}, up to ${choice.cost_p90:.3f}.")
+            raise UserError(f"Not launched. {result.plan.why} It is {choice.text}, {choice.dollars}.")
         job.coordinator = job.coordinator or choice.coordinator
         return choice.fleet, choice, f"{_expected(choice)} {result.plan.why}"
     if goal.deadline is not None or goal.budget is not None:
@@ -386,14 +384,8 @@ def rough_fleet(
 
 def _expected(option: Option) -> str:
     return (
-        f"Expected with {option.text}: {price_range(option)}, in about {duration(option.time_p50)} "
-        f"(up to {duration(option.time_p90)}){starting(option)}."
+        f"Expected with {option.text}: {option.dollars}, {option.wait}{starting(option)}."
     )
-
-
-def price_range(option: Option) -> str:
-    about, most = f"${option.price:.3f}", f"${option.cost_p90:.3f}"
-    return f"about {about}, at most {most}" if about != most else f"at most {most}"
 
 
 def starting(option: Option) -> str:
@@ -409,7 +401,7 @@ def check_cap(max_usd: float, option: Option | None) -> None:
     check_dollars(max_usd)
     if option and option.cost_p90 > max_usd:
         raise UserError(
-            f"Not launched: {option.text} may cost ${option.cost_p90:.3f} (p90), above --max-usd {max_usd:.2f}. "
+            f"Not launched: {option.text} costs {option.dollars}, above --max-usd {max_usd:.2f}. "
             "Use fewer workers, --budget, or lower settings (samples, size)."
         )
 
@@ -508,7 +500,7 @@ def _outdated_text(old: list[Outdated], job: RenderJob, store: Store, goal: Goal
     price = "at an unknown price: they were never measured"
     if all(timed):
         choice = plan_from(timed, replace(job, fleet=None), Goal(time_value=goal.time_value), store).plan.choice
-        price = f"for {price_range(choice)}"
+        price = f"for {choice.dollars}"
     return (
         f"You did not change these shots, an update of hf-blender did: {_listed(old)}. Rendering the {count} frames again,"
         f" {price}, gives them the new version. --keep-frames goes on with the finished ones (what is missing is rendered "

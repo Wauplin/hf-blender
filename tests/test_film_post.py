@@ -93,6 +93,12 @@ def test_captions_break_at_phrases_and_leave_no_word_alone():
     ]  # fmt: skip
 
 
+def test_a_sung_line_stays_whole():
+    from hf_blender.film.post.text import _group
+
+    assert _group([("I", 0), ("mend,", 1), ("wait", 2)], 0) == [[("I", 0.0), ("mend,", 1.0), ("wait", 2.0)]]
+
+
 def test_the_plate_of_a_caption_fits_the_words_on_screen(small_film):
     from hf_blender.film.post.text import Caption
 

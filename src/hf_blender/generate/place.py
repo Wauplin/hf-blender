@@ -56,7 +56,7 @@ SMALL = {"a", "an", "the", "of", "with", "and", "in", "on", "at", "for", "its", 
 def name_from(what: str) -> str:
     """`desk lamp.jpg` -> desk-lamp, "a red toy robot with big eyes" -> toy-robot."""
     path = Path(what := plain(what))
-    if path.suffix:
+    if re.fullmatch(r"\.[a-zA-Z]\w{1,4}", path.suffix):  # not the full stop of a sentence
         return check_name(re.sub(r"^[^a-zA-Z]+", "", path.stem) or "asset")
     words = [word for word in re.findall(r"[a-z]+", re.split(r"[^a-z\s-]|\b(?:with|holding|wearing|standing|sitting|lying|made|on|in|of|for)\b", what.lower())[0]) if word not in SMALL]
     return check_name("-".join(words[-2:]) or "asset")

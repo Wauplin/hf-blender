@@ -24,6 +24,7 @@ except ModuleNotFoundError:  # Python 3.10
 
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+CAPTIONS = {"color": "#FFFFFF", "plate": 0.85}  # one look for the whole film: chosen for each line, the box would go from black to white
 WORDS_FILE = "audio/captions.json"  # what `film narrate` writes: ctx.words and ctx.word() read it
 NARRATED = ("audio/narration.flac", WORDS_FILE, "audio/captions.srt")
 FIRST_FRAME = 101  # scene frame of the first visible frame of a script: handle frames before it stay positive
@@ -443,14 +444,19 @@ def _captions(top: _Table, root: Path, problems: list[str]) -> list[dict[str, An
             table.fail(f"{key!r} comes from the narration, leave it out")
     lines: dict[int, list[dict]] = {}
     try:
-        for word in json.loads((root / file).read_text())["words"]:
+        said = json.loads((root / file).read_text())
+        for word in said["words"]:
             lines.setdefault(word["line"], []).append(word)
+        usual = CAPTIONS | ({"max_words": 0} if said.get("voice") == "sung" else {})  # a sung line is short, and read as one
         texts = []
         for words in lines.values():
             at = max(0.0, round(words[0]["start"] - 0.1, 3))  # on screen just before the voice
             timed = [[w["text"], round(w["start"] - at, 3)] for w in words]
             said = {"text": " ".join(w["text"] for w in words), "at": at, "words": timed}
-            texts.append(look | said | {"style": "caption", "duration": round(words[-1]["end"] - at + 0.35, 3)})
+            texts.append(usual | look | said | {"style": "caption", "duration": round(words[-1]["end"] - at + 0.35, 3)})
+        texts.sort(key=lambda text: text["at"])
+        for text, following in zip(texts, texts[1:]):  # never two at once
+            text["duration"] = max(0.1, round(min(text["duration"], following["at"] - text["at"]), 3))
         return texts
     except (ValueError, KeyError, TypeError) as error:
         table.fail(f"{str(file)!r} is not the captions.json of narrate.py: {error!r}")
@@ -632,6 +638,8 @@ def _text(table: _Table, shots: list[str], palette: dict, fonts: dict, formats: 
     if name == "caption":
         _check_words(table, options["words"])
         options["highlight"] = _color(table, "highlight", options["highlight"], palette)
+        if "highlight" not in table.data and text.color not in ("", "auto") and not _readable(options["highlight"], text.color, palette):
+            options["highlight"] = "#FFD35A" if _light(text.color, palette) > 0.35 else "#B3261E"
     if name == "callout":
         if bool(options["anchor"]) == bool(options["point"]):
             table.fail('a callout needs either anchor = "<name>" (exported by ctx.anchor()) or point = [x, y]')
@@ -641,6 +649,20 @@ def _text(table: _Table, shots: list[str], palette: dict, fonts: dict, formats: 
             table.fail(f"'side' {_unknown(options['side'], ('auto', 'left', 'right'))}")
     table.close()
     return text
+
+
+def _light(color: str, palette: dict[str, str]) -> float:
+    """Relative luminance, 0 to 1."""
+    code = palette.get(color, color).lstrip("#")
+    red, green, blue = (int(code[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    return sum(w * (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4) for w, v in zip((0.2126, 0.7152, 0.0722), (red, green, blue)))
+
+
+def _readable(highlight: str, words: str, palette: dict[str, str]) -> bool:
+    """On what is put behind the words: nearly black for light ones, else nearly white."""
+    behind = 0.004 if _light(words, palette) > 0.35 else 0.95
+    low, high = sorted((behind, _light(highlight, palette)))
+    return (high + 0.05) / (low + 0.05) >= 5
 
 
 def _check_words(table: _Table, words: list) -> None:

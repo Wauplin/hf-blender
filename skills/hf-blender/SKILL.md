@@ -123,11 +123,11 @@ hf blender film still my-film --at detail:1.00,detail:1.04,detail:1.08
 hf blender film estimate my-film                                  # heavy scenes: --probe rtx-pro-6000
 ```
 
-A few minutes: it renders a few frames of each shot, on several GPUs, and keeps them. **Repeat its last sentence to the user** ("about $0.31, at most $0.41, in about 1m40s"), with what was spent so far (`hf blender costs my-film`).
+A few minutes: it renders a few frames of each shot, on several GPUs, and keeps them. **Repeat its last sentence to the user** ("about $0.31, usually under $0.41, in about 1m40s"), with what was spent so far (`hf blender costs my-film`).
 No answer to the draft yet: say what the final will cost, continue the details and the stills. Start it when the user agrees, or if they told you to finish alone within a budget.
 Above the budget: stop and ask, with a [cheaper option](references/optimisation.md). A final in 4K: a [720p proof](references/choices.md) first.
 
-**9. Final**, with a cap a little above the "at most":
+**9. Final**, with a cap a little above the "usually under", which holds in 9 runs out of 10: the cap is the only hard limit:
 
 ```bash
 hf blender film render my-film --max-usd 0.5                      # my-film/out/film.mp4, poster.jpg, contact.jpg, preview.webp

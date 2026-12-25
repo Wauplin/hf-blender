@@ -262,7 +262,7 @@ def _clip_name(words: str) -> str:
 
 
 def a_kind(kind: str) -> str:
-    return {"quadruped": "an animal on legs", "plush": "a plush toy", "object": "a thing"}.get(kind, f"a {kind}")
+    return {"biped": "a character with two arms and two legs", "quadruped": "an animal on four legs", "plush": "a plush toy", "object": "a thing"}.get(kind, f"a {kind}")
 
 
 def _quoted(parts: list[str]) -> str:

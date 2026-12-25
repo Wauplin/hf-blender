@@ -131,8 +131,8 @@ def add_frames_arguments(parser) -> None:
 
 def add_goal_arguments(parser) -> None:
     goal = parser.add_argument_group("goal (default: balanced)")
-    goal.add_argument("--deadline", type=duration_argument, help="done within, like 5m (at p90)")
-    goal.add_argument("--budget", type=float, help="cost at most, in dollars (at p90)")
+    goal.add_argument("--deadline", type=duration_argument, help="done within, like 5m, in 9 runs out of 10")
+    goal.add_argument("--budget", type=float, help="dollars, kept in 9 runs out of 10. The hard limit is --max-usd")
     goal.add_argument(
         "--fast",
         action="store_true",
@@ -265,6 +265,7 @@ def doctor_checks(store: Store) -> list[tuple]:
             "gpus",
             lambda: ", ".join(f.name for f in hardware.flavors(store.api).values() if f.availability == "available"),
         ),
+        ("spaces", _free_spaces),
     ]
 
 
@@ -295,6 +296,21 @@ def cmd_doctor(args) -> int:
     lines = [f"{'ok  ' if r['ok'] else 'FAIL'} {r['check']:9} {r['detail']}" for r in results]
     emit(args, results, "\n".join(lines))
     return 0 if all(result["ok"] for result in results) else 1
+
+
+def _free_spaces() -> str:
+    """Never a failure: without them, a Job does the same."""
+    from .generate import presets, work
+    from .space_client import Space
+
+    names = sorted({presets.find("asset", None).space, presets.find("song", None).space})
+    try:
+        closed = [name for name in names if not Space(name, api=work.space_api()).is_open()]
+    except Exception as error:
+        return f"not checked ({error}). Without them, asset and song use a GPU Job"
+    if closed:
+        return "the free Spaces are not open to your account: asset and song use a GPU Job instead, about $0.09 each. Nothing to do"
+    return f"{', '.join(names)}: free for asset and song while your ZeroGPU quota lasts"
 
 
 def _private(store: Store) -> str:
@@ -521,7 +537,7 @@ def option_table(options: list[Option], choice: Option, rows: int = 12) -> str:
         kept = {round(i * step) for i in range(rows)} | {front.index(choice)}
         front = [option for index, option in enumerate(front) if index in kept]
     wide = max(22, *(len(o.text) + 1 for o in front))
-    lines = [f"  {'fleet':{wide}}{'time p50':>10}{'p90':>9}{'price':>11}{'p90':>9}   speed"]
+    lines = [f"  {'fleet':{wide}}{'time':>10}{'usually<':>9}{'price':>11}{'usually<':>9}   speed"]
     for o in front:
         mark = "->" if o is choice else "  "
         lines.append(
@@ -607,8 +623,8 @@ def summary(run: Run, links: bool = True) -> str:
         lines.append(f"Loop: the step from the last frame to the first is {seam['ratio']} x its neighbours")
     if planned := run.meta.get("estimate"):
         lines.append(
-            f"Estimate was {duration(planned['time_p50'])} (p90 {duration(planned['time_p90'])}), "
-            f"${max(planned['cost_p50'], planned.get('cost_mean', 0)):.3f} (p90 ${planned['cost_p90']:.3f}); actual {duration(actual['time_s'])}, "
+            f"Estimate was {duration(planned['time_p50'])} (usually under {duration(planned['time_p90'])}), "
+            f"${max(planned['cost_p50'], planned.get('cost_mean', 0)):.3f} (usually under ${planned['cost_p90']:.3f}); actual {duration(actual['time_s'])}, "
             f"${actual['cost_usd']:.3f}"
         )
     return "\n".join([*lines, *frames_text(run)])
@@ -638,13 +654,19 @@ def cmd_frames(args) -> None:
 def cmd_status(args) -> int:
     store = Store()
     if not args.project:
-        active = jobs_api.list_jobs(store.api, active=True)
+        active, mine = jobs_api.list_jobs(store.api, active=True), jobs_api.extra_labels()
+        ours = [job for job in active if mine.items() <= job.labels.items()]
         runs = defaultdict(list)
-        for job in active:
-            runs[(job.labels.get("project", "?"), job.labels.get("run", "?"))].append(job)
+        for job in ours:  # a Job started by hand has no project nor run
+            runs[(job.labels.get("project") or job.labels.get("group", "(no project)"), job.labels.get("run") or f"job {job.id}")].append(job)
         data = [{"project": p, "run": r, "jobs": [_job_dict(j) for j in js]} for (p, r), js in runs.items()]
         lines = [f"{d['project']} {d['run']}: {len(d['jobs'])} active job(s)" for d in data]
-        emit(args, data, "\n".join(lines) or "Nothing is running. See: hf blender projects")
+        lines = lines or ["Nothing is running. See: hf blender projects"]
+        if others := len(active) - len(ours):
+            lines.append(f"({others} more job(s) of this account without your HF_BLENDER_LABELS)")
+        elif ours and not mine:
+            lines.append("These are all jobs of this account, those of other agents too: stop only runs that you started.")
+        emit(args, data, "\n".join(lines))
         return 0
     run = Run.open(store, slugify(args.project), args.run_id)
     if args.wait:

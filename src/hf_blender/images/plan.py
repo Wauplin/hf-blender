@@ -135,11 +135,6 @@ def work_of(shot: ShotFiles, seen: list[dict]) -> ShotWork:
     )
 
 
-def dollars(option: Option) -> str:
-    """The mean of a few short jobs is sometimes above their 90th percentile: each pays one clock minute, or two."""
-    return f"about ${option.price:.2f}, at most ${max(option.price, option.cost_p90) + 0.005:.2f}"
-
-
 @dataclass
 class Price:
     """What pictures will cost, before they are paid."""
@@ -155,7 +150,7 @@ class Price:
             return "Every picture is there already: nothing to render, one CPU job hands them over."
         option = self.option
         return (
-            f"{what} on {option.text}: {dollars(option)}, in about {duration(option.time_p50)}{starting(option)} "
+            f"{what} on {option.text}: {option.dollars}, in about {duration(option.time_p50)}{starting(option)} "
             f"({self.source})."
         )
 
@@ -165,7 +160,7 @@ class Price:
         option = self.option
         return {
             "usd": option.price,
-            "max_usd": max(option.price, option.cost_p90),
+            "max_usd": option.cost_p90,
             "seconds": option.time_p50,
             "fleet": option.text,
             "pictures": self.pictures,
@@ -216,7 +211,7 @@ def check(found: Price, max_usd: float, shots: list[ShotFiles], seen: list[dict]
         return
     looks = [look_of(shot, seen) for shot in shots if shot.missing]
     heavy = max(looks, key=lambda look: look.megapixels * look.samples)
-    enough = max(option.cost_p90, option.price) * 1.2
+    enough = option.cost_p90 * 1.2
     advice = [f"--max-usd {math.ceil(enough) if enough > 1 else math.ceil(enough * 100) / 100:g}"]
     if heavy.samples > 512:
         advice.insert(0, f"--samples 512 instead of {heavy.samples} (rarely visible)")

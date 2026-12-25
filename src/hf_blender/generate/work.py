@@ -79,7 +79,10 @@ def make(kind: str, preset: Preset, requests: list[Request], place: Place, on: s
             return give_up(requests, left, place, error)
     price = Price(preset, left, place)
     for_whom = "" if len(left) == len(requests) else f" for the last {len(left)}"
-    say(f"{str(error).rstrip('.')}. Going on with a GPU Job{for_whom}, {price.text}." if error else f"On a GPU Job, {price.text}.")
+    if error and error.kind == "missing":  # a login that the Space does not know: the usual case, no trouble
+        say(f"The free Space is not open to your account: using a GPU Job instead{for_whom}, {price.text}. Nothing to do.")
+    else:
+        say(f"{str(error).rstrip('.')}. Going on with a GPU Job{for_whom}, {price.text}." if error else f"On a GPU Job, {price.text}.")
     try:
         price.check(max_usd)
     except UserError as refused:
@@ -176,7 +179,7 @@ def start(kind: str, run_id: str, flavors: list[str], options: dict, place: Plac
             say(f"{error} Trying {flavors[number + 1]}.")
             continue
         except KeyboardInterrupt:
-            after = "What it makes would not be used" if kind == "motion" else f"Its takes stay: choose one later with hf blender {'song' if kind == 'song' else 'asset make'} --name NAME --use take-N"
+            after = "Once it has ended, the same command takes what it made, free" if kind == "motion" else f"Its takes stay: choose one later with hf blender {'song' if kind == 'song' else 'asset make'} --name NAME --use take-N"
             say(f"\nThe Job goes on, and costs money: hf blender stop {run_id}\n{after}.")
             raise
         except RenderError as error:  # some of the takes may be there: their result.json says what went wrong

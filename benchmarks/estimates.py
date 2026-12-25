@@ -27,7 +27,7 @@ KNOWN = hardware.data()
 def flavor(name: str, law: tuple[float, float]) -> hardware.Flavor:
     entry, machine = KNOWN["flavors"][name], DATA["flavors"][name]
     split = {key: entry[key] for key in ("overhead", "gpu", "cpu")}
-    shown = {"gpu": name, "availability": "available", "cores": 0.87 * machine["cpus"], **machine}
+    shown = {"gpu": name, "availability": "available", **machine}
     model = {"speed": entry["speed"], "source": entry["source"], "spread": entry["spread"], "split": split}
     return hardware.Flavor(name=name, supply=law[0], supply_spread=law[1], **shown, **model)
 
@@ -83,7 +83,7 @@ def main(leave_out: bool) -> None:
         print(summary("price", [c["cost_usd"] / o.price for c, o in zip(cases, options)]))
         within = sum(c["time_s"] <= o.time_p90 for c, o in zip(cases, options))
         paid = sum(c["cost_usd"] <= 1.01 * o.cost_p90 for c, o in zip(cases, options))
-        print(f"within p90: time {within}, cost {paid} of {len(cases)}")
+        print(f"within the upper figures: time {within}, cost {paid} of {len(cases)}")
     before = [case for case in cases if case["announced"]]
     print("\nWhat was announced at the time, by older versions")
     print(summary("time", [c["time_s"] / c["announced"]["time_s"] for c in before]))

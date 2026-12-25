@@ -290,6 +290,8 @@ def cmd_still(args) -> None:
     else:
         job.fleet, why = rough_fleet(job, shots, store, flavor)
         _say(why)
+    if (count := sum(len(shot.only) for shot in job.shots)) > len(moments) * len(args.format or film.formats):
+        _say(f"{len(moments)} moments need {count} frames: both sides of a transition, and those that decide the colour of a text on them.")
     run = render(job, store=store, shots=shots, on_progress=_say)
     target = Path(args.out or film.root / "out" / "stills")
     images = [str(path) for path in run.download(target)]
