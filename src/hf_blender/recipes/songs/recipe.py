@@ -193,12 +193,13 @@ def finish(result: dict, settings: dict, folder: Path):
         written = pool.map(lambda take: write(take["done"], f"take-{take['number']}", folder), result["takes"])
         files = {path.name: path for paths in written for path in paths}
     takes = [take["done"].facts for take in result["takes"]]
-    best = max(takes, key=lambda take: take["score"])
+    good = [take for take in takes if report.enough(take, settings["language"])]
+    best = max(good or takes, key=lambda take: take["score"])
     warning = fit.warning(result["lyrics"], result["style"], result["ask"]) if result["song"] is None else None
     return files, {
         "takes": takes,
         "best": best["take"],
-        "enough": any(report.enough(take, settings["language"]) for take in takes),
+        "enough": bool(good),
         "warnings": [warning] if warning else [],
     }
 
