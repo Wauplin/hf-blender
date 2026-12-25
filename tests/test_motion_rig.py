@@ -93,3 +93,13 @@ def test_who_is_stiff():
     assert all(map(is_stiff, ("a red toy robot", "two robots", "a wooden soldier", "a tin knight with a feather")))
     assert not any(map(is_stiff, ("a boy with a wooden sword", "a plush robot", "a small dog", "a knitted robot")))
     assert is_stiff("", "red-robot") and is_stiff("", "redbot-2") and not is_stiff("", "ironing-lady")
+
+
+@pytest.mark.parametrize("toes, front", [(0.03, 0), (-0.02, 0), (-0.1, 180)])
+def test_the_front_of_a_figure_with_round_feet_is_the_side_of_the_photo(scripts, toes, front):
+    animate, rig = scripts
+    one = figure(animate)
+    feet = np.isin(one.owner, [one.where["foot_L"], one.where["foot_R"]])
+    one.points[feet, 2] += toes - 0.03
+    _, kind, found, notes = rig.label(one.rest, one.parents, one.points, np.eye(len(FIGURE))[one.owner])
+    assert kind == "biped" and abs(found) == front and not any("guess" in note for note in notes)

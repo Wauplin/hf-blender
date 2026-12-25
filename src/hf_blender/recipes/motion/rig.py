@@ -202,6 +202,9 @@ def rotation(vector):
 # ---------------------------------------------------------------- names: which joint is a knee, which one a wrist
 
 
+WEAK = 0.07  # votes for the front of a biped: 0.09 to 0.3 on 45 skeletons that were right, 0.04 on one that walked backwards
+
+
 def label(joints, parents, points, weights, front=None):
     """Names for the joints of any skeleton (glTF axes, Y up), from their places and from the skin that follows each of them.
 
@@ -326,6 +329,8 @@ def label(joints, parents, points, weights, front=None):
             kind, line = "bird", sorted((j for j in leaves if abs(off[j]) < 0.08 * size), key=lambda j: joints[j, 1])
             if len(line) > 1 and abs((joints[line[-1]] - joints[line[0]]) @ ahead) > 0.05 * size:
                 votes = (joints[line[-1]] - joints[line[0]]) @ ahead / size
+    if kind == "biped" and abs(votes) < WEAK and abs(ahead[2]) > 0.3:  # its round feet say little: a GLB looks along +Z, the side of its photo
+        votes = np.copysign(WEAK, ahead[2])
     if front is not None:
         ahead = np.array([np.sin(np.radians(front)), 0, np.cos(np.radians(front))])
         side = np.cross([0, 1.0, 0], ahead)
