@@ -51,6 +51,7 @@ function songView(source, project, make, commands) {
     tracks, h("div.song-more", {}, words, side), sounds), () => make.takes.forEach(readTake));
 
   async function readTake(one) {
+    if (one.file) source.url(one.file).catch(() => {}); // asked before the click: a phone plays only what answers a finger at once
     const score = await scoreOf(source, project, one);
     scores.set(one.number, score);
     fill(rows.get(one.number).chart, h("div.names", {}, score.sections.filter((section) => section.start < end).map((section) => h("span", { style: { left: `${(100 * section.start) / end}%` } }, section.name))), drawScore(score, end), h("div.past", {}, drawScore(score, end)));
@@ -59,17 +60,18 @@ function songView(source, project, make, commands) {
 
   // ---- the sound
 
+  const soundOf = (one) => [...sounds.children].find((audio) => audio.dataset.take === String(one.number)) ?? newSound(one);
+  const resume = (audio) => { if (wanted && audio === sound) audio.play().catch(() => {}); };
+
   /** One <audio> for each take that was heard: coming back to it is instant. Its signed address may end: then a new one, once. */
-  function soundOf(one) {
-    const known = [...sounds.children].find((audio) => audio.dataset.take === String(one.number));
-    if (known) return known;
+  function newSound(one) {
     const audio = h("audio", { preload: "auto", "data-take": one.number });
     let renewed = false;
-    const load = () => source.url(one.file).then((url) => { audio.src = url; }, (error) => { audio.remove(); if (one === take) { pause(); toast(error.message, true); } });
+    const load = () => source.url(one.file).then((url) => { audio.src = url; resume(audio); }, (error) => { audio.remove(); if (one === take) { pause(); toast(error.message, true); } });
     audio.addEventListener("loadedmetadata", () => { if (one === take) audio.currentTime = Math.min(at, audio.duration || at); });
     audio.addEventListener("playing", () => { renewed = false; });
     audio.addEventListener("error", () => {
-      if (!renewed) { renewed = true; source.forget(one.file); return void load().then(() => { if (one === take && wanted) audio.play().catch(() => {}); }); }
+      if (!renewed) { renewed = true; source.forget(one.file); return void load(); }
       audio.remove();
       if (one === take) { pause(); toast("This song does not play here. Download it instead.", true); }
     });
@@ -84,10 +86,9 @@ function songView(source, project, make, commands) {
     if (playing && playing !== pause) playing();
     playing = pause;
     wanted = true;
-    const mine = soundOf(take), before = sound;
-    sound = mine;
-    if (mine.readyState > 0) mine.currentTime = at;
-    mine.play().then(() => { if (before !== mine) before?.pause(); }, () => {}); // the one before goes on until this one is ready
+    sound = soundOf(take); // the one before goes on until this one is ready: see tick()
+    if (sound.readyState > 0) sound.currentTime = at;
+    if (sound.getAttribute("src")) resume(sound);
     mark();
     asked ||= requestAnimationFrame(tick);
   }
@@ -154,7 +155,7 @@ function songView(source, project, make, commands) {
 
   function drawTake() {
     for (const [number, { node: line, label }] of rows) { line.classList.toggle("on", number === take.number); label.setAttribute("aria-pressed", String(number === take.number)); }
-    fill(all, ` / ${clock(take.seconds ?? 0)}`);
+    fill(all, ` / ${clock(Math.round(take.seconds ?? 0))}`);
     const get = (path, name, quiet) => path && h("button.button", { type: "button", class: quiet ? "quiet" : "", onclick: () => download(source, path).catch((error) => toast(error.message, true)) }, icon("down"), name);
     fill(side, make.takes.length > 1 && choice(make, take, commands.use(make, take)), warnings(take.warnings),
       h("dl", {}, row("Style", take.style), row("Length", take.seconds && duration(Math.round(take.seconds))), row("Tempo", take.bpm && `${Math.round(take.bpm)} bpm`, take.asked && (Math.abs(take.bpm / take.asked - 1) < 0.02 ? "as asked" : `${Math.round(take.asked)} asked`)),

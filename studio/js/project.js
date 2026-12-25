@@ -112,7 +112,7 @@ export function projectView({ library }, name) {
       const gpus = run.fleet.map(({ flavor, count: number }) => `${number > 1 ? `${number} × ` : ""}${flavor}`).join(" + ") || (run.cpu ? "CPU only" : "");
       return h("tr", { class: run.film && run.current ? "is-film" : "" },
         h("th", { scope: "row" }, h("span.kind", {}, h("b", {}, kindOf(run)), run.film && h("small", {}, run.current ? "current" : "replaced"), status[1] && h("small", { class: `state ${status[0]}` }, status[1])), h("time", {}, when(run.launched))),
-        h("td", {}, gpus, h("small", {}, [run.rendered !== null && count(run.rendered, run.ofPictures ? "picture" : "frame"), run.reused > 0 && `${run.reused} reused`, madeBy(project, run)].filter(Boolean).join(", "))),
+        h("td", {}, gpus, h("small", {}, [run.rendered !== null && !MAKES.has(run.kind) && count(run.rendered, run.ofPictures ? "picture" : "frame"), run.reused > 0 && `${run.reused} reused`, madeBy(project, run)].filter(Boolean).join(", "))),
         h("td", {}, [run.engineName, height(run)].filter(Boolean).join(", "), run.samples && h("small", {}, `${run.samples} samples`)),
         h("td.number", {}, run.time ? duration(run.time) : "", guess && h("small", { class: late ? "over" : "" }, `announced ${duration(guess.time)}`)),
         h("td.number", {}, run.cost === null ? "not recorded" : usd(run.cost), guess && h("small", { class: over ? "over" : "" }, `announced ${said(guess)}`)),
@@ -162,7 +162,7 @@ export function projectView({ library }, name) {
       h("p.lead", {}, plan.bytes ? `${bytes(plan.bytes)} of ${bytes(project.size)} can go, hatched below. The ${stay} and their source stay.` : `${bytes(project.size)}. Nothing to clean here${project.analysis.refusals.length ? ` for now: ${project.analysis.refusals[0].text}` : "."}`),
       reelBar(project.reel, { big: true }), legend(PARTS.filter(([id]) => project.reel[id].files).map(([id, text, slot]) => [text, slot, project.reel[id].bytes, count(project.reel[id].files, "file")]), bytes),
       held.length > 0 && h("p.fine", {}, `The takes you did not choose hold ${bytes(total(held))}. They stay, unless you tick them in Clean up.`),
-      project.analysis.notes.map((note) => h("p.fine", {}, note.text)));
+      project.analysis.notes.filter((note) => !(project.onlyMakes && note.code === "nofilm")).map((note) => h("p.fine", {}, note.text)));
   }
 
   // ---- pictures

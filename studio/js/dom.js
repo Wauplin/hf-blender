@@ -134,7 +134,7 @@ export function command(text, label) {
   const safe = String(text).replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
   return h("div.command", {},
     label && h("span.command-label", {}, label),
-    h("code", {}, safe),
+    h("code", {}, safe.split(" ").flatMap((word, index) => [index > 0 && " ", h("span", {}, word)])), // where it goes to the line, no word is cut
     h("button.icon-button", { type: "button", "aria-label": `Copy: ${label ?? safe}`, title: "Copy", onclick: () => copy(safe) }, icon("copy")));
 }
 
@@ -142,7 +142,7 @@ export function command(text, label) {
 export function lines(all, label) {
   // eslint-disable-next-line no-control-regex
   const safe = all.map((line) => String(line).replace(/[\u0000-\u001f\u007f]+/g, " ").trimEnd());
-  return h("div.command.lines", {}, h("span.command-label", {}, label), h("pre", {}, safe.map((line) => h("code", {}, line || "\u00a0"))),
+  return h("div.command.lines", {}, h("span.command-label", {}, label), h("pre", {}, safe.map((line) => h("code", {}, line ? line.split(/(?<=[(,])/).flatMap((part) => [part, h("wbr")]) : "\u00a0"))),
     h("button.icon-button", { type: "button", "aria-label": `Copy: ${label}`, title: "Copy", onclick: () => copy(safe.join("\n")) }, icon("copy")));
 }
 

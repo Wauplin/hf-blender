@@ -5,7 +5,7 @@
 
 Prices, times, fleets and frame counts of the renders are measured, see each source below. Invented:
 file sizes (a typical PNG of that size), how a total of many small runs is split between them, the drafts, the prices and times of the pictures
-(their scene, a lamp, was rendered for this folder), and the run that is "live".
+(their scene, a lamp, was rendered for this folder), and the run that is "live". Assets and songs: see made.py.
 """
 
 import argparse
@@ -18,6 +18,7 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
 DATA = ROOT / "benchmarks" / "data"
 MEDIA = "https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/"
+MADE = json.loads((HERE / "made.json").read_text())
 PNG = {"1080p": 2_600_000, "480p": 420_000, "4k": 8_900_000}
 
 
@@ -32,7 +33,7 @@ def epoch(run):
 class Project:
     def __init__(self, name, title, text, engine="CYCLES", size=(1920, 1080), fps=24, samples=64):
         self.name, self.engine, self.size, self.fps, self.samples = name, engine, size, fps, samples
-        self.rows, self.runs, self.states, self.bakes, self.media, self.last = [], {}, {}, {}, {}, 0
+        self.rows, self.runs, self.states, self.bakes, self.media, self.records, self.last = [], {}, {}, {}, {}, {}, 0
         self.texts = {"PROJECT.md": f"# {title}\n\n{text}\n\n## Notes\nSample data of the studio.\n"}
         self.row("PROJECT.md", 1, 1400, 0)
 
@@ -149,13 +150,69 @@ class Project:
             for row in rows
         }  # fmt: skip
 
+    # ---- assets and songs, as `hf blender asset` and `hf blender song` leave them
+
+    def make(self, kind, name, chosen, takes, files, **more):
+        """takes: {number: (what of its record, epoch)}. files(number): {name in the take: (bytes, sample or None, name when chosen or None, record or None)}."""
+        folder = f"{'assets' if kind == 'asset' else 'audio'}/{name}"
+        for number, (_, at) in takes.items():
+            for file, (size, sample, above, record) in files(number).items():
+                for path in [f"takes/{number}/{file}"] + ([above] if above and number == chosen else []):
+                    self.row(f"{folder}/{path}", 1, size, at)
+                    if sample:
+                        self.media[f"{folder}/{path}"] = f"./sample/made/{sample}"
+                    if record:
+                        self.records[f"{folder}/{path}"] = record
+        record = {"kind": kind, "name": name, "file": f"{name}.glb" if kind == "asset" else "song.flac", "take": chosen, "made": iso(max(at for _, at in takes.values())),
+                  "takes": [{"take": number, "made": iso(at), **take} for number, (take, at) in takes.items()], "note": "Check the licence of each model for your use.", **more}  # fmt: skip
+        self.row(f"{folder}/{kind}.json", 1, len(json.dumps(record)), self.last)
+        self.records[f"{folder}/{kind}.json"] = record
+
+    def asset(self, name, sample, takes, chosen=1, motion=None, warnings=()):
+        """takes: {number: (file of made.json, run or None, price, epoch)}"""
+        results = {number: MADE[f"{file}.result"] for number, (file, *_) in takes.items()}
+
+        def files(number):
+            shape = f"{sample}.glb" if sample == "boy" else None
+            found = {"model.glb": (results[number]["bytes"], shape, None if motion else f"{name}.glb", None), "preview.jpg": (240_000, f"{takes[number][0]}-sides.webp", "preview.jpg", None),
+                     "input.png": (540_000, f"{sample}-input.webp", "input.png", None)}  # fmt: skip
+            if motion and number == chosen:
+                found |= {"rigged.glb": (10_508_044, shape, f"{name}.glb", None), "motion.jpg": (324_331, f"{sample}-motion.webp", "motion.jpg", None)}
+            return found
+
+        def said(result, number):
+            _, run, usd, _ = takes[number]
+            facts = {key: result[key] for key in ("faces", "bytes", "size", "front")} | {"warnings": list(warnings) or result["warnings"]}
+            return {**origin(result, run, usd), "seed": result["settings"]["seed"], "from": f"{name}.jpg", "facts": facts}
+
+        self.make("asset", name, chosen, {n: (said(results[n], n), take[3]) for n, take in takes.items()}, files, **({"motion": motion} if motion else {}))  # fmt: skip
+
+    def song(self, name, takes, chosen, style, run, usd, at, result=None):
+        """takes: {number: facts}"""
+        def files(number):
+            found = {"song.flac": (5_161_398, f"{name}-{number}.ogg", "song.flac", None)}
+            for kind in ("beats", "captions"):
+                if record := MADE.get(f"{name}.{number}.{kind}"):
+                    found[f"{kind}.json"] = (len(json.dumps(record)), None, f"{kind}.json", record)
+            return found
+
+        self.make("song", name, chosen, {n: ({**origin(result, run, usd), "seed": 6 + n, "from": style, "settings": {"style": style}, "facts": facts}, at) for n, facts in takes.items()}, files)  # fmt: skip
+
     def text(self, path, file):
         content = (ROOT / file).read_text()
         self.texts[path] = content
         self.row(path, 1, len(content), self.last)
 
     def dump(self):
-        return {key: getattr(self, key) for key in ("name", "rows", "runs", "states", "bakes", "media", "texts")}
+        return {key: getattr(self, key) for key in ("name", "rows", "runs", "states", "bakes", "media", "texts", "records")}
+
+
+def iso(at):
+    return datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def origin(result, run, usd):
+    return {"preset": "best", "place": "job" if run else "space", "hardware": "rtx-pro-6000" if run else "ZeroGPU", "gpu_seconds": result["seconds"]["gpu"], "cost_usd": usd, "run": run, "models": result["models"]}  # fmt: skip
 
 
 def guess(row):
@@ -522,6 +579,37 @@ def table_lamp():
     return p
 
 
+def little_parade():
+    """Only assets, and a tune without words."""
+    p = Project("little-parade", "Little parade", "A boy, a fox and a train, ready for a scene, and the tune they walk to.")
+    make, move, tune = "20261225-0510-boy-41c2", "20261225-0522-boy-7be0", "20261225-0531-march-c203"
+    p.run(make, "asset", {}, 0.05, 118, [("rtx-pro-6000", 1)], command="hf blender asset make boy.jpg --takes 3 --project little-parade")
+    p.run(move, "motion", {}, 0.04, 164, [("l4x1", 1)], command="hf blender asset animate boy --motion 'kicks a ball and then sings' --project little-parade")
+    p.run(tune, "song", {}, 0.02, 71, [("a10g-large", 1)], command="hf blender song --style 'toy march' --takes 2 --project little-parade")
+    at = epoch(make)
+    motion = MADE["boy.motion"]
+    motion = motion | {"scene": [line.replace("hero", "boy") for line in motion["scene"]]}
+    p.asset("boy", "boy", {1: ("boy-1", make, 0.0167, at), 2: ("boy", make, 0.0167, at), 3: ("boy-3", make, 0.0167, at)}, 2, motion)
+    p.asset("fox", "fox", {1: ("fox", None, 0.0, at + 200)}, warnings=["The object is only 380 pixels large in the photo: its texture is coarse.", "4% of the object in the photo is not in the asset: look at its thin parts."])  # fmt: skip
+    p.asset("train", "train", {1: ("train", None, 0.0, at + 260)})
+    clear = "no clear beat: check beats.json before you cut on it"
+    takes = {n: {"seconds": MADE[f"march.{n}.beats"]["duration"], "bpm": MADE[f"march.{n}.beats"]["bpm"], "asked_bpm": 118, "words": 0, "sung": None, "missing": [], "warnings": [clear] if n == 2 else []} for n in (1, 2)}  # fmt: skip
+    p.song("march", takes, 1, "toy march, snare drum, glockenspiel, instrumental", tune, 0.01, epoch(tune), {**MADE["toaster.result"], "seconds": {"gpu": 11}})  # fmt: skip
+    return p
+
+
+def toaster_jingle():
+    """Only a song, sung, in two takes: one word of the second is not heard."""
+    p = Project("toaster-jingle", "Toaster jingle", "Twenty seconds about breakfast.")
+    run, result = "20261225-0540-toaster-9e0d", MADE["toaster.result"]
+    p.run(run, "song", {}, 0.04, 141, [("rtx-pro-6000", 1)], command="hf blender song --lyrics toaster.txt --style 'funny kids jingle' --takes 2 --project toaster-jingle")  # fmt: skip
+    keep = ("seconds", "bpm", "asked_bpm", "bpm_confidence", "words", "sung", "missing", "score", "warnings")
+    takes = {take["take"]: {key: take[key] for key in keep} for take in result["takes"]}
+    p.song("toaster", takes, 1, "funny kids jingle, bouncy ukulele, toy piano, hand claps, playful female voice", run, 0.02, epoch(run), result)  # fmt: skip
+    p.row("audio/toaster/lyrics.txt", 1, 159, epoch(run))
+    return p
+
+
 SOLZU = {"slam": 0.9, "frost": 2.25, "crack": 3.75, "layers": 6, "yuzu": 7.75, "lime": 8.25, "mandarin": 8.75, "pomelo": 9.25, "swirl": 10.3, "family": 12.8}  # fmt: skip
 SHOTS = {
     "paper-plane": ("paper-plane-v1.mp4", {"desk": 5.5, "city": 10.7, "canyon": 16, "clockwork": 21.3, "reef": 26.7, "aurora": 32, "home": 37.3}),
@@ -571,12 +659,13 @@ def main():
                    {"arrival": 120, "hall": 110, "helmet": 105, "orrery": 115}, 0.92, 192, {"time_p50": 172, "time_p90": 220, "cost_p50": 0.93, "cost_p90": 1.1}, 1.10, True, 30, 15.0, [("rtx-pro-6000", 6)])  # fmt: skip
     museum.images("20261224-0342-posters-c5d1", "museum.blend", [(f"museum-{camera.lower()}", None, 3840, 2160, f"space-museum-{thumb}", {"camera": camera}) for camera, thumb in (("Hall", "poster"), ("Helmet", "helmet"))],
                   0.052, 57, ("rtx-pro-6000", 1), version=6, command="hf blender image museum.blend --camera Hall,Helmet")  # fmt: skip
+    museum.asset("guide", "robot", {1: ("robot", None, 0.0, epoch("20261224-0246-x")), 2: ("robot", None, 0.0, epoch("20261224-0246-x"))})  # fmt: skip
     first = small("first-film", "The film of film init", "What `hf blender film init` gives: a small totem builds itself, then a garden of them.", ("readme/first-film-1.mp4", 8_748_228, "./sample/shots/first-film-poster.webp", "readme/first-film-1.webp"),
                   {"stack": 95, "detail": 92, "garden": 138}, 0.37, 110, None, 0.39, True, 30, 10.2, [("rtx-pro-6000", 4)], at="20261224-0220")  # fmt: skip
     first.draft("20261224-0310-draft-9c1e", {"stack": 95, "detail": 92, "garden": 138}, 0.05, 60, 10.2, "readme/first-film-1.mp4", "./sample/shots/first-film-poster.webp")  # fmt: skip
     moves = small("transitions", "Every transition", "Twelve ways to go from one shot to the next.", ("film/v2/transitions.mp4", 18_871_762, "film/v2/transitions-poster.jpg", "film/v2/transitions-preview.webp"),
                   {"a": 270, "b": 270, "c": 270}, 0.92, 281, None, 0.92, False, 30, 25.5, [("rtx-pro-6000", 4)], at="20261224-0030")  # fmt: skip
-    projects = [table_lamp(), paper_plane(), how_it_works(), social_ad(), museum, museum_live(), first, moves, loops()]
+    projects = [little_parade(), toaster_jingle(), table_lamp(), paper_plane(), how_it_works(), social_ad(), museum, museum_live(), first, moves, loops()]
     data = [{**p.dump(), "live": getattr(p, "live", None), "clip": getattr(p, "clip", None)} for p in projects]
     (HERE / "data.json").write_text(
         json.dumps({"about": __doc__.split("\n\n")[-1].strip(), "projects": data}, separators=(",", ":"))

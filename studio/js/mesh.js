@@ -1,7 +1,7 @@
 // A small viewer for one GLB: one textured mesh that one turns. WebGL 2, no library, no animation.
 // The file comes from a bucket: every number is checked against its size, and what we do not know is refused, never guessed.
 
-const TYPES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, BYTES = { 5121: 1, 5123: 2, 5125: 4, 5126: 4 };
+const TYPES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, BYTES = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
 const LENS = Math.tan((12.5 * Math.PI) / 180); // half of 25 degrees, as in the previews
 const refuse = (why) => { throw new Error(`${why}. Download the file to see it.`); };
 
