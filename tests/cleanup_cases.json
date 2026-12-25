@@ -4827,6 +4827,793 @@
      "frames_unfinished": []
     }
    }
+  },
+  {
+   "name": "finished pictures: a run is current while one of its pictures is the last of its name; drafts go once all their pictures are made",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0800-draft-aaaa/run.json|10|90000",
+    "film/runs/20270110-0800-draft-aaaa/state.json|10|90000",
+    "film/runs/20270110-0800-draft-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0800-draft-aaaa/out/front.jpg|100|90000",
+    "film/runs/20270110-0800-draft-aaaa/out/previews/front.webp|10|90000",
+    "film/runs/20270110-0800-draft-aaaa/out/side.jpg|100|90000",
+    "film/runs/20270110-0800-draft-aaaa/out/previews/side.webp|10|90000",
+    "film/shots/front-11111111/frames/0001.png|1000|90000",
+    "film/shots/front-11111111/image.json|3|90000",
+    "film/shots/side-11111111/frames/0001.png|1000|90000",
+    "film/shots/side-11111111/image.json|3|90000",
+    "film/runs/20270110-0900-robot-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-robot-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-robot-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-robot-aaaa/out/front.png|100|90000",
+    "film/runs/20270110-0900-robot-aaaa/out/previews/front.webp|10|90000",
+    "film/runs/20270110-0900-robot-aaaa/out/side.png|100|90000",
+    "film/runs/20270110-0900-robot-aaaa/out/previews/side.webp|10|90000",
+    "film/shots/front-22222222/frames/0001.png|1000|90000",
+    "film/shots/front-22222222/image.json|3|90000",
+    "film/shots/side-22222222/frames/0001.png|1000|90000",
+    "film/shots/side-22222222/image.json|3|90000",
+    "film/runs/20270110-1000-robot-bbbb/run.json|10|90000",
+    "film/runs/20270110-1000-robot-bbbb/state.json|10|90000",
+    "film/runs/20270110-1000-robot-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-1000-robot-bbbb/out/front.png|100|90000",
+    "film/runs/20270110-1000-robot-bbbb/out/previews/front.webp|10|90000",
+    "film/shots/front-33333333/frames/0001.png|1000|90000",
+    "film/shots/front-33333333/image.json|3|90000",
+    "film/runs/20270110-1100-draft-bbbb/run.json|10|90000",
+    "film/runs/20270110-1100-draft-bbbb/state.json|10|90000",
+    "film/runs/20270110-1100-draft-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-1100-draft-bbbb/out/front.jpg|100|90000",
+    "film/runs/20270110-1100-draft-bbbb/out/previews/front.webp|10|90000",
+    "film/runs/20270110-1100-draft-bbbb/out/top.jpg|100|90000",
+    "film/runs/20270110-1100-draft-bbbb/out/previews/top.webp|10|90000",
+    "film/shots/front-44444444/frames/0001.png|1000|90000",
+    "film/shots/front-44444444/image.json|3|90000",
+    "film/shots/top-44444444/frames/0001.png|1000|90000",
+    "film/shots/top-44444444/image.json|3|90000",
+    "film/latest/images/front.png|100|90000",
+    "film/latest/images/images.json|5|90000",
+    "film/latest/draft.jpg|5|90000"
+   ],
+   "runs": {
+    "20270110-0800-draft-aaaa": {
+     "kind": "draft",
+     "launched": 1799910480,
+     "shots": {
+      "front": "front-11111111",
+      "side": "side-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 0.1,
+      "result": {
+       "images": [
+        {
+         "name": "front",
+         "file": "front.jpg"
+        },
+        {
+         "name": "side",
+         "file": "side.jpg"
+        }
+       ]
+      }
+     }
+    },
+    "20270110-0900-robot-aaaa": {
+     "kind": "image",
+     "launched": 1799910540,
+     "shots": {
+      "front": "front-22222222",
+      "side": "side-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "images": [
+        {
+         "name": "front",
+         "file": "front.png"
+        },
+        {
+         "name": "side",
+         "file": "side.png"
+        }
+       ]
+      }
+     }
+    },
+    "20270110-1000-robot-bbbb": {
+     "kind": "image",
+     "launched": 1799910600,
+     "shots": {
+      "front": "front-33333333"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 0.5,
+      "result": {
+       "images": [
+        {
+         "name": "front",
+         "file": "front.png"
+        }
+       ]
+      }
+     }
+    },
+    "20270110-1100-draft-bbbb": {
+     "kind": "draft",
+     "launched": 1799910660,
+     "shots": {
+      "front": "front-44444444",
+      "top": "top-44444444"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 0.1,
+      "result": {
+       "images": [
+        {
+         "name": "front",
+         "file": "front.jpg"
+        },
+        {
+         "name": "top",
+         "file": "top.jpg"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0800-draft-aaaa": {
+     "status": "done",
+     "shots": {
+      "front": {
+       "timings": {
+        "1": {
+         "seconds": 1
+        }
+       }
+      },
+      "side": {
+       "timings": {
+        "1": {
+         "seconds": 1
+        }
+       }
+      }
+     }
+    },
+    "20270110-0900-robot-aaaa": {
+     "status": "done",
+     "shots": {
+      "front": {
+       "timings": {
+        "1": {
+         "seconds": 3
+        }
+       }
+      },
+      "side": {
+       "timings": {
+        "1": {
+         "seconds": 1
+        }
+       }
+      }
+     }
+    },
+    "20270110-1000-robot-bbbb": {
+     "status": "done",
+     "shots": {
+      "front": {
+       "timings": {
+        "1": {
+         "seconds": 3
+        }
+       }
+      }
+     }
+    },
+    "20270110-1100-draft-bbbb": {
+     "status": "done",
+     "shots": {}
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "notes": [],
+    "films": [
+     "20270110-0900-robot-aaaa",
+     "20270110-1000-robot-bbbb"
+    ],
+    "categories": {
+     "film/latest/images/front.png": "latest",
+     "film/shots/front-22222222/image.json": "record",
+     "film/runs/20270110-0900-robot-aaaa/out/front.png": "film",
+     "film/runs/20270110-1100-draft-bbbb/out/front.jpg": "recent_tests"
+    },
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0800-draft-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-robot-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-robot-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-1100-draft-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0800-draft-aaaa/out/front.jpg",
+      "film/runs/20270110-0800-draft-aaaa/out/previews/front.webp",
+      "film/runs/20270110-0800-draft-aaaa/out/side.jpg",
+      "film/runs/20270110-0800-draft-aaaa/out/previews/side.webp",
+      "film/shots/front-11111111/frames/0001.png",
+      "film/shots/side-11111111/frames/0001.png"
+     ],
+     "takes": [
+      "film/runs/20270110-0800-draft-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-robot-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-robot-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-1100-draft-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0800-draft-aaaa/out/front.jpg",
+      "film/runs/20270110-0800-draft-aaaa/out/previews/front.webp",
+      "film/runs/20270110-0800-draft-aaaa/out/side.jpg",
+      "film/runs/20270110-0800-draft-aaaa/out/previews/side.webp",
+      "film/shots/front-11111111/frames/0001.png",
+      "film/shots/side-11111111/frames/0001.png"
+     ],
+     "films": [
+      "film/runs/20270110-0800-draft-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-robot-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-robot-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-1100-draft-bbbb/code/hf_blender/cli.py",
+      "film/runs/20270110-0800-draft-aaaa/out/front.jpg",
+      "film/runs/20270110-0800-draft-aaaa/out/previews/front.webp",
+      "film/runs/20270110-0800-draft-aaaa/out/side.jpg",
+      "film/runs/20270110-0800-draft-aaaa/out/previews/side.webp",
+      "film/shots/front-11111111/frames/0001.png",
+      "film/shots/side-11111111/frames/0001.png",
+      "film/shots/front-22222222/frames/0001.png",
+      "film/shots/side-22222222/frames/0001.png",
+      "film/shots/front-33333333/frames/0001.png"
+     ]
+    },
+    "extras": {
+     "film_old": [],
+     "recent_tests": [
+      "film/runs/20270110-1100-draft-bbbb/out/front.jpg",
+      "film/runs/20270110-1100-draft-bbbb/out/previews/front.webp",
+      "film/runs/20270110-1100-draft-bbbb/out/top.jpg",
+      "film/runs/20270110-1100-draft-bbbb/out/previews/top.webp"
+     ],
+     "frames_unfinished": [
+      "film/shots/front-44444444/frames/0001.png",
+      "film/shots/top-44444444/frames/0001.png"
+     ]
+    },
+    "render_again": {
+     "films": 1.5
+    }
+   }
+  },
+  {
+   "name": "all the pictures of a run made again later, under another slug: an earlier version, only by its own choice",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0900-robot-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-robot-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-robot-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-robot-aaaa/out/front.png|100|90000",
+    "film/runs/20270110-0900-robot-aaaa/out/previews/front.webp|10|90000",
+    "film/runs/20270110-0900-robot-aaaa/out/side.png|100|90000",
+    "film/runs/20270110-0900-robot-aaaa/out/previews/side.webp|10|90000",
+    "film/shots/front-11111111/frames/0001.png|1000|90000",
+    "film/shots/front-11111111/image.json|3|90000",
+    "film/shots/side-11111111/frames/0001.png|1000|90000",
+    "film/shots/side-11111111/image.json|3|90000",
+    "film/runs/20270110-1000-poster-bbbb/run.json|10|90000",
+    "film/runs/20270110-1000-poster-bbbb/state.json|10|90000",
+    "film/runs/20270110-1000-poster-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-1000-poster-bbbb/out/front.jpg|100|90000",
+    "film/runs/20270110-1000-poster-bbbb/out/previews/front.webp|10|90000",
+    "film/runs/20270110-1000-poster-bbbb/out/side.jpg|100|90000",
+    "film/runs/20270110-1000-poster-bbbb/out/previews/side.webp|10|90000",
+    "film/shots/front-22222222/frames/0001.png|1000|90000",
+    "film/shots/front-22222222/image.json|3|90000"
+   ],
+   "runs": {
+    "20270110-0900-robot-aaaa": {
+     "kind": "image",
+     "launched": 1799910540,
+     "shots": {
+      "front": "front-11111111",
+      "side": "side-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "images": [
+        {
+         "name": "front",
+         "file": "front.png"
+        },
+        {
+         "name": "side",
+         "file": "side.png"
+        }
+       ]
+      }
+     }
+    },
+    "20270110-1000-poster-bbbb": {
+     "kind": "image",
+     "launched": 1799910600,
+     "shots": {
+      "front": "front-22222222",
+      "side": "side-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "images": [
+        {
+         "name": "front",
+         "file": "front.jpg"
+        },
+        {
+         "name": "side",
+         "file": "side.jpg"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0900-robot-aaaa": {
+     "status": "done",
+     "shots": {}
+    },
+    "20270110-1000-poster-bbbb": {
+     "status": "done",
+     "shots": {}
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-1000-poster-bbbb"
+    ],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0900-robot-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-poster-bbbb/code/hf_blender/cli.py"
+     ],
+     "takes": [
+      "film/runs/20270110-0900-robot-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-poster-bbbb/code/hf_blender/cli.py",
+      "film/shots/front-11111111/frames/0001.png"
+     ],
+     "films": [
+      "film/runs/20270110-0900-robot-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-1000-poster-bbbb/code/hf_blender/cli.py",
+      "film/shots/front-11111111/frames/0001.png",
+      "film/shots/front-22222222/frames/0001.png",
+      "film/shots/side-11111111/frames/0001.png"
+     ]
+    },
+    "extras": {
+     "film_old": [
+      "film/runs/20270110-0900-robot-aaaa/out/front.png",
+      "film/runs/20270110-0900-robot-aaaa/out/previews/front.webp",
+      "film/runs/20270110-0900-robot-aaaa/out/side.png",
+      "film/runs/20270110-0900-robot-aaaa/out/previews/side.webp"
+     ],
+     "recent_tests": [],
+     "frames_unfinished": []
+    }
+   }
+  },
+  {
+   "name": "films and pictures never make each other old, even with the same names",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0800-still-aaaa/run.json|10|90000",
+    "film/runs/20270110-0800-still-aaaa/state.json|10|90000",
+    "film/runs/20270110-0800-still-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0800-still-aaaa/out/a.jpg|100|90000",
+    "film/shots/front-99999999/frames/0001.png|1000|90000",
+    "film/shots/front-99999999/image.json|3|90000",
+    "film/runs/20270110-0900-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-film-aaaa/out/film.mp4|100|90000",
+    "film/shots/robot-11111111/frames/0001.png|1000|90000",
+    "film/shots/robot-11111111/image.json|3|90000",
+    "film/runs/20270110-1000-robot-bbbb/run.json|10|90000",
+    "film/runs/20270110-1000-robot-bbbb/state.json|10|90000",
+    "film/runs/20270110-1000-robot-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-1000-robot-bbbb/out/robot.png|100|90000",
+    "film/runs/20270110-1000-robot-bbbb/out/previews/robot.webp|10|90000",
+    "film/runs/20270110-1000-robot-bbbb/out/front.png|100|90000",
+    "film/runs/20270110-1000-robot-bbbb/out/previews/front.webp|10|90000",
+    "film/shots/robot-22222222/frames/0001.png|1000|90000",
+    "film/shots/robot-22222222/image.json|3|90000",
+    "film/shots/front-22222222/frames/0001.png|1000|90000",
+    "film/shots/front-22222222/image.json|3|90000",
+    "film/runs/20270110-0700-draft-dddd/run.json|10|90000",
+    "film/runs/20270110-0700-draft-dddd/state.json|10|90000",
+    "film/runs/20270110-0700-draft-dddd/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0700-draft-dddd/out/film.mp4|100|90000",
+    "film/shots/robot-77777777/frames/0001.png|1000|90000",
+    "film/shots/robot-77777777/image.json|3|90000",
+    "film/runs/20270110-0600-draft-eeee/run.json|10|90000",
+    "film/runs/20270110-0600-draft-eeee/state.json|10|90000",
+    "film/runs/20270110-0600-draft-eeee/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0600-draft-eeee/out/robot.jpg|100|90000",
+    "film/runs/20270110-0600-draft-eeee/out/previews/robot.webp|10|90000",
+    "film/shots/robot-66666666/frames/0001.png|1000|90000",
+    "film/shots/robot-66666666/image.json|3|90000"
+   ],
+   "runs": {
+    "20270110-0800-still-aaaa": {
+     "kind": "still",
+     "launched": 1799910480,
+     "shots": {
+      "front": "front-99999999"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 0.1,
+      "result": {
+       "images": 1
+      }
+     }
+    },
+    "20270110-0900-film-aaaa": {
+     "kind": "render",
+     "launched": 1799910540,
+     "shots": {
+      "robot": "robot-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-1000-robot-bbbb": {
+     "kind": "image",
+     "launched": 1799910600,
+     "shots": {
+      "robot": "robot-22222222",
+      "front": "front-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "images": [
+        {
+         "name": "robot",
+         "file": "robot.png"
+        },
+        {
+         "name": "front",
+         "file": "front.png"
+        }
+       ]
+      }
+     }
+    },
+    "20270110-0700-draft-dddd": {
+     "kind": "draft",
+     "launched": 1799910420,
+     "shots": {
+      "robot": "robot-77777777"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 0.1,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    },
+    "20270110-0600-draft-eeee": {
+     "kind": "draft",
+     "launched": 1799910360,
+     "shots": {
+      "robot": "robot-66666666"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 0.1,
+      "result": {
+       "images": [
+        {
+         "name": "robot",
+         "file": "robot.jpg"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0800-still-aaaa": {
+     "status": "done",
+     "shots": {}
+    },
+    "20270110-0900-film-aaaa": {
+     "status": "done",
+     "shots": {}
+    },
+    "20270110-1000-robot-bbbb": {
+     "status": "done",
+     "shots": {}
+    },
+    "20270110-0700-draft-dddd": {
+     "status": "done",
+     "shots": {}
+    },
+    "20270110-0600-draft-eeee": {
+     "status": "done",
+     "shots": {}
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-0900-film-aaaa",
+     "20270110-1000-robot-bbbb"
+    ],
+    "categories": {
+     "film/runs/20270110-0900-film-aaaa/out/film.mp4": "film",
+     "film/runs/20270110-1000-robot-bbbb/out/robot.png": "film",
+     "film/runs/20270110-0800-still-aaaa/out/a.jpg": "recent_tests",
+     "film/runs/20270110-0700-draft-dddd/out/film.mp4": "test_out",
+     "film/runs/20270110-0600-draft-eeee/out/robot.jpg": "test_out"
+    },
+    "extras": {
+     "film_old": []
+    }
+   }
+  },
+  {
+   "name": "a draft of pictures is not settled by a film with a shot of that name",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0800-draft-aaaa/run.json|10|90000",
+    "film/runs/20270110-0800-draft-aaaa/state.json|10|90000",
+    "film/runs/20270110-0800-draft-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0800-draft-aaaa/out/robot.jpg|100|90000",
+    "film/runs/20270110-0800-draft-aaaa/out/previews/robot.webp|10|90000",
+    "film/shots/robot-11111111/frames/0001.png|1000|90000",
+    "film/shots/robot-11111111/image.json|3|90000",
+    "film/runs/20270110-0900-film-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-film-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-film-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-film-aaaa/out/film.mp4|100|90000",
+    "film/shots/robot-22222222/frames/0001.png|1000|90000",
+    "film/shots/robot-22222222/image.json|3|90000"
+   ],
+   "runs": {
+    "20270110-0800-draft-aaaa": {
+     "kind": "draft",
+     "launched": 1799910480,
+     "shots": {
+      "robot": "robot-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 0.1,
+      "result": {
+       "images": [
+        {
+         "name": "robot",
+         "file": "robot.jpg"
+        }
+       ]
+      }
+     }
+    },
+    "20270110-0900-film-aaaa": {
+     "kind": "render",
+     "launched": 1799910540,
+     "shots": {
+      "robot": "robot-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0800-draft-aaaa": {
+     "status": "done",
+     "shots": {}
+    },
+    "20270110-0900-film-aaaa": {
+     "status": "done",
+     "shots": {}
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-0900-film-aaaa"
+    ],
+    "levels": {
+     "tidy": [
+      "film/runs/20270110-0800-draft-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270110-0900-film-aaaa/code/hf_blender/cli.py"
+     ]
+    },
+    "extras": {
+     "recent_tests": [
+      "film/runs/20270110-0800-draft-aaaa/out/robot.jpg",
+      "film/runs/20270110-0800-draft-aaaa/out/previews/robot.webp"
+     ],
+     "frames_unfinished": [
+      "film/shots/robot-11111111/frames/0001.png"
+     ]
+    }
+   }
+  },
+  {
+   "name": "a run of pictures that failed, one whose files are not there, and one with a list that we cannot read replace nothing",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/runs/20270110-0900-robot-aaaa/run.json|10|90000",
+    "film/runs/20270110-0900-robot-aaaa/state.json|10|90000",
+    "film/runs/20270110-0900-robot-aaaa/code/hf_blender/cli.py|7|90000",
+    "film/runs/20270110-0900-robot-aaaa/out/front.png|100|90000",
+    "film/runs/20270110-0900-robot-aaaa/out/previews/front.webp|10|90000",
+    "film/shots/front-11111111/frames/0001.png|1000|90000",
+    "film/shots/front-11111111/image.json|3|90000",
+    "film/runs/20270110-1000-robot-bbbb/run.json|10|90000",
+    "film/runs/20270110-1000-robot-bbbb/state.json|10|90000",
+    "film/runs/20270110-1000-robot-bbbb/code/hf_blender/cli.py|7|90000",
+    "film/shots/front-22222222/frames/0001.png|1000|90000",
+    "film/shots/front-22222222/image.json|3|90000",
+    "film/runs/20270110-1100-robot-cccc/run.json|10|90000",
+    "film/runs/20270110-1100-robot-cccc/state.json|10|90000",
+    "film/runs/20270110-1100-robot-cccc/code/hf_blender/cli.py|7|90000",
+    "film/shots/front-33333333/frames/0001.png|1000|90000",
+    "film/shots/front-33333333/image.json|3|90000",
+    "film/runs/20270110-1200-robot-dddd/run.json|10|90000",
+    "film/runs/20270110-1200-robot-dddd/state.json|10|90000",
+    "film/runs/20270110-1200-robot-dddd/code/hf_blender/cli.py|7|90000",
+    "film/shots/front-44444444/frames/0001.png|1000|90000",
+    "film/shots/front-44444444/image.json|3|90000",
+    "film/runs/20270110-1200-robot-dddd/out/extra.txt|1|90000"
+   ],
+   "runs": {
+    "20270110-0900-robot-aaaa": {
+     "kind": "image",
+     "launched": 1799910540,
+     "shots": {
+      "front": "front-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "images": [
+        {
+         "name": "front",
+         "file": "front.png"
+        }
+       ]
+      }
+     }
+    },
+    "20270110-1000-robot-bbbb": {
+     "kind": "image",
+     "launched": 1799910600,
+     "shots": {
+      "front": "front-22222222"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "images": [
+        {
+         "name": "front",
+         "file": "front.png"
+        }
+       ]
+      }
+     }
+    },
+    "20270110-1100-robot-cccc": {
+     "kind": "image",
+     "launched": 1799910660,
+     "shots": {
+      "front": "front-33333333"
+     },
+     "actual": {
+      "status": "failed",
+      "cost_usd": 1,
+      "result": {}
+     }
+    },
+    "20270110-1200-robot-dddd": {
+     "kind": "image",
+     "launched": 1799910720,
+     "shots": {
+      "front": "front-44444444"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "images": [
+        {
+         "file": "front.png"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "states": {
+    "20270110-0900-robot-aaaa": {
+     "status": "done",
+     "shots": {}
+    },
+    "20270110-1000-robot-bbbb": {
+     "status": "done",
+     "shots": {}
+    },
+    "20270110-1100-robot-cccc": {
+     "status": "failed",
+     "shots": {}
+    },
+    "20270110-1200-robot-dddd": {
+     "status": "done",
+     "shots": {}
+    }
+   },
+   "bakes": {},
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270110-0900-robot-aaaa"
+    ],
+    "categories": {
+     "film/runs/20270110-0900-robot-aaaa/out/front.png": "film",
+     "film/shots/front-22222222/frames/0001.png": "frames_only",
+     "film/shots/front-44444444/frames/0001.png": "frames_only",
+     "film/runs/20270110-1200-robot-dddd/out/extra.txt": "result"
+    },
+    "extras": {
+     "film_old": [],
+     "frames_unfinished": [
+      "film/shots/front-33333333/frames/0001.png"
+     ]
+    }
+   }
   }
  ]
 }

@@ -7,23 +7,24 @@ const FRAME = /^-?\d{4,}\.(png|jpg|exr)$/;
 const PROJECT = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const ENDED = new Set(["done", "failed", "stopped"]);
 const FILMS = new Set(["render", "assemble"]); // `assemble`: a film from frames made elsewhere
+const RESULTS = new Set([...FILMS, "image"]); // `image`: finished pictures
 const TESTS = new Set(["still", "estimate", "draft"]);
 export const QUIET_SECONDS = 300; // a file written since then: something may still work here
 export const LIVE_SECONDS = 24 * 3600; // a run that never said it ended is dead after that time
 
 /** category -> [name, what it is in plain words] */
 export const CATEGORIES = {
-  film: ["Films", "The videos, posters and previews of your films"],
-  film_old: ["Earlier versions", "Films that a later version replaced"],
+  film: ["Films and pictures", "The finished videos and pictures, with their previews"],
+  film_old: ["Earlier versions", "Films and pictures that a later version replaced"],
   result: ["Results", "What a render without a video gave"],
-  frames_current: ["Frames of the films", "Every picture of your current films. They save you from rendering again"],
+  frames_current: ["Frames of the films and pictures", "What your current films and pictures were made from. They save you from rendering again"],
   frames_old: ["Frames of older takes", "Shots as they were in earlier versions"],
   frames_tests: ["Frames of tests", "Full-size pictures behind stills, animatics and measurements"],
-  frames_unfinished: ["Frames not in a film yet", "Rendered after your last film, or never put in one"],
+  frames_unfinished: ["Frames of unfinished work", "Not in a finished film or picture yet"],
   frames_only: ["Frames you asked for", "A render without a video: these pictures are the result"],
   frames_unsure: ["Frames we cannot place", "No readable run uses them"],
-  test_out: ["Stills, animatics and drafts", "Pictures and videos made on the way to the film"],
-  recent_tests: ["Recent stills, animatics and drafts", "Made after your last film, or before any"],
+  test_out: ["Stills, animatics and drafts", "Made on the way to the finished work"],
+  recent_tests: ["Recent stills, animatics and drafts", "Made after your last film or pictures, or before any"],
   bake: ["Simulations", "Results of baked physics"],
   engine: ["Engine copies", "The hf-blender code that each run carried"],
   latest: ["Latest copies", "The last draft, film and stills, always at the same address"],
@@ -56,7 +57,7 @@ export function locate(path) {
     if (area === "out") return ["out", "run", id];
   }
   if (top === "shots" && KEY.test(id ?? "") && area) {
-    if (!rest.length) return area === "shot.json" || area === "probe.json" ? ["record"] : ["other"];
+    if (!rest.length) return area === "shot.json" || area === "probe.json" || area === "image.json" ? ["record"] : ["other"];
     if (area === "src") return ["source"];
     if (area === "frames" && rest.length === 1 && FRAME.test(rest[0])) return ["frame", "shot", id];
   }
@@ -74,6 +75,13 @@ export const nameOf = (key) => key.match(KEY)?.[1] ?? key;
 const plain = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const number = (value) => typeof value === "number" && Number.isFinite(value);
 
+/** {name: file in out/} of a run of pictures, or a draft of some. null unless every row names both: `images` is a number in a run of stills. */
+function picturesOf(rows) {
+  if (!Array.isArray(rows) || !rows.length) return null;
+  if (rows.some((row) => !plain(row) || typeof row.name !== "string" || typeof row.file !== "string")) return null;
+  return new Map(rows.map((row) => [row.name, row.file]));
+}
+
 /** The parts of run.json and state.json that we rely on. null when it cannot be trusted. */
 export function readRun(id, meta, state) {
   if (!plain(meta) || typeof meta.kind !== "string" || !number(meta.launched) || !plain(meta.shots)) return null;
@@ -88,6 +96,7 @@ export function readRun(id, meta, state) {
     // drafts have their own kind since runs say what they publish: a later film may be called "preview"
     preview: meta.kind === "render" && slugOf(id) === "preview" && !("publish" in meta),
     video: typeof result.video === "string" ? result.video : null,
+    pictures: picturesOf(result.images),
     size: number(check.width) && number(check.height) ? `${check.width}x${check.height}` : "",
     engine: Object.values(plain(live?.shots) ? live.shots : {}).map((shot) => shot?.info?.engine).find((name) => typeof name === "string") ?? "",
     checked: check.ok !== false,
@@ -134,28 +143,36 @@ export function analyse({ project, files, runs = {}, states = {}, bakes = {}, ac
     else run.live = run.launched > now - LIVE_SECONDS || (run.updated ?? 0) > now - 3600;
     if (run.live) refusals.push({ code: "live", run: run.id, text: `${run.id} may still be running.` });
     const video = run.video && outputs.get(`${prefix}runs/${run.id}/out/${run.video}`);
-    run.film = FILMS.has(run.kind) && run.status === "done" && Boolean(video);
+    const shown = [...(run.pictures?.values() ?? [])].map((file) => `${prefix}runs/${run.id}/out/${file}`);
+    const whole = run.kind === "image" ? shown.length > 0 && shown.every((path) => outputs.get(path)) : Boolean(video);
+    run.film = RESULTS.has(run.kind) && run.status === "done" && whole; // a finished film, or finished pictures
   }
-  const finals = [...known.values()].some((run) => run.film && !run.preview);
+  const finals = [...known.values()].some((run) => run.film && FILMS.has(run.kind) && !run.preview);
   for (const run of known.values()) {
     if (finals && run.preview) run.film = false; // else these previews are the only finished videos: they are the films
     run.test = TESTS.has(run.kind) || (run.preview && !run.film);
-    run.result = !run.film && !run.test && (!FILMS.has(run.kind) || run.status === "done"); // frames only, or a kind we do not know
+    run.result = !run.film && !run.test && (!RESULTS.has(run.kind) || run.status === "done"); // frames only, or a kind we do not know
   }
   if (unreadable.length) notes.push({ code: "unreadable", text: `${unreadable.length} run(s) without a readable run.json: no frame is proposed, one of them may need it.` });
 
   // ---- the films: the last of each name, size and engine, and the last that shows each shot
   const order = [...known.values()].sort((a, b) => a.launched - b.launched || (a.id < b.id ? -1 : 1));
-  const families = new Map(), lastFilm = new Map();
+  const families = new Map(), lastFilm = new Map(), lastImage = new Map();
   for (const run of order.filter((run) => run.film)) {
+    if (run.kind === "image") { // the names of the pictures decide, nothing else
+      for (const name of run.pictures.keys()) lastImage.set(name, run);
+      continue;
+    }
     families.set(`${run.slug} ${run.size} ${run.engine}`, run);
     for (const name of Object.keys(run.shots)) lastFilm.set(name, run);
   }
-  const current = new Set([...families.values(), ...lastFilm.values()]);
+  const current = new Set([...families.values(), ...lastFilm.values(), ...lastImage.values()]);
   for (const run of order) {
     const names = Object.keys(run.shots);
     run.current = current.has(run);
-    run.settled = names.length > 0 && names.every((name) => lastFilm.has(name) && lastFilm.get(name).launched > run.launched);
+    // films and pictures never replace each other
+    const later = run.kind === "image" || (run.draft && run.pictures) ? lastImage : lastFilm;
+    run.settled = names.length > 0 && names.every((name) => later.has(name) && later.get(name).launched > run.launched);
   }
   if ([...current].some((run) => !run.checked)) notes.push({ code: "check", text: "The delivery check of a current film found a problem: watch it before you delete its frames." });
 
@@ -168,7 +185,7 @@ export function analyse({ project, files, runs = {}, states = {}, bakes = {}, ac
     if (unreadable.length || !refs.length) return "frames_unsure";
     if (refs.some((run) => run.current)) return "frames_current";
     if (refs.some((run) => !run.film && !run.settled)) return "frames_unfinished";
-    return refs.some((run) => FILMS.has(run.kind) && !run.preview) ? "frames_old" : "frames_tests";
+    return refs.some((run) => RESULTS.has(run.kind) && !run.preview) ? "frames_old" : "frames_tests";
   };
   const kinds = new Map();
   const out = (run) => {
@@ -195,7 +212,7 @@ export function analyse({ project, files, runs = {}, states = {}, bakes = {}, ac
     }
   }
   const has = current.size > 0;
-  if (!has) notes.push({ code: "nofilm", text: "No finished film here: its stills and frames may be all there is, so they stay." });
+  if (!has) notes.push({ code: "nofilm", text: "No finished film or picture here: its stills and frames may be all there is, so they stay." });
   return { project, prefix, items, runs: order, unreadable, refusals, notes, hasFilm: has, current: [...current].map((run) => run.id) };
 }
 
@@ -235,7 +252,7 @@ export function framePrices(analysis, states) {
     });
     const total = rows.reduce((sum, [, , seconds]) => sum + seconds, 0);
     if (!total || run.cost === null) continue;
-    const table = sums[run.kind === "render" ? "render" : "other"];
+    const table = sums[["render", "image"].includes(run.kind) ? "render" : "other"];
     for (const [key, count, seconds] of rows) {
       if (!count) continue;
       const row = table.get(key) ?? { frames: 0, seconds: 0, usd: 0 };

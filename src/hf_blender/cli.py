@@ -745,10 +745,12 @@ def cleanup_text(report: dict) -> str:
         usd = report["render_again_usd"]
         price = "an unknown price" if usd is None else f"about ${usd:.2f}"
         lines.append(
-            f"Then any change of a film, even a title, renders its frames again: {price}, from the recorded times."
+            f"Then any change of a film, even a title, or of a picture, renders its frames again: {price}, from the recorded times."
         )
     lines += [f"Note: {note}" for note in report["notes"]]
-    lines.append(f"Kept: {len(report['films_kept'])} film(s), all sources, records, audio and assets.")
+    lines.append(
+        f"Kept: the films and pictures of {len(report['films_kept'])} run(s), all sources, records, audio and assets."
+    )
     return "\n".join(lines)
 
 
@@ -954,7 +956,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("project", nargs="?")
     sub.add_argument("--json", action="store_true")
 
-    sub = command("clean", cmd_clean, "Delete what a finished project no longer needs. Films and sources always stay")
+    sub = command(
+        "clean", cmd_clean, "Delete what a finished project no longer needs. Films, pictures and sources always stay"
+    )
     sub.add_argument("project")
     sub.add_argument(
         "--level",

@@ -21,6 +21,7 @@ PROJECT = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 ENDED = ("done", "failed", "stopped")
 TESTS = ("still", "estimate", "draft")
 FILMS = ("render", "assemble")  # runs whose video is a version of the film
+RESULTS = (*FILMS, "image")  # `image`: finished pictures
 QUIET_SECONDS = 300  # a file written since then: something may still work here
 LIVE_SECONDS = 24 * 3600  # a run that never said it ended is dead after that time
 BATCH = 1000  # files per request, about a second each
@@ -37,10 +38,10 @@ WORDS = {
     "test_out": "stills and animatics",
     "frames_tests": "frames of tests",
     "frames_old": "frames of older takes",
-    "frames_current": "frames of the current films",
+    "frames_current": "frames of the current films and pictures",
     "bake": "simulations",
-    "film_old": "EARLIER VERSIONS OF THE FILMS",
-    "frames_unfinished": "FRAMES THAT ARE NOT IN A FILM YET",
+    "film_old": "EARLIER VERSIONS OF THE FILMS AND PICTURES",
+    "frames_unfinished": "FRAMES OF UNFINISHED WORK",
     "recent_tests": "recent stills and animatics",
 }
 
@@ -71,7 +72,7 @@ def locate(path: str) -> tuple[str, str, str]:
             return "out", "run", name
     if top == "shots" and KEY.fullmatch(name) and area:
         if not rest:
-            return ("record" if area in ("shot.json", "probe.json") else "other"), "", ""
+            return ("record" if area in ("shot.json", "probe.json", "image.json") else "other"), "", ""
         if area == "src":
             return "source", "", ""
         if area == "frames" and len(rest) == 1 and FRAME.fullmatch(rest[0]):
@@ -113,17 +114,18 @@ class RunFacts:
     slug: str
     preview: bool
     video: str | None
+    pictures: dict[str, str] | None  # {name: file in out/}, of a run of pictures or a draft of some
     size: str
     engine: str
     checked: bool
     updated: float | None
     cost: float | None
     live: bool = False
-    film: bool = False
+    film: bool = False  # a finished film, or finished pictures
     test: bool = False
-    result: bool = False  # it gave something that is not a film and not a test
+    result: bool = False  # it gave something that is not a film, not pictures and not a test
     current: bool = False
-    settled: bool = False  # each of its shots is in a later film
+    settled: bool = False  # each of its shots is in a later film, or each of its pictures was made later
 
 
 @dataclass
@@ -170,6 +172,14 @@ def _slug(run: str) -> str:
     return re.sub(r"-[0-9a-f]{4}$", "", RUN.fullmatch(run)[2])
 
 
+def _pictures(rows) -> dict[str, str] | None:
+    """None unless every row names a picture and its file: `images` is a number in a run of stills."""
+    if not isinstance(rows, list) or not rows:
+        return None
+    named = all(isinstance(_dict(row).get("name"), str) and isinstance(row.get("file"), str) for row in rows)
+    return {row["name"]: row["file"] for row in rows} if named else None
+
+
 def _read_run(name: str, meta, state) -> RunFacts | None:
     """None when run.json cannot be trusted."""
     if not isinstance(meta, dict) or not isinstance(meta.get("kind"), str) or not _number(meta.get("launched")):
@@ -193,6 +203,7 @@ def _read_run(name: str, meta, state) -> RunFacts | None:
         # drafts have their own kind since runs say what they publish: a later film may be called "preview"
         preview=meta["kind"] == "render" and _slug(name) == "preview" and "publish" not in meta,
         video=result["video"] if isinstance(result.get("video"), str) else None,
+        pictures=_pictures(result.get("images")),
         size=f"{check['width']}x{check['height']}" if sized else "",
         engine=next((name for name in engines if isinstance(name, str)), ""),
         checked=check.get("ok") is not False,
@@ -246,29 +257,35 @@ def analyse(
         if run.live:
             refusals.append(("live", f"{run.id} may still be running."))
         video = run.video and outputs.get(f"{prefix}runs/{run.id}/out/{run.video}")
-        run.film = run.kind in FILMS and run.status == "done" and bool(video)
-    if any(run.film and not run.preview for run in known.values()):
+        shown = [f"{prefix}runs/{run.id}/out/{file}" for file in (run.pictures or {}).values()]
+        whole = bool(shown) and all(outputs.get(path) for path in shown) if run.kind == "image" else bool(video)
+        run.film = run.kind in RESULTS and run.status == "done" and whole
+    if any(run.film and run.kind in FILMS and not run.preview for run in known.values()):
         for run in known.values():  # else these previews are the only finished videos: they are the films
             run.film = run.film and not run.preview
     for run in known.values():
         run.test = run.kind in TESTS or run.preview and not run.film
-        run.result = not run.film and not run.test and (run.kind not in FILMS or run.status == "done")
+        run.result = not run.film and not run.test and (run.kind not in RESULTS or run.status == "done")
     if unreadable:
         text = f"{len(unreadable)} run(s) without a readable run.json: no frame is proposed, one of them may need it."
         notes.append(("unreadable", text))
 
     # ---- the films: the last of each name, size and engine, and the last that shows each shot
     order = sorted(known.values(), key=lambda run: (run.launched, run.id))
-    families, last_film = {}, {}
+    families, last_film, last_image = {}, {}, {}
     for run in order:
-        if run.film:
+        if run.film and run.kind == "image":  # the names of the pictures decide, nothing else
+            last_image |= dict.fromkeys(run.pictures, run)
+        elif run.film:
             families[run.slug, run.size, run.engine] = run
             last_film |= dict.fromkeys(run.shots, run)
-    current = {run.id for run in [*families.values(), *last_film.values()]}
+    current = {run.id for run in [*families.values(), *last_film.values(), *last_image.values()]}
     for run in order:
         run.current = run.id in current
+        # films and pictures never replace each other
+        later = last_image if run.kind == "image" or run.kind == "draft" and run.pictures else last_film
         run.settled = bool(run.shots) and all(
-            name in last_film and last_film[name].launched > run.launched for name in run.shots
+            name in later and later[name].launched > run.launched for name in run.shots
         )
     if any(run.current and not run.checked for run in order):
         text = "The delivery check of a current film found a problem: watch it before you delete its frames."
@@ -290,7 +307,7 @@ def analyse(
             return "frames_current"
         if any(not run.film and not run.settled for run in refs):
             return "frames_unfinished"
-        return "frames_old" if any(run.kind in FILMS and not run.preview for run in refs) else "frames_tests"
+        return "frames_old" if any(run.kind in RESULTS and not run.preview for run in refs) else "frames_tests"
 
     def out(run: RunFacts | None) -> str:
         if not run:
@@ -323,7 +340,7 @@ def analyse(
                 item.category = "bake_kept"
     refusals += [("live", f"The simulation {name} may still be running.") for name in sorted(baking)]
     if not current:
-        text = "No finished film here: its stills and frames may be all there is, so they stay."
+        text = "No finished film or picture here: its stills and frames may be all there is, so they stay."
         notes.append(("nofilm", text))
     return Analysis(project, items, order, refusals, notes)
 
@@ -342,7 +359,7 @@ def frame_prices(analysis: Analysis, states: dict[str, dict | None]) -> dict[str
         total = sum(row[2] for row in rows)
         if not total or run.cost is None:
             continue
-        table = sums["render" if run.kind == "render" else "other"]
+        table = sums["render" if run.kind in ("render", "image") else "other"]
         for key, count, seconds in rows:
             if count:
                 before = table.get(key, (0, 0.0))
