@@ -20,7 +20,7 @@ Lyrics and a description become songs with a voice, several takes at a time, eac
 `hf blender song`, part of [hf-blender](https://github.com/Wauplin/hf-blender), where this folder comes from: change it there.
 
 - **Files per take**: `take-1.song.flac` (48 kHz, -14 LUFS), `take-1.beats.json`, `take-1.captions.json` (words, lines, sections, words that are missing).
-- **A song made elsewhere**: give it with its lyrics. Nothing is generated, its words and beats are found.
+- **A song made elsewhere**: give it with its lyrics. Nothing is generated, its words and beats are found. Its loudness stays; its length too, unless `duration` is given.
 - **From a program**: `/plan` says the version and the GPU time that a call needs, `/make` takes `style`, `lyrics`, `audio` and `settings` and
   returns the files and a JSON with what was measured on each take.
 - **On a GPU Job**, same code and same files: `recipes/shared/job.py`.
