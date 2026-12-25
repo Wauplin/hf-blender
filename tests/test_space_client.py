@@ -3,12 +3,13 @@ import json
 import threading
 import time
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from hf_blender import space_client
-from hf_blender.space_client import Space, SpaceError, on_space_or_job
+from hf_blender.space_client import Space, SpaceError
 
 GLB = b"glTF" + bytes(3000)
 FILE = {"path": "/tmp/gradio/ab/model.glb", "orig_name": "model.glb", "size": len(GLB), "url": "https://evil.example/x"}
@@ -262,27 +263,33 @@ def test_ctrl_c_leaves_the_queue(space, fake):
     assert fake.left.wait(5)
 
 
-def test_auto_goes_to_a_job_and_says_why(space, fake):
-    lines = []
-
-    def run(on):
-        return on_space_or_job(on, lambda: space.call("make", {}), lambda: "job", "about $0.10 and 3 min", lines.append)
-
-    fake.messages = failure(
-        "ZeroGPU quota exceeded", "You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token"
-    )
-    assert run("auto") == "job"
-    assert lines == [
-        "ZeroGPU: the few free calls without a login are used up. Log in for more (hf auth login). "
-        "Going on with a GPU Job instead, about $0.10 and 3 min."
-    ]
-    assert run("job") == "job" and len(lines) == 1
-    with pytest.raises(SpaceError):
-        run("space")
+def test_what_a_job_may_do_instead(space, fake):
+    fake.messages = failure("ZeroGPU quota exceeded", "You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token")
+    assert failed(space).elsewhere
     fake.messages = failure("Refused", "seed: between 0 and 9.")  # a Job would refuse it too, for money
-    with pytest.raises(SpaceError):
-        run("auto")
-    assert len(lines) == 1
+    assert not failed(space).elsewhere
+    fake.messages, fake.status = GOOD, {"upload": [413]}
+    with pytest.raises(SpaceError, match="too large") as caught:
+        space.call("make", {"image": Path(__file__)})
+    assert caught.value.elsewhere
+
+
+def test_no_network_is_an_answer_too(space, fake):
+    def cut(*_):
+        raise space_client.NetworkError("no route")
+
+    fake.get_zero_gpu_quota = cut
+    assert space.check_quota(60) == float("inf")
+    fake.space_info = cut
+    assert failed(space).kind == "lost"
+
+
+def test_something_that_is_no_recipe_of_ours(space, fake):
+    for data in ([], ["hello"], [{"api": 1}]):
+        fake.messages = [said("process_completed", success=True, output={"data": data})]
+        with pytest.raises(SpaceError, match="not made from a recipe") as caught:
+            space.plan({})
+        assert caught.value.elsewhere
 
 
 def test_a_space_of_another_version_is_not_called(space, fake):

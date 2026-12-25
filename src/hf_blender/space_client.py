@@ -45,7 +45,7 @@ class SpaceError(UserError):
     - `busy`: queue full, or no GPU came in time
     - `asleep`, `starting`: not ready in the time we had. `paused`, `broken`, `missing`: only its owner can help
     - `aborted`: ZeroGPU stopped the task, usually because it was longer than announced
-    - `memory`: too much for its GPU
+    - `memory`: too much for its GPU. `large`: a file larger than it takes
     - `version`: the Space and this client do not know each other
     - `failed`: the Space's own error. `refused`: it did not accept the inputs
     - `lost`: the connection was cut, we do not know the end
@@ -85,28 +85,13 @@ class Done:
     seconds: dict[str, float] = field(default_factory=dict)  # upload, queue, run, download, total
 
 
-def on_space_or_job(
-    on: str, space: Callable[[], Any], job: Callable[[], Any], price: str, say: Callable[[str], Any]
-) -> Any:
-    """`--on auto|space|job`. `price`: what the Job would cost and take, in words: "about $0.10 and 3 min"."""
-    if on == "job":
-        return job()
-    try:
-        return space()
-    except SpaceError as error:
-        if on == "space" or not error.elsewhere:
-            raise
-        say(f"{error} Going on with a GPU Job instead, {price}.")
-    return job()
-
-
 def in_words(seconds: float) -> str:
     minutes = max(1, round(seconds / 60))
     return f"{minutes} min" if minutes < 60 else f"{minutes // 60} h {minutes % 60:02d}"
 
 
 class Space:
-    """`headers` replaces the ones with the user's token (tests)."""
+    """`headers` replaces the ones with the user's token (tests). `patience`: seconds to wait for a Space that sleeps or starts."""
 
     def __init__(
         self,
@@ -114,25 +99,27 @@ class Space:
         api: HfApi | None = None,
         follow: Callable[[Event], Any] | None = None,
         headers: Callable[[], dict[str, str]] | None = None,
+        patience: float = 600,
     ):
         self.name = name
         self.api = api or HfApi(library_name="hf-blender")
         self.follow = follow or (lambda event: None)
         # The token goes to the Space, which ZeroGPU needs to know whose time it is: only name a Space that you trust.
         self.headers = headers or self.api._build_hf_headers
-        self.host = ""
+        self.host, self.patience = "", patience
 
     # ---- before the call
 
-    def ready(self, timeout: float = 600) -> str:
+    def ready(self, timeout: float | None = None) -> str:
         """Wait until the Space answers, and wake it when it sleeps. Returns the stage it was in."""
+        timeout = self.patience if timeout is None else timeout
         first, end = "", time.monotonic() + timeout
         while True:
             try:
                 info = self.api.space_info(self.name)
             except RepositoryNotFoundError:
                 raise SpaceError(f"Space {self.name} does not exist, or you cannot see it.", "missing") from None
-            except HfHubHTTPError as error:
+            except (HfHubHTTPError, NetworkError) as error:
                 raise SpaceError(f"The Hub does not say how Space {self.name} is: {error}", "lost") from error
             self.host = (info.host or "").rstrip("/")
             stage = info.runtime.stage if info.runtime else "NO_APP_FILE"
@@ -163,7 +150,7 @@ class Space:
         difference from the user's paid credits without a question."""
         try:
             quota = self.api.get_zero_gpu_quota()
-        except (HfHubHTTPError, AttributeError):  # AttributeError: an older huggingface_hub. ZeroGPU itself will say
+        except (HfHubHTTPError, NetworkError, AttributeError):  # the last: an older huggingface_hub. ZeroGPU itself will say
             return float("inf")
         if quota.remaining >= need:
             return quota.remaining
@@ -174,14 +161,17 @@ class Space:
         """Of our own Spaces (recipes/shared/page.py): the settings in full, and `quota_seconds`, what a call needs."""
         follow, self.follow = self.follow, lambda event: None
         try:
-            plan = self.call("plan", {"settings": settings}).data[0]
+            data = self.call("plan", {"settings": settings}, queue_timeout=60, timeout=60).data
         finally:
             self.follow = follow
-        if plan["api"] != API:
+        plan = data[0] if data and isinstance(data[0], dict) else {}
+        if isinstance(plan.get("api"), int) and plan["api"] != API:
             what = "hf extensions update blender" if plan["api"] > API else "update or duplicate the Space again"
             raise SpaceError(
                 f"Space {self.name} and this hf-blender are of different versions. Run or do: {what}", "version"
             )
+        if "api" not in plan or not isinstance(plan.get("quota_seconds"), (int, float)):
+            raise SpaceError(f"Space {self.name} is not made from a recipe of hf-blender: it has no plan.", "version")
         return plan
 
     # ---- the call
@@ -223,7 +213,7 @@ class Space:
         with path.open("rb") as file:
             content = file.read()
         reply = self._again("POST", "upload", files={"files": (path.name, content)})
-        return {"path": reply.json()[0], "orig_name": path.name, "meta": {"_type": "gradio.FileData"}}
+        return {"path": self._answer(reply, 0), "orig_name": path.name, "meta": {"_type": "gradio.FileData"}}
 
     def _join(self, endpoint: str, body: dict) -> str:
         url = f"{self.host}/gradio_api/call/v2/{endpoint}"
@@ -234,7 +224,7 @@ class Space:
         if reply.status_code == 503:
             raise SpaceError(f"The queue of Space {self.name} is full. Try again in a minute.", "busy", 60)
         self._check(reply)
-        return reply.json()["event_id"]
+        return self._answer(reply, "event_id")
 
     def _listen(self, event: str, queue_timeout: float, timeout: float) -> tuple[list, float]:
         """Follows the call until its end. Closing the stream tells Gradio that nobody waits any more."""
@@ -281,7 +271,10 @@ class Space:
                     self._check(reply)
                 for line in reply.iter_lines():
                     if line.startswith("data:"):
-                        message = json.loads(line[5:])
+                        try:
+                            message = json.loads(line[5:])
+                        except ValueError:
+                            raise SpaceError(f"Space {self.name} did not answer like a Space.", "lost", spent=True) from None
                         yield message
                         if message.get("msg") == "close_stream":
                             return
@@ -331,6 +324,12 @@ class Space:
                     raise SpaceError(f"Space {self.name} does not answer: {error}", "lost") from error
             time.sleep(pause)
 
+    def _answer(self, reply: Any, key: str | int) -> Any:
+        try:
+            return reply.json()[key]
+        except (ValueError, KeyError, IndexError, TypeError):  # a page of a proxy, for example
+            raise SpaceError(f"Space {self.name} did not answer like a Space.", "lost") from None
+
     def _check(self, reply: Any) -> None:
         if reply.status_code < 400:
             return
@@ -340,6 +339,10 @@ class Space:
             detail = reply.json()["detail"]
         except (ValueError, KeyError, TypeError):
             detail = "no detail"
+        if reply.status_code == 413:
+            raise SpaceError(f"This file is too large for Space {self.name}.", "large")
+        if reply.status_code == 429:
+            raise SpaceError(f"Space {self.name} gets too many calls. Try again in a minute.", "busy", 60)
         kind = "refused" if reply.status_code < 500 else "lost"
         raise SpaceError(f"Space {self.name} answered {reply.status_code}: {detail}", kind)
 
