@@ -1,0 +1,54 @@
+[
+{"run": "s3", "flavor": "rtx-pro-6000", "date": "2026-12-25", "started_after_s": 6, "ended_after_s": 97, "usd": 0.069, "assets": [
+  {"asset": "drill_s1", "files_after_s": 94, "quality": "best", "gpu_s": 46.04, "cpu_s": 7.03, "peak_gb": 29.7, "faces": 100000, "mb": 6.4}]},
+{"run": "onef", "flavor": "rtx-pro-6000", "date": "2026-12-25", "started_after_s": 6, "ended_after_s": 95, "usd": 0.068, "assets": [
+  {"asset": "drill_s1", "files_after_s": 93, "quality": "fast", "gpu_s": 44.27, "cpu_s": 4.29, "peak_gb": 29.7, "faces": 30000, "mb": 2.1}]},
+{"run": "s3t", "flavor": "rtx-pro-6000", "date": "2026-12-25", "started_after_s": 6, "ended_after_s": 121, "usd": 0.087, "assets": [
+  {"asset": "tractor", "files_after_s": 118, "quality": "best", "gpu_s": 66.92, "cpu_s": 10.23, "peak_gb": 43.7, "faces": 99996, "mb": 8.5}]},
+{"run": "ten", "flavor": "rtx-pro-6000", "date": "2026-12-25", "started_after_s": 6, "ended_after_s": 267, "usd": 0.199, "assets": [
+  {"asset": "drill_s1", "files_after_s": 101, "quality": "best", "gpu_s": 48.3, "cpu_s": 7.2, "peak_gb": 29.7, "faces": 99998, "mb": 6.3},
+  {"asset": "woodtrain_s2", "files_after_s": 128, "quality": "best", "gpu_s": 24.86, "cpu_s": 9.35, "peak_gb": 31.2, "faces": 100000, "mb": 6.7},
+  {"asset": "armchair_s2", "files_after_s": 148, "quality": "best", "gpu_s": 20.89, "cpu_s": 7.96, "peak_gb": 30.7, "faces": 99998, "mb": 6.6},
+  {"asset": "plush_s2", "files_after_s": 169, "quality": "best", "gpu_s": 21.07, "cpu_s": 8.48, "peak_gb": 30.3, "faces": 99998, "mb": 7.3},
+  {"asset": "hero_s2", "files_after_s": 184, "quality": "best", "gpu_s": 16.69, "cpu_s": 7.08, "peak_gb": 30.2, "faces": 100000, "mb": 7.1},
+  {"asset": "robot_s3", "files_after_s": 202, "quality": "best", "gpu_s": 17.23, "cpu_s": 7.76, "peak_gb": 30.4, "faces": 99994, "mb": 6.0},
+  {"asset": "fox_s2", "files_after_s": 218, "quality": "best", "gpu_s": 16.33, "cpu_s": 6.86, "peak_gb": 30.2, "faces": 99996, "mb": 7.4},
+  {"asset": "dog_s1", "files_after_s": 234, "quality": "best", "gpu_s": 15.88, "cpu_s": 6.84, "peak_gb": 30.2, "faces": 100000, "mb": 6.6},
+  {"asset": "sneaker_s1", "files_after_s": 250, "quality": "best", "gpu_s": 15.96, "cpu_s": 7.21, "peak_gb": 30.2, "faces": 99998, "mb": 7.3},
+  {"asset": "plant_s1", "files_after_s": 264, "quality": "best", "gpu_s": 15.13, "cpu_s": 7.35, "peak_gb": 30.2, "faces": 100000, "mb": 7.8}]},
+{"run": "tenf", "flavor": "rtx-pro-6000", "date": "2026-12-25", "started_after_s": 6, "ended_after_s": 214, "usd": 0.159, "assets": [
+  {"asset": "armchair_s2", "files_after_s": 94, "quality": "fast", "gpu_s": 46.33, "cpu_s": 5.54, "peak_gb": 30.5, "faces": 30000, "mb": 2.0},
+  {"asset": "drill_s1", "files_after_s": 105, "quality": "fast", "gpu_s": 12.52, "cpu_s": 4.52, "peak_gb": 30.2, "faces": 30000, "mb": 2.1},
+  {"asset": "woodtrain_s2", "files_after_s": 125, "quality": "fast", "gpu_s": 18.19, "cpu_s": 6.24, "peak_gb": 31.2, "faces": 29998, "mb": 2.2},
+  {"asset": "plush_s2", "files_after_s": 140, "quality": "fast", "gpu_s": 15.22, "cpu_s": 5.98, "peak_gb": 30.3, "faces": 30000, "mb": 2.3},
+  {"asset": "hero_s2", "files_after_s": 151, "quality": "fast", "gpu_s": 12.22, "cpu_s": 4.77, "peak_gb": 30.2, "faces": 30000, "mb": 2.5},
+  {"asset": "robot_s3", "files_after_s": 165, "quality": "fast", "gpu_s": 13.54, "cpu_s": 5.53, "peak_gb": 30.4, "faces": 30000, "mb": 2.0},
+  {"asset": "fox_s2", "files_after_s": 176, "quality": "fast", "gpu_s": 11.95, "cpu_s": 4.29, "peak_gb": 30.2, "faces": 29998, "mb": 2.3},
+  {"asset": "dog_s1", "files_after_s": 188, "quality": "fast", "gpu_s": 11.66, "cpu_s": 4.34, "peak_gb": 30.2, "faces": 30000, "mb": 2.1},
+  {"asset": "sneaker_s1", "files_after_s": 200, "quality": "fast", "gpu_s": 11.76, "cpu_s": 4.57, "peak_gb": 30.2, "faces": 29998, "mb": 2.3},
+  {"asset": "plant_s1", "files_after_s": 211, "quality": "fast", "gpu_s": 11.67, "cpu_s": 4.79, "peak_gb": 30.2, "faces": 30000, "mb": 2.5}]},
+{"run": "s3-l40sx1", "flavor": "l40sx1", "date": "2026-12-25", "started_after_s": 60, "ended_after_s": 239, "usd": 0.089, "assets": [
+  {"asset": "drill_s1", "files_after_s": 236, "quality": "best", "gpu_s": 91.74, "cpu_s": 7.54, "peak_gb": 29.6, "faces": 99996, "mb": 6.3}]},
+{"run": "s3-a10g-large", "flavor": "a10g-large", "date": "2026-12-25", "started_after_s": 5, "ended_after_s": 159, "usd": 0.064, "assets": [
+  {"asset": "drill_s1", "files_after_s": 154, "quality": "best", "gpu_s": 87.38, "cpu_s": 11.26, "peak_gb": 23.1, "faces": 99996, "mb": 6.5}]},
+{"run": "s3-l4x1", "flavor": "l4x1", "date": "2026-12-25", "started_after_s": 320, "ended_after_s": 601, "usd": 0.062, "assets": [
+  {"asset": "drill_s1", "files_after_s": 598, "quality": "best", "gpu_s": 195.37, "cpu_s": 7.74, "peak_gb": 22.9, "faces": 99990, "mb": 6.6}]},
+{"run": "four-l40sx1", "flavor": "l40sx1", "date": "2026-12-25", "started_after_s": 10, "ended_after_s": 335, "usd": 0.163, "assets": [
+  {"asset": "drill_s1-best", "files_after_s": 183, "quality": "best", "gpu_s": 90.81, "cpu_s": 8.49, "peak_gb": 29.6, "faces": 99998, "mb": 6.3},
+  {"asset": "armchair_s2-best", "files_after_s": 212, "quality": "best", "gpu_s": 27.86, "cpu_s": 9.32, "peak_gb": 30.5, "faces": 99994, "mb": 6.5},
+  {"asset": "robot_s3-best", "files_after_s": 238, "quality": "best", "gpu_s": 25.98, "cpu_s": 9.54, "peak_gb": 30.3, "faces": 99998, "mb": 5.8},
+  {"asset": "plant_s1-best", "files_after_s": 259, "quality": "best", "gpu_s": 22.14, "cpu_s": 8.49, "peak_gb": 30.1, "faces": 100000, "mb": 7.9},
+  {"asset": "drill_s1-fast", "files_after_s": 275, "quality": "fast", "gpu_s": 18.68, "cpu_s": 5.18, "peak_gb": 30.1, "faces": 30000, "mb": 2.1},
+  {"asset": "armchair_s2-fast", "files_after_s": 297, "quality": "fast", "gpu_s": 20.94, "cpu_s": 6.1, "peak_gb": 30.5, "faces": 30000, "mb": 2.0},
+  {"asset": "robot_s3-fast", "files_after_s": 317, "quality": "fast", "gpu_s": 20.2, "cpu_s": 6.32, "peak_gb": 30.4, "faces": 30000, "mb": 1.9},
+  {"asset": "plant_s1-fast", "files_after_s": 332, "quality": "fast", "gpu_s": 16.78, "cpu_s": 4.7, "peak_gb": 30.1, "faces": 30000, "mb": 2.5}]},
+{"run": "four-a10g-large", "flavor": "a10g-large", "date": "2026-12-25", "started_after_s": 5, "ended_after_s": 730, "usd": 0.302, "assets": [
+  {"asset": "drill_s1-best", "files_after_s": 149, "quality": "best", "gpu_s": 86.52, "cpu_s": 10.83, "peak_gb": 23.1, "faces": 99996, "mb": 6.6},
+  {"asset": "robot_s3-best", "files_after_s": 226, "quality": "best", "gpu_s": 76.05, "cpu_s": 11.68, "peak_gb": 23.0, "faces": 99998, "mb": 5.9},
+  {"asset": "armchair_s2-best", "files_after_s": 336, "quality": "best", "gpu_s": 109.69, "cpu_s": 11.61, "peak_gb": 23.2, "faces": 99998, "mb": 6.5},
+  {"asset": "plant_s1-best", "files_after_s": 395, "quality": "best", "gpu_s": 60.66, "cpu_s": 10.73, "peak_gb": 23.0, "faces": 99998, "mb": 7.9},
+  {"asset": "drill_s1-fast", "files_after_s": 473, "quality": "fast", "gpu_s": 81.03, "cpu_s": 6.81, "peak_gb": 23.2, "faces": 30000, "mb": 2.1},
+  {"asset": "armchair_s2-fast", "files_after_s": 589, "quality": "fast", "gpu_s": 114.56, "cpu_s": 8.26, "peak_gb": 23.2, "faces": 30000, "mb": 2.0},
+  {"asset": "robot_s3-fast", "files_after_s": 660, "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 256."},
+  {"asset": "plant_s1-fast", "files_after_s": 723, "quality": "fast", "gpu_s": 57.59, "cpu_s": 6.6, "peak_gb": 23.0, "faces": 30000, "mb": 2.5}]}
+]
