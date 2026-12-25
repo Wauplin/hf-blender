@@ -579,6 +579,27 @@ def test_a_run_without_any_gpu_is_given_up(no_waiting, monkeypatch):
     assert not hub.running
 
 
+@pytest.mark.parametrize("seen_before", [True, False])
+def test_the_last_report_of_a_run_may_come_after_the_end_of_its_job(no_waiting, monkeypatch, seen_before):
+    """The bucket shows a file some seconds after it was written: the reason of a stop was lost, or a good run called failed."""
+    hub = Hub()
+    hub.run_job(labels={"hf-blender": "1", "run": "r", "role": "coordinator"}).status.stage = "ERROR"
+    state = {"status": "running", "stage": "rendering", "shots": {}, "workers": [], "times": {}, "spend_usd": 0}
+    state |= {"frames": {"done": 0, "total": 1, "known": True, "reused": 0, "reissued": 0}}
+    reads = iter([state if seen_before else None] * 14)
+    done = state | {"status": "failed", "error": "Stopped at $0.05"}
+    run = render.Run(
+        SimpleNamespace(api=hub, read_json=lambda _: next(reads, done), url=str),
+        "p",
+        "r",
+        {"kind": "image", "fleet": [], "launched": 0, "shots": {}, "actual": {}},
+    )
+    monkeypatch.setattr(render, "time", jobs_api.time)
+    monkeypatch.setattr(render.Run, "finalize", lambda *_: None)
+    with pytest.raises(render.RenderError, match="Stopped at"):
+        run.wait()
+
+
 def test_a_worker_that_is_first_waits_for_its_coordinator(tmp_path, monkeypatch):
     state, waited = tmp_path / "state.json", []
 

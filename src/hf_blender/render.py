@@ -396,7 +396,7 @@ class Run:
             if state and state["status"] in ENDED:
                 self._raise(state)
             if polls % 5 == 0 and not self._coordinator_active():
-                self._raise(self.state() or {})
+                self._raise(self._last_state() or {})
             if time.monotonic() > deadline:
                 raise UserError(f"the scenes were not checked after {duration(CHECK_SECONDS)}. Logs: {self.url}")
             time.sleep(1)
@@ -428,7 +428,7 @@ class Run:
                 self.finalize(state)
                 raise NoGpu(f"No GPU came in {duration(patience)}.", self)
             if polls % 10 == 0 and not self._coordinator_active():
-                state = self.state()  # it may have ended normally in between
+                state = self._last_state()
                 break
             now, before = time.monotonic(), stage
             stage = state["stage"] if state else "starting"
@@ -442,6 +442,15 @@ class Run:
         if not state or state["status"] != "done":
             self._raise(state or {})
         return self
+
+    def _last_state(self, tries: int = 10) -> dict | None:
+        """Of a run whose coordinator is gone: it may have ended normally in between, and its report comes some seconds later."""
+        for _ in range(tries):
+            state = self.state()
+            if state and state["status"] in ENDED:
+                break
+            time.sleep(1)
+        return state
 
     def _is_alone(self, state: dict | None) -> bool:
         return bool(state and "ended" in state["times"]) and len(self.meta.get("jobs", [])) == 1

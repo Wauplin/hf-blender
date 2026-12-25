@@ -453,7 +453,7 @@ class Coordinator:
         left = 0 if self.dispatcher.finished else self.dispatcher.total - sum(map(len, self.dispatcher.done.values()))
         coming = self.dispatcher.clock() - self.dispatcher.started < self.dispatcher.start_timeout
         if self.budget.must_stop(list(self.workers.values()), time.time(), left, coming):
-            what = "render only the rest" if left else "make the video from them"
+            what = "render only the rest" if left else "finish from them"
             self.capped = True
             self.dispatcher.fail(
                 f"Stopped at ${self.spend():.3f}: one more minute could cross the cap of ${self.budget.cap:.2f}. "
