@@ -59,7 +59,7 @@ def make(
     if words and not audio and made[first].place == "space" and asked.get("singer") == "auto" and not enough(place, name, first):
         made |= second_singer(preset, request, seconds, place, name, on, max_usd, typed, say)
     source = Path(lyrics or audio).name if lyrics or audio else style
-    song = record(place, name, source, words, preset.name, made)
+    song = record(place, name, source, words, style, preset.name, made)
     update_project_page(place.store, place.project)
     return song
 
@@ -124,7 +124,7 @@ def guess(words: str) -> str:
     return best if count[best] > count["en"] else "en"
 
 
-def record(place: Place, name: str, source: str, words: str, preset: str, made: dict[int, work.Made]) -> Asset:
+def record(place: Place, name: str, source: str, words: str, style: str, preset: str, made: dict[int, work.Made]) -> Asset:
     """Writes song.json with the new takes, and chooses the one with the best measures. `made`: {first take of a call: how it was made}."""
     said = takes.results(place, "song", name, list(range(min(made), max(takes.next_number(place, "song", name), min(made) + 1))))
     failed = {number: one["error"] for number, one in said.items() if one.get("error")}
@@ -139,7 +139,7 @@ def record(place: Place, name: str, source: str, words: str, preset: str, made: 
     for number, one in good.items():
         how = made[call[number]]
         cost = round(how.cost_usd / list(call.values()).count(call[number]), 4)
-        known["takes"].append(takes.described(number, one, source, preset, how.run.id if how.run else None, cost))
+        known["takes"].append(takes.described(number, one | {"settings": {"style": style, **one.get("settings", {})}}, source, preset, how.run.id if how.run else None, cost))
     best = max(good, key=lambda number: (good[number].get("enough", False) and good[number].get("best", False), good[number].get("score", 0)))
     return Asset(place, "song", name, takes.choose(place, "song", name, known, best), list(good), failed)
 

@@ -7,7 +7,7 @@ import { choice, originRows, picture, row, segmented, warnings } from "./parts.j
 import { download } from "./player.js";
 
 const HEAVY = 80e6; // a file that a phone should not open by surprise
-const movesOf = ({ clips }) => (clips.length ? `Moves: ${clips.slice(0, 3).map((clip) => clip.name).join(", ")}${clips.length > 3 ? ` and ${clips.length - 3} more` : ""}` : "Does not move yet");
+const movesOf = ({ clips, scene }) => (clips.length ? `Moves: ${clips.slice(0, 3).map((clip) => clip.name).join(", ")}${clips.length > 3 ? ` and ${clips.length - 3} more` : ""}` : scene.length ? "Moves by the lines of its scene" : "Does not move yet");
 
 export function assetsSection(source, project, commands) {
   const assets = project.makes.filter((make) => make.kind === "asset");
