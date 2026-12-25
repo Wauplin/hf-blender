@@ -1,5 +1,7 @@
 """The model that sings: ACE-Step 1.5 XL turbo. Another model is another version of this file, with the same names."""
 
+import math
+
 import torch
 
 NAME = "ace-step-1.5-xl-turbo"
@@ -30,7 +32,7 @@ def sing(style: str, lyrics: str, length: float, seed: int, bpm: int, key: str, 
         audio = pipe(
             prompt=style,
             lyrics=lyrics or "[Instrumental]",
-            audio_duration=length + EXTRA,
+            audio_duration=math.ceil(length + EXTRA),  # some fractions of a second make the pipeline fail
             vocal_language=language,
             num_inference_steps=steps,
             bpm=bpm or None,

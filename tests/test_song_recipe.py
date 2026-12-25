@@ -210,6 +210,8 @@ def test_the_take_that_sings_all_its_words_wins(songs):
     assert score > 0.9 and not warnings
     lost = report.judge(good | {"sung": 0.6, "missing": [{"text": "moon", "line": 0}] * 8})
     assert lost[0] < score and "8 of 20 words are not in the song" in lost[1][0]
+    unsure = report.judge(good | {"sure": 0.7})
+    assert unsure[0] < score and "badly heard" in unsure[1][0]
     slow = report.judge(good | {"bpm": 100, "quiet_end": 5, "ending": "faded"})
     assert slow[0] < score and len(slow[1]) == 3
 

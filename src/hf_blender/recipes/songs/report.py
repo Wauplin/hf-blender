@@ -8,6 +8,7 @@ from hf_blender.audio.beats import BeatGrid
 from hf_blender.audio.narrate import group_words
 
 UNSURE = 2.2  # under this confidence, detect_beats is often wrong
+BADLY_HEARD = 0.85  # mean confidence of the words. The lyrics of another song gave 0.70, good takes 0.90 to 0.98
 LONG_SILENCE = 2.0  # seconds
 
 
@@ -61,6 +62,8 @@ def judge(take: dict) -> tuple[float, list[str]]:
     if take["words"] and take["sung"] < 0.95:
         lost = " ".join(word["text"] for word in take["missing"][:8]) + ("..." if len(take["missing"]) > 8 else "")
         warnings.append(f"{len(take['missing'])} of {take['words']} words are not in the song: {lost}")
+    if take["words"] and take["sung"] and take["sure"] < BADLY_HEARD:
+        warnings.append("the words were badly heard: their times may be wrong, and some may not be sung as written")
     error = tempo_error(take["bpm"], take["asked_bpm"])
     if error > 0.02:
         warnings.append(f"the tempo is {take['bpm']:g}, not the {take['asked_bpm']:g} asked")
