@@ -22,6 +22,9 @@ PACKAGE = Path(__file__).parent
 # offered for --keep-frames or --new-frames.
 ENVIRONMENT = "blender-5.2.6"
 UNNAMED = "blender-5.2.6"  # the one of all frames made before it had a name: they are still good
+# Kit modules added since the first release. Code that hides its modules counts for these only when it has their name: a new
+# module must not change the hash of a scene that was finished before it existed.
+NEW_KIT_MODULES = ("asset_motion",)
 
 
 class UserError(Exception):
@@ -319,6 +322,7 @@ def environment() -> str:
 def kit_modules(code: str) -> set[str]:
     """The modules of hf_blender.kit that some Python code uses: all of them when it hides which ones."""
     known = {path.stem for path in (PACKAGE / "kit").glob("[a-z]*.py")}
+    known -= {name for name in NEW_KIT_MODULES if name not in code}
     if not re.search(r"\bkit\b", code):
         return set()
     names = set(re.findall(r"\bkit\.(\w+)", code))

@@ -138,6 +138,8 @@ def test_kit_modules_in_use():
     assert kit_modules("from hf_blender.kit import (camera,\n  light as l)") == {"camera", "light"}
     assert kit_modules("color = ctx.kit.rgb('#fff')") == {"material"}
     assert {"camera", "text"} <= kit_modules("k = ctx.kit\nk.light.studio()")  # hidden behind a name: all of them
+    assert "asset_motion" not in kit_modules("k = ctx.kit\nk.light.studio()")  # but those that came later
+    assert "asset_motion" in kit_modules("k = ctx.kit\nk.asset_motion.load('a.glb')")
 
 
 def surroundings() -> str:
