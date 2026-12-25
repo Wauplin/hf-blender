@@ -203,7 +203,7 @@ def test_only_the_free_steps_are_tried_again(space, fake, tmp_path):
         ("ZeroGPU worker error", "GPU task aborted", "aborted", None, "longer than announced"),
         ("OutOfMemoryError", "CUDA out of memory. Tried to allocate 2 GiB", "memory", None, "too much for the memory"),
         ("Refused", "seed: 'x' is not a int.", "refused", None, "seed"),
-        ("Error", None, "failed", None, "did not say why"),
+        ("Error", None, "lost", None, "did not say why"),
     ],
 )
 def test_what_zerogpu_says_becomes_what_to_do(space, fake, title, text, kind, wait, words):

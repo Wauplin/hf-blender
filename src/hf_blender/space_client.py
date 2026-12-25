@@ -344,7 +344,8 @@ class Space:
         raise SpaceError(f"Space {self.name} answered {reply.status_code}: {detail}", kind)
 
     def _error(self, text: str | None, title: str, spent: bool) -> SpaceError:
-        text = text or "it did not say why"
+        if not text:  # ZeroGPU itself failed, not the recipe: those errors have words
+            return SpaceError(f"Space {self.name} failed and did not say why. Try again.", "lost", spent=spent)
         if "Authenticate with a Hugging Face token" in text and "exceeded" in text:
             return SpaceError(
                 "ZeroGPU: the few free calls without a login are used up. Log in for more (hf auth login).", "login"
