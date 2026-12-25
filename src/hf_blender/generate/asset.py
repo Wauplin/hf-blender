@@ -13,6 +13,7 @@ from . import presets, takes, work
 from .place import Place
 
 PICTURES = (".jpg", ".jpeg", ".png", ".webp", ".avif", ".bmp", ".tif", ".tiff")
+SENTENCE_LETTERS = 500  # what the recipe takes
 GLASS = "glass bottle vase crystal window lens water transparent jar aquarium bulb".split()
 
 
@@ -46,6 +47,25 @@ class Asset:
         return {**self.record, "chosen": self.chosen, "takes": rows, "project": self.place.project, "files": files, "made_now": self.takes, "failed": self.failed}
 
 
+class SomeFailed(UserError):
+    """`done`: the assets that worked all the same. They are recorded."""
+
+    def __init__(self, wrong: list[str], done: list[Asset]):
+        super().__init__("\n".join(wrong))
+        self.done = done
+
+
+def each(names, finish: Callable[[str], Asset]) -> tuple[list[Asset], list[str]]:
+    """One bad asset must not lose the others, which are made and paid. Returns the good ones, and what is wrong with the rest."""
+    done, wrong = [], []
+    for name in names:
+        try:
+            done.append(finish(name))
+        except UserError as error:
+            wrong.append(str(error))
+    return done, wrong
+
+
 def shown(path: Path) -> Path:
     """From where one types, when it is below."""
     return path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path
@@ -75,10 +95,15 @@ def make(
     kept = dict(zip(named, sources))
     brought = {name: source for name, source in kept.items() if source.lower().endswith(".glb")}
     asked = {name: source for name, source in kept.items() if name not in brought}
-    done = [bring(place, name, Path(source)) for name, source in brought.items()]
+    for name in asked:
+        takes.check_free(place, "asset", name)
+    done, wrong = [bring(place, name, Path(source).expanduser()) for name, source in brought.items()], []
     if asked:
-        done += generate(place, asked, count, presets.find("asset", preset), settings or {}, on, max_usd, typed, say)
+        made, wrong = generate(place, asked, count, presets.find("asset", preset), settings or {}, on, max_usd, typed, say)
+        done += made
     update_project_page(place.store, place.project)
+    if wrong:
+        raise SomeFailed(wrong, done)
     return done
 
 
@@ -93,9 +118,9 @@ def unique(names: list[str]) -> list[str]:
     return found
 
 
-def generate(place: Place, asked: dict[str, str], count: int, preset, settings: dict, on, max_usd, typed, say) -> list[Asset]:
+def generate(place: Place, asked: dict[str, str], count: int, preset, settings: dict, on, max_usd, typed, say) -> tuple[list[Asset], list[str]]:
     requests, numbers = [], {}
-    first_seed = int(settings.get("seed", -1))
+    first_seed = seed_of(settings, -1)
     for name, source in asked.items():
         warn(source, say)
         first = takes.next_number(place, "asset", name)
@@ -105,22 +130,48 @@ def generate(place: Place, asked: dict[str, str], count: int, preset, settings: 
             out = f"assets/{name}/takes/{number}"
             requests.append(work.Request(inputs_of(source), {**preset.settings, **settings, "seed": seed}, out))
     made = work.make("asset", preset, requests, place, on, max_usd, typed, say)
-    cost = round(made.cost_usd / len(requests), 4)
-    return [record(place, name, asked[name], numbers[name], preset.name, made, cost) for name in asked]
+    return each(asked, lambda name: record(place, name, asked[name], numbers[name], preset.name, made))
+
+
+def seed_of(settings: dict, usual: int) -> int:
+    seed = settings.get("seed", usual)
+    if not isinstance(seed, int) or isinstance(seed, bool):
+        raise UserError(f"--set seed={seed}: a seed is a whole number.")
+    return seed
+
+
+def is_file(path: Path) -> bool:
+    try:
+        return path.expanduser().is_file()
+    except (OSError, ValueError):  # a sentence: longer than any name
+        return False
 
 
 def inputs_of(source: str) -> dict:
     """A file, or a sentence."""
     path = Path(source).expanduser()
-    if path.suffix.lower() in PICTURES or path.is_file():
-        if not path.is_file():
+    if path.suffix.lower() in PICTURES or is_file(path):
+        if not is_file(path):
             raise UserError(f"{source} does not exist.")
         if path.suffix.lower() not in PICTURES:
             raise UserError(f"{source}: give a picture ({', '.join(PICTURES)}), a .glb, or a sentence.")
+        check_picture(path)
         return {"image": path}
     if len(source.split()) < 2:
         raise UserError(f'{source!r} is no file. To describe an object, write a few words: "a red toy robot".')
+    if len(source) > SENTENCE_LETTERS:
+        raise UserError(f"This sentence has {len(source)} letters, at most {SENTENCE_LETTERS}: the object, its material, its colours, its pose.")
     return {"text": source}
+
+
+def check_picture(path: Path) -> None:
+    """What the recipe would refuse, before a Job is paid for it. A phone often calls a HEIC file .jpg."""
+    with path.open("rb") as file:
+        head = file.read(64)
+    if head[4:8] == b"ftyp" and b"avif" not in head:
+        raise UserError(f"{path.name} is a HEIC picture or a video, whatever its name says: save it as JPG or PNG first.")
+    if not head.startswith((b"\xff\xd8", b"\x89PNG", b"RIFF", b"BM", b"II", b"MM")) and head[4:8] != b"ftyp":
+        raise UserError(f"{path.name} is not a picture that can be read. Save it as JPG or PNG.")
 
 
 def warn(source: str, say) -> None:
@@ -129,7 +180,7 @@ def warn(source: str, say) -> None:
         say(f"Note: {found[0]}: things that light goes through come out as solid metal or milk. Model them in Blender, with a glass material.")
 
 
-def record(place: Place, name: str, source: str, numbers: list[int], preset: str, made: work.Made, cost: float) -> Asset:
+def record(place: Place, name: str, source: str, numbers: list[int], preset: str, made: work.Made) -> Asset:
     """Writes asset.json with the new takes, and chooses the first good one."""
     said = takes.results(place, "asset", name, numbers)
     failed = {number: one["error"] for number, one in said.items() if one.get("error")}
@@ -137,13 +188,14 @@ def record(place: Place, name: str, source: str, numbers: list[int], preset: str
     if not good:
         raise UserError(f"No take of {name} worked: {'; '.join(dict.fromkeys(failed.values()))}\n{made.trouble}".strip())
     known = takes.read(place, "asset", name) or {"takes": []}
-    source = Path(source).name if Path(source).suffix else source
-    run = made.run.id if made.run else None
-    known["takes"] = [*known["takes"], *(takes.described(n, one, source, preset, run, cost) for n, one in good.items())]
+    source = Path(source).name if is_file(Path(source)) else source
+    paid = {number: made.paid(f"assets/{name}/takes/{number}") for number in good}
+    known["takes"] = [*known["takes"], *(takes.described(n, one, source, preset, *paid[n]) for n, one in good.items())]
     best = min(good, key=lambda number: (len(good[number].get("warnings", [])), number))
     if len(good) > 1:  # to compare them. They leave with the next choice
         pictures = {f"{place.folder('asset', name)}/takes/{n}/preview.jpg": place.local("asset", name) / f"take-{n}.jpg" for n in good}
-        place.store.fetch(pictures)
+        there = place.store.files(f"{place.folder('asset', name)}/takes/")  # another recipe may draw none
+        place.store.fetch({path: local for path, local in pictures.items() if path in there})
     return Asset(place, "asset", name, takes.choose(place, "asset", name, known, best), list(good), failed)
 
 
@@ -167,7 +219,10 @@ def glb_facts(path: Path) -> dict:
         raise UserError(f"{path} is not a GLB.")
     with path.open("rb") as file:
         file.seek(20)
-        scene = json.loads(file.read(struct.unpack("<I", data[12:16])[0]))
+        try:
+            scene = json.loads(file.read(struct.unpack("<I", data[12:16])[0]))
+        except ValueError:
+            raise UserError(f"{path} is not a whole GLB.") from None
     accessors = scene.get("accessors", [])
     parts = [part for mesh in scene.get("meshes", []) for part in mesh["primitives"]]
     faces = sum(accessors[part["indices"]]["count"] // 3 for part in parts if "indices" in part)

@@ -108,21 +108,44 @@ def settings_of(pairs: list[str]) -> dict:
     return settings
 
 
-def cmd_make(args) -> None:
+def with_the_good(make):
+    """(assets, None), or the ones that worked and what is wrong with the others."""
+    try:
+        return make(), None
+    except asset.SomeFailed as error:
+        if not error.done:
+            raise
+        return error.done, error
+
+
+def cmd_make(args) -> int:
+    wrong = None
     if args.use:
         done = [chosen(args, "asset")]
     else:
         if args.draft and args.preset:
             raise UserError("--draft is --preset fast: give one of the two.")
-        done = asset.make(args.sources, preset="fast" if args.draft else args.preset, **common(args, 1))
+        done, wrong = with_the_good(lambda: asset.make(args.sources, preset="fast" if args.draft else args.preset, **common(args, 1)))
     show(args, done, asset_text)
+    return told(wrong)
 
 
-def cmd_animate(args) -> None:
+def told(wrong: UserError | None) -> int:
+    """After the good ones, on stderr: with --json, the answer stays one document."""
+    from ..cli import say
+
+    if wrong:
+        say(f"Error: {wrong}")
+    return 1 if wrong else 0
+
+
+def cmd_animate(args) -> int:
     options = {"subject": args.subject, "way": args.route, "count": args.takes, "max_usd": args.max_usd, "project": args.project}
     from ..cli import say
 
-    show(args, animate.animate(args.names, args.motion, **options, typed=args.typed, say=say), motion_text)
+    done, wrong = with_the_good(lambda: animate.animate(args.names, args.motion, **options, typed=args.typed, say=say))
+    show(args, done, motion_text)
+    return told(wrong)
 
 
 def cmd_song(args) -> None:

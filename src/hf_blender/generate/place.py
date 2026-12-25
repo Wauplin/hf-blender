@@ -1,6 +1,7 @@
 """Where a project is: its folder here, and its name in the bucket."""
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -38,10 +39,15 @@ def find(project: str | None, store: Store | None = None) -> Place:
 
 def check_name(name: str) -> str:
     """The name of an asset is a name of file, of variable and of folder."""
-    slug = slugify(name)
+    slug = slugify(plain(name))
     if not re.match(r"[a-z]", slug):
         raise UserError(f"--name {name}: start with a letter, like --name lamp.")
     return slug
+
+
+def plain(text: str) -> str:
+    """Été -> Ete: an accent must not cost a letter."""
+    return "".join(letter for letter in unicodedata.normalize("NFKD", text) if not unicodedata.combining(letter))
 
 
 SMALL = {"a", "an", "the", "of", "with", "and", "in", "on", "at", "for", "its", "his", "her", "small", "big", "little", "large", "old", "new"}
@@ -49,7 +55,7 @@ SMALL = {"a", "an", "the", "of", "with", "and", "in", "on", "at", "for", "its", 
 
 def name_from(what: str) -> str:
     """`desk lamp.jpg` -> desk-lamp, "a red toy robot with big eyes" -> toy-robot."""
-    path = Path(what)
+    path = Path(what := plain(what))
     if path.suffix:
         return check_name(re.sub(r"^[^a-zA-Z]+", "", path.stem) or "asset")
     words = [word for word in re.findall(r"[a-z]+", re.split(r"[^a-z\s-]|\b(?:with|holding|wearing|standing|sitting|lying|made|on|in|of|for)\b", what.lower())[0]) if word not in SMALL]

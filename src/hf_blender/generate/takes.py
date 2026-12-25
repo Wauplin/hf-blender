@@ -18,6 +18,7 @@ CHOSEN = {
     "asset": {"model.glb": "{name}.glb", "preview.jpg": "preview.jpg", "input.png": "input.png", "motion.jpg": "motion.jpg"},
     "song": {"song.flac": "song.flac", "beats.json": "beats.json", "captions.json": "captions.json", "lyrics.txt": "lyrics.txt"},
 }  # fmt: skip
+NOTHING = {"error": "it left no result"}
 NOTE = "Check the licence of each model for your use."
 SAID = ("recipe", "version", "models", "note", "settings", "hardware", "place", "seconds", "timing", "gpu_steps", "gpu_peak_gb", "best", "take", "seed")
 
@@ -33,12 +34,26 @@ def next_number(place: Place, kind: str, name: str) -> int:
     return max((int(n) for n in found if n.isdigit()), default=0) + 1
 
 
+def check_free(place: Place, kind: str, name: str) -> None:
+    """Refuses to write over a file that somebody else put at the place of this asset or song."""
+    folder, main = place.local(kind, name), next(iter(CHOSEN[kind].values())).format(name=name)
+    if (folder / main).is_file() and not (folder / RECORDS[kind]).is_file() and not read(place, kind, name):
+        raise UserError(f"{folder / main} is there and no command of ours made it: it would be lost. Choose another --name, or move it away.")
+
+
 def results(place: Place, kind: str, name: str, numbers: list[int]) -> dict[int, dict]:
     """What the recipe said of these takes. A take that is not there has an error too."""
     root = place.folder(kind, name)
     with ThreadPoolExecutor(8) as pool:
         said = pool.map(lambda n: place.store.read_json(f"{root}/takes/{n}/result.json"), numbers)
-        return {number: one or {"error": "it left no result"} for number, one in zip(numbers, said)}
+        return {number: one or NOTHING for number, one in zip(numbers, said)}
+
+
+def free(place: Place, kind: str, name: str, numbers: list[int]) -> None:
+    """Gives back the numbers that work.held kept and nobody used."""
+    root, there = f"{place.folder(kind, name)}/takes", place.store.files(f"{place.folder(kind, name)}/takes/")
+    if marks := [path for number in numbers if (path := f"{root}/{number}/asked.json") in there]:
+        place.store.api.batch_bucket_files(place.store.bucket, delete=marks)
 
 
 def described(number: int, made: dict, source: str, preset: str, run: str | None, cost: float | None) -> dict:

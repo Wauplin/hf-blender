@@ -17,6 +17,7 @@ from hf_blender.spec import Settings, Shot, UserError
 from hf_blender.store import Store
 
 PRICES = {"rtx-pro-6000": 0.0458, "l40sx1": 0.03, "t4-small": 0.0067, "l4x1": 0.0133, "a10g-large": 0.025}
+PHOTO = b"\xff\xd8\xff a photo"
 FACTS = {"seconds": {"gpu": 9.0}, "place": "job", "hardware": "a GPU", "models": [], "settings": {}, "faces": 1000, "bytes": 5, "warnings": []}
 
 
@@ -118,11 +119,11 @@ def test_the_project_is_the_folder(film, tmp_path):
 
 
 def test_an_asset_and_its_takes(film):
-    Path("Desk Lamp.jpg").write_bytes(b"photo")
+    Path("Desk Lamp.jpg").write_bytes(PHOTO)
     [lamp] = asset.make(["Desk Lamp.jpg"], count=2, **film.options)
     assert (lamp.name, lamp.takes, lamp.record["take"], lamp.record["file"]) == ("desk-lamp", [1, 2], 1, "desk-lamp.glb")
     assert [request["settings"]["seed"] for request in film.asked] == [0, 1]
-    assert film.store.read("my-film/runs/" + lamp.chosen["run"] + "/source/1.jpg") == b"photo"
+    assert film.store.read("my-film/runs/" + lamp.chosen["run"] + "/source/1.jpg") == PHOTO
     folder = film.here / "assets" / "desk-lamp"
     assert sorted(p.name for p in folder.iterdir()) == ["asset.json", "desk-lamp.glb", "input.png", "preview.jpg", "take-1.jpg", "take-2.jpg"]
     assert lamp.chosen["cost_usd"] == 0.045 and lamp.chosen["from"] == "Desk Lamp.jpg"
@@ -207,6 +208,7 @@ def test_a_song_and_its_lines_for_the_film(film):
 
 def test_the_language_of_the_lyrics():
     said = {"en": "I am a lamp and you are the sun", "fr": "je suis une lampe et tu es le soleil", "es": "yo soy una lámpara y tú el sol", "ja": "月曜日のうた"}
+    said |= {"ko": "[verse]\n월요일 아침", "zh": "[chorus]\n星期一的早晨", "ru": "утро понедельника", "uk": "їхав поїзд уночі", "ar": "صباح الاثنين"}
     assert {language: song.guess(words) for language, words in said.items()} == {language: language for language in said}
 
 
@@ -215,9 +217,10 @@ def test_an_asset_that_moves(film):
 
     def moves(request, folder):
         assert request["motion"] == "walks in and waves" and request["subject"] == "a red toy robot"
+        assert len(request["run"]) > 8
         (folder / "rigged.glb").write_bytes(b"with bones")
         (folder / "motion.jpg").write_bytes(b"strip")
-        said = {"route": "clips", "kind": "biped", "file": "rigged.glb", "clips": [{"name": "walk"}], "scene": ["robot = 1"], "warnings": []}
+        said = {"route": "clips", "kind": "biped", "file": "rigged.glb", "clips": [{"name": "walk"}], "scene": ["robot = 1"], "warnings": [], "run": request["run"]}
         (folder / "motion.json").write_text(json.dumps(said))
 
     film.job = moves
@@ -264,7 +267,8 @@ def test_the_space_gives_the_same_files(film, monkeypatch):
         def check_quota(self, seconds):
             return 1000.0
 
-        def call(self, name, inputs, folder, need):
+        def call(self, name, inputs, folder, need, **limits):
+            assert limits["timeout"] <= 600 and limits["queue_timeout"] <= 300
             folder.mkdir(parents=True)
             (folder / "model.glb").write_bytes(b"from the Space")
             return SimpleNamespace(files={"model": folder / "model.glb"}, data=[None, {**FACTS, "place": "space"}])
@@ -357,7 +361,133 @@ def test_a_second_singer_when_words_are_missing(film, monkeypatch):
     Path("tea.txt").write_text("[verse]\nPour the tea\n")
     made = song.make("tea.txt", "jazz", say=film.said.append)
     assert [call["singer"] for call in calls] == ["auto", "sft"] and calls[1]["duration"] > 0
-    assert made.record["take"] == 2 and (made.folder / "song.flac").read_text() == "sft"
+    assert made.record["take"] == 5 and (made.folder / "song.flac").read_text() == "sft"
     assert [row["cost_usd"] for row in made.record["takes"]] == [0.0, 0.08]
     calls.clear()
-    assert song.make("tea.txt", "jazz", preset="fast", say=film.said.append).takes == [3] and len(calls) == 1
+    assert song.make("tea.txt", "jazz", preset="fast", say=film.said.append).takes == [6] and len(calls) == 1  # 2 to 4 were kept for the first singer
+
+
+class FakeSpace:
+    """A Space that makes assets until something happens to it: `trouble`, {number of the call: its error}."""
+
+    trouble: dict = {}
+
+    def __init__(self, name, **_):
+        self.name, self.calls = name, 0
+
+    def plan(self, settings):
+        return {"quota_seconds": 60}
+
+    def check_quota(self, seconds):
+        return 1000.0
+
+    def call(self, name, inputs, folder, need, **limits):
+        self.calls += 1
+        if error := self.trouble.get(self.calls):
+            raise error
+        folder.mkdir(parents=True)
+        (folder / "model.glb").write_bytes(b"from the Space")
+        return SimpleNamespace(files={"model": folder / "model.glb"}, data=[None, {**FACTS, "place": "space"}])
+
+
+def test_what_the_space_made_is_not_paid_again(film, monkeypatch):
+    monkeypatch.setattr(work, "Space", FakeSpace)
+    monkeypatch.setattr(FakeSpace, "trouble", {2: SpaceError("The quota is finished.", "quota")})
+    [robot] = asset.make(["a red toy robot"], count=3, **{**film.options, "on": "auto"})
+    assert [request["out"].rsplit("/", 1)[1] for request in film.asked] == ["2", "3"]  # the Job does the others only
+    assert [(row["place"], row["cost_usd"]) for row in robot.record["takes"]] == [("space", 0.0), ("job", 0.045), ("job", 0.045)]
+    assert any("for the last 2" in text for text in film.said)
+    assert film.store.read("my-film/assets/toy-robot/takes/1/model.glb") == b"from the Space"
+
+    [ball] = asset.make(["a red ball"], count=2, max_usd=0.01, **{**film.options, "on": "auto"})  # no money for the rest: the first one stays
+    assert ball.takes == [1] and "above --max-usd" in ball.failed[2] and len(film.asked) == 2
+
+
+def test_one_bad_input_does_not_lose_the_others(film, monkeypatch, capsys):
+    monkeypatch.setattr(work, "Space", FakeSpace)
+    monkeypatch.setattr(FakeSpace, "trouble", {1: SpaceError("Nothing in the picture.", "refused")})
+    assert cli.main(["asset", "make", "a red ball", "a blue chair", "--json"]) == 1
+    said = capsys.readouterr()
+    assert json.loads(said.out)["name"] == "blue-chair" and "No take of red-ball worked: Nothing in the picture." in said.err
+    assert film.asked == [] and takes.read(place.find(None), "asset", "blue-chair")["take"] == 1
+
+
+def test_two_commands_at_once_get_other_numbers(film):
+    inside = []
+
+    def job(request, folder):
+        if not inside:  # another command starts while the first one waits
+            film.job = an_asset
+            inside.extend(asset.make(["a red toy robot"], name="robot", **film.options))
+            film.job = job
+        an_asset(request, folder)
+
+    film.job = job
+    [robot] = asset.make(["a red toy robot"], name="robot", count=2, **film.options)
+    assert inside[0].takes == [3] and robot.takes == [1, 2] and sorted(row["take"] for row in robot.record["takes"]) == [1, 2, 3]
+
+
+def test_a_motion_of_another_run_is_not_taken_for_this_one(film):
+    asset.make(["a red toy robot", "a blue chair"], **film.options)
+    said = {"route": "clips", "clips": [], "scene": [], "warnings": []}
+
+    def job(request, folder):
+        wrong = request["name"] == "blue-chair" and len(film.asked) > 4
+        (folder / "motion.json").write_text(json.dumps({**said, "run": "an-older-one" if wrong else request["run"]}))
+
+    film.job = job
+    assert len(animate.animate(["toy-robot", "blue-chair"], "dances")) == 2
+    with pytest.raises(asset.SomeFailed, match="blue-chair does not move: the Job left nothing") as caught:
+        animate.animate(["toy-robot", "blue-chair"], "waves")
+    assert [one.name for one in caught.value.done] == ["toy-robot"]
+
+
+def test_odd_files_and_settings_are_refused_before_a_job(film):
+    def problem(source, **options):
+        with pytest.raises(UserError) as error:
+            asset.make([source], **{**film.options, **options})
+        return str(error.value)
+
+    Path("phone.jpg").write_bytes(b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic")
+    Path("page.png").write_bytes(b"<!doctype html>")
+    assert "is a HEIC picture" in problem("phone.jpg") and "not a picture" in problem("page.png")
+    assert "preset best has no such setting" in problem("a red ball", settings={"qualty": "fast"})
+    assert "a seed is a whole number" in problem("a red ball", settings={"seed": "many"})
+    assert "at most 500" in problem("a red ball " * 60)
+    asset.make(["a red ball " * 30], name="long", **film.options)  # longer than the name of a file may be
+    film.asked.clear()
+    folder = film.here / "assets" / "ball"
+    folder.mkdir(parents=True)
+    (folder / "ball.glb").write_bytes(b"made by hand")
+    assert "it would be lost" in problem("a red ball", name="ball") and (folder / "ball.glb").read_bytes() == b"made by hand"
+    assert film.asked == [] and place.check_name("Été à la mer") == "ete-a-la-mer"
+
+
+def test_songs_that_the_recipe_would_refuse(film):
+    def problem(lyrics=None, **options):
+        with pytest.raises(UserError) as error:
+            song.make(lyrics, "calm piano", **{"instrumental": not lyrics, **film.options, **options})
+        return str(error.value)
+
+    Path("word.txt").write_bytes("Déjà".encode("latin-1"))
+    Path("tags.txt").write_text("[verse]\n\n[chorus]\n")
+    Path("notepad.txt").write_bytes(b"\xef\xbb\xbf[verse]\r\nPour the tea\r\n")
+    assert "takes: 1 to 4" in problem(count=5) and "duration: 10 to 240" in problem(duration=300) and "bpm: 30" in problem(bpm=500)
+    assert "key: such as" in problem(key="H minor") and "UTF-8" in problem("word.txt") and "no words to sing" in problem("tags.txt")
+    assert song.read_lyrics("notepad.txt").startswith("[verse]") and film.asked == []
+
+
+def test_the_numbers_kept_for_a_second_singer_are_given_back(film):
+    Path("monday.txt").write_text("[verse]\nPour the tea\n")
+    film.job = a_song
+    made = song.make("monday.txt", "soft pop", count=3, **film.options)
+    assert made.takes == [1, 2, 3] and not made.failed and film.store.folders("my-film/audio/monday/takes")[:3] == ["1", "2", "3"]
+    assert not film.store.files("my-film/audio/monday/takes/5/") and "Language of the lyrics: en (--language to choose)." in film.said
+
+
+def test_who_gets_the_token(film, monkeypatch):
+    here = SimpleNamespace(store=SimpleNamespace(user="me"))
+    assert not work.whose(presets.find("asset"), here) and not work.whose(presets.find("asset", "me/copy"), here)
+    assert "gets your Hugging Face token" in work.whose(presets.find("asset", "someone/model"), here)
+    monkeypatch.setenv("HF_BLENDER_SPACE_OWNER", "someone")
+    assert "HF_BLENDER_SPACE_OWNER" in work.whose(presets.find("asset"), here)
