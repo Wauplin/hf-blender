@@ -1,7 +1,7 @@
 # What `--preset NAME` means: the only place that knows which models we use.
 # recipe: a folder of recipes/. settings: given to it. space: our Space that runs the same recipe, on ZeroGPU.
 # flavors: the first is used, the next ones when no machine comes. Seconds, measured on the first flavor on 25 December 2026
-# (benchmarks/data/asset_runs.json and song_runs.json): `load` from the creation of the Job to the first work, `each` per asset, or
+# (benchmarks/data/asset_runs.json and song_runs.json): `load` from the start of the Job to the first work, `each` per asset, or
 # per take of one minute of song; `sentence`, once, to draw the picture first.
 
 [asset.best]

@@ -40,8 +40,10 @@ class Asset:
         return self.place.store.link(f"{self.place.folder(self.kind, self.name)}/{file}")
 
     def to_dict(self) -> dict:
+        """The chosen take in full, a line for each of the others: asset.json or song.json has everything."""
         files = sorted(str(shown(path)) for path in self.folder.iterdir())
-        return {**self.record, "project": self.place.project, "files": files, "made_now": self.takes, "failed": self.failed}
+        rows = [{"take": row["take"], "warnings": row["facts"].get("warnings", [])} for row in self.record["takes"]]
+        return {**self.record, "chosen": self.chosen, "takes": rows, "project": self.place.project, "files": files, "made_now": self.takes, "failed": self.failed}
 
 
 def shown(path: Path) -> Path:
@@ -139,6 +141,9 @@ def record(place: Place, name: str, source: str, numbers: list[int], preset: str
     run = made.run.id if made.run else None
     known["takes"] = [*known["takes"], *(takes.described(n, one, source, preset, run, cost) for n, one in good.items())]
     best = min(good, key=lambda number: (len(good[number].get("warnings", [])), number))
+    if len(good) > 1:  # to compare them. They leave with the next choice
+        pictures = {f"{place.folder('asset', name)}/takes/{n}/preview.jpg": place.local("asset", name) / f"take-{n}.jpg" for n in good}
+        place.store.fetch(pictures)
     return Asset(place, "asset", name, takes.choose(place, "asset", name, known, best), list(good), failed)
 
 

@@ -27,8 +27,10 @@ from .presets import OWN, Preset
 
 UV_IMAGE = "ghcr.io/astral-sh/uv:python3.12-bookworm"
 PATIENCE = 180  # seconds to wait for a GPU, before the next flavor of the preset is asked
+AROUND = 30  # seconds that nobody pays: sending the code, starting the Job, fetching the files
 MARGIN = 1.5  # what a Job may cost, for --max-usd: this many times what it usually costs
 AT_ONCE = {"asset": 3, "song": 1}  # calls that a Space takes for one command. A song call makes up to 4 takes
+STEP = 20  # percent between two lines of progress
 FILES = ("image", "audio")  # the inputs that are files
 
 
@@ -94,7 +96,7 @@ class Price:
     def text(self) -> str:
         if not self.preset.measured:
             return f"on {self.preset.flavors[0]}, ${self.prices[self.preset.flavors[0]]:.3f} a minute: how long it takes is not known"
-        return f"about {duration(self.seconds)} and ${self.usd:.2f}"
+        return f"about {duration(self.seconds + AROUND)} and ${self.usd:.2f}"
 
     def check(self, max_usd: float) -> None:
         if self.preset.measured and self.usd * MARGIN > max_usd:
@@ -136,7 +138,7 @@ def start(kind: str, run_id: str, flavors: list[str], options: dict, place: Plac
                 **options,
             )
             meta = _meta(run_id, place.project, kind, [(flavor, 1)], typed) | {"jobs": [job.id], "max_usd": max_usd}
-            meta["estimate"] = {"time_s": round(price.seconds), "cost_usd": round(price.usd, 3)} if price.preset.measured else None
+            meta["estimate"] = {"time_s": round(price.seconds + AROUND), "cost_usd": round(price.usd, 3)} if price.preset.measured else None
             run = Run(place.store, place.project, run_id, meta, price.prices)
             run.save()
         say(f"{flavor}: {job.url}")
@@ -177,16 +179,16 @@ def code_of(preset: Preset) -> dict:
 
 
 def follow_log(api: HfApi, job: str, say: Callable) -> None:
-    """Tells the steps, `[1] 35% painting`, and errors. In the background: it ends with the Job."""
+    """Tells the steps, `[1] 35% painting`: a few for each thing that is made. In the background: it ends with the Job."""
 
     def read() -> None:
-        shown = ""
+        shown: dict[str, int] = {}
         try:
             for line in api.fetch_job_logs(job_id=job, follow=True):
-                step = re.match(r"\[\d+\] +\d+% .+|ready after .+", line.strip())
-                if step and step[0] != shown:
-                    shown = step[0]
-                    say(f"  {shown}")
+                for number, percent, step in re.findall(r"\[(\d+)\] +(\d+)% (.+?)(?=\[\d+\] |$)", line.strip()):
+                    if int(percent) >= shown.get(number, -STEP) + STEP:
+                        shown[number] = int(percent)
+                        say(f"  [{number}] {percent}% {step}")
         except Exception:  # the log is a comfort: run.wait knows how the Job ends
             return
 

@@ -168,7 +168,12 @@ def others(made, command: str) -> list[str]:
     if not rest:
         return []
     names = ", ".join(f"take-{row['take']}" for row in rest)
-    return [f"Chosen: take-{made.record['take']}. Also there: {names}. Choose another, free: hf blender {command} --name {made.name} --use take-{rest[0]['take']}"]
+    lines = [f"Chosen: take-{made.record['take']}. Also there: {names}. Choose another, free: hf blender {command} --name {made.name} --use take-{rest[0]['take']}"]
+    if made.kind == "song":
+        lines += [f"  take-{row['take']}: {made.link('takes/' + str(row['take']) + '/song.flac')}" for row in rest]
+    elif len(made.takes) > 1:
+        lines.append(file_line(made, "take-*.jpg", "the takes, to compare: the backs differ"))
+    return lines
 
 
 def cost_line(made) -> list[str]:

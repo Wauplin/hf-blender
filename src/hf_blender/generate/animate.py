@@ -14,8 +14,8 @@ from .asset import Asset, use
 from .place import Place
 from .presets import Preset
 
-# seconds of the whole Job, by the machine that the route needs: 25 December 2026, benchmarks/data/motion_runs.json
-USUAL = {"t4-small": 75, "l4x1": 230, "rtx-pro-6000": 420}
+# seconds of the Job, by the machine that the route needs: 25 December 2026, benchmarks/data/motion_runs.json
+USUAL = {"t4-small": 60, "l4x1": 200, "rtx-pro-6000": 390}
 LARGER = {"t4-small": "l4x1", "l4x1": "a10g-large"}  # when no machine comes
 
 
