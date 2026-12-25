@@ -29,7 +29,7 @@ def cut_out(tmp_path):
 
 @pytest.mark.parametrize("depth", [8, 16])
 def test_the_background_of_a_cut_out_is_empty(cut_out, tmp_path, depth):
-    import cv2
+    cv2 = pytest.importorskip("cv2")
 
     before = cv2.imread(str(cut_out(depth=depth)), cv2.IMREAD_UNCHANGED)
     after = cv2.imread(str(pictures.without_dust(cut_out(depth=depth), tmp_path / "clean.png")), cv2.IMREAD_UNCHANGED)

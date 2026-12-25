@@ -82,7 +82,12 @@ def world(tmp_path, monkeypatch):
     go = SimpleNamespace(
         store=store, job=job, render=render, scenes=scenes, kit=package / "kit" / "light.py", said=said
     )
-    go.prepare = lambda job, **options: prepare(job, store, Goal(), on_progress=said.append, **options)
+
+    def prepared(job, **options):
+        spec._file_hash.cache_clear()  # it knows a file by its time and size: a test changes one within a tick of the clock
+        return prepare(job, store, Goal(), on_progress=said.append, **options)
+
+    go.prepare = prepared
     return go
 
 

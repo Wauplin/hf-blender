@@ -53,6 +53,7 @@ def test_key_ignores_comments_docstrings_and_formatting(folder):
     def key(code: str, helped: str = "SIZE = 2") -> str:
         scene.write_text(code)
         helper.write_text(helped)
+        spec._file_hash.cache_clear()  # it knows a file by its time and size: here both can stay the same
         return Shot(scene, frames=(1, 10), assets=[helper]).key(Settings())
 
     code = 'import helper\n\ndef build(ctx):\n    label = "a # b"\n    size = (1, 2.0)\n    return f"{size}"\n'
