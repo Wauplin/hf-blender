@@ -1,6 +1,6 @@
 # One scene, without a film
 
-`hf blender still`, `estimate`, `render` and `bake` take a `.blend`, or a `.py` like this one. No project file.
+`hf blender still`, `estimate`, `render` and `bake` take a `.blend`, or a `.py` like this one. No project file. For pictures instead of a video: [`hf blender image`](images.md), with the same scenes.
 
 ```python
 import bpy
@@ -18,7 +18,7 @@ def build(ctx):                         # called once per worker, in an empty Bl
 | `scene` | the empty scene |
 | `frame_start`, `frame_end`, `frames`, `fps`, `duration` | from `--frames` (default 1-120) and `--fps` (24) |
 | `frame(seconds)` | frame number, for keyframes |
-| `width`, `height` | from `--size` (1920x1080) |
+| `width`, `height` | from `--size` (1920x1080; 3840x2160 for `image`) |
 | `params` | the JSON of `--params`: variants side by side, without editing the file |
 | `root` | folder of the scene file. `--assets bakes/x` from the same folder is at `ctx.root / "bakes/x"` |
 | `assets` | files that come from elsewhere on your disk |
@@ -34,7 +34,7 @@ asks for `--keep-frames` or `--new-frames`.
 Your own last step: `hf blender render scene.py --finish my_step.py:function` sends that file; `function(context)` gets a `FinishContext`
 (`src/hf_blender/remote/finish.py`).
 A `.blend` that names a texture by a relative path (`//textures/wood.png`) still needs it: only the `.blend` is sent. Give `--assets textures`, or pack it in the file.
-A scene that imports a file next to it needs it in `--assets` too. Physics: [simulation.md](simulation.md). `examples/loops` has five complete scenes.
+A scene that imports a file next to it needs it in `--assets` too (the command says so). Physics: [simulation.md](simulation.md). `examples/loops` has five complete scenes.
 (Inside a film, `ctx` has more: [film.md](film.md).)
 
 ## A new `.blend`

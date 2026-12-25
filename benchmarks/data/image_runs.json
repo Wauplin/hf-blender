@@ -1,0 +1,402 @@
+{
+ "date": "2026-12-25",
+ "about": "`hf blender image` as people type it: 4K, 256 samples, defaults. wall_s: from the command to the files on disk, on a busy machine; job_s: from the launch of the jobs to the last file in the bucket.",
+ "runs": [
+  {
+   "scene": "motion_graphics",
+   "pictures": 1,
+   "kind": "draft",
+   "date": "2026-12-25",
+   "wall_s": 40.6,
+   "job_s": 18.7,
+   "cost_usd": 0.0143,
+   "said": {
+    "usd": 0.0094,
+    "max_usd": 0.0143,
+    "seconds": 43.3,
+    "fleet": "1 x t4-small",
+    "pictures": 1,
+    "source": "a rule of thumb, can be wrong by 3 times"
+   },
+   "seconds_per_picture": 2.54,
+   "gpus": [
+    "t4-small"
+   ],
+   "megabytes": 0.6
+  },
+  {
+   "scene": "motion_graphics",
+   "pictures": 1,
+   "kind": "finished",
+   "date": "2026-12-25",
+   "wall_s": 39.4,
+   "job_s": 20.9,
+   "cost_usd": 0.0463,
+   "said": {
+    "usd": 0.055,
+    "max_usd": 0.0927,
+    "seconds": 28.9,
+    "fleet": "1 x rtx-pro-6000",
+    "pictures": 1,
+    "source": "from the times of its pictures so far"
+   },
+   "seconds_per_picture": 4.54,
+   "gpus": [
+    "rtx-pro-6000"
+   ],
+   "megabytes": 9.1
+  },
+  {
+   "scene": "product",
+   "pictures": 1,
+   "kind": "draft",
+   "date": "2026-12-25",
+   "wall_s": 40.2,
+   "job_s": 19.6,
+   "cost_usd": 0.0143,
+   "said": {
+    "usd": 0.0094,
+    "max_usd": 0.0143,
+    "seconds": 43.3,
+    "fleet": "1 x t4-small",
+    "pictures": 1,
+    "source": "a rule of thumb, can be wrong by 3 times"
+   },
+   "seconds_per_picture": 5.12,
+   "gpus": [
+    "t4-small"
+   ],
+   "megabytes": 0.2
+  },
+  {
+   "scene": "product",
+   "pictures": 1,
+   "kind": "finished",
+   "date": "2026-12-25",
+   "wall_s": 49.1,
+   "job_s": 30.7,
+   "cost_usd": 0.0468,
+   "said": {
+    "usd": 0.0927,
+    "max_usd": 0.0927,
+    "seconds": 38.0,
+    "fleet": "1 x rtx-pro-6000",
+    "pictures": 1,
+    "source": "from the times of its pictures so far"
+   },
+   "seconds_per_picture": 14.48,
+   "gpus": [
+    "rtx-pro-6000"
+   ],
+   "megabytes": 8.3
+  },
+  {
+   "scene": "product",
+   "pictures": 1,
+   "kind": "draft",
+   "date": "2026-12-25",
+   "wall_s": 39.4,
+   "job_s": 20.2,
+   "cost_usd": 0.0143,
+   "said": {
+    "usd": 0.0094,
+    "max_usd": 0.0143,
+    "seconds": 43.3,
+    "fleet": "1 x t4-small",
+    "pictures": 1,
+    "source": "a rule of thumb, can be wrong by 3 times"
+   },
+   "seconds_per_picture": 5.04,
+   "gpus": [
+    "t4-small"
+   ],
+   "megabytes": 0.2
+  },
+  {
+   "scene": "product",
+   "pictures": 12,
+   "kind": "finished",
+   "date": "2026-12-25",
+   "wall_s": 100.2,
+   "job_s": 66.1,
+   "cost_usd": 0.3677,
+   "said": {
+    "usd": 0.3775,
+    "max_usd": 0.3775,
+    "seconds": 76.2,
+    "fleet": "4 x rtx-pro-6000",
+    "pictures": 12,
+    "source": "from the times of its pictures so far"
+   },
+   "seconds_per_picture": 13.7,
+   "gpus": [
+    "rtx-pro-6000"
+   ],
+   "megabytes": 99.6
+  },
+  {
+   "scene": "interior",
+   "pictures": 1,
+   "kind": "draft",
+   "date": "2026-12-25",
+   "wall_s": 72.5,
+   "job_s": 48.4,
+   "cost_usd": 0.0077,
+   "said": {
+    "usd": 0.0094,
+    "max_usd": 0.0143,
+    "seconds": 43.3,
+    "fleet": "1 x t4-small",
+    "pictures": 1,
+    "source": "a rule of thumb, can be wrong by 3 times"
+   },
+   "seconds_per_picture": 16.03,
+   "gpus": [
+    "t4-small"
+   ],
+   "megabytes": 0.3
+  },
+  {
+   "scene": "interior",
+   "pictures": 1,
+   "kind": "finished",
+   "date": "2026-12-25",
+   "wall_s": 80.4,
+   "job_s": 65.5,
+   "cost_usd": 0.0927,
+   "said": {
+    "usd": 0.0932,
+    "max_usd": 0.0932,
+    "seconds": 78.0,
+    "fleet": "1 x rtx-pro-6000",
+    "pictures": 1,
+    "source": "from the times of its pictures so far"
+   },
+   "seconds_per_picture": 49.66,
+   "gpus": [
+    "rtx-pro-6000"
+   ],
+   "megabytes": 9.7
+  },
+  {
+   "scene": "interior",
+   "pictures": 1,
+   "kind": "draft",
+   "date": "2026-12-25",
+   "wall_s": 75.3,
+   "job_s": 53.0,
+   "cost_usd": 0.0077,
+   "said": {
+    "usd": 0.0092,
+    "max_usd": 0.0143,
+    "seconds": 43.3,
+    "fleet": "1 x t4-small",
+    "pictures": 1,
+    "source": "a rule of thumb, can be wrong by 3 times"
+   },
+   "seconds_per_picture": 16.27,
+   "gpus": [
+    "t4-small"
+   ],
+   "megabytes": 0.3
+  },
+  {
+   "scene": "interior",
+   "pictures": 12,
+   "kind": "finished",
+   "date": "2026-12-25",
+   "wall_s": 97.3,
+   "job_s": 71.9,
+   "cost_usd": 1.101,
+   "said": {
+    "usd": 1.235,
+    "max_usd": 1.6515,
+    "seconds": 107.3,
+    "fleet": "12 x rtx-pro-6000",
+    "pictures": 12,
+    "source": "from the times of its pictures so far"
+   },
+   "seconds_per_picture": 50.49,
+   "gpus": [
+    "rtx-pro-6000"
+   ],
+   "megabytes": 115.9
+  },
+  {
+   "scene": "motion_graphics",
+   "pictures": 1,
+   "kind": "draft",
+   "date": "2026-12-25",
+   "wall_s": 32.1,
+   "job_s": 17.1,
+   "cost_usd": 0.0072,
+   "said": {
+    "usd": 0.0078,
+    "max_usd": 0.0082,
+    "seconds": 43.3,
+    "fleet": "1 x t4-small",
+    "pictures": 1,
+    "source": "a rule of thumb, can be wrong by 3 times"
+   },
+   "seconds_per_picture": 2.58,
+   "gpus": [
+    "t4-small"
+   ],
+   "megabytes": 0.6
+  },
+  {
+   "scene": "motion_graphics",
+   "pictures": 12,
+   "kind": "finished",
+   "date": "2026-12-25",
+   "wall_s": 64.8,
+   "job_s": 44.9,
+   "cost_usd": 0.276,
+   "said": {
+    "usd": 0.276,
+    "max_usd": 0.276,
+    "seconds": 54.5,
+    "fleet": "3 x rtx-pro-6000",
+    "pictures": 12,
+    "source": "from the times of its pictures so far"
+   },
+   "seconds_per_picture": 4.05,
+   "gpus": [
+    "rtx-pro-6000"
+   ],
+   "megabytes": 108.8
+  },
+  {
+   "scene": "product",
+   "pictures": 1,
+   "kind": "draft",
+   "date": "2026-12-25",
+   "wall_s": 29.5,
+   "job_s": 19.4,
+   "cost_usd": 0.0072,
+   "said": {
+    "usd": 0.0087,
+    "max_usd": 0.0143,
+    "seconds": 43.3,
+    "fleet": "1 x t4-small",
+    "pictures": 1,
+    "source": "a rule of thumb, can be wrong by 3 times"
+   },
+   "seconds_per_picture": 5.09,
+   "gpus": [
+    "t4-small"
+   ],
+   "megabytes": 0.2
+  },
+  {
+   "scene": "product",
+   "pictures": 4,
+   "kind": "finished",
+   "date": "2026-12-25",
+   "wall_s": 59.4,
+   "job_s": 45.2,
+   "cost_usd": 0.276,
+   "said": {
+    "usd": 0.2369,
+    "max_usd": 0.276,
+    "seconds": 49.0,
+    "fleet": "3 x rtx-pro-6000",
+    "pictures": 4,
+    "source": "from the times of its pictures so far"
+   },
+   "seconds_per_picture": 14.14,
+   "gpus": [
+    "rtx-pro-6000"
+   ],
+   "megabytes": 33.2
+  },
+  {
+   "scene": "product",
+   "pictures": 1,
+   "kind": "draft",
+   "date": "2026-12-25",
+   "wall_s": 41.4,
+   "job_s": 21.5,
+   "cost_usd": 0.0143,
+   "said": {
+    "usd": 0.0093,
+    "max_usd": 0.0143,
+    "seconds": 43.3,
+    "fleet": "1 x t4-small",
+    "pictures": 1,
+    "source": "a rule of thumb, can be wrong by 3 times"
+   },
+   "seconds_per_picture": 5.07,
+   "gpus": [
+    "t4-small"
+   ],
+   "megabytes": 0.2
+  },
+  {
+   "scene": "product",
+   "pictures": 50,
+   "kind": "finished",
+   "date": "2026-12-25",
+   "wall_s": 173.4,
+   "job_s": 104.8,
+   "cost_usd": 0.9177,
+   "said": {
+    "usd": 1.0073,
+    "max_usd": 1.377,
+    "seconds": 120.3,
+    "fleet": "10 x rtx-pro-6000",
+    "pictures": 50,
+    "source": "from the times of its pictures so far"
+   },
+   "seconds_per_picture": 13.73,
+   "gpus": [
+    "rtx-pro-6000"
+   ],
+   "megabytes": 415.6
+  },
+  {
+   "scene": "interior",
+   "pictures": 1,
+   "kind": "draft",
+   "date": "2026-12-25",
+   "wall_s": 40.6,
+   "job_s": 31.3,
+   "cost_usd": 0.0072,
+   "said": {
+    "usd": 0.0097,
+    "max_usd": 0.0143,
+    "seconds": 43.3,
+    "fleet": "1 x t4-small",
+    "pictures": 1,
+    "source": "a rule of thumb, can be wrong by 3 times"
+   },
+   "seconds_per_picture": 15.83,
+   "gpus": [
+    "t4-small"
+   ],
+   "megabytes": 0.3
+  },
+  {
+   "scene": "interior",
+   "pictures": 4,
+   "kind": "finished",
+   "date": "2026-12-25",
+   "wall_s": 103.4,
+   "job_s": 68.0,
+   "cost_usd": 0.3682,
+   "said": {
+    "usd": 0.3804,
+    "max_usd": 0.3804,
+    "seconds": 101.5,
+    "fleet": "4 x rtx-pro-6000",
+    "pictures": 4,
+    "source": "from the times of its pictures so far"
+   },
+   "seconds_per_picture": 49.95,
+   "gpus": [
+    "rtx-pro-6000"
+   ],
+   "megabytes": 38.7
+  }
+ ]
+}

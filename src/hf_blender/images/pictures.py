@@ -96,7 +96,7 @@ def expand(request: Request, known: dict[Path, dict] | None = None) -> list[Pict
             parts += [_word(key, value) for key, value in variant.items()]
             parts += [f"{frame:04d}"] if frame is not None else []
             parts += [size.name] if size else []
-            name = _name(slugify(scene.stem), parts)
+            name = _name(title_of(scene), parts)
             pictures.append(
                 Picture(name, scene, camera, usual if frame is None else frame, size, {**request.params, **variant})
             )
@@ -147,6 +147,12 @@ def lookup(scene: Path, request: Request) -> Shot:
         base=request.base,
         picture={"lookup": True},
     )
+
+
+def title_of(scene: str | Path) -> str:
+    """The name of a scene, for its project and its files. `my-picture/scene.py`, as `hf blender init` writes it: my-picture."""
+    scene = Path(scene).expanduser()
+    return slugify(scene.resolve().parent.name if scene.stem == "scene" else scene.stem)
 
 
 def shape_aware(scene: Path, assets: list) -> bool:

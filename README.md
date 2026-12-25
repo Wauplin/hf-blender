@@ -1,6 +1,6 @@
 # hf-blender
 
-**Your coding agent makes a Blender video on Hugging Face Jobs, and tells you the price before you pay.**
+**Your coding agent makes a Blender video, or a picture, on Hugging Face Jobs, and tells you the price before you pay.**
 
 > **Agents: read [the skill](skills/hf-blender/SKILL.md) before anything else.** Send the user a raw draft of the whole film, with sound and text, before any full-price render, and go on without waiting.
 > Never write your own farm over raw `hf jobs`: the tool shares the work between many GPUs by itself, also for an existing `.blend` with scripts, or for any command.
@@ -29,7 +29,7 @@ hf extensions install Wauplin/hf-blender      # the command line: hf blender
 npx skills add Wauplin/hf-blender             # the skill, for any agent
 ```
 
-**See your projects.** [**hf-blender studio**](https://wauplin-hf-blender-studio.static.hf.space) shows your films, their versions, what each shot cost and what you can delete. Sign in with Hugging Face: it finds your bucket by itself.
+**See your projects.** [**hf-blender studio**](https://wauplin-hf-blender-studio.static.hf.space) shows your films and pictures, their versions, what each shot cost and what you can delete. Sign in with Hugging Face: it finds your bucket by itself.
 
 **Or do it yourself.** Four commands to a first video:
 
@@ -45,7 +45,26 @@ The draft costs a few cents ([measured](docs/draft.md): 1m19s and $0.04 for 10 s
 **Tested on a new agent, given only this README**: first picture after 6 minutes, animatic after 11, finished film after 26m33s: 15 s in 1080p, four shots, titles and music.
 $1.10 in all. The final render took 3m12s and $0.92; 2m52s and $0.93 were estimated. It is the space museum below.
 
-## Made with it
+**Only a picture?** One command, no film:
+
+```bash
+hf blender image robot.blend --draft          # small, half a minute, about a cent; says the price of the finished one
+hf blender image robot.blend                  # out/images/robot.png, in its own size
+```
+
+## Pictures
+
+<table align="left"><tr><td><a href="examples/images"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/radio-tomato-16x9.webp" width="380" alt="A red pocket radio on red steps, with shadows of palm leaves"></a><br><b><a href="examples/images/product/radio.py">Radio</a></b>, three colours in three formats, 4K:<br>9 pictures, 1m08s, $0.46</td></tr></table>
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/book-nook-8k.png"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/book-nook.webp" width="380" alt="A lamplit alley in a wooden box between old books"></a><br><b><a href="examples/images/miniature/book_nook.py">Book nook</a></b>, in 8K:<br>2m07s, $0.14</td></tr></table>
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/tide-a3.png"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/tide.webp" width="242" alt="A poster of cut paper: a boat, a low sun, a whale"></a><br><b><a href="examples/images/poster">Poster</a></b>, A3 at 300 dpi:<br>1m12s, $0.09</td></tr></table>
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/echeveria-square.png"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/echeveria.webp" width="242" alt="A succulent in a stoneware pot, without background"></a><br><b><a href="examples/images/cutout/echeveria.py">Cut-out</a></b>, with its shadow:<br>35 s, $0.05</td></tr></table>
+
+<br clear="all">
+
+All cameras of a file, variants of a colour, a poster with its words, a transparent background, sizes by name (`--size 16:9,square,story,a3`), 16 bits or EXR for retouching: **[pictures](docs/images.md)**.
+One 4K picture takes 40 to 80 seconds and costs 5 to 9 cents; fifty product shots took 2m53s and $0.92 ([measured](docs/images.md#what-to-expect)).
+
+## Films
 
 Every picture links to the full video. Times and prices are those of the final render, read back from the Jobs API.
 
@@ -128,7 +147,7 @@ my-film/
   PROJECT.md                what it is, its last run, how to go on
   shots/hero-1a2b3c4d/      source, assets and frames of one version of a shot
   runs/20261224-0140-film/  one iteration: source, real price, video, logs
-  latest/                   draft.mp4, film.mp4, stills/: the last of each, at a fixed address
+  latest/                   draft.mp4, film.mp4, stills/, images/: the last of each, at a fixed address
   source/                   the film folder, as `hf blender film push` sent it
 ```
 
@@ -141,7 +160,7 @@ both list the files, and say what it would cost to render them again. Films, sou
 
 | You have | You take |
 |---|---|
-| A `.blend` | `hf blender render scene.blend`: a video, nothing else to learn |
+| A `.blend` | `hf blender render scene.blend`: a video, nothing else to learn; or `hf blender image scene.blend`: [pictures](docs/images.md) |
 | One Python scene | the same, with a [`build(ctx)`](docs/scenes.md) |
 | A `.blend` and one script per shot | a film: [`script` and `blend`](docs/film.md) in the same shot |
 | A simulation | [`hf blender bake`](docs/simulation.md), once on a CPU |
@@ -160,6 +179,6 @@ both list the files, and say what it would cost to render them again. Films, sou
 
 ## Read more
 
-[All docs](docs/README.md) · [Films](docs/film.md) · [Costs](docs/costs.md) · [Studio](studio) · [Which GPU](docs/hardware.md) · [Best picture per second](docs/optimization.md) · [The skill](skills/hf-blender/SKILL.md) · [Contribute](CONTRIBUTING.md)
+[All docs](docs/README.md) · [Films](docs/film.md) · [Pictures](docs/images.md) · [Costs](docs/costs.md) · [Studio](studio) · [Which GPU](docs/hardware.md) · [Best picture per second](docs/optimization.md) · [The skill](skills/hf-blender/SKILL.md) · [Contribute](CONTRIBUTING.md)
 
 Apache-2.0. Blender is a trademark of the Blender Foundation, which has no part in this project.

@@ -7,7 +7,7 @@ One private bucket per user, `<user>/blender-projects`, one folder per project (
 | `PROJECT.md` | what it is, the last run, how to go on. Read it first when you come back; you may add notes |
 | `shots/<shot>-<hash8>/` | one version of a shot: source, assets, `frames/`, measurements |
 | `runs/<date>-<time>-<name>-<id>/` | one iteration: `run.json` (settings, estimate, real time and cost), `source/`, `out/`, `logs/`. While it renders, each finished shot is in `out/shots/` |
-| `latest/` | `draft.mp4`, `film.mp4`, `stills/`: the last of each, always at the same address. These are the links to give |
+| `latest/` | `draft.mp4`, `film.mp4`, `stills/`, `images/` (finished pictures): the last of each, always at the same address. These are the links to give |
 | `source/` | the film folder, as `hf blender film push` sent it |
 | `bakes/`, `audio/`, `assets/` | simulations, sound, what `--assets` was |
 

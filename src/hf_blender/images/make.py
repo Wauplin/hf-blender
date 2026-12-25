@@ -13,7 +13,7 @@ from ..render import Run, ShotFiles, _encode, _package_files, inspect_shots, ren
 from ..spec import Finish, RenderJob, Settings, Shot, UserError, check_dollars, parse_frames
 from ..store import Store
 from . import plan, poster
-from .pictures import Picture, Request, expand, lookup, to_shots
+from .pictures import Picture, Request, expand, lookup, title_of, to_shots
 
 FINISH = "hf_blender.remote.pictures:finish"
 LOOKUP = "hf_blender.remote.pictures:scene_only"
@@ -122,7 +122,7 @@ def render_images(
     request.settings.validate()
     check_dollars(max_usd)
     store = store or Store()
-    project = slugify(project or Path(request.scenes[0]).stem)
+    project = slugify(project) if project else title_of(request.scenes[0])
     words, fonts = poster.read(text) if text else (None, {})
     known = open_scenes(request, project, store, on_progress)
     pictures = expand(request, known)
@@ -224,7 +224,7 @@ def prepare(
         settings=replace(request.settings, color_depth=None) if request.draft else request.settings,
         kind="draft" if request.draft else "image",
         publish="draft" if request.draft else "images",
-        slug="draft" if request.draft else Path(request.scenes[0]).stem,
+        slug="draft" if request.draft else title_of(request.scenes[0]),
         finish=Finish(FINISH, {"pictures": described, "format": "jpg" if request.draft else request.format}),
     )
     if request.draft and request.transparent:

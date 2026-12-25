@@ -8,7 +8,16 @@ from types import SimpleNamespace
 import pytest
 
 from hf_blender.images import cli, make, plan, poster
-from hf_blender.images.pictures import DEFAULTS, Request, expand, lookup, parse_variants, shape_aware, to_shots
+from hf_blender.images.pictures import (
+    DEFAULTS,
+    Request,
+    expand,
+    lookup,
+    parse_variants,
+    shape_aware,
+    title_of,
+    to_shots,
+)
 from hf_blender.images.sizes import LARGEST, parse_size, parse_sizes
 from hf_blender.render import inspect_shots
 from hf_blender.spec import RenderJob, Settings, Shot, UserError
@@ -67,6 +76,10 @@ def test_a_name_holds_what_was_asked_and_no_more():
     assert all(len(name) <= 40 for name in long) and len(set(long)) == 2
     with pytest.raises(UserError, match="at most 200"):
         names(at=",".join(map(str, range(201))))
+
+
+def test_the_scene_of_init_has_the_name_of_its_folder(tmp_path):
+    assert title_of(tmp_path / "My Lamp" / "scene.py") == "my-lamp" and title_of("a/can.py") == "can"
 
 
 def test_variants_are_json_or_words():
@@ -339,9 +352,21 @@ def test_words_or_a_poster(tmp_path):
     path.write_text('[[text]]\ntext = "Hi"\nat = 3\n')
     with pytest.raises(UserError, match="a picture has no time"):
         poster.read(str(path))
+    path.write_text('[[text]]\ntext = "Hi"\nonly = ["huge"]\n')
+    with pytest.raises(UserError, match="only = .'huge'"):
+        poster.read(str(path))
     for wrong, said in ((str(tmp_path / "no.toml"), "no such file"), ("word " * 60, "poster.toml")):
         with pytest.raises(UserError, match=said):
             poster.read(wrong)
+
+
+def test_a_text_for_some_sizes_only():
+    data = {"text": [{"text": "a", "only": ["16:9", "a3"]}, {"text": "b"}], "palette": "paper"}
+
+    def shown(size):
+        return [one["text"] for one in poster.texts_of(data, size)[0]["text"]]
+
+    assert shown("16x9") == ["a", "b"] == shown(None) and shown("story") == ["b"] == shown("")
 
 
 def test_a_poster_is_drawn_on_the_picture(tmp_path):

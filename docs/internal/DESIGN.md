@@ -34,7 +34,7 @@ Text, captions, transitions, grade happen in POST: changing them never re-render
   PROJECT.md                       what it is, current best run, how to resume (generated, agent may add notes)
   shots/<shot>-<hash8>/            content-addressed: shot source + assets + render settings -> scene.blend, frames/0001.png, shot.json
   runs/<YYYYMMDD-HHMM>-<slug>/     one iteration: run.json (settings, estimate, ACTUAL time/cost, job ids, shot hashes), source/ (exact copy), out/ (film.mp4, poster.jpg, preview.gif, contact.jpg, shots/<shot>.mp4 as they finish), logs/. kind: render, draft, still, estimate, assemble, run
-  latest/                          draft.mp4, film.mp4, stills/: replaced at each run, the links to share
+  latest/                          draft.mp4 (draft.jpg for pictures), film.mp4, stills/: replaced at each run; images/: each picture until another one of its name, images.json says how each was made
   source/                          the film folder, sent by `film push`
   audio/  assets/                  shared inputs
 ```

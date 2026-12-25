@@ -232,7 +232,9 @@ def cmd_init(args) -> None:
             scene.parent.mkdir(parents=True, exist_ok=True)
             scene.write_text(files("hf_blender").joinpath("data/starter_scene.py").read_text())
         update_project_page(store, project, args.description or "")
-        text += f"\nProject {project}: {store.url(project)}\nStarter scene: {scene}\nLook at it:  hf blender still {scene} --project {project}"
+        text += f"\nProject {project}: {store.url(project)}\nStarter scene: {scene}"
+        text += f"\nAs a picture: hf blender image {scene} --draft"
+        text += f"\nAs a video:   hf blender still {scene} --project {project}, then hf blender render"
     emit(
         args,
         {"bucket": store.bucket, "private": private, "project": project, "scene": str(scene) if scene else None},

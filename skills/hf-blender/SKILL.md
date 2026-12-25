@@ -1,9 +1,9 @@
 ---
 name: hf-blender
-description: Make videos with Blender on Hugging Face Jobs, from an idea to a finished MP4, with the price and duration known before paying. Use when the user asks for a 3D video, animation, motion graphics, product shot, social ad, seamless loop, explainer or title sequence made with Blender or rendered in the cloud; wants to render a .blend file or a bpy script faster or without a GPU; asks what a Blender render would cost or how long it would take; or mentions hf-blender, `hf blender` or film.toml. Not for editing filmed footage, for generative video models, or for driving an open Blender window.
+description: Make videos and finished pictures with Blender on Hugging Face Jobs, from an idea to an MP4 or a print-ready PNG, with the price and duration known before paying. Use when the user asks for a 3D video, animation, motion graphics, social ad, seamless loop, explainer or title sequence, or for a 3D picture: product shot, packshot, hero image, poster, thumbnail, cut-out with a transparent background, colour variants, several angles, made with Blender or rendered in the cloud; wants to render a .blend file or a bpy script faster or without a GPU; asks what a Blender render would cost or how long it would take; or mentions hf-blender, `hf blender` or film.toml. Not for editing filmed footage, for generative image or video models, or for driving an open Blender window.
 ---
 
-# Blender videos on Hugging Face Jobs
+# Blender videos and pictures on Hugging Face Jobs
 
 You write the scenes in Python, or bring a `.blend`; `hf blender` renders them on rented GPUs. Nothing to install but the CLI: no Blender, no GPU, no ffmpeg.
 
@@ -13,7 +13,40 @@ hf extensions install Wauplin/hf-blender && hf blender doctor     # already inst
 
 `doctor` must say `ok` on every line. Not logged in: ask the user to run `hf auth login`. Jobs refused for lack of credits: the user adds some, you cannot.
 
+## Just a picture, or a few
+
+No storyboard, no `film.toml`, no sound: **skip the film workflow below**. One scene, one command.
+
+1. A `.blend`: use it as it is. Nothing yet: `hf blender init my-picture` writes a scene to change, `def build(ctx)`; read [references/bpy.md](references/bpy.md) before you write bpy.
+   Complete scenes to copy: [examples/images](https://github.com/Wauplin/hf-blender/tree/main/examples/images).
+2. **Draft**: half a minute, about a cent, with the real light and materials. Open the file, criticise it with [references/art-direction.md](references/art-direction.md), change the scene, again:
+   3 to 10 rounds. Send the user the best one with its `Link:`.
+
+   ```bash
+   hf blender image can.py --draft                                # out/images/draft/can.jpg, then the price of the finished one
+   ```
+3. **Say that price, then make it**: the command that the draft printed. One 4K picture costs 5 to 10 cents, so go on without waiting for a yes, unless the user set a budget below it or the total is above $1
+   (`--max-usd`, 1 by default). Open the result: the draft did not show fine grain and small text.
+
+   ```bash
+   hf blender image can.py                                        # out/images/can.png, 4K for a .py, its own size for a .blend
+   ```
+
+| Wanted | Add |
+|---|---|
+| angles, moments | `--camera all` (or `Front,Side`), `--at 1,60` |
+| variants | `--vary flavour=lemon,lime`: the scene reads `ctx.params["flavour"]` |
+| formats | `--size 16:9,square,story,a3` (300 dpi for paper): the middle of the picture stays framed by itself |
+| no background | `--transparent` keeps the shadow, `--transparent clean` does not |
+| a poster, a thumbnail | `--text "Title\|A line under it"`, or `--text poster.toml`. Words go there, not in 3D |
+| retouching | `--color-depth 16`, or `--format exr` |
+
+They multiply, and share GPUs by themselves: one command for all, never a loop. A finished picture is not paid twice; new words cost nothing in 3D. Light through glass: `--samples 2048`.
+Deliver the files, their `Link:`, the real price, and every `WARNING:` that you did not fix. All of it: [images.md](https://raw.githubusercontent.com/Wauplin/hf-blender/main/docs/images.md).
+
 ## Golden rules
+
+For films; 2 to 6 hold for pictures too.
 
 1. **Draft first.** As early as you can, send the user a link to a small, raw video of the WHOLE film, with its sound and text. Then go on without waiting.
    **The full-price final starts only after a draft was delivered.**
@@ -110,7 +143,7 @@ Tell the user: the link to the film and to the studio, the real price and time, 
 ## One scene, or a .blend
 
 ```bash
-hf blender still    scene.blend --at 1,60,120                      # JPGs in hf-blender-out/
+hf blender still    scene.blend --at 1,60,120                      # test JPGs of the video, in hf-blender-out/
 hf blender estimate scene.blend --frames 1-240
 hf blender draft    scene.blend                                   # the whole scene, small and raw: send it first
 hf blender render   scene.blend --frames 1-240 --max-usd 1 --out out

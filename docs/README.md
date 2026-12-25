@@ -3,6 +3,7 @@
 | I want to | Read |
 |---|---|
 | make a film with several shots, text and music | [film.md](film.md) |
+| make one picture, or a series: angles, variants, sizes, posters, cut-outs | [images.md](images.md) |
 | show a raw version of the whole film early | [draft.md](draft.md) |
 | render one scene or a `.blend` | [scenes.md](scenes.md) |
 | use physics: cloth, rigid bodies | [simulation.md](simulation.md) |
@@ -16,10 +17,10 @@
 | use the Docker image alone | [../runtime](../runtime/README.md) |
 | give all this to an agent | [../skills/hf-blender](../skills/hf-blender/SKILL.md) |
 
-Examples: [loops](../examples/loops/README.md) (one file each), [social ad](../examples/films/social-ad/README.md) (a film in three formats and two engines),
+Examples: [pictures](../examples/images/README.md), [loops](../examples/loops/README.md) (one file each), [social ad](../examples/films/social-ad/README.md) (a film in three formats and two engines),
 [how it works](../examples/films/how-it-works/README.md) (39 s with a voice and captions),
 [transitions](../examples/transitions), [text styles](../examples/text-styles). `FRICTION.md` next to an example lists what went wrong while it was made.
 
-Every number says when and how it was measured. When two pages disagree: [optimization.md](optimization.md) decides on engine and samples,
+Every number says when and how it was measured. When two pages disagree: [optimization.md](optimization.md) decides on engine and samples of videos, [images.md](images.md) on those of pictures,
 [hardware.md](hardware.md) on GPUs and fleets, [platform.md](platform.md) on billing. For your own scene, `hf blender estimate` beats them all.
 For people who change the code: [design contract](internal/DESIGN.md), [CONTRIBUTING.md](../CONTRIBUTING.md).

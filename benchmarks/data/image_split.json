@@ -1,0 +1,64 @@
+{
+ "date": "2026-12-25",
+ "about": "One heavy picture (interior, 3840x2160, 2048 samples) on one GPU, and its samples shared between four GPUs with other seeds. The merge of the four files worked, the denoiser of Blender refused the merged file: the final picture of the shared way was never seen.",
+ "jobs": [
+  {
+   "name": "split-4-1",
+   "flavor": "rtx-pro-6000",
+   "usd": 0.1375,
+   "job_s": 104.3,
+   "queue_s": 9.4,
+   "render_s": [
+    94.76
+   ]
+  },
+  {
+   "name": "split-4-0",
+   "flavor": "rtx-pro-6000",
+   "usd": 0.1375,
+   "job_s": 103.4,
+   "queue_s": 11.9,
+   "render_s": [
+    94.82
+   ]
+  },
+  {
+   "name": "split-4-2",
+   "flavor": "rtx-pro-6000",
+   "usd": 0.1375,
+   "job_s": 104.6,
+   "queue_s": 47.3,
+   "render_s": [
+    96.12
+   ]
+  },
+  {
+   "name": "split-4-3",
+   "flavor": "rtx-pro-6000",
+   "usd": 0.1375,
+   "job_s": 104.4,
+   "queue_s": 47.3,
+   "render_s": [
+    95.31
+   ]
+  },
+  {
+   "name": "split-one",
+   "flavor": "rtx-pro-6000",
+   "usd": 0.3208,
+   "job_s": 376.1,
+   "queue_s": 47.3,
+   "render_s": [
+    367.36
+   ]
+  },
+  {
+   "name": "split-merge",
+   "flavor": "rtx-pro-6000",
+   "usd": 0.0917,
+   "job_s": 12.1,
+   "queue_s": 6.3,
+   "render_s": []
+  }
+ ]
+}

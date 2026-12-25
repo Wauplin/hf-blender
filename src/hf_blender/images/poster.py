@@ -15,6 +15,7 @@ from ..film import catalog
 from ..film.formats import Format
 from ..film.spec import FilmError, _fonts, _palette, _Table, _text, _texts_by_shape, tomllib
 from ..spec import UserError
+from .sizes import parse_size
 
 TABLES = ("palette", "fonts", "grade", "text")
 TIMED = ("shot", "at", "duration", "leave")  # keys of a film, that a picture does not have
@@ -38,11 +39,31 @@ def read(asked: str) -> tuple[dict, dict[str, Path]]:
         data = tomllib.loads(path.read_text())
     except tomllib.TOMLDecodeError as error:
         raise UserError(f"{path}: not valid TOML: {error}") from None
-    film_of(data, path.parent, [Format("any", 1080, 1080)], path)
+    chosen, wrong = texts_of(data, None)
+    if wrong:
+        raise UserError(f'{path}: only = {wrong}: give sizes as in --size, like only = ["story", "a3"].')
+    film_of(chosen, path.parent, [Format("wide", 1600, 900), Format("tall", 900, 1600)], path)
     fonts = {
         name: path.parent / name for name in data.get("fonts", {}).values() if str(name).endswith((".ttf", ".otf"))
     }
     return data, fonts
+
+
+def texts_of(data: dict, size: str | None) -> tuple[dict, list]:
+    """The tables with the texts for this size (None: for all of them). `only` holds sizes, as in --size. Also returns those that
+    are no size."""
+    texts, wrong = [], []
+    for one in data.get("text", []):
+        only = one.get("only", []) if isinstance(one, dict) else []
+        names = []
+        for asked in only if isinstance(only, list) else [only]:
+            try:
+                names.append(parse_size(str(asked)).name)
+            except UserError:
+                wrong.append(asked)
+        if size is None or not only or size in names:
+            texts.append({key: value for key, value in one.items() if key != "only"} if only else one)
+    return {**data, "text": texts}, wrong
 
 
 def film_of(data: dict, root: Path, formats: list[Format], path: Path | None = None):
@@ -56,7 +77,7 @@ def film_of(data: dict, root: Path, formats: list[Format], path: Path | None = N
     grade = {k: grade_table.number(k, v, *catalog.GRADE_LIMITS[k]) for k, v in catalog.GRADE.items()}
     grade_table.close()
     raw = top.take("text", list, [])
-    if not raw:
+    if not raw and path:
         problems.append('there is no text: [[text]] with text = "..."')
     texts, free = [], []
     for where, one in _texts_by_shape(raw, formats):
@@ -97,12 +118,13 @@ def draw(master: Path, data: dict, picture: dict, root: Path):
 
     pixels = cv2.imread(str(master), cv2.IMREAD_COLOR)
     height, width = pixels.shape[:2]
-    fmt = Format(picture.get("size") or "scene", width, height)
+    fmt = Format("picture", width, height)
+    data, _ = texts_of(data, picture.get("size") or "")
+    if not data["text"] and not data.get("grade"):
+        return Image.fromarray(cv2.cvtColor(pixels, cv2.COLOR_BGR2RGB))
     film, free = film_of(data, root, [fmt])
     pixels = Grade(film.grade, width, height).apply(pixels, 0).copy()
     for text, nobody_chose in zip(film.texts, free):
-        if text.only and fmt.name not in text.only:
-            continue
         text = replace(text, leave=0.0)
 
         def look(version, pixels=pixels):

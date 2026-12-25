@@ -1,0 +1,1031 @@
+{
+ "date": "2026-12-25",
+ "about": "Error against a picture with 8192 samples of the same scene: the middle 1920x1080 of a 3840x2160 picture, Cycles with OIDN, rtx-pro-6000. Tags: c0256 = 256 fixed samples, a020 = noise threshold 0.02, e = EEVEE. flip: mean of the FLIP error map, flip99: its 99th percentile. Seconds are for this quarter of the picture.",
+ "pictures": [
+  {
+   "scene": "motion_graphics",
+   "tag": "c0016",
+   "samples": 16,
+   "seconds": 1.01,
+   "flip": 0.0071,
+   "flip99": 0.0555,
+   "psnr": 45.62
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "c0032",
+   "samples": 32,
+   "seconds": 1.01,
+   "flip": 0.0055,
+   "flip99": 0.0379,
+   "psnr": 49.39
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "c0064",
+   "samples": 64,
+   "seconds": 1.09,
+   "flip": 0.0046,
+   "flip99": 0.0266,
+   "psnr": 53.17
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "c0128",
+   "samples": 128,
+   "seconds": 1.16,
+   "flip": 0.0042,
+   "flip99": 0.021,
+   "psnr": 56.65
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "c0256",
+   "samples": 256,
+   "seconds": 1.43,
+   "flip": 0.0039,
+   "flip99": 0.0184,
+   "psnr": 59.17
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "c0512",
+   "samples": 512,
+   "seconds": 1.88,
+   "flip": 0.0037,
+   "flip99": 0.0169,
+   "psnr": 60.95
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "c1024",
+   "samples": 1024,
+   "seconds": 2.92,
+   "flip": 0.0036,
+   "flip99": 0.0164,
+   "psnr": 61.96
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "c2048",
+   "samples": 2048,
+   "seconds": 4.96,
+   "flip": 0.0035,
+   "flip99": 0.0159,
+   "psnr": 62.5
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "c4096",
+   "samples": 4096,
+   "seconds": 10.07,
+   "flip": 0.0034,
+   "flip99": 0.0156,
+   "psnr": 62.86
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "a020",
+   "samples": 4096,
+   "noise": 0.02,
+   "seconds": 1.45,
+   "flip": 0.0045,
+   "flip99": 0.0239,
+   "psnr": 54.89
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "a010",
+   "samples": 4096,
+   "noise": 0.01,
+   "seconds": 2.13,
+   "flip": 0.0041,
+   "flip99": 0.0201,
+   "psnr": 57.7
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "a005",
+   "samples": 4096,
+   "noise": 0.005,
+   "seconds": 2.28,
+   "flip": 0.0039,
+   "flip99": 0.0179,
+   "psnr": 60.33
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "ref",
+   "samples": 8192,
+   "seconds": 19.3
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "e0032",
+   "samples": 32,
+   "engine": "eevee",
+   "seconds": 1.08,
+   "flip": 0.0097,
+   "flip99": 0.044,
+   "psnr": 35.91
+  },
+  {
+   "scene": "motion_graphics",
+   "tag": "e0128",
+   "samples": 128,
+   "engine": "eevee",
+   "seconds": 0.4,
+   "flip": 0.0093,
+   "flip99": 0.0325,
+   "psnr": 36.14
+  },
+  {
+   "scene": "product",
+   "tag": "c0016",
+   "samples": 16,
+   "seconds": 1.11,
+   "flip": 0.0393,
+   "flip99": 0.144,
+   "psnr": 37.81
+  },
+  {
+   "scene": "product",
+   "tag": "c0032",
+   "samples": 32,
+   "seconds": 1.27,
+   "flip": 0.0327,
+   "flip99": 0.1196,
+   "psnr": 39.26
+  },
+  {
+   "scene": "product",
+   "tag": "c0064",
+   "samples": 64,
+   "seconds": 1.68,
+   "flip": 0.0279,
+   "flip99": 0.1012,
+   "psnr": 40.65
+  },
+  {
+   "scene": "product",
+   "tag": "c0128",
+   "samples": 128,
+   "seconds": 2.4,
+   "flip": 0.0235,
+   "flip99": 0.0829,
+   "psnr": 42.26
+  },
+  {
+   "scene": "product",
+   "tag": "c0256",
+   "samples": 256,
+   "seconds": 4.0,
+   "flip": 0.0197,
+   "flip99": 0.0655,
+   "psnr": 44.1
+  },
+  {
+   "scene": "product",
+   "tag": "c0512",
+   "samples": 512,
+   "seconds": 6.91,
+   "flip": 0.0164,
+   "flip99": 0.0513,
+   "psnr": 46.1
+  },
+  {
+   "scene": "product",
+   "tag": "c1024",
+   "samples": 1024,
+   "seconds": 13.09,
+   "flip": 0.0137,
+   "flip99": 0.04,
+   "psnr": 48.24
+  },
+  {
+   "scene": "product",
+   "tag": "c2048",
+   "samples": 2048,
+   "seconds": 25.37,
+   "flip": 0.0116,
+   "flip99": 0.0318,
+   "psnr": 50.31
+  },
+  {
+   "scene": "product",
+   "tag": "c4096",
+   "samples": 4096,
+   "seconds": 49.49,
+   "flip": 0.0101,
+   "flip99": 0.0267,
+   "psnr": 52.03
+  },
+  {
+   "scene": "product",
+   "tag": "a020",
+   "samples": 4096,
+   "noise": 0.02,
+   "seconds": 5.9,
+   "flip": 0.023,
+   "flip99": 0.0744,
+   "psnr": 43.11
+  },
+  {
+   "scene": "product",
+   "tag": "a010",
+   "samples": 4096,
+   "noise": 0.01,
+   "seconds": 11.39,
+   "flip": 0.0176,
+   "flip99": 0.0523,
+   "psnr": 45.87
+  },
+  {
+   "scene": "product",
+   "tag": "a005",
+   "samples": 4096,
+   "noise": 0.005,
+   "seconds": 27.14,
+   "flip": 0.0128,
+   "flip99": 0.0342,
+   "psnr": 49.48
+  },
+  {
+   "scene": "product",
+   "tag": "ref",
+   "samples": 8192,
+   "seconds": 97.41
+  },
+  {
+   "scene": "product",
+   "tag": "e0032",
+   "samples": 32,
+   "engine": "eevee",
+   "seconds": 2.5,
+   "flip": 0.4283,
+   "flip99": 0.9157,
+   "psnr": 14.6
+  },
+  {
+   "scene": "product",
+   "tag": "e0128",
+   "samples": 128,
+   "engine": "eevee",
+   "seconds": 0.95,
+   "flip": 0.4283,
+   "flip99": 0.9158,
+   "psnr": 14.6
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "c0016",
+   "samples": 16,
+   "seconds": 1.21,
+   "flip": 0.0533,
+   "flip99": 0.1697,
+   "psnr": 37.89
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "c0032",
+   "samples": 32,
+   "seconds": 1.4,
+   "flip": 0.0462,
+   "flip99": 0.1415,
+   "psnr": 39.41
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "c0064",
+   "samples": 64,
+   "seconds": 1.87,
+   "flip": 0.038,
+   "flip99": 0.1167,
+   "psnr": 41.02
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "c0128",
+   "samples": 128,
+   "seconds": 2.7,
+   "flip": 0.0301,
+   "flip99": 0.0961,
+   "psnr": 42.66
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "c0256",
+   "samples": 256,
+   "seconds": 4.38,
+   "flip": 0.025,
+   "flip99": 0.0806,
+   "psnr": 44.13
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "c0512",
+   "samples": 512,
+   "seconds": 7.57,
+   "flip": 0.0213,
+   "flip99": 0.067,
+   "psnr": 45.58
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "c1024",
+   "samples": 1024,
+   "seconds": 14.26,
+   "flip": 0.0183,
+   "flip99": 0.0563,
+   "psnr": 46.91
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "c2048",
+   "samples": 2048,
+   "seconds": 27.33,
+   "flip": 0.0158,
+   "flip99": 0.0472,
+   "psnr": 48.2
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "c4096",
+   "samples": 4096,
+   "seconds": 53.9,
+   "flip": 0.0139,
+   "flip99": 0.0409,
+   "psnr": 49.38
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "a020",
+   "samples": 4096,
+   "noise": 0.02,
+   "seconds": 10.32,
+   "flip": 0.0274,
+   "flip99": 0.0825,
+   "psnr": 43.78
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "a010",
+   "samples": 4096,
+   "noise": 0.01,
+   "seconds": 24.75,
+   "flip": 0.02,
+   "flip99": 0.0565,
+   "psnr": 46.51
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "a005",
+   "samples": 4096,
+   "noise": 0.005,
+   "seconds": 44.22,
+   "flip": 0.0156,
+   "flip99": 0.0427,
+   "psnr": 48.64
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "ref",
+   "samples": 8192,
+   "seconds": 106.16
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "e0032",
+   "samples": 32,
+   "engine": "eevee",
+   "seconds": 2.2,
+   "flip": 0.2824,
+   "flip99": 0.6924,
+   "psnr": 21.17
+  },
+  {
+   "scene": "isometric_room",
+   "tag": "e0128",
+   "samples": 128,
+   "engine": "eevee",
+   "seconds": 0.87,
+   "flip": 0.2813,
+   "flip99": 0.692,
+   "psnr": 21.25
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "c0016",
+   "samples": 16,
+   "seconds": 1.13,
+   "flip": 0.1581,
+   "flip99": 0.8546,
+   "psnr": 21.99
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "c0032",
+   "samples": 32,
+   "seconds": 1.32,
+   "flip": 0.1426,
+   "flip99": 0.8249,
+   "psnr": 23.27
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "c0064",
+   "samples": 64,
+   "seconds": 1.8,
+   "flip": 0.1285,
+   "flip99": 0.7666,
+   "psnr": 24.64
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "c0128",
+   "samples": 128,
+   "seconds": 2.7,
+   "flip": 0.1132,
+   "flip99": 0.6943,
+   "psnr": 26.5
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "c0256",
+   "samples": 256,
+   "seconds": 4.47,
+   "flip": 0.0969,
+   "flip99": 0.5794,
+   "psnr": 28.49
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "c0512",
+   "samples": 512,
+   "seconds": 7.89,
+   "flip": 0.0848,
+   "flip99": 0.5026,
+   "psnr": 30.39
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "c1024",
+   "samples": 1024,
+   "seconds": 15.14,
+   "flip": 0.0741,
+   "flip99": 0.4385,
+   "psnr": 32.26
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "c2048",
+   "samples": 2048,
+   "seconds": 29.03,
+   "flip": 0.0643,
+   "flip99": 0.3622,
+   "psnr": 34.25
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "c4096",
+   "samples": 4096,
+   "seconds": 57.19,
+   "flip": 0.0573,
+   "flip99": 0.3037,
+   "psnr": 35.51
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "a020",
+   "samples": 4096,
+   "noise": 0.02,
+   "seconds": 27.29,
+   "flip": 0.0744,
+   "flip99": 0.4014,
+   "psnr": 32.51
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "a010",
+   "samples": 4096,
+   "noise": 0.01,
+   "seconds": 47.77,
+   "flip": 0.0618,
+   "flip99": 0.3226,
+   "psnr": 34.85
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "a005",
+   "samples": 4096,
+   "noise": 0.005,
+   "seconds": 54.44,
+   "flip": 0.059,
+   "flip99": 0.3046,
+   "psnr": 35.46
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "ref",
+   "samples": 8192,
+   "seconds": 112.87
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "e0032",
+   "samples": 32,
+   "engine": "eevee",
+   "seconds": 1.94,
+   "flip": 0.4126,
+   "flip99": 0.9652,
+   "psnr": 14.43
+  },
+  {
+   "scene": "glass_caustics",
+   "tag": "e0128",
+   "samples": 128,
+   "engine": "eevee",
+   "seconds": 1.02,
+   "flip": 0.4123,
+   "flip99": 0.9652,
+   "psnr": 14.46
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "c0016",
+   "samples": 16,
+   "seconds": 6.35,
+   "flip": 0.0618,
+   "flip99": 0.2082,
+   "psnr": 32.36
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "c0032",
+   "samples": 32,
+   "seconds": 6.86,
+   "flip": 0.0506,
+   "flip99": 0.1693,
+   "psnr": 33.8
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "c0064",
+   "samples": 64,
+   "seconds": 8.05,
+   "flip": 0.0406,
+   "flip99": 0.1333,
+   "psnr": 35.36
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "c0128",
+   "samples": 128,
+   "seconds": 10.42,
+   "flip": 0.0321,
+   "flip99": 0.1033,
+   "psnr": 37.27
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "c0256",
+   "samples": 256,
+   "seconds": 14.89,
+   "flip": 0.0256,
+   "flip99": 0.0797,
+   "psnr": 39.52
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "c0512",
+   "samples": 512,
+   "seconds": 23.96,
+   "flip": 0.0206,
+   "flip99": 0.0626,
+   "psnr": 41.99
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "c1024",
+   "samples": 1024,
+   "seconds": 41.83,
+   "flip": 0.0169,
+   "flip99": 0.0495,
+   "psnr": 44.47
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "c2048",
+   "samples": 2048,
+   "seconds": 76.74,
+   "flip": 0.0142,
+   "flip99": 0.0399,
+   "psnr": 46.74
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "c4096",
+   "samples": 4096,
+   "seconds": 147.35,
+   "flip": 0.0124,
+   "flip99": 0.0334,
+   "psnr": 48.62
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "a020",
+   "samples": 4096,
+   "noise": 0.02,
+   "seconds": 12.23,
+   "flip": 0.0355,
+   "flip99": 0.1091,
+   "psnr": 36.9
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "a010",
+   "samples": 4096,
+   "noise": 0.01,
+   "seconds": 20.33,
+   "flip": 0.027,
+   "flip99": 0.076,
+   "psnr": 39.76
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "a005",
+   "samples": 4096,
+   "noise": 0.005,
+   "seconds": 45.28,
+   "flip": 0.0197,
+   "flip99": 0.0509,
+   "psnr": 43.33
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "ref",
+   "samples": 8192,
+   "seconds": 289.49
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "e0032",
+   "samples": 32,
+   "engine": "eevee",
+   "seconds": 6.59,
+   "flip": 0.3102,
+   "flip99": 0.6111,
+   "psnr": 21.09
+  },
+  {
+   "scene": "forest_or_city",
+   "tag": "e0128",
+   "samples": 128,
+   "engine": "eevee",
+   "seconds": 7.31,
+   "flip": 0.31,
+   "flip99": 0.6108,
+   "psnr": 21.1
+  },
+  {
+   "scene": "interior",
+   "tag": "c0016",
+   "samples": 16,
+   "seconds": 1.98,
+   "flip": 0.0605,
+   "flip99": 0.1987,
+   "psnr": 35.41
+  },
+  {
+   "scene": "interior",
+   "tag": "c0032",
+   "samples": 32,
+   "seconds": 2.74,
+   "flip": 0.0515,
+   "flip99": 0.167,
+   "psnr": 36.94
+  },
+  {
+   "scene": "interior",
+   "tag": "c0064",
+   "samples": 64,
+   "seconds": 4.21,
+   "flip": 0.0443,
+   "flip99": 0.1421,
+   "psnr": 38.45
+  },
+  {
+   "scene": "interior",
+   "tag": "c0128",
+   "samples": 128,
+   "seconds": 7.09,
+   "flip": 0.0377,
+   "flip99": 0.1193,
+   "psnr": 39.96
+  },
+  {
+   "scene": "interior",
+   "tag": "c0256",
+   "samples": 256,
+   "seconds": 12.9,
+   "flip": 0.0318,
+   "flip99": 0.0996,
+   "psnr": 41.55
+  },
+  {
+   "scene": "interior",
+   "tag": "c0512",
+   "samples": 512,
+   "seconds": 24.07,
+   "flip": 0.0272,
+   "flip99": 0.0837,
+   "psnr": 43.1
+  },
+  {
+   "scene": "interior",
+   "tag": "c1024",
+   "samples": 1024,
+   "seconds": 45.66,
+   "flip": 0.0235,
+   "flip99": 0.0705,
+   "psnr": 44.58
+  },
+  {
+   "scene": "interior",
+   "tag": "c2048",
+   "samples": 2048,
+   "seconds": 89.91,
+   "flip": 0.0205,
+   "flip99": 0.0595,
+   "psnr": 45.97
+  },
+  {
+   "scene": "interior",
+   "tag": "c4096",
+   "samples": 4096,
+   "seconds": 178.6,
+   "flip": 0.0181,
+   "flip99": 0.051,
+   "psnr": 47.2
+  },
+  {
+   "scene": "interior",
+   "tag": "a020",
+   "samples": 4096,
+   "noise": 0.02,
+   "seconds": 39.27,
+   "flip": 0.0273,
+   "flip99": 0.0847,
+   "psnr": 43.26
+  },
+  {
+   "scene": "interior",
+   "tag": "a010",
+   "samples": 4096,
+   "noise": 0.01,
+   "seconds": 118.41,
+   "flip": 0.0207,
+   "flip99": 0.0607,
+   "psnr": 46.0
+  },
+  {
+   "scene": "interior",
+   "tag": "a005",
+   "samples": 4096,
+   "noise": 0.005,
+   "seconds": 179.85,
+   "flip": 0.0183,
+   "flip99": 0.0513,
+   "psnr": 47.16
+  },
+  {
+   "scene": "interior",
+   "tag": "ref",
+   "samples": 8192,
+   "seconds": 356.74
+  },
+  {
+   "scene": "interior",
+   "tag": "e0032",
+   "samples": 32,
+   "engine": "eevee",
+   "seconds": 12.23,
+   "flip": 0.6168,
+   "flip99": 0.959,
+   "psnr": 12.92
+  },
+  {
+   "scene": "interior",
+   "tag": "e0128",
+   "samples": 128,
+   "engine": "eevee",
+   "seconds": 1.25,
+   "flip": 0.6163,
+   "flip99": 0.9595,
+   "psnr": 12.92
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "c0016",
+   "samples": 16,
+   "seconds": 2.62,
+   "flip": 0.0427,
+   "flip99": 0.1702,
+   "psnr": 41.58
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "c0032",
+   "samples": 32,
+   "seconds": 3.45,
+   "flip": 0.037,
+   "flip99": 0.1368,
+   "psnr": 43.39
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "c0064",
+   "samples": 64,
+   "seconds": 5.25,
+   "flip": 0.0334,
+   "flip99": 0.1169,
+   "psnr": 44.92
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "c0128",
+   "samples": 128,
+   "seconds": 8.57,
+   "flip": 0.0301,
+   "flip99": 0.0992,
+   "psnr": 46.24
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "c0256",
+   "samples": 256,
+   "seconds": 15.51,
+   "flip": 0.0256,
+   "flip99": 0.0842,
+   "psnr": 47.72
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "c0512",
+   "samples": 512,
+   "seconds": 29.07,
+   "flip": 0.0212,
+   "flip99": 0.0695,
+   "psnr": 49.3
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "c1024",
+   "samples": 1024,
+   "seconds": 55.1,
+   "flip": 0.0182,
+   "flip99": 0.06,
+   "psnr": 50.55
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "c2048",
+   "samples": 2048,
+   "seconds": 107.34,
+   "flip": 0.0161,
+   "flip99": 0.0517,
+   "psnr": 51.66
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "c4096",
+   "samples": 4096,
+   "seconds": 212.93,
+   "flip": 0.0144,
+   "flip99": 0.0456,
+   "psnr": 52.41
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "a020",
+   "samples": 4096,
+   "noise": 0.02,
+   "seconds": 36.82,
+   "flip": 0.0223,
+   "flip99": 0.072,
+   "psnr": 49.13
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "a010",
+   "samples": 4096,
+   "noise": 0.01,
+   "seconds": 112.22,
+   "flip": 0.0166,
+   "flip99": 0.051,
+   "psnr": 51.52
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "a005",
+   "samples": 4096,
+   "noise": 0.005,
+   "seconds": 207.87,
+   "flip": 0.0145,
+   "flip99": 0.0458,
+   "psnr": 52.33
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "ref",
+   "samples": 8192,
+   "seconds": 423.59
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "e0032",
+   "samples": 32,
+   "engine": "eevee",
+   "seconds": 3.6,
+   "flip": 0.2896,
+   "flip99": 0.4603,
+   "psnr": 22.22
+  },
+  {
+   "scene": "volumetrics",
+   "tag": "e0128",
+   "samples": 128,
+   "engine": "eevee",
+   "seconds": 1.81,
+   "flip": 0.2897,
+   "flip99": 0.46,
+   "psnr": 22.21
+  }
+ ],
+ "jobs": [
+  {
+   "name": "quality-motion_graphics",
+   "flavor": "rtx-pro-6000",
+   "job": "6b2e4156b24e6835cb67c9b8",
+   "stage": "COMPLETED",
+   "usd": 0.0917,
+   "queue_s": 6.3
+  },
+  {
+   "name": "quality-product",
+   "flavor": "rtx-pro-6000",
+   "job": "6b2e41a8b24e6835cb67ca42",
+   "stage": "COMPLETED",
+   "usd": 0.2292,
+   "queue_s": 6.9
+  },
+  {
+   "name": "quality-isometric_room",
+   "flavor": "rtx-pro-6000",
+   "job": "6b2e41a81ba84414f2924e3e",
+   "stage": "COMPLETED",
+   "usd": 0.275,
+   "queue_s": 6.6
+  },
+  {
+   "name": "quality-glass_caustics",
+   "flavor": "rtx-pro-6000",
+   "job": "6b2e41a8b24e6835cb67ca43",
+   "stage": "COMPLETED",
+   "usd": 0.3208,
+   "queue_s": 7.5
+  },
+  {
+   "name": "quality-forest_or_city",
+   "flavor": "rtx-pro-6000",
+   "job": "6b2e41a8b24e6835cb67ca41",
+   "stage": "COMPLETED",
+   "usd": 0.5958,
+   "queue_s": 6.9
+  },
+  {
+   "name": "quality-interior",
+   "flavor": "rtx-pro-6000",
+   "job": "6b2e41a81ba84414f2924e3d",
+   "stage": "COMPLETED",
+   "usd": 0.8708,
+   "queue_s": 7.5
+  },
+  {
+   "name": "quality-volumetrics",
+   "flavor": "rtx-pro-6000",
+   "job": "6b2e41a81ba84414f2924e3c",
+   "stage": "COMPLETED",
+   "usd": 0.9625,
+   "queue_s": 8.5
+  },
+  {
+   "name": "judge",
+   "flavor": "cpu-upgrade",
+   "job": "6b2e48b3b24e6835cb67ddb8",
+   "stage": "COMPLETED",
+   "usd": 0.0015,
+   "queue_s": 7.1
+  }
+ ]
+}
