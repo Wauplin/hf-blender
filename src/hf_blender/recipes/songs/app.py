@@ -88,7 +88,7 @@ with gr.Blocks(title="hf-blender songs", delete_cache=(300, 60 * page.KEPT_MINUT
                     list(recipe.singer.SINGERS),
                     value="turbo",
                     label="Singer",
-                    info="sft skips fewer lines, 12 times slower",
+                    info="sft skips fewer lines, 7 times slower",
                 )
             songs = [gr.Audio(label=f"Take {n + 1}", interactive=False, visible=n == 0) for n in range(TAKES)]
             facts = gr.Markdown()
