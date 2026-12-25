@@ -97,7 +97,7 @@ hf blender asset animate lamp --motion "dances and sings"              # prints 
 hf blender song --lyrics monday.txt --style "bouncy indie pop, ukulele"   # prints the lines for film.toml
 ```
 
-<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.webp" width="380" alt="A brass lamp on a desk dances and sings about Mondays"></a><br><b>A lamp that hates Mondays</b>, @@FILM@@</td></tr></table>
+<table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.webp" width="380" alt="A brass lamp on a desk dances and sings about Mondays"></a><br><b>A lamp sings about Monday</b>, 43 s in 1080p, 27 lines of Python:<br>1m47s, $1.65 for the film, about $0.20 for the lamp and the song</td></tr></table>
 <table align="left"><tr><td><a href="docs/assets.md"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/toys-v1.webp" width="380" alt="A red toy robot, a fox and a kettle"></a><br><b><a href="docs/assets.md">From a sentence or a photo</a></b>:<br>1m30s to 4 min, free quota or about $0.09</td></tr></table>
 
 <br clear="all">

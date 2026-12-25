@@ -18,7 +18,7 @@ file = "audio/monday/captions.json"      # each line on screen while it is sung;
 
 [![A brass lamp on a desk dances and sings, with the lyrics as captions](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.mp4)
 
-*Lyrics, a sentence for the lamp, 40 lines of Python. The lamp moves with `kit.asset.groove(lamp, ctx.beats)` and `kit.asset.sing(lamp, ctx.words)`, see [assets.md](assets.md).*
+*Lyrics, a sentence for the lamp, 27 lines of Python. The lamp moves with `kit.asset.groove(lamp, ctx.beats)` and `kit.asset.sing(lamp, ctx.words)`, see [assets.md](assets.md).*
 
 **When not to**: under a voice-over take an instrumental, sung words fight spoken ones. For a simple bed that follows the cuts, `[audio] mood = "playful"` is free and exact: [audio.md](audio.md).
 
