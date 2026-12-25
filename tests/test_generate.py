@@ -466,7 +466,7 @@ TWO, FOUR = [(-0.12, 0), (0.12, 0)], [(x, z) for x in (-0.15, 0.15) for z in (-0
 
 
 def test_legs_are_counted_on_the_mesh(tmp_path):
-    for feet, body, legs in ((TWO, (0.4, 0.3), 2), (FOUR, (0.4, 1.0), 4), ([(0, 0)], (0.4, 0.3), 2), ([(0, -0.4), (0, 0.4)], (0.3, 1.0), 0), ([], (0.9, 0.9), 0)):
+    for feet, body, legs in ((TWO, (0.4, 0.3), 2), ([*TWO, (0, -0.25)], (0.4, 0.3), 2), (FOUR, (0.4, 1.0), 4), ([(0, 0)], (0.4, 0.3), 2), ([(0, -0.4), (0, 0.4)], (0.3, 1.0), 0), ([], (0.9, 0.9), 0)):
         standing(tmp_path / "a.glb", feet, body)
         assert animate.body.legs(tmp_path / "a.glb") == legs
     (tmp_path / "a.glb").write_bytes(b"no model")

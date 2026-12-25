@@ -115,6 +115,19 @@ def test_the_plate_of_a_caption_fits_the_words_on_screen(small_film):
     assert 0 < widths[1] < widths[0] * 0.6
 
 
+def test_an_entry_of_a_caption_may_hold_several_words(small_film):
+    from hf_blender.film.post.text import Caption
+
+    film = spec.load(small_film[0])
+    text = next(t for t in film.texts if t.style == "caption")
+    text = dataclasses.replace(text, color="bg", options={**text.options, "words": [["def build(ctx):", 0.0], ["agent\u00a0—", 0.5]]})
+    caption = Caption(film, text, film.formats[0], 2.0)
+    for _, times, sprites in caption.groups:
+        assert len(times) == len(sprites)
+    for t in (0.2, 0.6, 1.5):
+        caption.draw(np.full((film.formats[0].height, film.formats[0].width, 3), 200, np.uint8), t)
+
+
 def test_wrapping_is_balanced():
     face = Face.named("Inter", 40)
     lines = wrap("Everything in this film finds its balance", face, face.width("Everything in this film finds"))

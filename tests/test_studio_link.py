@@ -76,3 +76,15 @@ def test_a_finished_render_gives_the_address_to_agents_too(kind, extra, bucket, 
 
 def test_the_address_is_the_page_itself():
     assert studio_url("org/box", "film") == "https://wauplin-hf-blender-studio.static.hf.space/#/org/box/film"
+
+
+def test_the_costs_of_a_project_that_does_not_exist_are_not_zero(bucket, monkeypatch, capsys, tmp_path):
+    assert cli.main(["costs", "nothing-here"]) == 1
+    assert "No jobs of a project named nothing-here. Projects: film" in capsys.readouterr().err
+    (tmp_path / "My Film").mkdir()
+    monkeypatch.chdir(tmp_path / "My Film")
+    asked = []
+    monkeypatch.setattr(cli.jobs_api, "list_jobs", lambda *_, **labels: asked.append(labels) or [])
+    cli.main(["costs", "."])
+    cli.main(["costs", "../My Film/"])
+    assert asked == [{"project": "my-film"}] * 2

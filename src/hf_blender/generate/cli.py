@@ -14,7 +14,8 @@ ASSET = """examples:
   hf blender asset make --name lamp --use take-2        another take, free
   hf blender asset make model.glb --name lamp           a GLB made elsewhere
 
-A model sees one side of the object and invents the others: look at the back in preview.jpg."""
+A model sees one side of the object and invents the others: look at the back in preview.jpg.
+Good: toys, animals, plants, tools, furniture, characters. Bad: glass, small text, logos, exact sizes, parts that open."""
 MOVE = """examples:
   hf blender asset animate robot --motion "walks in and waves"
   hf blender asset animate lamp --motion "dances"
@@ -28,7 +29,8 @@ SONG = """examples:
   hf blender song --name monday --use take-3            another take, free
   hf blender song --audio demo.mp3 --lyrics demo.txt    a song made elsewhere: its beats and the times of its words
 
-monday.txt has one line per sung line, with [verse] and [chorus] on lines of their own."""
+monday.txt has one line per sung line, with [verse] and [chorus] on lines of their own.
+Few words: 3 lines for 20 s, 7 for 45 s. With too many, lines go missing; the answer says how many words were sung."""
 
 
 def add_generate_commands(commands, command) -> None:
@@ -79,6 +81,7 @@ def add_animate(sub) -> None:
     how = sub.add_argument_group("how")
     how.add_argument("--subject", default="", help='what it is, when its name does not say it: "a small dog"')
     how.add_argument("--route", choices=ROUTES, help="default: the best one for this subject and motion")
+    how.add_argument("--on", choices=("auto", "job"), default="auto", help="always a Job: here for scripts that give it to asset make too")
     how.add_argument("--takes", type=int, help="takes of the skeleton or of the video, the best one is kept")
     add_run(sub, how)
 

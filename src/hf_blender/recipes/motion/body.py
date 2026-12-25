@@ -28,6 +28,9 @@ def legs(path: Path) -> int:
     two = [feet for feet in outlines if len(feet) == 2]
     if len(two) >= 3 and all(math.dist(*feet) < 0.6 for feet in two):  # farther apart: the front and the back legs of an animal
         return 2
+    three = [feet for feet in outlines if len(feet) == 3]
+    if len(three) >= 3 and all(math.dist(a, b) < 0.5 for feet in three for a in feet for b in feet):  # two legs and a tail that hangs down
+        return 2
     every = [piece for feet in pieces for piece in feet]
     base = max(max(p[1] for p in every) - min(p[0] for p in every), max(p[3] for p in every) - min(p[2] for p in every)) if every else 1
     return 2 if max(counts) <= 2 and base < NARROW else 0

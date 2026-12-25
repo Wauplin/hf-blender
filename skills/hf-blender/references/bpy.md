@@ -23,6 +23,10 @@ comes back to your terminal, and a still costs a cent.
 | operators with a context dictionary | `with bpy.context.temp_override(object=obj):` |
 | `file_format = "FFMPEG"` | not needed: render pictures, `hf blender` makes the video |
 
+## The kit
+
+`build(ctx)` gets it as `ctx.kit`: `kit.stage`, `kit.light`, `kit.camera`. In a helper file: `from hf_blender.kit import easing, stage` (not `from hf_blender import`).
+
 ## Traps
 
 - **`bpy.data` rather than `bpy.ops`**: operators depend on what is selected and get slow with many objects.

@@ -262,7 +262,8 @@ class Caption(Overlay):
     """A few words at a time; spoken words are bright, the current one takes the highlight colour."""
 
     def layout(self):
-        words = self.options["words"] or self._spread()
+        # a transcript may hold two words with a space between them as one entry
+        words = [(word, at) for text, at in self.options["words"] or self._spread() for word in text.split()]
         weight = self.text.weight
         size = self.text.size * self.unit
         face = Face.named(self.font(self.text.font), size, weight, self.film.root)

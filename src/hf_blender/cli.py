@@ -22,7 +22,7 @@ from .estimate import DEFAULT_FLAVORS, AllRendered, Goal, default_flavor, estima
 from .film.cli import add_draft_arguments, add_film_commands
 from .generate.cli import add_generate_commands
 from .images.cli import add_image_command
-from .layout import slugify, studio_url
+from .layout import project_name, studio_url
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
 from .render import NoGpu, RenderError, Run, inspect_shots, progress_line, render
@@ -232,7 +232,7 @@ def make_goal(args) -> Goal:
 def cmd_init(args) -> None:
     store = Store()
     store.create()
-    project = slugify(args.project) if args.project else None
+    project = project_name(args.project) if args.project else None
     private = store.private
     text = f"Bucket {store.bucket} is ready (private)." if private else store.public_warning
     scene = None
@@ -644,7 +644,7 @@ def frames_text(run: Run) -> list[str]:
 
 
 def cmd_frames(args) -> None:
-    run = Run.open(Store(), slugify(args.project), args.run_id)
+    run = Run.open(Store(), project_name(args.project), args.run_id)
     folders = run.frame_folders()
     files = [str(path) for path in run.download_frames(args.out)] if args.out else []
     text = f"{len(files)} frames in {args.out}" if args.out else "\n".join(f"{n}: {url}" for n, url in folders.items())
@@ -668,7 +668,7 @@ def cmd_status(args) -> int:
             lines.append("These are all jobs of this account, those of other agents too: stop only runs that you started.")
         emit(args, data, "\n".join(lines))
         return 0
-    run = Run.open(store, slugify(args.project), args.run_id)
+    run = Run.open(store, project_name(args.project), args.run_id)
     if args.wait:
         run.wait(say)
     state = run.state()
@@ -721,7 +721,7 @@ def cmd_costs(args) -> None:
     """From the Jobs API and, when the token may read them, the billing records."""
     store = Store()
     prices, billed = jobs_api.prices(store.api), jobs_api.billed(store.api)
-    filters = {"project": slugify(args.project)} if args.project else {}
+    filters = {"project": project_name(args.project)} if args.project else {}
     groups: dict[tuple, dict] = {}
     for job in jobs_api.list_jobs(store.api, **filters):
         labels = job.labels or {}
@@ -731,6 +731,8 @@ def cmd_costs(args) -> None:
         group["minutes"] += jobs_api.seconds(job) / 60
         group["usd"] += billed.get(job.id, jobs_api.cost(job, prices))
         group["from_billing"] += job.id in billed
+    if args.project and not groups and filters["project"] not in (known := store.projects()):
+        raise UserError(f"No jobs of a project named {filters['project']}. Projects: {', '.join(known) or 'none yet'}")
     rows = [
         {"project": p, **({"run": r} if r else {}), **{k: round(v, 4) for k, v in g.items()}}
         for (p, r), g in groups.items()
@@ -747,7 +749,7 @@ def cmd_costs(args) -> None:
 def cmd_clean(args) -> int:
     """Rules: cleanup.py. Films, sources and records stay, whatever the level."""
     store = Store()
-    project = slugify(args.project)
+    project = project_name(args.project)
 
     def active() -> set[str]:
         jobs = jobs_api.list_jobs(store.api, active=True, project=project)
@@ -809,7 +811,7 @@ def cmd_hardware(args) -> None:
 def cmd_projects(args) -> None:
     store = Store()
     if args.project:
-        runs = list_runs(store, slugify(args.project))
+        runs = list_runs(store, project_name(args.project))
         lines = []
         for meta in runs:
             actual = meta.get("actual") or {}
@@ -817,7 +819,7 @@ def cmd_projects(args) -> None:
             lines.append(f"{meta['run']:46}{meta['kind']:10}{actual.get('status', 'running?'):9}{cost}")
         emit(args, runs, "\n".join(lines) or "No runs.")
         if runs:
-            point_to_studio(args, store.bucket, slugify(args.project))
+            point_to_studio(args, store.bucket, project_name(args.project))
         return
     names = store.projects()
     emit(args, names, "\n".join(names) or "No projects yet. Create one: hf blender init my-video")

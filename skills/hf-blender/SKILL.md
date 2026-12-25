@@ -68,8 +68,8 @@ For films; 2 to 6 hold for pictures too.
    If a raw job is unavoidable: `--timeout`, `-l hf-blender=1 -l group=<project>`.
 4. **Everything goes to the bucket**, and you give its link: stills, drafts, shots, films. `hf blender film push my-film` saves the source. Never assemble or encode a video on the local machine:
    a CPU job does it. Never delete the frames of a film that is not finished.
-5. **Say the price before, the bill after.** Jobs cost the user real money: `--max-usd` on every render, nothing left running.
-6. **Never call a picture good that you did not open.** Same for motion and consecutive frames.
+5. **Say the price before, the bill after.** Jobs cost the user real money: `--max-usd` on every draft and render (stills have no such option: about a cent each), nothing left running.
+6. **Never call a picture good that you did not open.** Same for motion and consecutive frames. You cannot see pictures? Ask a model that can, or send them to the user and say that nobody has looked.
 
 ## Workflow
 

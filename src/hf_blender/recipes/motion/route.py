@@ -111,13 +111,20 @@ def is_stiff(subject: str = "", name: str = "") -> bool:
     return (bool(words & STIFF) or any(word.endswith("bot") for word in words)) and not words & {"soft", "plush", "knitted", "rubber"}
 
 
+UPRIGHT = re.compile(r"\b(on|with) (its |his |her )?two (hind |back )?legs\b|\bupright\b|\blike a (person|human)\b")
+ON_FOUR = re.compile(r"\bon (all fours|(its |his |her )?four (legs|paws))\b")
+
+
 def kind_of(subject: str = "", name: str = "") -> str:
     """biped, quadruped, bird, fish, vehicle, plush, object, or "" when the words do not say. "a fox lamp" is a lamp."""
     for text in (subject, name):
         words = _main_words(text)
         found = [kind for word in words for w in (word, word[:-1] if word.endswith("s") else word) if (kind := SUBJECT_KINDS.get(w))]
         if found:
-            return "plush" if "plush" in found else found[-1]
+            kind = "plush" if "plush" in found else found[-1]
+            if kind in ("biped", "quadruped", "plush"):  # a fox standing on two legs moves like a person
+                kind = "biped" if UPRIGHT.search(text.lower()) else "quadruped" if ON_FOUR.search(text.lower()) else kind
+            return kind
     return ""
 
 

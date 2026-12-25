@@ -13,6 +13,7 @@
 import os
 import re
 from datetime import datetime, timezone
+from pathlib import Path
 
 DEFAULT_BUCKET_NAME = "blender-projects"
 STUDIO = "https://wauplin-hf-blender-studio.static.hf.space"  # the page of studio/, where people see their projects
@@ -24,6 +25,12 @@ def slugify(text: str, max_length: int = 40) -> str:
     """`My Scene_v2.blend` -> `my-scene-v2-blend`. Safe for paths, job labels and network groups."""
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:max_length].strip("-")
     return slug or "untitled"
+
+
+def project_name(text: str) -> str:
+    """The project that somebody types: its name, or its folder. `.` is the folder where we are, as for the film commands."""
+    folder = "/" in text or text in (".", "..")
+    return slugify(Path(text).expanduser().resolve().name if folder else text)
 
 
 def new_run_id(slug: str, now: datetime | None = None) -> str:
