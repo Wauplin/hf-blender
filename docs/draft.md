@@ -74,6 +74,8 @@ Judged on these pictures against a normal final (Cycles, preset `social`) of the
 - Cycles costs no more than EEVEE on a GPU at this size, and starts faster: 0.5 to 1.4 s for its first frame against 1.4 to 3.9 s on an L4, the forest apart. So nothing speaks for a cheaper look.
 - The number supports the eye: SSIM of the edges says if things are in the same place, whatever the light. The fog scene is left out of it: its final hides the edges.
 - **What a draft never shows**: fog, smoke, beams of light, caustics, light that bounces, depth of field, motion blur. If one of these is the subject, send a few `film still` too.
+- **What `film draft` does with this**: look `auto`, that is `cycles`, or `eevee` for a film made in EEVEE and for shots with heavy geometry, where preparing each frame for Cycles took up to 15 times longer
+  (a canyon of `examples/films/paper-plane`: 6.8 s against 0.41 s). It plans `l4x1` and `t4-small` together, and turns to CPUs when no GPU comes within a minute: [film.md](film.md).
 - A toon material (Shader to RGB) does not exist in Cycles: such a scene is drawn in EEVEE by itself.
 
 **360p or 480p.** 360p takes 0.6 to 1 times the time of a frame, a gain that disappears in the fixed 34 to 48 s. [Side by side](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/drafts/360p.jpg), the small print of a product is lost in 360p. Take 480p.
