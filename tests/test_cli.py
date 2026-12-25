@@ -65,12 +65,27 @@ def test_a_helper_that_was_forgotten_costs_no_job(folder):
     def give(*assets):
         return recall_assets(Shot(folder / "scene.py"), [str(folder / name) for name in assets], "p", Memory())
 
-    with pytest.raises(UserError, match="imports helper.py, looks, .*: add --assets /.*/helper.py /.*/looks$"):
+    with pytest.raises(
+        UserError, match="imports deeper.py, helper.py, looks, .*: use --assets /.*/deeper.py /.*/helper.py /.*/looks$"
+    ):
         give()
-    with pytest.raises(UserError, match="imports deeper.py"):
-        give("helper.py", "looks")
+    with pytest.raises(UserError, match="imports deeper.py, .*: use --assets /.*/helper.py /.*/looks /.*/deeper.py$"):
+        give("helper.py", "looks")  # the whole option: it replaces what was given before
     assert give("helper.py", "looks", "deeper.py") is None
     assert recall_assets(Shot(folder / "scene.py"), ["none"], "p", Memory()) is None
+
+
+def test_what_a_script_can_do_without_is_no_forgotten_helper(folder):
+    (folder / "random.py").write_text("")  # Blender has its own
+    (folder / "extra.py").write_text("")
+    (folder / "numpy").mkdir()
+    (folder / "numpy" / "points.npy").write_bytes(b"")  # a folder, not a module
+    code = "import random, numpy\ntry:\n    import extra\nexcept ImportError:\n    extra = None\n"
+    (folder / "scene.py").write_text(code)
+    assert recall_assets(Shot(folder / "scene.py"), [], "p", Memory()) is None
+    (folder / "scene.py").write_text(code.replace("ImportError", "KeyError"))
+    with pytest.raises(UserError, match="imports extra.py,"):
+        recall_assets(Shot(folder / "scene.py"), [], "p", Memory())
 
 
 def test_finish_takes_your_own_file(folder):

@@ -5,6 +5,8 @@ Paths are kept relative to the scene file, one small file per scene in the bucke
 
 import ast
 import os
+import shlex
+import sys
 from pathlib import Path
 
 from .layout import assets_path
@@ -45,26 +47,46 @@ def check_helpers(shot: Shot) -> None:
     """A script that imports a file next to it, without --assets: said here, for free, and not by a job."""
     if not shot.is_python:
         return
-    sent, root, wanted = shot.files(), shot.source.resolve().parent, {}
-    for path in sent.values():
-        if path.suffix == ".py":
-            wanted |= dict.fromkeys(_imports(path))
+    sent, root = shot.files(), shot.source.resolve().parent
     folders = {path.partition("/")[0] for path in sent}
-    here = [name for module in sorted(wanted) for name in (f"{module}.py", module) if (root / name).exists()]
-    if forgotten := [name for name in here if name not in folders]:
-        names = " ".join(str(shot.source.parent / name) for name in forgotten)  # from where one types
+    waiting, forgotten = [path for path in sent.values() if path.suffix == ".py"], []
+    while waiting:  # a helper may import another one: name them all at once
+        for module in sorted(set(_imports(waiting.pop()))):
+            for name in (f"{module}.py", module):
+                if name not in (*folders, *forgotten) and (code := _code(root / name)):
+                    forgotten.append(name)
+                    waiting += code
+    if forgotten:
+        # all of them, from where one types: --assets replaces what was given before
+        names = shlex.join([*map(str, shot.assets), *(str(shot.source.parent / name) for name in sorted(forgotten))])
         raise UserError(
-            f"{shot.source.name} imports {', '.join(forgotten)}, next to it, which the jobs do not have: "
-            f"add --assets {names}"
+            f"{shot.source.name} imports {', '.join(sorted(forgotten))}, next to it, which the jobs do not have: "
+            f"use --assets {names}"
         )
 
 
+def _code(path: Path) -> list[Path]:
+    """The Python files of a module. None in a folder that only has the name of one, like `numpy/` with arrays."""
+    return [path] if path.is_file() else sorted(path.rglob("*.py"))
+
+
 def _imports(path: Path) -> list[str]:
-    """Names of the top modules that a file imports."""
+    """Names of the top modules that a file needs. Not those of Python itself, nor those it can do without (`try: import x`)."""
     try:
-        nodes = list(ast.walk(ast.parse(path.read_bytes())))
+        tree = ast.parse(path.read_bytes())
     except (SyntaxError, ValueError):
         return []
+    tries = [node for node in ast.walk(tree) if isinstance(node, ast.Try) and any(map(_forgives, node.handlers))]
+    optional = {id(node) for one in tries for line in one.body for node in ast.walk(line)}
+    nodes = [node for node in ast.walk(tree) if id(node) not in optional]
     found = [alias.name for node in nodes if isinstance(node, ast.Import) for alias in node.names]
     found += [node.module for node in nodes if isinstance(node, ast.ImportFrom) and node.module and not node.level]
-    return [name.partition(".")[0] for name in found]
+    return [name for name in (name.partition(".")[0] for name in found) if name not in sys.stdlib_module_names]
+
+
+def _forgives(handler: ast.ExceptHandler) -> bool:
+    """Whether the script goes on without a module that is not there."""
+    names = (
+        {node.id for node in ast.walk(handler.type) if isinstance(node, ast.Name)} if handler.type else {"Exception"}
+    )
+    return bool(names & {"ImportError", "ModuleNotFoundError", "Exception", "BaseException"})
