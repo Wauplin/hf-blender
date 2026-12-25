@@ -48,6 +48,9 @@ with os.fdopen(commands_fd) as commands, os.fdopen(answers_fd, "w") as answers:
                 os.kill(os.getpid(), signal.SIGKILL)
             info = {"frames": command["shot"]["frames"] or params["range"], "device": "FAKE", "engine": "CYCLES"}
             info |= {"width": 32, "height": 18, "fps": 24, "samples": 1}
+            info |= {"blender": "5.2.6", "camera": "Camera"}
+            if command["shot"].get("picture"):
+                info["picture"] = {"cameras": ["Camera"], "current": 1, "seed": 0, "noise": 0, "own": {}, "view": {}}
             info |= {"warnings": params.get("warnings", []), "printed": params.get("printed", [])}
             answer = {"ok": True, "seconds": 0.0, "info": info}
             full = [folder / f"full-{n}" for n in range(params.get("crowded", 0))]

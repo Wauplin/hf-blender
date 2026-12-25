@@ -55,6 +55,8 @@ def prepare(scene, look: dict, before: tuple[int, int], frame: int) -> dict:
         keep_middle(scene.camera.data, before, size_of(scene))
     if look.get("transparent"):
         report["cutout"] = cut_out(scene, look["transparent"])
+    elif not scene.render.film_transparent and scene.render.image_settings.color_mode == "RGBA":
+        scene.render.image_settings.color_mode = "RGB"  # nothing to see through: no fourth channel that says so
     if draft := look.get("draft"):
         make_small(scene, draft)
     watch.start()

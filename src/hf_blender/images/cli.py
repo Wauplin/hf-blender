@@ -40,7 +40,9 @@ def add_image_command(command) -> None:
         help="variants: values of ctx.params[NAME]. Can be repeated",
     )
     what.add_argument("--size", help=f"{NAMES}; 3:2; 1200x630 (default: the size of the .blend, 4k for a .py)")
-    what.add_argument("--params", default="{}", help="JSON object, available as ctx.params")
+    what.add_argument(
+        "--params", default="{}", help="JSON object, available as ctx.params: the same for all, and not in the names"
+    )
     look = sub.add_argument_group("look (default: what the .blend says; Cycles with 256 samples for a .py)")
     look.add_argument(
         "--transparent",

@@ -229,7 +229,7 @@ class Shot:
             "scene": self.scene,
             "context": self.context,
             "params": self.params,
-        }
+        } | ({"seed": slugify(self.source.stem)} if self.picture else {})
 
 
 @dataclass

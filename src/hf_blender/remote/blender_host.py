@@ -59,7 +59,7 @@ class Context:
     """What `build(ctx)` receives. A shot may replace it with its own (`context` in the shot)."""
 
     def __init__(self, shot: dict, folder: Path):
-        self.name = shot["name"]
+        self.name = shot.get("seed", shot["name"])  # the pictures of a scene show the same one, whatever their size
         self.scene = scene = bpy.context.scene
         self.opened = bool(shot.get("base"))  # the script starts from a .blend: what nobody asks is what that says
         first, last = shot["frames"] or ((scene.frame_start, scene.frame_end) if self.opened else (1, 120))
@@ -73,7 +73,7 @@ class Context:
         self.params = shot["params"]
         self.root = folder  # folder of the scene file
         self.assets = folder / "assets" if (folder / "assets").is_dir() else folder
-        self.rng = random.Random(shot["name"])  # same scene on every worker: never use unseeded randomness
+        self.rng = random.Random(self.name)  # same scene on every worker: never use unseeded randomness
 
     def frame(self, seconds: float) -> int:
         """Frame number at `seconds` from the start of the shot, to place keyframes."""

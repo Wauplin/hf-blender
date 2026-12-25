@@ -129,7 +129,7 @@ def render_images(
     job, shots = prepare(request, pictures, project, known, store)
     job.command, job.files = command, {f"source/text/{name}": path for name, path in fonts.items()}
     job.finish.params["text"] = words
-    seen = plan.records(store, project, {plan.subject(shot.remote) for shot in shots})
+    seen = plan.records(store, project, {shot.remote["source"] for shot in shots})
     for shot in shots:
         shot.info = shot.info or info_from(seen, shot)
     price = plan.price(job, shots, store, seen, flavor, workers)
@@ -277,21 +277,28 @@ def collect(
     for row in made["images"]:
         address = f"{run.folder}/out/{row['file']}" if request.draft else f"{run.project}/latest/{kind}/{row['file']}"
         result.images.append({**row, "path": str(out / row["file"]), "link": store.link(address)})
-    result.warnings = made.get("warnings", [])
-    keep_record(out / "images.json", made["images"], run.id)
+    replaced = keep_record(out / "images.json", made["images"], run.id)
+    result.warnings = made.get("warnings", []) + ([] if request.draft else replaced)
     if request.draft:
         result.finished = price_of_finished(request, pictures, known, run, flavor)
     return result
 
 
-def keep_record(path: Path, rows: list[dict], run: str) -> None:
-    """images.json next to the pictures: how each one was made. Those of earlier runs stay."""
+def keep_record(path: Path, rows: list[dict], run: str) -> list[str]:
+    """images.json next to the pictures: how each one was made. Those of earlier runs stay. Returns what replaced another picture:
+    --params is not in a name."""
     try:
         before = {row["file"]: row for row in json.loads(path.read_text())["images"]}
     except (OSError, ValueError, KeyError, TypeError):
         before = {}
+    replaced: dict[str, list[str]] = {}  # by what they had
+    for row in rows:
+        if row["file"] in before and (old := before[row["file"]].get("params")) != row["params"]:
+            replaced.setdefault(json.dumps(old), []).append(row["file"])
     before |= {row["file"]: {**row, "run": row.get("run", run)} for row in rows}
     path.write_text(json.dumps({"images": list(before.values())}, indent=1))
+    said = "{} replaced what was made with {}. To keep both, name what changes: --vary NAME=A,B"
+    return [said.format(", ".join(files), old) for old, files in replaced.items()]
 
 
 def price_of_finished(

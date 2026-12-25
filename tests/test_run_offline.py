@@ -43,10 +43,11 @@ def run(tmp_path):
         publish="",
         stop_after=None,
         shots=True,
+        picture=None,
         **params,
     ):
         shot = {"name": "a", "key": "a-00000000", "source": "a.py", "frames": frames, "only": only, "params": params}
-        shot |= {"settings": {}, "defaults": {}, "camera": None, "scene": None, "context": None}
+        shot |= {"settings": {}, "defaults": {}, "camera": None, "scene": None, "context": None, "picture": picture}
         source = project / "shots" / shot["key"] / "src" / "a.py"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("")
@@ -313,3 +314,34 @@ def test_nearly_black_pictures_are_told(tmp_path):
     (tmp_path / "3.exr").write_bytes(b"x")
     [warning] = dark({f"a frame {n}": tmp_path / name for n, name in enumerate(("1.png", "2.png", "3.exr"), 1)})
     assert "a frame 1." in warning
+
+
+def picture_params(**changed) -> dict:
+    asked = [{"name": "a", "camera": None, "frame": 1, "params": {}, "source": "a.py", "size": "a6", "dpi": 300}]
+    return {"pictures": asked, "format": "png", "text": None, "subjects": {"a": "s"}} | changed
+
+
+def test_a_finished_picture(run):
+    image = pytest.importorskip("PIL.Image")
+    finish = {"finish": "hf_blender.remote.pictures:finish", "publish": "images", "picture": {"finished": True}}
+    state, project = run("p1", only=[1], frames=[1, 1], finish_params=picture_params(), **finish)
+    [row] = state["finish"]["images"]
+    assert (row["file"], row["width"], row["samples"], row["camera"]) == ("a.png", 32, 1, "Camera")
+    assert row["seconds"] == 0.01 and row["flavor"] == "local" and not row["reused"] and row["dpi"] == 300
+    out = project / "runs" / "p1" / "out"
+    assert {path.name for path in out.iterdir()} == {"a.png", "contact.jpg", "images.json", "previews"}
+    with image.open(project / "latest" / "images" / "a.png") as published:
+        assert published.size == (32, 18) and round(published.info["dpi"][0]) == 300
+    # another file of the same picture: nothing is rendered, its time and its run are still known, both files stay
+    state, _ = run("p2", only=[1], frames=[1, 1], finish_params=picture_params(format="webp"), **finish)
+    [row] = state["finish"]["images"]
+    assert row["reused"] and row["seconds"] == 0.01 and row["run"] == "p1" and state["frames"]["reused"] == 1
+    kept = json.loads((project / "latest" / "images" / "images.json").read_text())["images"]
+    assert {one["file"]: one["made_in"] for one in kept} == {"a.png": "p1", "a.webp": "p2"}
+
+
+def test_a_draft_of_a_picture_never_touches_the_finished_ones(run):
+    pytest.importorskip("PIL")
+    finish = {"finish": "hf_blender.remote.pictures:finish", "publish": "draft", "picture": {"finished": True}}
+    _, project = run(only=[1], frames=[1, 1], finish_params=picture_params(format="jpg"), **finish)
+    assert [path.name for path in (project / "latest").iterdir()] == ["draft.jpg"]

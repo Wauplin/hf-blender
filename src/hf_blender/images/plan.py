@@ -53,23 +53,29 @@ def subject(remote: dict) -> str:
     return hashlib.sha256(json.dumps(same, sort_keys=True).encode()).hexdigest()[:12]
 
 
-def records(store: Store, project: str, subjects: set[str]) -> list[dict]:
-    """The pictures of these scenes in the last runs of the project, the latest first: rows of images.json that have a time."""
+def records(store: Store, project: str, sources: set[str]) -> list[dict]:
+    """The pictures of these files in the last runs of the project, the latest first: rows of images.json that have a time."""
     found = []
     for meta in reversed(list_runs(store, project, LAST_RUNS)):
         rows = ((meta.get("actual") or {}).get("result") or {}).get("images")
         found += (
-            [row for row in rows if row.get("subject") in subjects and row.get("seconds")]
+            [row for row in rows if row.get("source") in sources and row.get("seconds")]
             if isinstance(rows, list)
             else []
         )
     return found
 
 
+def same_scene(shot: ShotFiles, seen: list[dict]) -> list[dict]:
+    """The pictures of this scene as it is now, else those of the file before its last changes."""
+    mine = [row for row in seen if row["source"] == shot.remote["source"]]
+    return [row for row in mine if row["subject"] == subject(shot.remote)] or mine
+
+
 def look_of(shot: ShotFiles, seen: list[dict]) -> Look:
     """What will be rendered: what is asked, else what the scene says when we know it, else the defaults."""
     asked, wish = shot.remote["settings"], shot.remote["picture"]
-    mine = [row for row in seen if row["subject"] == subject(shot.remote)]
+    mine = same_scene(shot, seen)
     own = ((shot.info or {}).get("picture") or {}).get("own") or next((row["own"] for row in mine if "own" in row), {})
     usual = {"engine": "cycles", "width": 1920, "height": 1080, "samples": 128, "noise_threshold": 0}
     if asked.get("engine") and asked["engine"] != own.get(
@@ -103,7 +109,7 @@ def _engine(row: dict) -> str:
 
 def work_of(shot: ShotFiles, seen: list[dict]) -> ShotWork:
     look, name = look_of(shot, seen), shot.remote["name"]
-    alike = [row for row in seen if row["subject"] == subject(shot.remote) and _engine(row) == look.engine]
+    alike = [row for row in same_scene(shot, seen) if _engine(row) == look.engine]
     common = {"name": name, "frames": len(shot.missing or []), "engine": look.engine, "megapixels": look.megapixels}
     if not alike:
         rule = hardware.data()["quick"]
@@ -113,6 +119,7 @@ def work_of(shot: ShotFiles, seen: list[dict]) -> ShotWork:
             seconds = 0.2 + rule["eevee_seconds_per_frame_1080p"] * look.megapixels / 2.07
         times = {hardware.data()["reference"]: seconds}
         return ShotWork(**common, seconds=times, load=rule["load"], first=rule["first"], error=GUESSED, measured=False)
+    changed = alike[0]["subject"] != subject(shot.remote)
     row = min(alike, key=lambda row: (row["name"] != name, row.get("camera") != shot.remote["camera"]))
     seconds = expected_seconds(row, look)
     rest = max(0.0, row["seconds"] - (row.get("sampling_seconds") or 0.8 * row["seconds"]))
@@ -121,7 +128,7 @@ def work_of(shot: ShotFiles, seen: list[dict]) -> ShotWork:
         seconds={row["flavor"]: seconds},
         load=row.get("load") or 5,
         first=1.5,
-        error=ADAPTIVE if look.noise else MEASURED,
+        error=ADAPTIVE if look.noise or changed else MEASURED,
         vram_gb=(row.get("vram_mb") or 0) / 1024
         + 0.16 * max(0.0, look.megapixels - row["width"] * row["height"] / 1e6),
         fixed=min(1.0, rest / seconds) if look.engine == "cycles" else 0.0,
@@ -188,7 +195,7 @@ def price(
         option = make_plan(work, machines, min(MOST_GPUS, len(work)), finish=job.finish, second=second, **worth).choice
     job.fleet = option.fleet
     measured = [shot for shot in work if shot.measured]
-    source = "from the pictures of this scene that were made before"
+    source = "from the times of its pictures so far"
     if not measured:
         source = "a rule of thumb, can be wrong by 3 times"
         source += "" if draft else "; --draft measures it for about a cent"

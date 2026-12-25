@@ -46,7 +46,7 @@ def read(asked: str) -> tuple[dict, dict[str, Path]]:
 
 
 def film_of(data: dict, root: Path, formats: list[Format], path: Path | None = None):
-    """The part of a Film that its texts need."""
+    """The part of a Film that its texts need, and for each text whether nobody chose its colour."""
     from ..film.spec import Film, Voice
 
     problems: list[str] = []
@@ -58,14 +58,12 @@ def film_of(data: dict, root: Path, formats: list[Format], path: Path | None = N
     raw = top.take("text", list, [])
     if not raw:
         problems.append('there is no text: [[text]] with text = "..."')
-    texts = []
+    texts, free = [], []
     for where, one in _texts_by_shape(raw, formats):
-        if isinstance(one, dict) and one.get("style", "title") == "title":
-            one = {
-                "style": "title",
-                "position": "top",
-                **one,
-            }  # a film has its titles in the middle: here the object is there
+        if isinstance(one, dict):
+            free.append("color" not in one and "shade" not in one)
+            if one.get("style", "title") == "title":  # a film has its titles in the middle: here the object is there
+                one = {"style": "title", "position": "top", **one}
         table = _Table(one, f"[[text]] {where}", problems)
         for key in TIMED:
             if key in table.data:
@@ -85,7 +83,7 @@ def film_of(data: dict, root: Path, formats: list[Format], path: Path | None = N
         "audio_fit": None,
     }
     known |= {"sounds": [], "mood": None, "bpm": None, "beats": None, "thumbnail": None, "outputs": []}
-    return Film(**known, narration=Voice(), words=[])
+    return Film(**known, narration=Voice(), words=[]), free
 
 
 def draw(master: Path, data: dict, picture: dict, root: Path):
@@ -100,9 +98,9 @@ def draw(master: Path, data: dict, picture: dict, root: Path):
     pixels = cv2.imread(str(master), cv2.IMREAD_COLOR)
     height, width = pixels.shape[:2]
     fmt = Format(picture.get("size") or "scene", width, height)
-    film = film_of(data, root, [fmt])
+    film, free = film_of(data, root, [fmt])
     pixels = Grade(film.grade, width, height).apply(pixels, 0).copy()
-    for text in film.texts:
+    for text, nobody_chose in zip(film.texts, free):
         if text.only and fmt.name not in text.only:
             continue
         text = replace(text, leave=0.0)
@@ -114,10 +112,26 @@ def draw(master: Path, data: dict, picture: dict, root: Path):
             found = legibility.measure(pixels, box, overlay.opposite, shade) if box else None
             return [found] if found else []
 
-        if text.color == "auto" or text.plate is None:
+        if nobody_chose and (plain := without_shade(film, text, look)):
+            text = plain
+        elif text.color == "auto" or text.plate is None:
             text = legibility.choose(film, text, look)
         STYLES[text.style](film, text, fmt, LONG).draw(pixels, LONG * 0.98, _nowhere)
     return Image.fromarray(cv2.cvtColor(pixels, cv2.COLOR_BGR2RGB))
+
+
+def without_shade(film, text, look):
+    """Dark or light words, whichever one reads better, with nothing behind them: how a poster looks where its picture is calm.
+    None where it is not: the text then gets a soft shadow or a plate, like in films."""
+    from ..film.post.legibility import BUSY, READABLE, contrast
+
+    found = []
+    for color in ("ink", "bg"):
+        version = replace(text, color=color, plate=0.0, shade=0.0)
+        if (behind := look(version)) and max(one.busy for one in behind) <= BUSY:
+            found.append((contrast(film.color(color), behind), color, version))
+    best = max(found, default=(0, "", None))
+    return best[2] if best[0] >= READABLE else None
 
 
 def _nowhere(name: str, first: bool = False) -> None:

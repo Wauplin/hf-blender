@@ -15,6 +15,8 @@ PREVIEW = 1280  # longest side, for a page
 SHEET = 640  # longest side of a picture on the contact sheet
 QUALITY = {"jpg": 95, "webp": 92}
 OPAQUE = 250  # of 255: a cut-out whose corners are above that has kept its background
+EMPTY = 6  # of 255: a shadow that nobody sees is no shadow, and an editor can trim the picture
+CUT = 14  # of 255: a shadow that one sees end at the border
 
 
 def scene_only(context: FinishContext) -> dict:
@@ -31,7 +33,9 @@ def finish(context: FinishContext) -> dict:
     if context.params["format"] == "exr":
         develop(context, rows)
     warnings = [text for row in rows for text in warnings_of(context, row)]
-    contact_sheet([(row["name"], context.out / row["preview"]) for row in rows], context.out / "contact.jpg")
+    sizes = len({row.get("size") for row in rows})  # one row for each variant or camera
+    shown = [(row["name"], context.out / row["preview"]) for row in rows]
+    contact_sheet(shown, context.out / "contact.jpg", sizes if 1 < sizes < 6 else None)
     warnings += dark({row["name"]: context.out / row["preview"] for row in rows})
     (context.out / "images.json").write_text(json.dumps({"run": context.job["run"], "images": rows}, indent=1))
     return {"images": rows, "contact": "contact.jpg", "warnings": warnings}
@@ -41,14 +45,17 @@ def one(context: FinishContext, shot: str, picture: dict) -> dict:
     [number] = context.frame_numbers(shot)
     master = context.frame(shot, number)
     kind, name = context.params["format"], picture["name"]
+    asked = next(s for s in context.job["shots"] if s["name"] == shot)
     target = context.out / f"{name}.{kind}"
     preview = f"previews/{name}.webp"
     if kind == "exr":
         shutil.copyfile(master, target)
     else:
+        if (asked["picture"] or {}).get("transparent"):
+            master = without_dust(master, context.frames_folder / f"{name}-clean.png")
         make_file(master, target, context.params.get("text"), picture, context.run_folder / "source" / "text")
         make_preview(target, context.out / preview)
-    info, asked = context.info(shot), next(s for s in context.job["shots"] if s["name"] == shot)
+    info = context.info(shot)
     said = info["picture"]
     row = {
         **picture,
@@ -101,6 +108,11 @@ def warnings_of(context: FinishContext, row: dict) -> list[str]:
             f"{row['name']}: the background is still there in the {', '.join(full)}. What fills it is taken for the object: "
             "in Blender, give it Object Properties > Visibility > Shadow Catcher, or keep it out of the corners"
         ]
+    if (row["cutout"] or {}).get("mode") == "shadow" and (sides := cut_sides(context.out / row["preview"])):
+        return [
+            f"{row['name']}: something, maybe the shadow, is cut by the {' and '.join(sides)} border: one sees it on a page. Look at it; move "
+            "the camera back, raise the light, or use --transparent clean"
+        ]
     return []
 
 
@@ -128,6 +140,19 @@ def make_file(master: Path, target: Path, text: dict | None, picture: dict, font
     elif target.suffix == ".webp":
         options = {"quality": QUALITY["webp"], "method": 4}
     image.save(target, **options)
+
+
+def without_dust(master: Path, target: Path) -> Path:
+    """The background of a cut-out is really empty: the samples leave one or two percent of shadow far from the object."""
+    import cv2
+    import numpy as np
+
+    pixels = cv2.imread(str(master), cv2.IMREAD_UNCHANGED)
+    most = np.iinfo(pixels.dtype).max
+    dust, alpha = EMPTY / 255 * most, pixels[:, :, 3].astype(np.float32)
+    pixels[:, :, 3] = np.clip((alpha - dust) * (most / (most - dust)), 0, most).round().astype(pixels.dtype)
+    cv2.imwrite(str(target), pixels, [cv2.IMWRITE_PNG_COMPRESSION, 4])
+    return target
 
 
 def with_dpi(png: bytes, dpi: int | None) -> bytes:
@@ -178,7 +203,7 @@ def develop(context: FinishContext, rows: list[dict]) -> None:
         raise RuntimeError(f"No preview of the EXR files: {(done.stdout + done.stderr)[-1500:]}")
 
 
-def contact_sheet(pictures: list[tuple[str, Path]], target: Path) -> None:
+def contact_sheet(pictures: list[tuple[str, Path]], target: Path, columns: int | None = None) -> None:
     """All of them, with their names. Transparent ones on a checkerboard. One alone: just that one."""
     from PIL import Image, ImageDraw, ImageFont
 
@@ -192,7 +217,7 @@ def contact_sheet(pictures: list[tuple[str, Path]], target: Path) -> None:
             image.thumbnail((SHEET, SHEET), Image.LANCZOS)
             small.append((name, on_checks(image)))
     gap, line, font = 16, 34, ImageFont.load_default(20)
-    columns = min(len(small), 4 if len(small) > 6 else 3 if len(small) != 4 else 2)
+    columns = columns or min(len(small), 4 if len(small) > 6 else 3 if len(small) != 4 else 2)
     rows = [small[start : start + columns] for start in range(0, len(small), columns)]
     widths = [max((row[c][1].width for row in rows if c < len(row)), default=0) for c in range(columns)]
     heights = [max(image.height for _, image in row) for row in rows]
@@ -225,6 +250,21 @@ def on_checks(image):
             board.paste(tile, (x, y))
     board.paste(image, mask=image.getchannel("A"))
     return board
+
+
+def cut_sides(path: Path) -> list[str]:
+    """The borders of a cut-out where something goes on beyond the picture."""
+    from PIL import Image
+
+    with Image.open(path) as image:
+        alpha, (width, height) = image.convert("RGBA").getchannel("A"), image.size
+        sides = {
+            "top": (0, 0, width, 1),
+            "bottom": (0, height - 1, width, height),
+            "left": (0, 0, 1, height),
+            "right": (width - 1, 0, width, height),
+        }
+        return [name for name, box in sides.items() if alpha.crop(box).getextrema()[1] > CUT]
 
 
 def corner_opacity(path: Path) -> dict[str, float]:
