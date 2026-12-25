@@ -8,7 +8,7 @@ Each module stands alone: copy one file next to your scene and import it, it nee
 "#RRGGBB" strings (as you see them on screen) or linear RGB tuples. Frames are scene frames.
 """
 
-from . import bake, camera, easing, light, material, render, reveal, scatter, stage, text
+from . import asset_motion, bake, camera, easing, light, material, render, reveal, scatter, stage, text
 from .material import _rgb as rgb
 
-__all__ = ["bake", "camera", "easing", "light", "material", "render", "reveal", "scatter", "stage", "text", "rgb"]
+__all__ = ["asset_motion", "bake", "camera", "easing", "light", "material", "render", "reveal", "scatter", "stage", "text", "rgb"]
