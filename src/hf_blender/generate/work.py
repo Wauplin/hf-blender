@@ -79,7 +79,7 @@ def make(kind: str, preset: Preset, requests: list[Request], place: Place, on: s
             return give_up(requests, left, place, error)
     price = Price(preset, left, place)
     for_whom = "" if len(left) == len(requests) else f" for the last {len(left)}"
-    say(f"{error} Going on with a GPU Job{for_whom}, {price.text}." if error else f"On a GPU Job, {price.text}.")
+    say(f"{str(error).rstrip('.')}. Going on with a GPU Job{for_whom}, {price.text}." if error else f"On a GPU Job, {price.text}.")
     try:
         price.check(max_usd)
     except UserError as refused:

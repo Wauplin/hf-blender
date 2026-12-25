@@ -243,7 +243,7 @@ def test_the_space_first_then_a_job(film, monkeypatch):
             return {"quota_seconds": 60}
 
         def check_quota(self, seconds):
-            raise SpaceError("No quota left today.", "quota")
+            raise SpaceError("No quota left today", "quota")
 
     monkeypatch.setattr(work, "Space", Quota)
     options = {**film.options, "on": "auto"}
