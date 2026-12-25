@@ -1,0 +1,31 @@
+[palette]
+bg = "#FBE9D2"
+ink = "#5A2118"
+muted = "#8A4632"
+accent = "#C2452D"
+
+[fonts]
+display = "Instrument Serif"
+text = "Space Grotesk"
+
+[[text]]
+style = "title"
+kicker = "Songs from the sea"
+text = "The Long Tide"
+position = "top"
+size = 178
+width = 0.92
+color = "ink"
+shade = 0
+
+[[text]]
+style = "subtitle"
+text = "14 June, from sunset · at the old harbour"
+position = "bottom"
+size = 30
+color = "bg"
+plate = 0
+shade = 0
+
+[grade]
+grain = 0.1
