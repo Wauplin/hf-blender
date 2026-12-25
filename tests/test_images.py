@@ -332,7 +332,9 @@ def finished(store, shots, run="r1") -> None:
     for shot in shots:
         store.add(f"{shot.folder}/frames/{shot.remote['only'][0]:04d}.png", b"x")
         store.add(f"{shot.folder}/shot.json", {**shot.remote, "info": {"frames": [1, 1]}})
-    rows = [row(name=shot.remote["name"], subject=plan.subject(shot.remote)) for shot in shots]
+    rows = [
+        row(name=shot.remote["name"], subject=plan.subject(shot.remote), params=shot.remote["params"]) for shot in shots
+    ]
     meta = {"run": run, "actual": {"status": "done", "result": {"images": rows}}}
     store.add(f"can/runs/{run}/run.json", meta)
 
@@ -366,6 +368,17 @@ def test_an_earlier_run_gives_the_times_and_spares_the_check(scene, store):
     assert info["frames"] == [1, 1] and (info["width"], info["samples"], info["engine"]) == (3840, 256, "CYCLES")
     scene.write_text("def build(ctx):\n    print()\n")
     assert make.info_from(seen, prepared(scene, store)[1][0]) is None  # changed: it is checked before a GPU starts
+
+
+def test_a_value_or_a_camera_never_seen_is_checked_before_a_gpu_starts(scene, store):
+    scene.write_text("def build(ctx):\n    ctx.params['flavour']\n")
+    finished(store, prepared(scene, store, vary=["flavour=lemon"], draft=True)[1])
+    seen = plan.records(store, "can", {"can.py"})
+    _, shots = prepared(scene, store, vary=["flavour=lemon,lmie"])
+    assert [make.info_from(seen, shot) is not None for shot in shots] == [True, False]
+    [other] = prepared(scene, store, vary=["flavour=lemon"], camera="Side")[1]
+    assert make.info_from(seen, other) is None
+    assert plan.work_of(shots[1], seen).measured  # the price still comes from the draft
 
 
 def test_a_blend_opened_once_says_its_size_and_cameras(scene, store):

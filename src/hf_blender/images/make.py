@@ -260,8 +260,11 @@ def info_for(said: dict, shot: ShotFiles) -> dict:
 
 
 def info_from(seen: list[dict], shot: ShotFiles) -> dict | None:
-    """What Blender would say of a script that it opened before, for a draft: no need to check it again before the GPUs start."""
-    if not (rows := [row for row in seen if row["subject"] == plan.subject(shot.remote)]):
+    """What Blender would say of a script that it opened before with the same values and camera, for a draft: no need to check it
+    again before the GPUs start. Another variant can fail, and is checked."""
+    camera, params = shot.remote["camera"], shot.remote["params"]
+    rows = [row for row in seen if row["subject"] == plan.subject(shot.remote) and row.get("params") == params]
+    if not (rows := [row for row in rows if camera in (None, row["camera"])]):
         return None
     look, [frame] = plan.look_of(shot, seen), shot.remote["only"]
     engine = {"cycles": "CYCLES", "eevee": "BLENDER_EEVEE"}[look.engine]

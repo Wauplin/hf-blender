@@ -438,6 +438,17 @@ def parse_frames(text: str) -> tuple[int, int]:
         raise UserError(f"Frames {text!r}: use a range like 1-120.") from None
 
 
+def parse_params(text: str) -> dict:
+    """`--params`: a JSON object."""
+    try:
+        params = json.loads(text)
+    except ValueError as error:
+        raise UserError(f"--params is not valid JSON: {error}") from None
+    if not isinstance(params, dict):
+        raise UserError(f'--params {text}: write a JSON object, like --params \'{{"cap": "red"}}\'.')
+    return params
+
+
 def parse_fleet(flavors: str, workers: int | None) -> list[tuple[str, int]]:
     """`l4x1` + 8 workers, or a mixed fleet `l4x1:6,t4-small:4`."""
     fleet = []
