@@ -12,7 +12,7 @@ GAP, LETTER, PAUSE, HOLD = range(4)  # the states: between words, a letter, betw
 STAR = 3.0  # what something else than a word costs per frame, under the best letter
 BUSY, EMPTY = 1.0, 1.0  # what a voice outside words costs per frame, and a word without voice
 QUIET_DB = -30.0  # the level between both
-APART = 0.05  # per frame between two words of one line: a hum in the intro is not the first word
+APART = 0.05  # per frame between two words of one line: a hum in the intro is not the first word. 0.02 to 0.1 do the same
 
 
 def simple_path(logp: np.ndarray, words: list[list[int]], blank: int) -> list[int]:
