@@ -503,6 +503,8 @@ class Worker:
                 answer = self.coordinator.call("heartbeat")
                 order = answer["do"]
             except Exception as error:
+                if self.stopping:  # it left while this call was on its way
+                    return
                 log(f"coordinator lost ({error}): stopping")
                 self.blender.kill()
                 os._exit(0)
