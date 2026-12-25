@@ -22,6 +22,7 @@ DEFAULT_IMAGE = (
 IMAGE = os.environ.get("HF_SCENE_IMAGE") or DEFAULT_IMAGE
 COORDINATOR_FLAVOR = "cpu-upgrade"
 LABEL = {"hf-scene": "1"}  # every job we start has it, and we never touch a job without it
+LABELS = (LABEL, {"hf-blender": "1"})  # old name: jobs until 26 December 2026. Read, so that they show with their costs, never written
 OURS = ("hf-scene", "group", "project", "run", "role", "launch")  # labels that HF_SCENE_LABELS cannot change
 ACTIVE = ("RUNNING", "SCHEDULING")
 LARGE_LEAD_SECONDS = 30  # a larger coordinator than usual saves about that much
@@ -214,12 +215,12 @@ class Launcher:
 
 def list_jobs(api: HfApi, active: bool = False, **labels: str) -> list[JobInfo]:
     """Our jobs, newest first, for example `list_jobs(api, run="...")`."""
-    return list(api.list_jobs(labels={**LABEL, **labels}, status=list(ACTIVE) if active else None))
+    return [job for label in LABELS for job in api.list_jobs(labels={**label, **labels}, status=list(ACTIVE) if active else None)]
 
 
 def cancel(api: HfApi, jobs: list[JobInfo]) -> list[JobInfo]:
     """Cancel those that are still active. Returns them. Raises JobsLeft when some could not be."""
-    active = [job for job in jobs if is_active(job) and (job.labels or {}).get("hf-scene") == "1"]
+    active = [job for job in jobs if is_active(job) and any(label.items() <= (job.labels or {}).items() for label in LABELS)]
     if left := _cancel(api, [job.id for job in active]):
         raise JobsLeft(_still_running(left))
     return active

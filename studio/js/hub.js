@@ -5,6 +5,8 @@ const PAGE = 5000; // the most that the Hub lists at once
 const LISTS = 10, READS = 24; // requests at the same time
 export const BATCH = 1000; // files per deletion, about a second each
 
+export const LABELS = ["hf-scene", "hf-blender"]; // every job of ours has one. The second is its old name, until 26 December 2026
+
 export class HubError extends Error {
   constructor(status, message) {
     super(message);
@@ -197,9 +199,11 @@ export class Hub {
     const owner = this.bucket.split("/")[0];
     const found = new Map();
     for (const name of new Set([this.session.user.name, owner])) {
-      const query = "label=hf-scene%3D1&stage=RUNNING&stage=SCHEDULING";
       try {
-        for (const job of await (await this.request(`/api/jobs/${name}?${query}`, { token })).json()) found.set(job.id, { ...job, namespace: name });
+        for (const label of LABELS) {
+          const query = `label=${label}%3D1&stage=RUNNING&stage=SCHEDULING`;
+          for (const job of await (await this.request(`/api/jobs/${name}?${query}`, { token })).json()) found.set(job.id, { ...job, namespace: name });
+        }
       } catch (error) {
         if (name === this.session.user.name) throw error; // an organization without access to its jobs: skip it
       }

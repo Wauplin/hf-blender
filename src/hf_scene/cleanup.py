@@ -63,7 +63,7 @@ def locate(path: str) -> tuple[str, str, str]:
         return "shared", "", ""
     if top in ("latest", "source") and len(parts) > 1:  # what the links show, and the film itself: never deleted
         return top, "", ""
-    package = rest[:1] == ["hf_scene"] and len(rest) > 1
+    package = len(rest) > 1 and rest[0] in ("hf_scene", "hf_blender")  # old name: runs until 26 December 2026
     if top == "runs" and RUN.fullmatch(name) and area:
         if not rest:
             return ("record" if area in ("run.json", "job.json", "state.json") else "other"), "", ""

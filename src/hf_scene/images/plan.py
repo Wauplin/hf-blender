@@ -12,7 +12,7 @@ from ..estimate import DEFAULT_FLAVORS, starting
 from ..planner import Option, ShotWork, duration, evaluate, make_plan
 from ..projects import list_runs
 from ..render import ShotFiles
-from ..spec import RenderJob, UserError
+from ..spec import RenderJob, UserError, as_before
 from ..store import Store
 
 MOST_GPUS = 50
@@ -49,7 +49,7 @@ class Look:
 
 def subject(remote: dict) -> str:
     """What is in front of the camera, whatever the camera, the size, the samples and the variant: those pictures take similar times."""
-    same = {key: remote[key] for key in ("files", "source", "scene", "base", "context")}
+    same = {key: remote[key] for key in ("files", "source", "scene", "base")} | {"context": as_before(remote["context"])}
     return hashlib.sha256(json.dumps(same, sort_keys=True).encode()).hexdigest()[:12]
 
 

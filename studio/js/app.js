@@ -62,19 +62,19 @@ function open(bucket, view) {
 async function findBuckets() {
   const { name, orgs } = app.session.user;
   app.buckets ??= await Hub.buckets(app.session, [name, ...orgs]);
-  const score = (one) => (one.id === `${name}/scene-projects` ? 0 : one.id.endsWith("/scene-projects") ? 1 : one.id.split("/")[1].includes("blender") ? 2 : 3);
+  const score = (one) => (one.id === `${name}/scene-projects` ? 0 : one.id.endsWith("/scene-projects") ? 1 : /scene|blender/.test(one.id.split("/")[1]) ? 2 : 3);
   return app.buckets.filter((one) => NAME.test(one.id ?? "")).map((one) => ({ ...one, score: score(one) })).sort((a, b) => a.score - b.score || b.size - a.size);
 }
 
 async function choose() {
   drawBar();
-  fill(main, h("div.center", {}, h("div.spinner"), h("p", {}, "Looking for your Blender bucket")));
+  fill(main, h("div.center", {}, h("div.spinner"), h("p", {}, "Looking for your projects")));
   const buckets = await findBuckets();
   if (route().bucket) return;
   const sure = buckets.filter((one) => one.score === 0), likely = buckets.filter((one) => one.score < 3);
   const pick = sure[0] ?? (likely.length === 1 && likely[0].score === 1 ? likely[0] : null);
   if (pick) return location.replace(path(pick.id));
-  fill(main, likely.length ? h("div.center.wide", {}, h("h1", {}, "Which bucket?"), h("p", {}, "Several could hold Blender projects."), bucketList(likely)) : firstFilm("No Blender bucket yet", "Your first video makes it. Ask your coding agent, or install the command line.",
+  fill(main, likely.length ? h("div.center.wide", {}, h("h1", {}, "Which bucket?"), h("p", {}, "Several could hold your projects."), bucketList(likely)) : firstFilm("No projects yet", "Your first video makes it. Ask your coding agent, or install the command line.",
     h("button.button.quiet", { type: "button", onclick: pickBucket }, "My projects are in another bucket")));
 }
 
@@ -90,7 +90,7 @@ function pickBucket() {
   box.addEventListener("click", (event) => event.target.closest("a[href^='#']") && box.close());
   findBuckets().then((buckets) => {
     const likely = buckets.filter((one) => one.score < 3), others = buckets.filter((one) => one.score === 3);
-    fill(list, likely.length ? bucketList(likely) : h("p", {}, "No bucket with Blender in its name."), others.length > 0 && h("details", {}, h("summary", {}, `${others.length} other buckets`), bucketList(others)));
+    fill(list, likely.length ? bucketList(likely) : h("p", {}, "No bucket with scene in its name."), others.length > 0 && h("details", {}, h("summary", {}, `${others.length} other buckets`), bucketList(others)));
   });
 }
 

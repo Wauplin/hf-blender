@@ -15,7 +15,7 @@ from pathlib import Path
 from .layout import shot_dir
 from .planner import resize_times
 from .render import ShotFiles, listed
-from .spec import UNNAMED, changes, file_hash
+from .spec import UNNAMED, as_before, changes, file_hash
 from .store import Store
 
 SAME_CODE = 50e6  # bytes; larger files of versions made before hashes were recorded are compared by size
@@ -92,7 +92,7 @@ def _version(shot: ShotFiles, key: str, project: str, store: Store) -> Version |
 def _identity(remote: dict, files: dict) -> dict:
     parts = ["source", "settings", "camera", "scene", "context", "params"]
     parts += ["frames"] * remote["source"].endswith(".py")  # a .blend does not depend on its range
-    return {part: remote[part] for part in parts} | {"files": files}
+    return {part: remote[part] for part in parts} | {"files": files, "context": as_before(remote["context"])}
 
 
 def _files(shot: ShotFiles, old: dict, folder: str, stored: dict, store: Store) -> dict[str, str | None]:

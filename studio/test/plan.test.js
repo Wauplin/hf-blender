@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { analyse, EXTRAS, framePrices, groupOf, guard, renderAgain, select } from "../js/plan.js";
+import { analyse, EXTRAS, framePrices, groupOf, guard, locate, renderAgain, select } from "../js/plan.js";
 
 const { cases } = JSON.parse(readFileSync(new URL("../../tests/cleanup_cases.json", import.meta.url)));
 const sorted = (values) => [...values].sort();
@@ -62,4 +62,9 @@ test("the guard refuses films, records, unknown files and other projects", () =>
   const film = `film/runs/${analysis.current[0]}`;
   for (const path of [`${film}/out/film.mp4`, `${film}/run.json`, "film/PROJECT.md", "film-2/shots/a-11111111/frames/0001.png", "film/notes/todo.txt"])
     assert.throws(() => guard(analysis, [path]));
+});
+
+test("the code that runs carried before the tool changed its name can be cleaned too", () => {
+  for (const name of ["hf_scene", "hf_blender"]) assert.equal(locate(`runs/20261224-0900-film-aaaa/code/${name}/cli.py`)[0], "engine"); // old name
+  assert.equal(locate("runs/20261224-0900-film-aaaa/code/other/cli.py")[0], "other");
 });

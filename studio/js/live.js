@@ -3,6 +3,7 @@ import { path } from "./app.js";
 import { picturesOnAir, shotsOnAir } from "./arrivals.js";
 import * as auth from "./auth.js";
 import { command, count, duration, fill, h, icon, toast, usd } from "./dom.js";
+import { LABELS } from "./hub.js";
 import { progressOf } from "./model.js";
 
 const EVERY = 10000;
@@ -69,7 +70,7 @@ export function liveView({ library }) {
     if (!token) return toast("The access to Jobs has ended. Allow it again.", true);
     if (!confirm(`Stop ${count(jobs.length, "job")}? Finished frames are kept.`)) return;
     // workers last: without its coordinator a worker leaves by itself
-    const results = await Promise.allSettled(jobs.map((job) => (job.labels?.["hf-scene"] === "1" ? source.cancel(job, token) : null)));
+    const results = await Promise.allSettled(jobs.map((job) => (LABELS.some((label) => job.labels?.[label] === "1") ? source.cancel(job, token) : null)));
     const failed = results.filter((result) => result.status === "rejected").length;
     toast(failed ? `${count(failed, "job")} could not be stopped. In the terminal: hf scene stop` : "Stopped. Nothing more is billed after this minute.", failed > 0);
     await library.readJobs(token);

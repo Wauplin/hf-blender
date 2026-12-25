@@ -46,6 +46,8 @@ export const EXTRAS = ["film_old", "frames_unfinished", "recent_tests", "takes_u
 /** The files that say which take of an asset or song was chosen, and hold it: without them its takes may be all there is. */
 const chosenCopy = (made) => (made.startsWith("assets/") ? [`${made}/asset.json`, `${made}/${made.split("/")[1]}.glb`] : [`${made}/song.json`, `${made}/song.flac`]);
 
+const PACKAGE = new Set(["hf_scene", "hf_blender"]); // old name: runs until 26 December 2026
+
 /** What a path is, from its name alone. `path` is relative to the project. */
 export function locate(path) {
   const parts = path.split("/");
@@ -61,7 +63,7 @@ export function locate(path) {
     if (!rest.length) return ["run.json", "job.json", "state.json"].includes(area) ? ["record"] : ["other"];
     if (area === "logs") return ["record"];
     if (area === "source" || area === "film") return ["source"];
-    if (area === "code") return rest[0] === "hf_scene" && rest.length > 1 ? ["engine", "run", id] : ["other"];
+    if (area === "code") return PACKAGE.has(rest[0]) && rest.length > 1 ? ["engine", "run", id] : ["other"];
     if (area === "out") return ["out", "run", id];
   }
   if (top === "shots" && KEY.test(id ?? "") && area) {
@@ -73,7 +75,7 @@ export function locate(path) {
     if (!rest.length) return area === "bake.json" ? ["bake", "bake", id] : area === "shot.json" || area === "log.txt" ? ["record"] : ["other"];
     if (area === "src") return ["source"];
     if (area === "out") return ["bake", "bake", id];
-    if (area === "code" && rest[0] === "hf_scene" && rest.length > 1) return ["engine", "bake", id];
+    if (area === "code" && PACKAGE.has(rest[0]) && rest.length > 1) return ["engine", "bake", id];
   }
   return ["other"];
 }

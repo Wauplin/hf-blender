@@ -133,6 +133,8 @@ class Shot:
                 compile(self.source.read_bytes(), str(self.source), "exec", flags=ast.PyCF_ONLY_AST)
             except (SyntaxError, ValueError) as error:
                 raise UserError(f"{self.source} is not valid Python: {error}") from None
+            if re.search(r"\bhf_blender\b", python_code(self.source)):  # old name
+                raise UserError(f"{self.source}: the module hf_blender is now hf_scene. Replace the name: finished frames stay finished.")  # old name
         if self.frames and self.frames[0] > self.frames[1]:
             raise UserError(f"Frame range {self.frames[0]}-{self.frames[1]} is empty.")
         if self.frames and self.only:
@@ -194,7 +196,7 @@ class Shot:
             "settings": settings.explicit(),
             "camera": self.camera,
             "scene": self.scene,
-            "context": self.context,
+            "context": as_before(self.context),
             "params": self.params,
             # build(ctx) may depend on the number of frames; a .blend does not
             "frames": self.frames if self.is_python else None,
@@ -382,6 +384,16 @@ def changes(before: dict, now: dict) -> list[str]:
     return found
 
 
+def as_before(text: str | None, ours: bool = False) -> str | None:
+    """A text for a hash, with the names that this package had until 26 December 2026: the rename changes no pixel, so finished frames stay finished.
+    In a scene only the module is meant: "hf scene" may be a text that it draws. `ours`: a file of this package."""
+    names = [("hf_scene", "hf_blender")]  # old name
+    names += [("hf scene assets animate", "hf blender asset animate"), ("hf scene", "hf blender")] * ours  # old name
+    for new, old in names if text else ():
+        text = text.replace(new, old)
+    return text
+
+
 def file_hash(path: Path) -> str:
     """Hash of the content. Of its syntax tree for Python. Read once: the shots of a film may share a large .blend."""
     state = path.stat()
@@ -393,7 +405,7 @@ def file_hash(path: Path) -> str:
 @lru_cache(4096)
 def _file_hash(path: Path, *_) -> str:
     if path.suffix == ".py" and (tree := python_tree(path)):
-        return hashlib.sha256(json.dumps(_plain(tree)).encode()).hexdigest()
+        return hashlib.sha256(as_before(json.dumps(_plain(tree)), ours=path.is_relative_to(PACKAGE)).encode()).hexdigest()
     with open(path, "rb") as file:
         digest = hashlib.sha256()
         while chunk := file.read(1 << 20):

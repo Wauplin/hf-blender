@@ -61,3 +61,13 @@ test("a deletion sends one line per file, and only deletions", async () => {
   assert.equal(sent.headers.Authorization, "Bearer write");
   assert.deepEqual(sent.body.trim().split("\n").map((line) => JSON.parse(line)), [{ type: "deleteFile", path: "p/1" }, { type: "deleteFile", path: "p/2" }]);
 });
+
+test("jobs from before the tool changed its name are found", async () => {
+  const jobs = [{ id: "1", labels: { "hf-scene": "1" } }, { id: "2", labels: { "hf-blender": "1" } }]; // old name
+  globalThis.fetch = async (address) => {
+    const [label] = new URL(address).searchParams.get("label").split("=");
+    return new Response(JSON.stringify(jobs.filter((job) => job.labels[label])));
+  };
+  const hub = new Hub({ token: "t", user: { name: "me", orgs: [] } }, "me/box");
+  assert.deepEqual((await hub.jobs("t")).map((job) => [job.id, job.namespace]), [["1", "me"], ["2", "me"]]);
+});

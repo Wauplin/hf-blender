@@ -104,6 +104,12 @@ def inspect_shots(job: RenderJob, store: Store) -> list[ShotFiles]:
         return list(pool.map(one, job.shots))
 
 
+def new_sources(shot: ShotFiles) -> dict[str, Path]:
+    """The files of a shot that the bucket has not. Another size is another text with the same hash: other comments, or names from before 26 December 2026."""
+    files = {f"{shot.folder}/src/{path}": file for path, file in shot.files.items()}
+    return {path: file for path, file in files.items() if shot.stored.get(path) != file.stat().st_size}
+
+
 def opens_blend(remote: dict) -> bool:
     return bool(remote.get("base")) or remote["source"].endswith(".blend")
 
@@ -203,8 +209,7 @@ def render(
     for shot in shots:
         for path, file in shot.files.items():
             uploads[f"{folder}/source/{shot.remote['name']}/{path}"] = file
-            if f"{shot.folder}/src/{path}" not in shot.stored:
-                uploads[f"{shot.folder}/src/{path}"] = file
+        uploads |= new_sources(shot)
         if f"{shot.folder}/shot.json" not in shot.stored:
             uploads[f"{shot.folder}/shot.json"] = _encode(shot.remote)
 
