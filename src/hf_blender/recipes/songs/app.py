@@ -20,8 +20,8 @@ def make(style, lyrics, audio, settings, progress=gr.Progress()):
     yield from service.make({"style": style, "lyrics": lyrics, "audio": audio}, settings, progress)
 
 
-def show(style, lyrics, audio, duration, takes, language, bpm, seed, progress=gr.Progress()):
-    settings = {"duration": duration, "takes": takes, "language": language, "bpm": bpm, "seed": seed}
+def show(style, lyrics, audio, duration, takes, language, bpm, seed, singer, progress=gr.Progress()):
+    settings = {"duration": duration, "takes": takes, "language": language, "bpm": bpm, "seed": seed, "singer": singer}
     for files, facts in service.make({"style": style, "lyrics": lyrics, "audio": audio}, settings, progress):
         if isinstance(files, list):
             songs = [path for path in files if path.endswith(".flac")]
@@ -42,7 +42,9 @@ def label(take: dict) -> str:
 def remarks(facts: dict) -> str:
     lines = [f"Take {take['take']}: {text}" for take in facts["takes"] for text in take["warnings"]]
     best = f"Measured best: take {facts['best']}. Nobody listened: you choose. {facts['seconds']['gpu']:.0f} s of GPU."
-    return "  \n".join([best, *facts["warnings"], *lines])
+    again = "No take has all its words. The other singer, sft in the settings, skips fewer and takes longer."
+    more = [] if facts["enough"] or facts["settings"]["singer"] == "sft" else [again]
+    return "  \n".join([best, *more, *facts["warnings"], *lines])
 
 
 def timed_lyrics(files: list, facts: dict) -> str:
@@ -82,6 +84,12 @@ with gr.Blocks(title="hf-blender songs", delete_cache=(300, 60 * page.KEPT_MINUT
                 language = gr.Textbox(card["language"][0], label="Language of the lyrics", info="en, fr, es, ja...")
                 bpm = gr.Number(card["bpm"][0], precision=0, label="Beats per minute, 0 to let the model choose")
                 seed = gr.Number(card["seed"][0], precision=0, label="Seed of the first take")
+                singer = gr.Dropdown(
+                    list(recipe.singer.SINGERS),
+                    value="turbo",
+                    label="Singer",
+                    info="sft skips fewer lines, 12 times slower",
+                )
             songs = [gr.Audio(label=f"Take {n + 1}", interactive=False, visible=n == 0) for n in range(TAKES)]
             facts = gr.Markdown()
             words = gr.HTML()
@@ -89,7 +97,7 @@ with gr.Blocks(title="hf-blender songs", delete_cache=(300, 60 * page.KEPT_MINUT
     gr.Markdown(page.credits(recipe), elem_id="foot")
     button.click(
         show,
-        [style, lyrics, audio, duration, takes, language, bpm, seed],
+        [style, lyrics, audio, duration, takes, language, bpm, seed, singer],
         [*songs, words, facts, files],
         concurrency_limit=4,
         **PRIVATE,

@@ -1,6 +1,6 @@
 """Lyrics and a style -> songs with their beats and the times of their words. See shared/host.py for what each function does.
 
-`fit.py` lengths, `singer.py` the model, `separate.py` the voice alone, `hear.py` and `timing.py` the words, `cut.py` the exact length,
+`fit.py` lengths, `singer.py` the models that sing, `separate.py` the voice alone, `hear.py` and `timing.py` the words, `cut.py` the exact length,
 `report.py` what was measured.
 """
 
@@ -9,10 +9,12 @@ import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import NamedTuple
 
 import cut
 import fit
 import hear
+import numpy as np
 import report
 import separate
 import singer
@@ -21,38 +23,49 @@ from host import Refused
 
 LISTENERS = [separate.MODEL, hear.LETTERS, hear.BOUNDS]
 CARD = {
-    "name": singer.NAME,
+    "name": "ace-step-1.5-xl",
     "makes": "lyrics and a style -> sung songs, 48 kHz stereo, with beats and word times",
-    "models": [singer.MODEL, *LISTENERS],
+    "models": [*map(singer.model, singer.SINGERS), *LISTENERS],
     # name: (default, allowed values) or (default, lowest, highest)
     "settings": {
         # seconds of one song. 0: from the lyrics; the whole song when `audio` is given
         "duration": (0.0, 0, fit.LONGEST),
-        "takes": (4, 1, 4),  # each with its own seed: seed, seed + 1...
+        "takes": (4, 1, 4),  # of each singer, each with its own seed: seed, seed + 1...
         "seed": (0, 0, 2**31 - 8),
         "bpm": (0, 0, 300),  # 0: the model chooses
         "key": ("",),  # "C major". Empty: the model chooses
         "language": ("en",),  # of the lyrics
-        "steps": (8, 4, 20),
+        "singer": (
+            "auto",
+            ("auto", *singer.SINGERS),
+        ),  # auto: turbo; on a Job, then sft when no take of turbo is good enough
+        "steps": (0, 0, 100),  # 0: 8 for turbo, 50 for sft. More does not help
     },
 }
 STYLE_LETTERS, LYRICS_LETTERS = 1000, 6000
 
 
+def on_space() -> bool:
+    return bool(os.environ.get("SPACES_ZERO_GPU"))
+
+
 def load() -> None:
-    from huggingface_hub import snapshot_download
-
-    def fetch(model):
-        kept = ["*.json", "*.safetensors", "*.txt", "*.model", "*.py", "*.jinja", separate.FILE]
-        return snapshot_download(model["id"], revision=model["revision"], allow_patterns=kept)
-
     with ThreadPoolExecutor(5) as pool:
-        if not os.environ.get("SPACES_ZERO_GPU"):  # there, no GPU is present yet
+        if not on_space():  # there, no GPU is present yet
             pool.submit(wake)
-        folders = list(pool.map(fetch, CARD["models"]))
-    singer.load(folders[0])
+        second = pool.submit(fetch, singer.model("sft"), ["transformer/*"]) if on_space() else None
+        folders = list(pool.map(fetch, [singer.model("turbo"), *LISTENERS]))
+    singer.load("turbo", folders[0])
     separate.load(folders[1])
     hear.load(*folders[2:])
+    if second:  # it waits in CPU memory: on the GPU it would slow every call down
+        singer.load("sft", second.result(), "cpu")
+
+
+def fetch(model: dict, only=("*.json", "*.safetensors", "*.txt", "*.model", "*.py", "*.jinja", separate.FILE)) -> str:
+    from huggingface_hub import snapshot_download
+
+    return snapshot_download(model["id"], revision=model["revision"], allow_patterns=list(only))
 
 
 def wake() -> None:
@@ -100,68 +113,122 @@ def read(path):
     return song
 
 
+def singers(settings: dict) -> list[str]:
+    """Who may sing, in order. A Space keeps to the first: the second is another call, which the caller chooses to pay."""
+    if settings["singer"] != "auto":
+        return [settings["singer"]]
+    return ["turbo"] if on_space() else ["turbo", "sft"]
+
+
 def gpu_seconds(work, settings: dict) -> int:
-    """Usual seconds on ZeroGPU, with 6 for the models to reach the GPU."""
+    """Usual seconds on ZeroGPU, with 6 for the models to reach the GPU, and 4 more for the second singer."""
     length = (work or {}).get("ask") or settings["duration"] or fit.LONGEST / 2
     listening = 0.04 if work is None or work["words"] else 0.0  # per second of song
     if work and work["song"] is not None:
         return round(6 + listening * len(work["song"]) / 48000)
-    return round(6 + settings["takes"] * (singer.gpu_seconds(length, settings["steps"]) + listening * length))
+    name = singers(settings)[0]
+    one = singer.gpu_seconds(name, length, settings["steps"]) + listening * length
+    return round(6 + 4 * (name != "turbo") + settings["takes"] * one)
 
 
 def generate(work: dict, settings: dict):
-    takes = 1 if work["song"] is not None else settings["takes"]
-    songs, heard = [], []
-    for take in range(takes):
-        if work["song"] is not None:
-            songs.append(work["song"])
-            continue
-        yield 0.05 + 0.5 * take / takes, f"singing take {take + 1} of {takes}"
-        asked = {name: settings[name] for name in ("bpm", "key", "language", "steps")}
-        songs.append(singer.sing(work["style"], work["lyrics"], work["ask"], settings["seed"] + take, **asked))
-    for number, song in enumerate(songs if work["words"] else [], 1):
-        yield 0.55 + 0.35 * (number - 1) / takes, f"taking the voice out of take {number}"
-        voice = separate.voice(song, 48000).cpu().numpy()
-        yield 0.6 + 0.35 * (number - 1) / takes, f"listening to the words of take {number}"
-        heard.append(hear.hear(voice, work["words"], settings["language"]))
-    return {**work, "songs": songs, "heard": heard or [None] * takes}
+    if work["song"] is not None:
+        takes = [{"number": 1, "singer": None, "seed": None, "song": work["song"], "heard": None, "done": None}]
+        yield from listen(takes, work, settings, 0.1, 0.9)
+        return {**work, "takes": takes}
+    names, takes = singers(settings), []
+    for turn, name in enumerate(names):
+        start, end = 0.05 + 0.85 * turn / len(names), 0.05 + 0.85 * (turn + 1) / len(names)
+        if takes:
+            yield start, "checking the words"
+            examine(takes, work, settings)
+            if any(report.enough(take["done"].facts, settings["language"]) for take in takes):
+                break
+        if name not in singer.pipes:
+            yield start, f"some words are missing: getting the second singer, {name}"
+            singer.load(name, fetch(singer.model(name), ["transformer/*"]))
+        new: list[dict] = []
+        yield from sing(name, len(takes), new, work, settings, start, (start + end) / 2)
+        yield from listen(new, work, settings, (start + end) / 2, end)
+        takes += new
+    return {**work, "takes": takes}
+
+
+def sing(name: str, before: int, takes: list, work: dict, settings: dict, start: float, end: float):
+    """Adds the takes of one singer to `takes`. `before`: how many there are already."""
+    asked = {key: settings[key] for key in ("bpm", "key", "language", "steps")}
+    lyrics, count = fit.plain_tags(work["lyrics"]), settings["takes"]
+    for i in range(count):
+        number, seed = before + i + 1, settings["seed"] + i
+        yield start + (end - start) * i / count, f"singing take {number} of {before + count}"
+        song = singer.sing(name, work["style"], lyrics, work["ask"], seed, **asked)
+        takes.append({"number": number, "singer": name, "seed": seed, "song": song, "heard": None, "done": None})
+
+
+def listen(takes: list, work: dict, settings: dict, start: float, end: float):
+    """Adds what the listeners hear to each take."""
+    for i, take in enumerate(takes if work["words"] else []):
+        at, number = start + (end - start) * i / len(takes), take["number"]
+        yield at, f"taking the voice out of take {number}"
+        voice = separate.voice(take["song"], 48000).cpu().numpy()
+        yield at + (end - start) / len(takes) / 2, f"listening to the words of take {number}"
+        take["heard"] = hear.hear(voice, work["words"], settings["language"])
+
+
+def examine(takes: list, work: dict, settings: dict) -> None:
+    """Cuts and measures the takes that were not yet, on the CPU."""
+
+    def one(take):
+        take["done"] = take["done"] or examined(take, work, settings)
+
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(one, takes))
 
 
 def finish(result: dict, settings: dict, folder: Path):
     if keep := os.environ.get("HF_BLENDER_KEEP_RAW"):  # for benchmarks: what the models gave, to work on offline
         save_raw(result, Path(keep) / folder.name)
-    jobs = list(enumerate(zip(result["songs"], result["heard"]), 1))
+    examine(result["takes"], result, settings)
     with ThreadPoolExecutor(4) as pool:
-        done = list(pool.map(lambda job: finish_take(job[0], *job[1], result, settings, folder), jobs))
-    files = {path.name: path for paths, _ in done for path in paths}
-    takes = [facts for _, facts in done]
+        written = pool.map(lambda take: write(take["done"], f"take-{take['number']}", folder), result["takes"])
+        files = {path.name: path for paths in written for path in paths}
+    takes = [take["done"].facts for take in result["takes"]]
     best = max(takes, key=lambda take: take["score"])
-    warning = fit.warning(result["lyrics"], result["style"], takes[0]["seconds"]) if result["song"] is None else None
-    return files, {"takes": takes, "best": best["take"], "warnings": [warning] if warning else []}
+    warning = fit.warning(result["lyrics"], result["style"], result["ask"]) if result["song"] is None else None
+    return files, {
+        "takes": takes,
+        "best": best["take"],
+        "enough": any(report.enough(take, settings["language"]) for take in takes),
+        "warnings": [warning] if warning else [],
+    }
 
 
-def finish_take(number: int, song, heard, result: dict, settings: dict, folder: Path) -> tuple[list[Path], dict]:
-    import soundfile
+class Examined(NamedTuple):
+    """One take, ready to be written."""
 
+    audio: np.ndarray
+    grid: object
+    captions: dict | None
+    facts: dict
+
+
+def examined(sung: dict, result: dict, settings: dict) -> Examined:
     from hf_blender.audio import check, master
 
-    made, bpm, lines = result["song"] is None, settings["bpm"], [w["line"] for w in fit.parse(result["lyrics"])[0]]
+    song, heard, name = sung["song"], sung["heard"], sung["singer"]
+    bpm, lines = settings["bpm"], [w["line"] for w in fit.parse(result["lyrics"])[0]]
+    model = singer.SINGERS[name]["name"] if name else ""
     times = timing.locate(heard, lines) if heard else []
     audio, times, grid, facts = arrange(song, times, result, bpm)
-    audio = master(audio) if made else audio
-    timed = report.captions(result["lyrics"], times, len(audio) / 48000, singer.NAME if made else "")
+    audio = master(audio) if name else audio
+    timed = report.captions(result["lyrics"], times, len(audio) / 48000, model)
     grid.sections = report.sections_on(grid, timed)
-    grid.info.update(source=singer.NAME if made else "a file", asked_bpm=bpm or None)
-    ends = ["song.flac", "beats.json"] + (["captions.json"] if heard else [])
-    paths = [folder / f"take-{number}.{end}" for end in ends]
-    soundfile.write(paths[0], audio, 48000, subtype="PCM_24")
-    grid.save(paths[1])
-    if heard:
-        paths[2].write_text(json.dumps(timed, indent=1, ensure_ascii=False) + "\n")
+    grid.info.update(source=model or "a file", asked_bpm=bpm or None)
     sure = [time[2] for time in times if time]
     take = {
-        "take": number,
-        "seed": settings["seed"] + number - 1 if made else None,
+        "take": sung["number"],
+        "singer": name,
+        "seed": sung["seed"],
         "seconds": round(len(audio) / 48000, 4),
         "bpm": grid.bpm,
         "asked_bpm": bpm or None,
@@ -169,12 +236,27 @@ def finish_take(number: int, song, heard, result: dict, settings: dict, folder: 
         "words": len(times),
         "sung": round(len(sure) / len(times), 3) if times else None,
         "sure": round(sum(sure) / len(sure), 3) if sure else 0.0,
+        "clear": round(sum(chance >= report.SURE for chance in sure) / len(times), 3) if times else None,
         "missing": timed["missing"],
+        "unsure": [word for word in timed["words"] if word["sure"] < report.SURE],
+        "models": [singer.model(name)] * bool(name) + LISTENERS * bool(heard),
         **facts,
         "quality": check(audio),
     }
     take["score"], take["warnings"] = report.judge(take)
-    return paths, take
+    return Examined(audio, grid, timed if heard else None, take)
+
+
+def write(take: Examined, name: str, folder: Path) -> list[Path]:
+    import soundfile
+
+    song, beats, captions = (folder / f"{name}.{end}" for end in ("song.flac", "beats.json", "captions.json"))
+    soundfile.write(song, take.audio, 48000, subtype="PCM_24")
+    take.grid.save(beats)
+    if not take.captions:
+        return [song, beats]
+    captions.write_text(json.dumps(take.captions, indent=1, ensure_ascii=False) + "\n")
+    return [song, beats, captions]
 
 
 def arrange(song, times: list, result: dict, bpm: int):
@@ -182,8 +264,8 @@ def arrange(song, times: list, result: dict, bpm: int):
     from hf_blender.audio import detect_beats
     from hf_blender.audio.fit import fit_to_duration
 
-    # the model stays within 3 % of the tempo it is given. A wider search took 116 for 84 in a slow ballad
-    grid = detect_beats(song, *((bpm * 0.94, bpm * 1.06) if bpm else (60, 180)))
+    # wider, a slow ballad was heard at 4/3 of its tempo
+    grid = detect_beats(song, *((bpm * 0.88, bpm * 1.14) if bpm else (60, 180)))
     length = result["length"]
     if length is None and result["song"] is not None:
         return song, times, grid, {"joins": [], "ending": "real", "quiet_end": 0.0}
@@ -198,11 +280,10 @@ def arrange(song, times: list, result: dict, bpm: int):
 
 
 def save_raw(result: dict, folder: Path) -> None:
-    import numpy as np
     import soundfile
 
     folder.mkdir(parents=True, exist_ok=True)
-    for number, (song, heard) in enumerate(zip(result["songs"], result["heard"]), 1):
+    for number, song, heard in ((take["number"], take["song"], take["heard"]) for take in result["takes"]):
         soundfile.write(folder / f"raw-{number}.flac", np.clip(song, -1, 1), 48000, subtype="PCM_16")
         if heard:
             lists = {k: np.array(json.dumps(v)) for k, v in heard.items() if isinstance(v, list)}

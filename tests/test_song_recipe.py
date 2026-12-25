@@ -3,6 +3,7 @@
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -68,13 +69,32 @@ def test_syllables(songs, word, count):
 
 def test_too_many_words_are_told_before_paying(songs):
     fit = songs("fit")
-    long = "the river carries every letter home\n" * 40
-    assert "drop lines" in fit.warning(long, "folk", 30)
+    long = "the river carries every letter home\n" * 25
+    assert "whole lines will be missing" in fit.warning(long, "folk", 30)
+    assert f"{fit.suggest(long, 'folk')} s would do" in fit.warning(long, "folk", 110)
     assert fit.warning(long, "folk", fit.suggest(long, "folk")) is None
     assert fit.suggest(long, "a rapper, boom bap") < fit.suggest(long, "folk")
-    assert "two songs" in fit.warning(long * 5, "folk", 240)
+    assert "two songs" in fit.warning(long * 3, "folk", 240)
     assert "without a voice" in fit.warning("hello my friend", "folk", 120)
     assert fit.warning("[Instrumental]", "folk", 120) is None
+
+
+def test_the_warning_begins_where_the_study_saw_words_get_lost(songs):
+    fit = songs("fit")
+    line = "la la la la la la la la la la\n"  # 10 syllables
+    assert fit.warning(line * 3, "folk", 20) is None and "24 s would do" in fit.warning(line * 3, "folk", 19)
+    assert fit.warning(line * 5, "French rap", 20) is None and "24 s would do" in fit.warning(
+        line * 5, "French rap", 19
+    )
+
+
+def test_section_names_that_the_singer_does_not_know(songs):
+    plain = songs("fit").plain_tags
+    assert plain("[Build]\nGo\n[drop 2]\nOh") == "[Pre-Chorus]\nGo\n[Chorus 2]\nOh"
+    assert plain("[Refrain]\n[Couplet 1]\n[Pont]\n[Hook]\n[Build-up]") == (
+        "[Chorus]\n[Verse 1]\n[Bridge]\n[Chorus]\n[Pre-Chorus]"
+    )
+    assert plain("[Verse 1]\nA drop, a [Bridge]\n[Dropout]") == "[Verse 1]\nA drop, a [Bridge]\n[Dropout]"
 
 
 # cut.py --------------------------------------------------------------------
@@ -197,23 +217,34 @@ def test_captions_have_the_form_of_a_narration(songs):
     assert json.loads(json.dumps(timed)) == timed
     assert [w["text"] for w in timed["words"]][-1] == "là\u00a0!" and timed["lines"][1]["start"] is None
     assert [w["text"] for w in timed["missing"]] == ["Il", "dort", "(il", "dort)"]
+    assert timed["words"][0]["sure"] == 0.9
     assert timed["sections"][0]["start"] == 1 and timed["groups"][0]["words"][0]["text"] == "Mon"
 
 
 def test_the_take_that_sings_all_its_words_wins(songs):
     report = songs("report")
     good = {
-        "words": 20, "sung": 1.0, "sure": 0.9, "missing": [], "bpm": 60.1, "asked_bpm": 120, "bpm_confidence": 3.0,
+        "words": 20, "sung": 1.0, "sure": 0.95, "clear": 1.0, "missing": [], "unsure": [], "bpm": 60.1, "asked_bpm": 120, "bpm_confidence": 3.0,
         "ending": "real", "quiet_end": 0.4, "quality": {"longest_silence_s": 0.5, "clipped_samples": 0},
     }  # fmt: skip
     score, warnings = report.judge(good)
     assert score > 0.9 and not warnings
-    lost = report.judge(good | {"sung": 0.6, "missing": [{"text": "moon", "line": 0}] * 8})
-    assert lost[0] < score and "8 of 20 words are not in the song" in lost[1][0]
-    unsure = report.judge(good | {"sure": 0.7})
-    assert unsure[0] < score and "badly heard" in unsure[1][0]
+    lost = report.judge(
+        good | {"sung": 0.6, "missing": [{"text": "moon", "line": 0}] * 3 + [{"text": "star", "line": 2}]}
+    )
+    assert lost[0] < score and '4 of 20 words are not in the song: "moon moon moon", "star"' in lost[1][0]
+    unsure = report.judge(good | {"sure": 0.7, "unsure": [{"text": "moon"}] * 6})
+    assert unsure[0] < score and "6 words are not sure" in unsure[1][0]
     slow = report.judge(good | {"bpm": 100, "quiet_end": 5, "ending": "faded"})
     assert slow[0] < score and len(slow[1]) == 3
+
+
+def test_a_take_is_good_enough_when_its_words_are_sure(songs):
+    report = songs("report")
+    take = {"words": 20, "sung": 1.0, "clear": 0.95, "score": 0.95}
+    assert report.enough(take, "en") and report.enough({"words": 0}, "en")
+    assert not report.enough(take | {"clear": 0.8}, "en") and not report.enough(take | {"score": 0.85}, "en")
+    assert report.enough(take | {"clear": 0.0, "score": 0.7}, "ja")  # there the confidence says nothing
 
 
 def test_the_tempo_at_half_or_double_is_the_same(songs):
@@ -236,3 +267,88 @@ def test_sections_of_the_captions_are_put_on_beats(songs):
     sections = report.sections_on(BeatGrid(120, 10.0, 0.0), timed)
     assert [s["name"] for s in sections] == ["verse 1", "chorus"]
     assert [(s["start"], s["end"]) for s in sections] == [(1.0, 4.5), (4.5, 10.0)]
+
+
+# recipe.py -----------------------------------------------------------------
+
+
+@pytest.fixture
+def recipe(songs, monkeypatch):
+    """The recipe with models that sing at once. Turbo sings half of the words."""
+    pytest.importorskip("scipy")
+    shared = RECIPE.parent / "shared"
+    monkeypatch.syspath_prepend(str(shared))
+    monkeypatch.delenv("SPACES_ZERO_GPU", raising=False)
+    calls: list = []
+    about = {"name": "a model", "id": "me/model", "revision": "1"}
+
+    def sing(name, style, lyrics, length, seed, *_, **asked):
+        calls.append((name, seed, lyrics))
+        return name
+
+    voice = SimpleNamespace(cpu=lambda: SimpleNamespace(numpy=lambda: "voice"))
+    fake = {
+        "singer": SimpleNamespace(
+            SINGERS={"turbo": about, "sft": about}, pipes={"turbo": 1, "sft": 1}, sing=sing,
+            model=lambda name: {"id": f"me/{name}", "revision": "1"}, gpu_seconds=lambda name, *_: {"turbo": 1, "sft": 12}[name],
+        ),
+        "separate": SimpleNamespace(MODEL={}, FILE="", voice=lambda song, rate: voice),
+        "hear": SimpleNamespace(LETTERS={}, BOUNDS={}, hear=lambda *_: "heard"),
+    }  # fmt: skip
+    for name, module in fake.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    sys.modules.pop("recipe", None)
+    module = __import__("recipe")
+
+    def examined(sung, work, settings):
+        good = module.good(sung["singer"])
+        facts = {
+            "take": sung["number"],
+            "singer": sung["singer"],
+            "words": 4,
+            "sung": good,
+            "clear": good,
+            "score": good,
+        }
+        return module.Examined(None, None, None, facts)
+
+    module.good = lambda name: 0.5 if name == "turbo" else 1.0
+    monkeypatch.setattr(module, "examined", examined)
+    monkeypatch.setattr(module, "write", lambda take, name, folder: [folder / f"{name}.song.flac"])
+    yield module, calls
+    sys.modules.pop("recipe", None)
+    sys.modules.pop("host", None)
+
+
+def run(recipe, tmp_path, **given):
+    from host import drain, settings_of
+
+    settings = settings_of(recipe, {"takes": 2, **given})
+    work = recipe.prepare({"style": "folk", "lyrics": "[Drop]\nOh my little boat"}, settings)
+    result = drain(recipe.generate(work, settings), lambda *_: None)
+    return recipe.finish(result, settings, tmp_path)
+
+
+def test_the_second_singer_comes_when_words_are_missing(recipe, tmp_path):
+    module, calls = recipe
+    files, facts = run(module, tmp_path)
+    assert [call[:2] for call in calls] == [("turbo", 0), ("turbo", 1), ("sft", 0), ("sft", 1)]
+    assert calls[0][2].startswith("[Chorus]")
+    assert [take["singer"] for take in facts["takes"]] == ["turbo", "turbo", "sft", "sft"]
+    assert "take-4.song.flac" in files and facts["best"] == 3 and facts["enough"]
+
+
+def test_the_second_singer_stays_away_when_the_first_is_good(recipe, tmp_path):
+    module, calls = recipe
+    module.good = lambda name: 1.0
+    assert run(module, tmp_path)[1]["enough"] and {call[0] for call in calls} == {"turbo"}
+
+
+def test_a_space_only_says_that_words_are_missing(recipe, tmp_path, monkeypatch):
+    module, calls = recipe
+    monkeypatch.setenv("SPACES_ZERO_GPU", "1")
+    assert not run(module, tmp_path)[1]["enough"] and {call[0] for call in calls} == {"turbo"}
+    settings = {"duration": 60, "takes": 2, "steps": 0}
+    turbo, sft = (module.gpu_seconds(None, {**settings, "singer": name}) for name in ("auto", "sft"))
+    assert sft > 2 * turbo
+    assert run(module, tmp_path, singer="sft")[1]["enough"] and calls[-1][0] == "sft"

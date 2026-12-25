@@ -8,17 +8,27 @@ from hf_blender.audio.beats import BeatGrid
 from hf_blender.audio.narrate import group_words
 
 UNSURE = 2.2  # under this confidence, detect_beats is often wrong
-BADLY_HEARD = 0.85  # mean confidence of the words. The lyrics of another song gave 0.70, good takes 0.90 to 0.98
+SURE = 0.85  # confidence of a word. On generated songs, five times in six a word under it is more than 0.2 s from where a second aligner puts it
+# A take is good enough when this share of its words was found with a confidence over SURE, and with this score. The study of the singers
+# asks 95 % of the words from a speech recogniser, which this recipe has not. On its 80 takes, "90 % are sure" says the same for 48 of the 49
+# good ones and for 21 of the 31 others; of the 10 let through, 3 had less than 90 % of the words (short jingles, mostly)
+ENOUGH_SURE, ENOUGH_SCORE = 0.9, 0.9
+UNREAD = (
+    "ja",
+    "ko",
+    "zh",
+)  # languages where the confidence says nothing (Japanese: 0.02 to 0.4 for good takes; the others: not tried)
 LONG_SILENCE = 2.0  # seconds
 
 
 def captions(lyrics: str, times: list, length: float, singer: str) -> dict:
-    """captions.json as `hf_blender.audio.narrate` writes it, with `sections` and `missing`: the words that were not sung."""
+    """captions.json as `hf_blender.audio.narrate` writes it, with `sections`, `missing`: the words that were not sung, and `sure`, for each
+    word: the chance that its time is right."""
     words, lines, sections = fit.parse(lyrics)
     for word, time in zip(words, times):
-        word["start"], word["end"] = (round(time[0], 3), round(time[1], 3)) if time else (None, None)
+        word["start"], word["end"], word["sure"] = (round(value, 3) for value in time) if time else (None, None, 0.0)
     sung = [word for word in words if word["start"] is not None]
-    timed = [{key: word[key] for key in ("text", "start", "end", "line")} for word in sung]
+    timed = [{key: word[key] for key in ("text", "start", "end", "line", "sure")} for word in sung]
     return {
         "voice": "sung",
         "model": singer,
@@ -56,14 +66,33 @@ def tempo_error(bpm: float, asked: int) -> float:
     return min(abs(bpm * factor / asked - 1) for factor in (0.5, 1, 2)) if asked else 0.0
 
 
+def said(words: list[dict], most: int = 6) -> str:
+    """The words between quotes, one group per line of the lyrics."""
+    lines: dict[int, list[str]] = {}
+    for word in words:
+        lines.setdefault(word["line"], []).append(word["text"])
+    groups = [f'"{" ".join(line)}"' for line in lines.values()]
+    return ", ".join(groups[:most]) + (f" and in {len(groups) - most} more lines" if len(groups) > most else "")
+
+
+def enough(take: dict, language: str) -> bool:
+    """Is there nothing to sing again? The words are there, and nothing that breaks a film."""
+    if not take["words"]:
+        return True
+    if language[:2].lower() in UNREAD:
+        return take["sung"] >= 0.95
+    return take["clear"] >= ENOUGH_SURE and take["score"] >= ENOUGH_SCORE
+
+
 def judge(take: dict) -> tuple[float, list[str]]:
     """A score of 0 to 1, and what is wrong in words. Words count most, then tempo, a real ending, no long silence."""
     warnings, quality = [], take["quality"]
-    if take["words"] and take["sung"] < 0.95:
-        lost = " ".join(word["text"] for word in take["missing"][:8]) + ("..." if len(take["missing"]) > 8 else "")
-        warnings.append(f"{len(take['missing'])} of {take['words']} words are not in the song: {lost}")
-    if take["words"] and take["sung"] and take["sure"] < BADLY_HEARD:
-        warnings.append("the words were badly heard: their times may be wrong, and some may not be sung as written")
+    if take["missing"]:
+        warnings.append(f"{len(take['missing'])} of {take['words']} words are not in the song: {said(take['missing'])}")
+    if len(take["unsure"]) > (1 - ENOUGH_SURE) * take["words"]:
+        warnings.append(
+            f"the times of {len(take['unsure'])} words are not sure, and some may not be sung as written: do not cut on them"
+        )
     error = tempo_error(take["bpm"], take["asked_bpm"])
     if error > 0.02:
         warnings.append(f"the tempo is {take['bpm']:g}, not the {take['asked_bpm']:g} asked")
