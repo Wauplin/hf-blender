@@ -142,7 +142,7 @@ out/images/                 next to the scene (--out for another folder)
 
 A change in the scene, other words or more samples **replace** the picture of the same name. To keep both, give `--out` another folder, or make them variants. (The bucket keeps the earlier ones, in `runs/`.)
 The same names are in your bucket, always at the same address: `<project>/latest/images/`. The [studio](https://wauplin-hf-blender-studio.static.hf.space) shows them side by side, with their versions and what each cost.
-`hf blender clean` never deletes a finished picture.
+`hf blender clean` never deletes a finished picture. Commands that end at the same moment on one project can leave a picture out of the list `latest/images/images.json`: the file is there, and `runs/<run>/out/images.json` says how it was made.
 
 - **PNG** is the default: exactly what Blender wrote, with the dpi of a paper size. `--format webp` or `jpg` for the web.
 - **EXR** holds light, not colours (scene linear, half float, before the view transform): for a compositor or a raw converter, not for a web page. A preview in true colours stays in the bucket.
