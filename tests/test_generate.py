@@ -336,3 +336,28 @@ def test_the_steps_of_a_job(monkeypatch):
     monkeypatch.setattr(work.threading, "Thread", lambda target, daemon: SimpleNamespace(start=target))
     work.follow_log(SimpleNamespace(fetch_job_logs=lambda job_id, follow: lines), "job", said.append)
     assert said == ["  [1] 0% reading", "  [2] 0% reading", "  [1] 25% painting", "  [2] 90% writing"]
+
+
+def test_a_second_singer_when_words_are_missing(film, monkeypatch):
+    """On a Space it is a second call, which goes to a Job when the quota does not reach."""
+    calls = []
+
+    def make(kind, preset, requests, place, on, max_usd, typed, say):
+        [request] = requests
+        calls.append(request.settings)
+        folder = film.store.root / place.project / request.out
+        folder.mkdir(parents=True)
+        second = request.settings["singer"] == "sft"
+        (folder / "song.flac").write_text("sft" if second else "turbo")
+        facts = {**FACTS, "timing": {"gpu": 9}, "seconds": 30.0, "enough": second, "best": True, "score": 0.8 if second else 0.95}
+        (folder / "result.json").write_text(json.dumps(facts))
+        return work.Made("job" if second else "space", None, 0.08 if second else 0.0)
+
+    monkeypatch.setattr(work, "make", make)
+    Path("tea.txt").write_text("[verse]\nPour the tea\n")
+    made = song.make("tea.txt", "jazz", say=film.said.append)
+    assert [call["singer"] for call in calls] == ["auto", "sft"] and calls[1]["duration"] > 0
+    assert made.record["take"] == 2 and (made.folder / "song.flac").read_text() == "sft"
+    assert [row["cost_usd"] for row in made.record["takes"]] == [0.0, 0.08]
+    calls.clear()
+    assert song.make("tea.txt", "jazz", preset="fast", say=film.said.append).takes == [3] and len(calls) == 1

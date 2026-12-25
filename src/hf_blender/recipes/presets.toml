@@ -27,11 +27,21 @@ each = 13
 models = ["Comfy-Org/Pixal3D", "Comfy-Org/SDForcer", "Comfy-Org/BiRefNet", "Comfy-Org/MoGe", "Comfy-Org/Z-Image-Turbo"]
 
 [song.best]
-for = "sung or instrumental, as long as the film, at the tempo asked"
+for = "sung or instrumental, as long as the film, at the tempo asked. A second singer tries when no take has all the words"
 recipe = "songs"
-settings = {}
+settings = { singer = "auto" }
 space = "hf-blender-songs"
 flavors = ["rtx-pro-6000", "l40sx1"]
-load = 75
-each = 3.5
+load = 80
+each = 6
+models = ["ACE-Music/acestep-v15-xl-turbo-diffusers", "ACE-Music/acestep-v15-xl-sft-diffusers", "KimberleyJSN/melbandroformer", "SajayR/omniasr-ctc-300m-forced-aligner", "CohereLabs/cohere-transcribe-2.0"]
+
+[song.fast]
+for = "sung or instrumental, as long as the film, at the tempo asked. One singer only, which skips more words"
+recipe = "songs"
+settings = { singer = "turbo" }
+space = "hf-blender-songs"
+flavors = ["rtx-pro-6000", "l40sx1"]
+load = 80
+each = 6
 models = ["ACE-Music/acestep-v15-xl-turbo-diffusers", "KimberleyJSN/melbandroformer", "SajayR/omniasr-ctc-300m-forced-aligner", "CohereLabs/cohere-transcribe-2.0"]
