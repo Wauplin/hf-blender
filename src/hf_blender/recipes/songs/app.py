@@ -66,9 +66,9 @@ with gr.Blocks(title="hf-blender songs", delete_cache=(300, 60 * page.KEPT_MINUT
     gr.Markdown("# Words in, songs out\nWrite the lyrics, describe the style, keep the best take.", elem_id="title")
     with gr.Row():
         with gr.Column(scale=5):
-            style = gr.Textbox(STYLE, label="Style", lines=2, max_length=recipe.STYLE_LETTERS)
+            style = gr.Textbox(STYLE, label="Style", lines=2, max_length=recipe.fit.STYLE_LETTERS)
             lyrics = gr.Textbox(
-                LYRICS, label="Lyrics", lines=11, max_length=recipe.LYRICS_LETTERS,
+                LYRICS, label="Lyrics", lines=11, max_length=recipe.fit.LYRICS_LETTERS,
                 info="[verse], [chorus], [bridge]... on their own lines. Empty: instrumental.",
             )  # fmt: skip
             with gr.Accordion("Or bring a song: only its words and beats are found", open=False):

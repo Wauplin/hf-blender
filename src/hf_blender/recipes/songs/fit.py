@@ -14,6 +14,8 @@ import unicodedata
 RATES = {"sung": (1.9, 1.5), "rap": (3.3, 2.6)}
 AROUND = 4.0  # seconds for a beginning and an ending
 SHORTEST, LONGEST, INSTRUMENTAL = 10, 240, 30  # seconds
+TAKES = 4  # of one singer, in one call
+STYLE_LETTERS, LYRICS_LETTERS = 1000, 6000
 VOWELS = "aeiouyœæøаеёиоуыэюяіїєαεηιουωאוי"
 ONE_EACH = r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]"  # kana, Chinese characters, hangul: one syllable each
 
@@ -92,6 +94,24 @@ def suggest(lyrics: str, style: str = "") -> int:
     if not parse(lyrics)[0]:
         return INSTRUMENTAL
     return min(LONGEST, max(SHORTEST, comfortable(lyrics, style)))
+
+
+def refused(style: str, lyrics: str, settings: dict) -> str | None:
+    """Why the recipe does not take these. The command line asks too, before a Job is paid."""
+    if len(style) > STYLE_LETTERS or len(lyrics) > LYRICS_LETTERS:
+        return f"Too long: at most {STYLE_LETTERS} letters of style and {LYRICS_LETTERS} of lyrics."
+    takes, seconds, bpm, key = (settings.get(name) or 0 for name in ("takes", "duration", "bpm", "key"))
+    if wrong := next((name for name, value in (("takes", takes), ("duration", seconds), ("bpm", bpm)) if not isinstance(value, (int, float))), None):
+        return f"{wrong}: {settings[wrong]!r} is not a number."
+    if "takes" in settings and not 1 <= takes <= TAKES:
+        return f"takes: 1 to {TAKES} in one command. Run it again for more: the takes of before stay."
+    if seconds and not SHORTEST <= seconds <= LONGEST:
+        return f"duration: {SHORTEST} to {LONGEST} seconds."
+    if bpm and not 30 <= bpm <= 300:
+        return "bpm: 30 to 300, or 0 to let the model choose."
+    if key and not re.fullmatch(r"[A-G][#b♯♭]? (major|minor)", str(key)):
+        return "key: such as 'C major' or 'F# minor'."
+    return None
 
 
 def warning(lyrics: str, style: str, duration: float) -> str | None:

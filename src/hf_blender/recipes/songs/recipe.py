@@ -6,7 +6,6 @@
 
 import json
 import os
-import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import NamedTuple
@@ -30,7 +29,7 @@ CARD = {
     "settings": {
         # seconds of one song. 0: from the lyrics; the whole song when `audio` is given
         "duration": (0.0, 0, fit.LONGEST),
-        "takes": (4, 1, 4),  # of each singer, each with its own seed: seed, seed + 1...
+        "takes": (4, 1, fit.TAKES),  # of each singer, each with its own seed: seed, seed + 1...
         "seed": (0, 0, 2**31 - 8),
         "bpm": (0, 0, 300),  # 0: the model chooses
         "key": ("",),  # "C major". Empty: the model chooses
@@ -42,7 +41,6 @@ CARD = {
         "steps": (0, 0, 100),  # 0: 8 for turbo, 50 for sft. More does not help
     },
 }
-STYLE_LETTERS, LYRICS_LETTERS = 1000, 6000
 
 
 def on_space() -> bool:
@@ -81,21 +79,16 @@ def wake() -> None:
 
 def prepare(inputs: dict, settings: dict) -> dict:
     style, lyrics = ((inputs.get(name) or "").strip() for name in ("style", "lyrics"))
-    if len(style) > STYLE_LETTERS or len(lyrics) > LYRICS_LETTERS:
-        raise Refused(f"Too long: at most {STYLE_LETTERS} letters of style and {LYRICS_LETTERS} of lyrics.")
-    if settings["bpm"] and settings["bpm"] < 30:
-        raise Refused("bpm: 30 to 300, or 0 to let the model choose.")
-    if settings["key"] and not re.fullmatch(r"[A-G][#b♯♭]? (major|minor)", settings["key"]):
-        raise Refused("key: such as 'C major' or 'F# minor'.")
+    audio = inputs.get("audio")
+    if wrong := fit.refused(style, lyrics, {**settings, "duration": 0} if audio else settings):
+        raise Refused(wrong)
     words = [word["text"] for word in fit.parse(lyrics)[0]]
     work = {"style": style, "lyrics": lyrics if words else "", "words": words, "song": None}
-    if inputs.get("audio"):
-        return {**work, "song": read(inputs["audio"]), "length": settings["duration"] or None, "ask": 0.0}
+    if audio:
+        return {**work, "song": read(audio), "length": settings["duration"] or None, "ask": 0.0}
     if not style:
         raise Refused("Describe the style: genre, mood, instruments, voice.")
     length = settings["duration"] or fit.suggest(lyrics, style)
-    if length < fit.SHORTEST:
-        raise Refused(f"duration: {fit.SHORTEST} to {fit.LONGEST} seconds.")
     exact = settings["duration"] or not words  # else the song ends where it wants
     return {**work, "length": length if exact else None, "ask": length}
 
