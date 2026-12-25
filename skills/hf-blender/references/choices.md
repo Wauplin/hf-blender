@@ -21,11 +21,11 @@ In 720p noise shows more: same preset for clean scenes, the next one for interio
 
 **GPU.** Leave it to `estimate`. By hand: under 1 s per frame `t4-small` or `l4x1`; above 5 s `rtx-pro-6000`; never `a100-large` or `h200`. CPU jobs ($0.01 to $0.03/h) work and are no saving: a frame takes at least 20 times longer, for the same bill or more ([measured](https://github.com/Wauplin/hf-blender/blob/main/docs/hardware.md#rendering-on-cpus)).
 
-**One job or many.** More jobs save time and cost about one billed minute each: worth it while each still has 2 minutes of frames. Fleets of T4, L4, A10G or L40S often arrive incomplete,
+**One job or many.** The tool decides, and by default pays up to $0.50 to save a minute of waiting (`--time-value`): expect 12 to 40 GPUs for 30 s in Cycles. Each job costs about one billed minute more. Fleets of T4, L4, A10G or L40S often arrive incomplete,
 RTX PRO 6000 rarely. One frame never needs more than one GPU.
 
-**Price before anything exists** (10 s, 30 fps, final render only, extrapolated), 720p / 1080p / 4K: motion graphics about $0.10 for each, social ad in EEVEE $0.11 / $0.15 / $0.32,
-product in Cycles $0.30 / $0.60 / $2, interior $1 / $1.90 / $6.60, fog at `high` $3.40 / $7.20 / $26.
+**Price before anything exists** (10 s, 30 fps, final render only, extrapolated), 720p / 1080p / 4K: motion graphics $0.07 / $0.07 / $0.25, social ad in EEVEE $0.15 / $0.19 / $0.60,
+product in Cycles $0.49 / $0.80 / $2.75, interior $1.41 / $2.31 / $7.03, fog at `high` $4.06 / $7.70 / $27.
 Twice the length, about twice the price. The whole project costs 2 to 10 times the final. [Table](https://github.com/Wauplin/hf-blender/blob/main/docs/costs.md).
 
 **720p, 1080p, 4K.** For a phone, a feed or an approval, 720p is enough: half the price for heavy Cycles scenes, no real saving for light EEVEE ones (stay in 1080p).

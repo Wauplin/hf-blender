@@ -30,5 +30,5 @@ Measured numbers: [optimization.md](https://github.com/Wauplin/hf-blender/blob/m
 
 ## More GPUs?
 
-Only while each still has about 2 minutes of frames. Each one costs a billed minute more. The estimate tells what the next step up would save, in its line "Recommended".
+They are the default already: a minute of waiting counts as $0.50. Each one costs about a billed minute more; when the price matters more than the time, `--time-value 0.1`. The estimate tells what the next step up would save, in its line "Recommended".
 Under 1 s per frame, several Blenders share a GPU by themselves (`--procs auto`).
