@@ -1,9 +1,10 @@
 // All the projects: what you have, what it cost, what can go.
 import { path } from "./app.js";
 import { ago, bytes, count, duration, fill, h, icon, usd } from "./dom.js";
-import { addReels, PARTS, progressOf, SPEND } from "./model.js";
+import { addReels, madeWords, PARTS, progressOf, SPEND } from "./model.js";
 import { firstFilm } from "./landing.js";
-import { ALL_COST, badge, calm, costs, facts, FILM_COST, filmMoney, legend, money, picture, reelBar, segmented, spendBar } from "./parts.js";
+import { drawScore, scoreOf } from "./songs.js";
+import { ALL_COST, badge, calm, costs, facts, FILM_COST, filmMoney, lazy, legend, money, picture, reelBar, segmented, spendBar } from "./parts.js";
 
 const kept = { sort: "recent", filter: "all", layout: "grid", search: "" }; // while you walk around
 const picked = new Set(); // names, for a cleanup of several projects
@@ -20,7 +21,8 @@ const FILTERS = {
   all: ["All", () => true],
   films: ["Films", (project) => project.films?.length > 0],
   pictures: ["Pictures", (project) => project.pictures?.length > 0],
-  drafts: ["Unfinished", (project) => project.ready && !project.films.length && !project.pictures.length],
+  makes: ["Assets, songs", (project) => project.makes?.length > 0],
+  drafts: ["Unfinished", (project) => project.ready && !project.onlyMakes && !project.films.length && !project.pictures.length],
   live: ["Live", (project) => project.live?.length > 0],
 };
 
@@ -57,8 +59,9 @@ export function homeView({ library }) {
     if (known && known.version === project.runs) return known.node;
     const run = project.lead, ready = project.ready, link = path(bucket, project.name);
     const prints = ready && !project.films.length && !project.ahead ? project.cover : [];
-    const screen = h("div.screen", {}, prints.length ? h("div.prints", {}, prints.map((one) => h("div", { class: one.transparent ? "clear" : "" }, picture(library.source, one.small, "")))) : ready ? (project.poster ? picture(library.source, project.poster, "", { shrink: project.poster.includes("/frames/") }) : h("div.picture.blank", {}, h("span", {}, project.error ? "Could not be read" : project.runs.length ? "No picture" : "Nothing rendered yet"))) : h("div.picture.skeleton"),
-      badge(project), prints.length ? h("span.length", {}, count(project.pictures.length, "picture")) : run?.seconds > 0 && h("span.length", {}, [duration(Math.round(run.seconds)), ready && project.pictures.length > 0 && count(project.pictures.length, "picture")].filter(Boolean).join(", ")));
+    const made = ready && project.onlyMakes ? madeWords(project.makes) : null;
+    const screen = h("div.screen", {}, made ? madeScreen(library.source, project) : prints.length ? h("div.prints", {}, prints.map((one) => h("div", { class: one.transparent ? "clear" : "" }, picture(library.source, one.small, "")))) : ready ? (project.poster ? picture(library.source, project.poster, "", { shrink: project.poster.includes("/frames/") }) : h("div.picture.blank", {}, h("span", {}, project.error ? "Could not be read" : project.runs.length ? "No picture" : "Nothing rendered yet"))) : h("div.picture.skeleton"),
+      badge(project), made ? h("span.length", {}, made) : prints.length ? h("span.length", {}, count(project.pictures.length, "picture")) : run?.seconds > 0 && h("span.length", {}, [duration(Math.round(run.seconds)), ready && project.pictures.length > 0 && count(project.pictures.length, "picture")].filter(Boolean).join(", ")));
     const node = h("article.card", { class: ready ? "" : "loading", "aria-busy": ready ? null : "true" },
       h("a.cover", { href: link, "aria-label": project.name }, screen),
       h("label.pick", { title: "Select for a cleanup" }, h("input", { type: "checkbox", checked: picked.has(project.name), "aria-label": `Select ${project.name}`, onchange: (event) => select(project.name, event.target.checked) })),
@@ -67,7 +70,7 @@ export function homeView({ library }) {
         h("p", {}, h("span", {}, ready ? facts(project).slice(1).join(", ") || count(project.runs.length, "run") : "\u00a0"), h("time", {}, ago(project.last || project.uploaded))),
         ready ? costs(project) : h("div.card-numbers", {}, h("p", {}, "\u00a0"), h("p", {}, "\u00a0")),
         h("div.card-size", {}, ready ? reelBar(project.reel) : h("div.reel"), h("span", {}, ready ? bytes(project.size) : "\u00a0")),
-        ready && h("dl.card-more", {}, [project.films.length || !project.pictures.length ? ["Films", project.films.length] : ["Pictures", project.pictures.length], ["Runs", project.runs.length], ["Rendering", duration(project.time)], ["Can be freed", bytes(project.freeable)]].map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, String(value)))))));
+        ready && h("dl.card-more", {}, [made ? ["Made", project.makes.length] : project.films.length || !project.pictures.length ? ["Films", project.films.length] : ["Pictures", project.pictures.length], ["Runs", project.runs.length], ["Rendering", duration(project.time)], ["Can be freed", bytes(project.freeable)]].map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", {}, String(value)))))));
     if (ready) preview(node, screen, library.source, run);
     cards.set(project.name, { node, version: project.runs });
     known?.node.replaceWith(node);
@@ -79,7 +82,7 @@ export function homeView({ library }) {
     return h("tr", {},
       h("td", {}, h("input", { type: "checkbox", checked: picked.has(project.name), "aria-label": `Select ${project.name}`, onchange: (event) => select(project.name, event.target.checked) })),
       h("th", { scope: "row" }, h("a", { href: path(bucket, project.name) }, project.name), badge(project)),
-      h("td", {}, facts(project).join(", ")), h("td.number", {}, project.ready ? String(project.films.length) : ""), h("td.number", {}, project.ready ? String(project.pictures.length) : ""), h("td.number", {}, project.ready ? String(project.runs.length) : ""),
+      h("td", {}, facts(project).join(", ")), h("td.number", {}, project.ready ? String(project.films.length) : ""), h("td.number", {}, project.ready ? String(project.pictures.length) : ""), h("td.number", {}, project.ready ? String(project.makes.length) : ""), h("td.number", {}, project.ready ? String(project.runs.length) : ""),
       h("td.number", {}, project.ready ? h("b", {}, filmMoney(project)) : "", share(project.resultCost ?? 0, most.cost)), h("td.number", {}, project.ready ? money(project) : "", share(project.cost ?? 0, most.cost)), h("td.number", {}, project.ready ? bytes(project.size) : "", share(project.size ?? 0, most.size)),
       h("td.number", {}, project.ready && project.freeable ? bytes(project.freeable) : ""), h("td.number", {}, ago(project.last || project.uploaded)));
   }
@@ -93,7 +96,7 @@ export function homeView({ library }) {
     grid.className = list ? "scroll" : `grid${!words && kept.filter === "all" && shown.length > 5 && (!shown[0].ready || shown[0].poster) ? " featured" : ""}`;
     if (list) {
       const most = { cost: Math.max(...shown.map((project) => project.cost ?? 0)), size: Math.max(...shown.map((project) => project.size ?? 0)) };
-      fill(grid, h("table.projects", {}, h("thead", {}, h("tr", {}, ["", "Project", "Result", "Films", "Pictures", "Runs", "As it is now", "With all tests", "Stored", "Can be freed", "Last activity"].map((name, index) => h("th", { scope: "col", "data-tip": index === 6 ? FILM_COST : index === 7 ? ALL_COST : undefined, class: index > 2 ? "number" : "" }, name)))), h("tbody", {}, shown.map((project) => row(project, most)))));
+      fill(grid, h("table.projects", {}, h("thead", {}, h("tr", {}, ["", "Project", "Result", "Films", "Pictures", "Assets, songs", "Runs", "As it is now", "With all tests", "Stored", "Can be freed", "Last activity"].map((name, index) => h("th", { scope: "col", "data-tip": index === 7 ? FILM_COST : index === 8 ? ALL_COST : undefined, class: index > 2 ? "number" : "" }, name)))), h("tbody", {}, shown.map((project) => row(project, most)))));
     } else {
       const nodes = shown.map(card);
       if (nodes.length !== grid.children.length || nodes.some((node, index) => grid.children[index] !== node)) grid.replaceChildren(...nodes);
@@ -105,7 +108,9 @@ export function homeView({ library }) {
     const ready = library.list.filter((project) => project.ready), done = library.state === "ready";
     const sum = (key) => ready.reduce((all, project) => all + (project[key] ?? 0), 0);
     const films = ready.reduce((all, project) => all + project.films.length, 0), pictures = ready.reduce((all, project) => all + project.pictures.length, 0);
-    const lead = films || !pictures ? [films, "film"] : [pictures, "picture"], also = films > 0 && pictures > 0 && `and ${count(pictures, "picture")}, `;
+    const makes = ready.flatMap((project) => project.makes), number = (kind) => makes.filter((make) => make.kind === kind).length;
+    const [lead = [0, "film"], ...others] = [[films, "film"], [pictures, "picture"], [number("asset"), "asset"], [number("song"), "song"]].filter(([value]) => value);
+    const also = others.length > 0 && `and ${others.map(([value, name]) => count(value, name)).join(", ")}, `;
     const results = films && pictures ? "films and pictures" : pictures ? "pictures" : "films";
     const stored = library.info?.size ?? sum("size"), known = sum("size");
     const spend = Object.fromEntries(SPEND.map(([id]) => [id, ready.reduce((all, project) => all + project.spend[id], 0)]));
@@ -118,9 +123,9 @@ export function homeView({ library }) {
     fill(summary,
       h("div.figures", {},
         figure(String(lead[0]), lead[0] === 1 ? lead[1] : `${lead[1]}s`, `${also || ""}in ${count(library.list.length, "project")}`),
-        figure(usd(sum("cost")), "spent", `${usd(sum("filmCost") + sum("pictureCost"))} for the ${results} as they are${ready.some((project) => project.films.length + project.pictures.length && project.resultCost === null) ? ", some not known" : ""}`),
+        figure(usd(sum("cost")), "spent", !films && !pictures && makes.length ? `${usd(sum("madeCost"))} for the assets and songs` : `${usd(sum("filmCost") + sum("pictureCost"))} for the ${results} as they are${ready.some((project) => project.films.length + project.pictures.length && project.resultCost === null) ? ", some not known" : ""}`),
         figure(bytes(known), "in projects", done || !library.listed ? `${ready.reduce((all, project) => all + project.files.length, 0).toLocaleString("en-US")} files` : `${library.listed.toLocaleString("en-US")} files listed so far`),
-        h("a.figure.free", { href: path(bucket, "~clean") }, h("b", {}, ready.length || done ? bytes(sum("freeable")) : "–"), h("span", {}, "can be freed"), h("small", {}, films && pictures ? "films and pictures stay" : pictures ? "and every picture stays" : "and every film stays", icon("arrow")))),
+        h("a.figure.free", { href: path(bucket, "~clean") }, h("b", {}, ready.length || done ? bytes(sum("freeable")) : "–"), h("span", {}, "can be freed"), h("small", {}, makes.length ? "what you made stays" : films && pictures ? "films and pictures stay" : pictures ? "and every picture stays" : "and every film stays", icon("arrow")))),
       reelBar(parts, { big: true, label: "Storage of all projects" }),
       h("details.more", { open: summary.querySelector("details")?.open }, h("summary", {}, "Where the space and the money went"),
         h("div.two", {}, h("div", {}, h("h3", {}, "Stored"), legend(PARTS.filter(([id]) => parts[id].bytes).map(([id, name, slot]) => [name, slot, parts[id].bytes]), bytes),
@@ -153,6 +158,17 @@ export function homeView({ library }) {
     stop: () => library.removeEventListener("change", draw),
     node: h("div.home", {}, notice, strip, first, title, summary, tools, grid, empty, selection),
   };
+}
+
+/** The card of a project that has only assets or songs: three assets from the front, else the first words of a song. */
+function madeScreen(source, project) {
+  const assets = project.makes.filter((make) => make.kind === "asset" && make.take?.sides).slice(0, 3), song = project.makes.find((make) => make.kind === "song" && make.take);
+  if (assets.length) return h("div.prints.paper", {}, assets.map((make) => h("div", {}, picture(source, make.take.sides, "", { front: true }))));
+  if (!song) return h("div.picture.blank", {}, h("span", {}, "No preview"));
+  return lazy(h("div.song-card"), async function () {
+    const score = await scoreOf(source, project, song.take), first = score.lines[0]?.words.map((word) => word.text).join(" ");
+    fill(this, h("p", {}, first ?? song.name), drawScore(score, song.take.seconds ?? 30));
+  });
 }
 
 /** The film plays under the pointer, or under the focus of the keyboard. */

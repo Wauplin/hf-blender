@@ -1,16 +1,19 @@
 // One project: the film first, then what it took to make it.
 import { path } from "./app.js";
+import { assetsSection } from "./assets.js";
 import { picturesOnAir, shotsOnAir } from "./arrivals.js";
 import { ago, bytes, command, count, dialog, duration, fill, h, icon, toast, usd, when } from "./dom.js";
 import { gallery, look, print } from "./gallery.js";
 import { code, markdown } from "./markdown.js";
-import { height, isPicture, isVideo, PARTS, progressOf } from "./model.js";
-import { filmMoney, lazy, legend, money, picture, pictureSizes, reelBar, spendBar } from "./parts.js";
+import { height, isPicture, isVideo, madeWords, PARTS, progressOf } from "./model.js";
+import { filmMoney, lazy, legend, MADE_COST, money, picture, pictureSizes, reelBar, row, spendBar } from "./parts.js";
 import { shapeOf } from "./pictures.js";
+import { MAKES, total } from "./plan.js";
 import { download, player } from "./player.js";
+import { songsSection } from "./songs.js";
 
 const quote = (text) => (/^[\w./:-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`);
-const KINDS = { still: "Stills", estimate: "Estimate", image: "Pictures", render: "Render", run: "Own command", assemble: "Assembly" };
+const KINDS = { still: "Stills", estimate: "Estimate", image: "Pictures", render: "Render", run: "Own command", assemble: "Assembly", asset: "Assets", motion: "Motion", song: "Song" };
 /** "$0.04, at most $0.05": once when both are written the same */
 const said = ({ usd: price, usdMax: most }) => (most && usd(most) !== usd(price) ? `${usd(price)}, at most ${usd(most)}` : usd(price));
 const kindOf = (run) => (run.draft ? (run.ofPictures ? "Draft of pictures" : "Draft") : run.preview ? "Animatic" : run.film && run.kind !== "image" ? "Film" : KINDS[run.kind] ?? run.kind);
@@ -18,7 +21,7 @@ const kindOf = (run) => (run.draft ? (run.ofPictures ? "Draft of pictures" : "Dr
 export function projectView({ library }, name) {
   const { source } = library, bucket = source.bucket, onAir = h("div", { id: "live" });
   const root = h("div.project", {}, h("div.stage.skeleton"));
-  let drawn = null, shape = null, timer = null;
+  let drawn = null, shape = null, timer = null, songs = null;
 
   function draw() {
     const project = library.projects.get(name);
@@ -30,8 +33,8 @@ export function projectView({ library }, name) {
     if (!project.ready || drawn === project.runs) return;
     // a run in progress rewrites its numbers and publishes its shots: only its own part of the page changes for that
     drawLive(project);
-    const now = project.runs.map((run) => `${run.id} ${run.live} ${run.videos.length} ${run.images.length}`).join();
-    if (now === shape || (shape !== null && root.querySelector(".player video")?.currentTime > 0)) return;
+    const now = project.runs.map((run) => `${run.id} ${run.live} ${run.videos.length} ${run.images.length}`).concat(project.makes.map((make) => `${make.folder} ${make.takes.length} ${make.take?.number}`)).join();
+    if (now === shape || (shape !== null && [...root.querySelectorAll(".player video, .song audio")].some((one) => one.currentTime > 0))) return;
     shape = now;
     drawn = project.runs;
     library.details(project);
@@ -49,42 +52,47 @@ export function projectView({ library }, name) {
 
   function page(project) {
     const run = project.lead, prints = gallery(source, project);
-    const screen = project.films.length || project.drafts.length || !prints ? player(source, project) : null;
-    const pictures = prints && !screen; // no film: the page opens on the pictures
+    const screen = project.films.length || project.drafts.length || !prints ? player(source, project) : null, assets = assetsSection(source, project, commands);
+    songs?.stop();
+    songs = songsSection(source, project, commands);
+    const pictures = prints && !screen; // no film: the page opens on the pictures, else on the assets and songs
+    const made = !prints && !screen && (assets || songs);
+    const makes = [["assets", "Assets", assets], ["songs", "Songs", songs?.node]];
     const shots = run && !run.ofPictures ? project.shots(run) : [];
+    const film = () => h("section.top", { id: "film" }, screen ? screen.node : h("div.stage", {}, project.poster ? picture(source, project.poster, `A picture of ${project.name}`) : h("p.no-film", {}, project.runs.length ? "Nothing finished yet. Its stills are below." : "Nothing was rendered yet.")), facts(project, run));
     const sections = [
-      pictures ? ["gallery", "Pictures", null] : ["film", "Film", null],
-      pictures ? ["price", "Price", h("section", { id: "price" }, h("h2", {}, "Price"), facts(project, run))] : ["gallery", "Pictures", prints],
+      ...(made ? [] : [pictures ? ["gallery", "Pictures", prints] : ["film", "Film", film()], ...(pictures ? [] : [["gallery", "Pictures", prints]])]),
+      ...makes,
+      ["price", "Price", (pictures || made) && h("section", { id: "price" }, h("h2", {}, "Price"), facts(project, run))],
       ["runs", "Runs", project.runs.length && runsSection(project)],
       ["shots", "Shots", shots.length && shotsSection(project, run, shots)],
       ["storage", "Storage", project.files.length && storageSection(project)],
       ["stills", "Stills", picturesSection(project)],
       ["files", "Source", project.files.length && filesSection(project)],
       ["commands", "Commands", commandsSection(project)],
-    ].filter(([, , node], index) => index === 0 || node);
+    ].filter(([, , node]) => node);
     return [
       h("header.project-head", {},
         h("a.back", { href: path(bucket) }, icon("back"), "Projects"),
         h("h1", {}, project.name),
         h("nav.anchors", { "aria-label": "On this page" }, sections.map(([id, text]) => h("button", { type: "button", onclick: () => document.getElementById(id).scrollIntoView({ behavior: "smooth" }) }, text)))),
       onAir,
-      pictures ? prints : h("section.top", { id: "film" }, screen ? screen.node : h("div.stage", {}, project.poster ? picture(source, project.poster, `A picture of ${project.name}`) : h("p.no-film", {}, project.runs.length ? "Nothing finished yet. Its stills are below." : "Nothing was rendered yet.")), facts(project, run)),
-      sections.slice(1).map(([, , node]) => node),
+      sections.map(([, , node]) => node),
     ];
   }
 
   const results = ({ films, pictures }) => [films.length > 1 ? `the ${films.length} films` : films.length && "the film", pictures.length > 1 ? `the ${pictures.length} pictures` : pictures.length && "the picture"].filter(Boolean).join(" and ");
 
   function facts(project, run) {
-    const row = (name, value, note) => value && h("div", {}, h("dt", {}, name), h("dd", {}, value, note && h("small", {}, note)));
-    const cycles = run && [run.engineName, run.samples && `${run.samples} samples`].filter(Boolean).join(", ");
+    const made = madeWords(project.makes), cycles = run && [run.engineName, run.samples && `${run.samples} samples`].filter(Boolean).join(", ");
     return h("aside.facts", {},
-      h("div.price", {}, results(project) && [h("b", {}, filmMoney(project)), h("span", {}, `for ${results(project)} as ${project.films.length + project.pictures.length > 1 ? "they are" : "it is"} now`), h("small", {}, project.resultCost === null ? "Some of the runs left no price" : `Each ${project.films.length ? "frame" : "picture"} once, whichever run made it, and the finishing`)],
+      h("div.price", {}, project.onlyMakes ? [h("b", {}, usd(project.resultCost)), h("span", {}, `for ${made}`), h("small", {}, MADE_COST)] : results(project) && [h("b", {}, filmMoney(project)), h("span", {}, `for ${results(project)} as ${project.films.length + project.pictures.length > 1 ? "they are" : "it is"} now`), h("small", {}, project.resultCost === null ? "Some of the runs left no price" : `Each ${project.films.length ? "frame" : "picture"} once, whichever run made it, and the finishing`)],
         h("p", {}, h("strong", {}, money(project)), ` with all tests and versions, ${count(project.runs.length, "run")}`)),
       h("div.spent", {}, spendBar(project.spend)),
       h("dl", {},
         row(run?.draft ? "Draft" : "Film", run?.seconds && `${duration(run.seconds)}, ${[height(run), run.fps && `${run.fps} fps`].filter(Boolean).join(", ")}`),
         project.pictures.length > 0 && row("Pictures", String(project.pictures.length), pictureSizes(project)),
+        row("Made", made),
         row("Look", cycles),
         row("Last render", run?.time && duration(run.time), run?.cost !== null && run?.cost !== undefined && usd(run.cost)),
         row("Stored", bytes(project.size), `${bytes(project.freeable)} can be freed`),
@@ -104,7 +112,7 @@ export function projectView({ library }, name) {
       const gpus = run.fleet.map(({ flavor, count: number }) => `${number > 1 ? `${number} × ` : ""}${flavor}`).join(" + ") || (run.cpu ? "CPU only" : "");
       return h("tr", { class: run.film && run.current ? "is-film" : "" },
         h("th", { scope: "row" }, h("span.kind", {}, h("b", {}, kindOf(run)), run.film && h("small", {}, run.current ? "current" : "replaced"), status[1] && h("small", { class: `state ${status[0]}` }, status[1])), h("time", {}, when(run.launched))),
-        h("td", {}, gpus, h("small", {}, [run.rendered !== null && count(run.rendered, run.ofPictures ? "picture" : "frame"), run.reused > 0 && `${run.reused} reused`].filter(Boolean).join(", "))),
+        h("td", {}, gpus, h("small", {}, [run.rendered !== null && !MAKES.has(run.kind) && count(run.rendered, run.ofPictures ? "picture" : "frame"), run.reused > 0 && `${run.reused} reused`, madeBy(project, run)].filter(Boolean).join(", "))),
         h("td", {}, [run.engineName, height(run)].filter(Boolean).join(", "), run.samples && h("small", {}, `${run.samples} samples`)),
         h("td.number", {}, run.time ? duration(run.time) : "", guess && h("small", { class: late ? "over" : "" }, `announced ${duration(guess.time)}`)),
         h("td.number", {}, run.cost === null ? "not recorded" : usd(run.cost), guess && h("small", { class: over ? "over" : "" }, `announced ${said(guess)}`)),
@@ -112,12 +120,15 @@ export function projectView({ library }, name) {
           h("i", { style: { width: `${costly ? (100 * (run.cost ?? 0)) / Math.max(costly, 0.01) : 0}%` } }), guess && h("em", { style: { left: `${Math.min(100, (100 * guess.usd) / Math.max(costly, 0.01))}%` } }))),
         h("td", {}, h("button.icon-button", { type: "button", "aria-label": `Details of ${run.id}`, title: "Details", onclick: () => runDialog(project, run) }, icon("more"))));
     };
-    const important = project.runs.filter((run) => run.film || run.live || run.kind === "estimate" || run.draft || run.status === "failed"), all = project.runs;
+    const important = project.runs.filter((run) => run.film || run.live || MAKES.has(run.kind) || run.kind === "estimate" || run.draft || run.status === "failed"), all = project.runs;
     const body = h("tbody", {}, (all.length > 12 && important.length ? important : all).map(row));
     const more = all.length > 12 && important.length && important.length < all.length ? h("button.button.quiet", { type: "button", onclick: () => { fill(body, all.map(row)); more.remove(); } }, `Show the ${all.length - important.length} others, stills and animatics`) : null;
     return h("section", { id: "runs" }, h("h2", {}, "Runs"), h("p.lead", {}, `${count(all.length, "run")} in ${duration(project.time)} of waiting. The bar is the real price, the line is what was announced before.`),
       h("div.scroll", { tabindex: "0", role: "region", "aria-label": "Runs" }, h("table.runs", {}, h("thead", {}, h("tr", {}, ["Run", "Machines", "Look", "Time", "Price", "", ""].map((text, index) => h("th", { scope: "col", class: index === 3 || index === 4 ? "number" : "" }, text)))), body)), more);
   }
+
+  /** What a run of assets or songs made, or what it moved */
+  const madeBy = (project, run) => MAKES.has(run.kind) && (project.makes.filter((make) => make.takes.some((take) => take.run === run.id)).map((make) => make.name).join(", ") || run.slug);
 
   function runDialog(project, run) {
     const pick = project.gallery().filter((item) => item.id === run.id);
@@ -145,11 +156,13 @@ export function projectView({ library }, name) {
   // ---- storage
 
   function storageSection(project) {
-    const plan = project.analysis.hasFilm ? project.plan("films") : project.plan("tidy"), stay = project.films.length && project.pictures.length ? "films, the pictures" : project.pictures.length ? "pictures" : "films";
+    const plan = project.analysis.hasFilm ? project.plan("films") : project.plan("tidy"), held = project.analysis.items.filter((item) => item.category === "takes_unused");
+    const has = (kind) => project.makes.some((make) => make.kind === kind), stay = [project.films.length > 0 && "films", project.pictures.length > 0 && "pictures", has("asset") && "assets", has("song") && "songs"].filter(Boolean).join(", the ") || "films";
     return h("section", { id: "storage" }, h("h2", {}, "Storage"),
       h("p.lead", {}, plan.bytes ? `${bytes(plan.bytes)} of ${bytes(project.size)} can go, hatched below. The ${stay} and their source stay.` : `${bytes(project.size)}. Nothing to clean here${project.analysis.refusals.length ? ` for now: ${project.analysis.refusals[0].text}` : "."}`),
       reelBar(project.reel, { big: true }), legend(PARTS.filter(([id]) => project.reel[id].files).map(([id, text, slot]) => [text, slot, project.reel[id].bytes, count(project.reel[id].files, "file")]), bytes),
-      project.analysis.notes.map((note) => h("p.fine", {}, note.text)));
+      held.length > 0 && h("p.fine", {}, `The takes you did not choose hold ${bytes(total(held))}. They stay, unless you tick them in Clean up.`),
+      project.analysis.notes.filter((note) => !(project.onlyMakes && note.code === "nofilm")).map((note) => h("p.fine", {}, note.text)));
   }
 
   // ---- pictures
@@ -201,18 +214,22 @@ export function projectView({ library }, name) {
       buttons.set(file, button);
       return button;
     }));
-    return lazy(h("section", { id: "files" }, h("h2", {}, "Source"), h("p.lead", {}, `Notes of the project, and the exact source of its last ${run?.ofPictures ? "pictures" : "film"}.`), h("div.files", {}, tree, view)), () => show(list[0]));
+    return lazy(h("section", { id: "files" }, h("h2", {}, "Source"), h("p.lead", {}, run && !MAKES.has(run.kind) ? `Notes of the project, and the exact source of its last ${run.ofPictures ? "pictures" : "film"}.` : "Notes of the project, and its files."), h("div.files", {}, tree, view)), () => show(list[0]));
   }
 
   // ---- commands
 
   const prefix = () => (bucket.endsWith("/blender-projects") && bucket.split("/")[0] === library.source.session?.user.name ? "" : `HF_BLENDER_BUCKET=${bucket} `);
 
+  /** Said beside a take that is not the chosen one */
+  const commands = { use: (make, take) => `${prefix()}hf blender ${make.kind === "asset" ? "asset make" : "song"} --name ${quote(make.name)} --use take-${take.number} --project ${quote(name)}` };
+
   function commandsSection(project) {
     const run = project.lead, main = run?.videos[0];
     const folder = run && project.files.some((file) => file.path.startsWith(`${name}/runs/${run.id}/film/`)) ? "film" : "source";
     return h("section", { id: "commands" }, h("h2", {}, "Commands"), h("p.lead", {}, "For your terminal, or your agent."),
       project.pictures.length > 0 && command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/latest/images`)} ${quote(`./${name}-pictures`)}`, "Get the pictures"),
+      [["asset", "assets"], ["song", "audio"]].filter(([kind]) => project.makes.some((make) => make.kind === kind)).map(([kind, folder]) => command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/${folder}`)} ${quote(`./${name}/${folder}`)} --exclude '*/takes/*'`, `Get the ${kind}s, without the other takes`)),
       main && command(`hf buckets cp ${quote(`hf://buckets/${bucket}/${main.path}`)} ${quote(`${name}${run.draft ? "-draft" : ""}.mp4`)}`, run.draft ? "Get the draft" : "Get the film"),
       run && command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/runs/${run.id}/${folder}`)} ${quote(`./${name}`)}`, "Get its source, to go on"),
       run && command(folder === "film" ? `${prefix()}hf blender film render ${quote(`./${name}`)} --project ${quote(name)}` : run.command ?? `${prefix()}hf blender status ${quote(name)}`, folder === "film" ? "Render again: only what changed" : "As it was made"),
@@ -227,5 +244,5 @@ export function projectView({ library }, name) {
   library.addEventListener("change", draw);
   draw();
   timer = setTimeout(tick, 10000);
-  return { node: root, title: name, stop: () => { clearTimeout(timer); timer = null; library.removeEventListener("change", draw); } };
+  return { node: root, title: name, stop: () => { songs?.stop(); clearTimeout(timer); timer = null; library.removeEventListener("change", draw); } };
 }

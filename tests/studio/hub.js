@@ -93,6 +93,7 @@ export class Hub {
     const [name, folder, id, kind] = file.path.split("/");
     const project = this.projects.get(name), live = this.live(name);
     if (live?.id === id) return kind === "run.json" ? live.meta : live.state;
+    if (project.records[file.path.slice(name.length + 1)]) return project.records[file.path.slice(name.length + 1)];
     if (folder === "bakes") return project.bakes[id] ?? null;
     if (kind === "run.json") return project.runs[id] ?? null;
     if (kind !== "state.json" || !project.states[id]) return null;

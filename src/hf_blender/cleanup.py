@@ -17,11 +17,13 @@ from .spec import UserError
 RUN = re.compile(r"(\d{8}-\d{4})-([a-z0-9-]+)")
 KEY = re.compile(r"([a-z0-9-]+)-[0-9a-f]{8}")
 FRAME = re.compile(r"-?[0-9]{4,}\.(png|jpg|exr)")
+MADE = re.compile(r"(?:assets/([A-Za-z0-9_-]+)|audio/([A-Za-z0-9_-]+))/takes/[0-9]+/.+")
 PROJECT = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 ENDED = ("done", "failed", "stopped")
 TESTS = ("still", "estimate", "draft")
 FILMS = ("render", "assemble")  # runs whose video is a version of the film
 RESULTS = (*FILMS, "image")  # `image`: finished pictures
+MAKES = ("asset", "motion", "song")  # their files are in assets/ and audio/, their runs keep the price
 QUIET_SECONDS = 300  # a file written since then: something may still work here
 LIVE_SECONDS = 24 * 3600  # a run that never said it ended is dead after that time
 BATCH = 1000  # files per request, about a second each
@@ -32,7 +34,7 @@ LEVELS = {
     "takes": (*TIDY, "frames_old"),
     "films": (*TIDY, "frames_old", "frames_current", "bake"),
 }
-EXTRAS = ("film_old", "frames_unfinished", "recent_tests")  # only by a separate explicit choice
+EXTRAS = ("film_old", "frames_unfinished", "recent_tests", "takes_unused")  # only by a separate explicit choice
 WORDS = {
     "engine": "copies of the hf-blender code",
     "test_out": "stills and animatics",
@@ -43,17 +45,20 @@ WORDS = {
     "film_old": "EARLIER VERSIONS OF THE FILMS AND PICTURES",
     "frames_unfinished": "FRAMES OF UNFINISHED WORK",
     "recent_tests": "recent stills and animatics",
+    "takes_unused": "OTHER TAKES OF ASSETS AND SONGS: the chosen one stays, choosing another is then no longer possible",
 }
 
 
 def locate(path: str) -> tuple[str, str, str]:
-    """What a path (relative to the project) is, from its name alone: (kind, "run" or "shot" or "bake", id)."""
+    """What a path (relative to the project) is, from its name alone: (kind, "run", "shot", "bake" or "made", id)."""
     parts = path.split("/")
     if re.search(r"[\\\x00-\x1f\x7f]", path) or any(part in ("", ".", "..") for part in parts):
         return "other", "", ""
     top, name, area, rest = parts[0], *(parts[1:3] + ["", ""])[:2], parts[3:]
     if path == "PROJECT.md":
         return "record", "", ""
+    if made := MADE.fullmatch(path):
+        return "take", "made", f"{top}/{made[1] or made[2]}"
     if top in ("audio", "assets") and len(parts) > 1:
         return "shared", "", ""
     if top in ("latest", "source") and len(parts) > 1:  # what the links show, and the film itself: never deleted
@@ -89,6 +94,12 @@ def locate(path: str) -> tuple[str, str, str]:
         if area == "code" and package:
             return "engine", "bake", name
     return "other", "", ""
+
+
+def chosen_copy(made: str) -> set[str]:
+    """The files that say which take of an asset or song was chosen, and hold it: without them its takes may be all there is."""
+    top, name = made.split("/")
+    return {f"{made}/asset.json", f"{made}/{name}.glb"} if top == "assets" else {f"{made}/song.json", f"{made}/song.flac"}
 
 
 @dataclass
@@ -155,7 +166,7 @@ class Analysis:
         prefix = f"{self.project}/"
         for path in paths:
             what = locate(path[len(prefix) :])[0] if path.startswith(prefix) else "other"
-            if what not in ("frame", "out", "engine", "bake") or categories.get(path) not in may:
+            if what not in ("frame", "out", "engine", "bake", "take") or categories.get(path) not in may:
                 raise RuntimeError(f"Refused to delete {path}: it is not something a cleanup may delete.")
         return paths
 
@@ -319,13 +330,16 @@ def analyse(
         return "test_out" if run.settled else "recent_tests"
 
     kinds = {key: frames(key) for key in {item.id for item in items if item.what == "frame"}}
-    unfinished = any(not run.film and not run.settled for run in order)
+    unfinished = any(not run.film and not run.settled and run.kind not in MAKES for run in order)
+    there = {item.path[len(prefix) :] for item in items if item.size}
     baking = set()
     for item in items:
         if item.what == "frame":
             item.category = kinds[item.id]
         elif item.what == "out":
             item.category = out(known.get(item.id))
+        elif item.what == "take":
+            item.category = "takes_unused" if chosen_copy(item.id) <= there else "shared"
         elif item.what == "engine" and item.holder == "run" and item.id not in known:
             item.category = "other"
         elif item.holder == "bake":

@@ -4,10 +4,12 @@
 const RUN = /^(\d{8}-\d{4})-([a-z0-9-]+)$/;
 const KEY = /^([a-z0-9-]+)-[0-9a-f]{8}$/;
 const FRAME = /^-?\d{4,}\.(png|jpg|exr)$/;
+const MADE = /^((?:assets|audio)\/[A-Za-z0-9_-]+)\/takes\/[0-9]+\/./;
 const PROJECT = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const ENDED = new Set(["done", "failed", "stopped"]);
 const FILMS = new Set(["render", "assemble"]); // `assemble`: a film from frames made elsewhere
 const RESULTS = new Set([...FILMS, "image"]); // `image`: finished pictures
+export const MAKES = new Set(["asset", "motion", "song"]); // their files are in assets/ and audio/, their runs keep the price
 const TESTS = new Set(["still", "estimate", "draft"]);
 export const QUIET_SECONDS = 300; // a file written since then: something may still work here
 export const LIVE_SECONDS = 24 * 3600; // a run that never said it ended is dead after that time
@@ -30,6 +32,7 @@ export const CATEGORIES = {
   latest: ["Latest copies", "The last draft, film and stills, always at the same address"],
   source: ["Source", "Scenes, scripts, films as they were at each run"],
   shared: ["Audio and assets", "Shared files of the project"],
+  takes_unused: ["Takes of assets and songs", "The chosen one has its own copy, which stays"],
   record: ["Records and logs", "PROJECT.md, prices, times, logs"],
   other: ["Not managed", "Files that hf-blender did not write"],
 };
@@ -38,7 +41,10 @@ export const LEVELS = {
   takes: ["engine", "test_out", "frames_tests", "frames_old"],
   films: ["engine", "test_out", "frames_tests", "frames_old", "frames_current", "bake"],
 };
-export const EXTRAS = ["film_old", "frames_unfinished", "recent_tests"]; // only by a separate explicit choice
+export const EXTRAS = ["film_old", "frames_unfinished", "recent_tests", "takes_unused"]; // only by a separate explicit choice
+
+/** The files that say which take of an asset or song was chosen, and hold it: without them its takes may be all there is. */
+const chosenCopy = (made) => (made.startsWith("assets/") ? [`${made}/asset.json`, `${made}/${made.split("/")[1]}.glb`] : [`${made}/song.json`, `${made}/song.flac`]);
 
 /** What a path is, from its name alone. `path` is relative to the project. */
 export function locate(path) {
@@ -47,6 +53,8 @@ export function locate(path) {
   if (/[\\\u0000-\u001f\u007f]/.test(path) || parts.some((part) => !part || part === "." || part === "..")) return ["other"];
   const [top, id, area, ...rest] = parts;
   if (path === "PROJECT.md") return ["record"];
+  const made = path.match(MADE);
+  if (made) return ["take", "made", made[1]];
   if ((top === "audio" || top === "assets") && parts.length > 1) return ["shared"];
   if ((top === "source" || top === "latest") && parts.length > 1) return [top]; // `film push`, and copies that each run replaces
   if (top === "runs" && RUN.test(id ?? "") && area) {
@@ -194,12 +202,14 @@ export function analyse({ project, files, runs = {}, states = {}, bakes = {}, ac
     if (run.result) return "result";
     return run.settled ? "test_out" : "recent_tests";
   };
-  const unfinished = order.some((run) => !run.film && !run.settled);
+  const unfinished = order.some((run) => !run.film && !run.settled && !MAKES.has(run.kind));
+  const there = new Set(items.filter((item) => item.size).map((item) => item.path.slice(prefix.length)));
   for (const item of items) {
     if (item.what === "frame") {
       if (!kinds.has(item.id)) kinds.set(item.id, frames(item.id));
       item.category = kinds.get(item.id);
     } else if (item.what === "out") item.category = out(known.get(item.id));
+    else if (item.what === "take") item.category = chosenCopy(item.id).every((path) => there.has(path)) ? "takes_unused" : "shared";
     else if (item.what === "engine" && item.holder === "run" && !known.has(item.id)) item.category = "other";
     else if (item.holder === "bake") {
       const bake = bakes[item.id];
@@ -234,7 +244,7 @@ export function guard(analysis, paths) {
   const categories = new Map(analysis.items.map((item) => [item.path, item.category]));
   for (const path of paths) {
     const [what] = path.startsWith(analysis.prefix) ? locate(path.slice(analysis.prefix.length)) : ["other"];
-    if (!["frame", "out", "engine", "bake"].includes(what) || !may.has(categories.get(path)))
+    if (!["frame", "out", "engine", "bake", "take"].includes(what) || !may.has(categories.get(path)))
       throw new Error(`Refused to delete ${path}: it is not something a cleanup may delete.`);
   }
   return paths;
