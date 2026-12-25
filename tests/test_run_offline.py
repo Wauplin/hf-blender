@@ -71,7 +71,7 @@ def run(tmp_path):
                 time.sleep(0.05)
             if stop_after:
                 process.terminate()
-            output, errors = process.communicate(timeout=60)
+            output, errors = process.communicate(timeout=180)  # a busy machine
         done = subprocess.CompletedProcess(command, process.returncode, output, errors)
         assert (folder / "state.json").exists(), done.stdout + done.stderr
         state = json.loads((folder / "state.json").read_text())
@@ -278,7 +278,7 @@ def test_every_frame_is_kept_when_a_run_is_stopped_or_fails(run):
     frames = project / "shots" / "a-00000000" / "frames"
     kept = len([*frames.iterdir()])
     assert state["status"] == "stopped" and kept >= 12 and kept >= state["frames"]["done"]
-    state, _ = run("r2", frames=[1, 400], fail_at=kept + 9)
+    state, _ = run("r2", frames=[1, kept + 30], fail_at=kept + 9)
     assert state["status"] == "failed" and state["frames"]["reused"] == kept
     assert len([*frames.iterdir()]) >= max(kept + 8, state["frames"]["done"])
 

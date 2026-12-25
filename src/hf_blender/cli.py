@@ -26,7 +26,18 @@ from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
 from .render import NoGpu, RenderError, Run, inspect_shots, progress_line, render
 from .sizes import after_render, by_size, next_step, table
-from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames, python_tree
+from .spec import (
+    Finish,
+    RenderJob,
+    Settings,
+    Shot,
+    UserError,
+    parse_duration,
+    parse_fleet,
+    parse_frames,
+    parse_params,
+    python_tree,
+)
 from .store import Store
 
 FAST_TIME_VALUE = 2.0  # dollars per minute of waiting, for --fast
@@ -168,10 +179,7 @@ def make_job(args, **options) -> RenderJob:
         color_depth=args.color_depth,
         scale=getattr(args, "scale", None),
     )
-    try:
-        params = json.loads(args.params)
-    except ValueError as error:
-        raise UserError(f"--params is not valid JSON: {error}") from None
+    params = parse_params(args.params)
     shots = [
         Shot(
             source=scene,

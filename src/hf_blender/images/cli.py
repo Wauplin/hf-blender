@@ -1,10 +1,9 @@
 """`hf blender image`: a thin layer over render_images()."""
 
 import argparse
-import json
 
 from ..planner import duration
-from ..spec import Settings, UserError
+from ..spec import Settings, UserError, parse_params
 from .make import MAX_USD, Result, render_images
 from .pictures import CUT_OUTS, FORMATS
 from .sizes import NAMES
@@ -86,16 +85,10 @@ def cmd_image(args) -> None:
         if not args.transparent.endswith((".py", ".blend")):
             raise UserError(f"--transparent {args.transparent}: use --transparent alone, or --transparent clean.")
         args.scenes, args.transparent = [args.transparent, *args.scenes], CUT_OUTS[0]  # `image --transparent scene.py`
-    try:
-        params = json.loads(args.params)
-    except ValueError as error:
-        raise UserError(f"--params is not valid JSON: {error}") from None
-    if not isinstance(params, dict):
-        raise UserError(f'--params {args.params}: write a JSON object, like --params \'{{"cap": "red"}}\'.')
     same = ("camera", "at", "vary", "size", "frames", "engine", "samples", "noise", "denoiser", "format", "color_depth")
     same += ("text", "assets", "blend", "scene", "draft", "max_usd", "flavor", "workers", "out", "project", "detach")
     options = {name: getattr(args, name) for name in same}
-    options |= {"params": params, "transparent": args.transparent or False, "command": args.typed}
+    options |= {"params": parse_params(args.params), "transparent": args.transparent or False, "command": args.typed}
     result = render_images(args.scenes, **options, on_progress=say)
     emit(args, result.to_dict(), text_of(result, args))
     if not args.detach:

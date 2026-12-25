@@ -8,7 +8,7 @@ import pytest
 from hf_blender import cli
 from hf_blender.assets import recall_assets
 from hf_blender.render import Run, describe, seconds_left
-from hf_blender.spec import Shot, UserError
+from hf_blender.spec import Shot, UserError, parse_params
 
 
 class Memory:
@@ -148,3 +148,10 @@ def test_only_the_frames_of_the_run_are_downloaded():
     run = Run(store, "p", "r", {"shots": {"a": "a-1"}})
     assert [path.as_posix() for path in run.download_frames("here")] == [f"here/000{n}.png" for n in (2, 3, 4)]
     assert run.frame_folders() == {"a": "hf://p/shots/a-1/frames"}
+
+
+@pytest.mark.parametrize("text", ["{", "[1]", "3"])
+def test_params_are_a_json_object_for_every_command(text):
+    with pytest.raises(UserError, match="--params"):
+        parse_params(text)
+    assert parse_params('{"cap": "red"}') == {"cap": "red"}
