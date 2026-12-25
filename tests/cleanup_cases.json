@@ -5614,6 +5614,192 @@
      ]
     }
    }
+  },
+  {
+   "name": "takes of assets and songs go only by their own choice, when the chosen one has its copy; anything else there stays",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/assets/lamp/takes/1/model.glb|10|90000",
+    "film/assets/lamp/takes/1/preview.jpg|10|90000",
+    "film/assets/lamp/takes/2/model.glb|10|90000",
+    "film/audio/monday/takes/1/song.flac|10|90000",
+    "film/audio/monday/takes/2/captions.json|10|90000",
+    "film/assets/lamp/asset.json|10|90000",
+    "film/assets/lamp/lamp.glb|10|90000",
+    "film/assets/lamp/preview.jpg|10|90000",
+    "film/assets/lamp/notes/mine.glb|10|90000",
+    "film/assets/lamp/takes/readme.txt|10|90000",
+    "film/assets/lamp/takes/best/model.glb|10|90000",
+    "film/assets/takes/1/model.glb|10|90000",
+    "film/assets/label.json|10|90000",
+    "film/audio/monday/song.json|10|90000",
+    "film/audio/monday/song.flac|10|90000",
+    "film/audio/monday/beats.json|10|90000",
+    "film/audio/voice.wav|10|90000",
+    "film/assets/half/asset.json|10|90000",
+    "film/assets/half/takes/1/model.glb|10|90000",
+    "film/assets/mine/takes/1/model.glb|10|90000",
+    "film/audio/half/song.json|10|90000",
+    "film/audio/half/takes/1/song.flac|10|90000",
+    "film/audio/mine/takes/1/song.flac|10|90000",
+    "film/audio/crossed/asset.json|10|90000",
+    "film/audio/crossed/crossed.glb|10|90000",
+    "film/audio/crossed/takes/1/song.flac|10|90000",
+    "film/runs/20270113-0900-lamp-aaaa/run.json|10|90000",
+    "film/runs/20270113-0900-lamp-aaaa/state.json|10|90000",
+    "film/runs/20270113-0900-lamp-aaaa/logs/job.txt|10|90000",
+    "film/runs/20270113-0900-lamp-aaaa/out/report.json|10|90000",
+    "film/runs/20270113-0910-monday-bbbb/run.json|10|90000",
+    "film/runs/20270113-0910-monday-bbbb/state.json|10|90000",
+    "film/runs/20270113-0910-monday-bbbb/logs/job.txt|10|90000",
+    "film/runs/20270113-0910-monday-bbbb/out/report.json|10|90000",
+    "film/runs/20270113-0900-lamp-aaaa/code/hf_blender/cli.py|10|90000",
+    "film/runs/20270113-0910-monday-bbbb/code/hf_blender/cli.py|10|90000",
+    "film/bakes/cloth-11111111/bake.json|10|90000",
+    "film/bakes/cloth-11111111/out/cache.pc2|10|90000",
+    "film/runs/20270113-0800-film-cccc/run.json|10|90000",
+    "film/runs/20270113-0800-film-cccc/out/film.mp4|10|90000"
+   ],
+   "runs": {
+    "20270113-0900-lamp-aaaa": {
+     "kind": "asset",
+     "launched": 1799900000,
+     "shots": {},
+     "actual": {
+      "status": "done",
+      "cost_usd": 0.05,
+      "result": {}
+     }
+    },
+    "20270113-0910-monday-bbbb": {
+     "kind": "song",
+     "launched": 1799900000,
+     "shots": {},
+     "actual": {
+      "status": "done",
+      "cost_usd": 0.05,
+      "result": {}
+     }
+    },
+    "20270113-0800-film-cccc": {
+     "kind": "render",
+     "launched": 1799890000,
+     "shots": {
+      "a": "a-11111111"
+     },
+     "actual": {
+      "status": "done",
+      "cost_usd": 1,
+      "result": {
+       "video": "film.mp4"
+      }
+     }
+    }
+   },
+   "states": {},
+   "bakes": {
+    "cloth-11111111": {
+     "ok": true
+    }
+   },
+   "expect": {
+    "refusals": [],
+    "films": [
+     "20270113-0800-film-cccc"
+    ],
+    "levels": {
+     "tidy": [
+      "film/runs/20270113-0900-lamp-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270113-0910-monday-bbbb/code/hf_blender/cli.py"
+     ],
+     "takes": [
+      "film/runs/20270113-0900-lamp-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270113-0910-monday-bbbb/code/hf_blender/cli.py"
+     ],
+     "films": [
+      "film/runs/20270113-0900-lamp-aaaa/code/hf_blender/cli.py",
+      "film/runs/20270113-0910-monday-bbbb/code/hf_blender/cli.py",
+      "film/bakes/cloth-11111111/bake.json",
+      "film/bakes/cloth-11111111/out/cache.pc2"
+     ]
+    },
+    "extras": {
+     "takes_unused": [
+      "film/assets/lamp/takes/1/model.glb",
+      "film/assets/lamp/takes/1/preview.jpg",
+      "film/assets/lamp/takes/2/model.glb",
+      "film/audio/monday/takes/1/song.flac",
+      "film/audio/monday/takes/2/captions.json"
+     ],
+     "film_old": [],
+     "recent_tests": [],
+     "frames_unfinished": []
+    },
+    "categories": {
+     "film/assets/lamp/asset.json": "shared",
+     "film/assets/lamp/lamp.glb": "shared",
+     "film/assets/lamp/preview.jpg": "shared",
+     "film/assets/lamp/notes/mine.glb": "shared",
+     "film/assets/lamp/takes/readme.txt": "shared",
+     "film/assets/lamp/takes/best/model.glb": "shared",
+     "film/assets/takes/1/model.glb": "shared",
+     "film/assets/label.json": "shared",
+     "film/audio/monday/song.json": "shared",
+     "film/audio/monday/song.flac": "shared",
+     "film/audio/monday/beats.json": "shared",
+     "film/audio/voice.wav": "shared",
+     "film/assets/half/asset.json": "shared",
+     "film/assets/half/takes/1/model.glb": "shared",
+     "film/assets/mine/takes/1/model.glb": "shared",
+     "film/audio/half/song.json": "shared",
+     "film/audio/half/takes/1/song.flac": "shared",
+     "film/audio/mine/takes/1/song.flac": "shared",
+     "film/audio/crossed/asset.json": "shared",
+     "film/audio/crossed/crossed.glb": "shared",
+     "film/audio/crossed/takes/1/song.flac": "shared",
+     "film/runs/20270113-0900-lamp-aaaa/run.json": "record",
+     "film/runs/20270113-0900-lamp-aaaa/out/report.json": "result"
+    }
+   }
+  },
+  {
+   "name": "an asset being made refuses a cleanup, like any run",
+   "now": 1800000000,
+   "project": "film",
+   "files": [
+    "film/assets/lamp/takes/1/model.glb|10|90000",
+    "film/assets/lamp/takes/1/preview.jpg|10|90000",
+    "film/assets/lamp/takes/2/model.glb|10|90000",
+    "film/assets/lamp/asset.json|10|90000",
+    "film/assets/lamp/lamp.glb|10|90000",
+    "film/assets/lamp/preview.jpg|10|90000",
+    "film/runs/20270113-0900-lamp-aaaa/run.json|10|90000"
+   ],
+   "runs": {
+    "20270113-0900-lamp-aaaa": {
+     "kind": "motion",
+     "launched": 1799999000,
+     "shots": {},
+     "actual": null
+    }
+   },
+   "states": {},
+   "bakes": {},
+   "active": [
+    "20270113-0900-lamp-aaaa"
+   ],
+   "expect": {
+    "refusals": [
+     "live"
+    ],
+    "levels": {
+     "films": []
+    },
+    "extras": {
+     "takes_unused": []
+    }
+   }
   }
  ]
 }

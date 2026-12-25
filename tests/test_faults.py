@@ -552,7 +552,7 @@ def test_notes_written_during_the_update_of_a_page_are_kept(monkeypatch):
         return []
 
     monkeypatch.setattr(projects, "list_runs", slow)
-    fake = SimpleNamespace(read=pages.get, upload=pages.update)
+    fake = SimpleNamespace(read=pages.get, upload=pages.update, folders=lambda _: [], read_json=pages.get)
     projects.update_project_page(fake, "p")
     assert b"new note" in pages["p/PROJECT.md"]
 

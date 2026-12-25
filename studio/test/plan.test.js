@@ -40,7 +40,7 @@ for (const one of cases) {
     guard(analysis, chosen.map((item) => item.path));
     for (const { path } of chosen) {
       assert.ok(path.startsWith(`${one.project}/`));
-      assert.doesNotMatch(path, /\/(run|state|job|shot|probe)\.json$|\/src\/|\/source\/|^[^/]+\/(audio|assets)\/|PROJECT\.md$/);
+      assert.doesNotMatch(path, /\/(run|state|job|shot|probe)\.json$|\/src\/|\/source\/|^[^/]+\/(audio|assets)\/(?![^/]+\/takes\/\d)|PROJECT\.md$/);
       assert.ok(!analysis.current.some((run) => path.includes(`/runs/${run}/out/`)));
     }
   });
