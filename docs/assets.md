@@ -102,7 +102,7 @@ A warning is printed for a cut object, a small one, thin parts that got lost, a 
 
 - It looks at the mesh: two legs or four decide, not the word "bear". It says what it takes the thing for; when that is wrong, `--subject "a toy robot standing on two legs"` wins over everything else.
 - A video costs about $0.27, a skeleton with clips about $0.05: when it chooses the video, it says the difference and the cheaper command.
-- Interrupted (Ctrl-C, a closed laptop)? The Job goes on. The same command later takes what it made, without paying again.
+- Interrupted (Ctrl-C, a closed laptop)? The Job goes on. The same command later waits for it if needed and takes what it made, without paying again.
 - `--route clips|code|video|any` to choose the way yourself. `--takes N`: more tries of the skeleton or of the video.
 - **Robots, toys of tin or wood, statues** keep a stiff body: only the joints bend. The words of the sentence or of the name decide ("robot", "tin", "wooden"); for another one, `--subject "a wooden puppet"`; for a soft one, `--subject "a plush robot"`.
   A take that has its skeleton keeps it: make another take to change that.

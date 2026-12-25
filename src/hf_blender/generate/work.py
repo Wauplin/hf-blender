@@ -179,7 +179,7 @@ def start(kind: str, run_id: str, flavors: list[str], options: dict, place: Plac
             say(f"{error} Trying {flavors[number + 1]}.")
             continue
         except KeyboardInterrupt:
-            after = "Once it has ended, the same command takes what it made, free" if kind == "motion" else f"Its takes stay: choose one later with hf blender {'song' if kind == 'song' else 'asset make'} --name NAME --use take-N"
+            after = "The same command later waits for it and takes what it made, free" if kind == "motion" else f"Its takes stay: choose one later with hf blender {'song' if kind == 'song' else 'asset make'} --name NAME --use take-N"
             say(f"\nThe Job goes on, and costs money: hf blender stop {run_id}\n{after}.")
             raise
         except RenderError as error:  # some of the takes may be there: their result.json says what went wrong

@@ -1,5 +1,6 @@
 """Makes an asset move: `recipes/motion/route.py` chooses the way, one Job in the image of Blender does it and takes pictures of it."""
 
+import time
 from collections.abc import Callable
 
 from .. import jobs as jobs_api
@@ -48,6 +49,7 @@ def animate(
         folder = f"{PROJECT_MOUNT}/assets/{name}/takes/{record['take']}"
         one = {"name": name, "folder": folder, "motion": motion, "subject": what, "route": way, "kind": kind, "takes": count}
         one = {key: value for key, value in one.items() if value}
+        wait_for_the_same(place, one, say)
         if said := left_behind(place, name, record, one):
             say(f"{name}: made by a command that was interrupted, nothing to pay. Again for another one.")
             ready[name] = said
@@ -143,6 +145,22 @@ def run(place: Place, asked: list[dict], flavor: str, max_usd: float, typed: str
 
 def answer(place: Place, name: str, number: int) -> dict:
     return place.store.read_json(f"{place.folder('asset', name)}/takes/{number}/motion.json") or {}
+
+
+def wait_for_the_same(place: Place, one: dict, say) -> None:
+    """The Job of an interrupted command may still be at work on this very request: its end is awaited, not a second one paid."""
+    for job in running(place):
+        asked = place.store.read_json(f"{run_dir(place.project, job.labels['run'])}/requests.json") or []
+        if any({key: value for key, value in other.items() if key != "run"} == one for other in asked):
+            say(f"{one['name']}: a Job that you started before is making this: waiting for it, nothing more to pay. {job.url}")
+            while jobs_api.is_active(place.store.api.inspect_job(job_id=job.id)):
+                time.sleep(5)
+            return
+
+
+def running(place: Place) -> list:
+    jobs = jobs_api.list_jobs(place.store.api, active=True, role="run", project=place.project)
+    return [job for job in jobs if "-motion-" in (job.labels or {}).get("run", "")]
 
 
 def left_behind(place: Place, name: str, record: dict, one: dict) -> dict:

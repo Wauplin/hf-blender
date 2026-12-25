@@ -81,6 +81,7 @@ def film(tmp_path, monkeypatch):
         return work.Made("job", SimpleNamespace(id=run_id), 0.09)
 
     monkeypatch.setattr(work, "start", start)
+    monkeypatch.setattr(animate, "running", lambda place: [])
     kept.options = {"on": "job", "say": kept.said.append}
     return kept
 
@@ -515,6 +516,33 @@ def test_a_motion_made_after_its_command_was_closed_is_not_paid_again(film):
     animate.animate(["lamp"], "dances")  # another one is another Job
     animate.animate(["lamp"], "hops")
     assert len(film.asked) == before + 2
+
+
+def test_a_motion_still_being_made_is_awaited(film, monkeypatch):
+    asset.make(["a desk lamp"], name="lamp", **film.options)
+    left = {}
+
+    def closed(request, folder):
+        left.update(request, folder=folder)
+        raise KeyboardInterrupt
+
+    film.job = closed
+    with pytest.raises(KeyboardInterrupt):
+        animate.animate(["lamp"], "dances")
+
+    def inspect_job(job_id):  # the Job ends while we look
+        said = {"route": "code", "kind": "object", "file": "model.glb", "clips": [], "scene": [], "warnings": [], "run": left["run"]}
+        said["asked"] = json.loads(film.store.read(f"my-film/runs/{left['run']}/requests.json"))[0]
+        del said["asked"]["run"]
+        (left["folder"] / "motion.json").write_text(json.dumps(said))
+        return SimpleNamespace(status=SimpleNamespace(stage="COMPLETED"))
+
+    monkeypatch.setattr(film.store.api, "inspect_job", inspect_job, raising=False)
+    monkeypatch.setattr(animate, "running", lambda place: [SimpleNamespace(id="1", labels={"run": left["run"]}, url="https://job")])
+    before = len(film.asked)
+    [lamp] = animate.animate(["lamp"], "dances", say=film.said.append)
+    assert len(film.asked) == before and lamp.record["motion"]["run"] == left["run"]
+    assert any("waiting for it" in line for line in film.said)
 
 
 def test_a_long_sentence_is_no_file(film):
