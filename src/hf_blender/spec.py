@@ -141,7 +141,8 @@ class Shot:
                 raise UserError(f"Frames {outside} are outside of the range {self.frames[0]}-{self.frames[1]}.")
 
     def files(self) -> dict[str, Path]:
-        """`{path in src/: local file}`. Files next to the source keep their relative path, others go to assets/."""
+        """`{path in src/: local file}`. Files next to the source keep their relative path, others go to assets/, and assets/<name>/ for what `hf blender asset`
+        made: ctx.asset("<name>") finds it there."""
         root = self.source.resolve().parent
         found = {self.source.name: self.source.resolve()}
         for asset in [*self.assets, *([self.base] if self.base else [])]:
@@ -153,7 +154,8 @@ class Shot:
                 parts = file.relative_to(asset.parent).parts
                 if not file.is_file() or "__pycache__" in parts or any(p.startswith(".") for p in parts):
                     continue
-                target = file.relative_to(base) if base else Path("assets", *parts)
+                made = (file.parent.name,) if file.stem == file.parent.name and (file.parent / "asset.json").is_file() and asset == file else ()
+                target = file.relative_to(base) if base else Path("assets", *made, *parts)
                 found[target.as_posix()] = file
         return found
 
