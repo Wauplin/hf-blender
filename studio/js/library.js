@@ -49,7 +49,7 @@ export class Library extends EventTarget {
     try {
       const files = await this.source.files(project.name, (count) => { if (!fresh) this.listed += count; });
       target.setFiles(files);
-      await Promise.all([this.records(target, "run.json", "metas", fresh), this.records(target, "bake.json", "bakes", fresh)]);
+      await Promise.all([this.records(target, "run.json", "metas", fresh), this.records(target, "bake.json", "bakes", fresh), this.records(target, "asset.json", "assets", fresh), this.records(target, "song.json", "songs", fresh)]);
       // the states that say if a run lives, which engine a film used, and what a frame cost
       await this.records(target, "state.json", "states", fresh);
       target.error = null;

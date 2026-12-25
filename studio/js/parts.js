@@ -1,5 +1,6 @@
 // Pieces that several pages use.
-import { bytes, count, duration, fill, h, icon, usd } from "./dom.js";
+import { ago, bytes, command, count, duration, fill, h, icon, usd } from "./dom.js";
+import { frontOf, madeWords } from "./makes.js";
 import { height, PARTS, SPEND } from "./model.js";
 import { sizesOf } from "./pictures.js";
 
@@ -44,9 +45,10 @@ export function badge(project) {
 
 export const pictureSizes = ({ pictures }) => { const sizes = sizesOf(pictures); return sizes > 1 ? `${sizes} sizes` : height({ images: pictures }); };
 export const facts = (project) => {
-  const run = project.lead, pictures = project.pictures?.length > 0 && count(project.pictures.length, "picture");
-  if (pictures && run?.kind === "image") return [pictures, pictureSizes(project), run.engineName].filter(Boolean);
-  return [run?.seconds && duration(Math.round(run.seconds)), height(run), run?.engineName].filter(Boolean);
+  const run = project.lead, made = madeWords(project.makes ?? []), pictures = project.pictures?.length > 0 && count(project.pictures.length, "picture");
+  if (project.onlyMakes) return [made, ...project.makes.map((make) => make.name)];
+  if (pictures && run?.kind === "image") return [pictures, pictureSizes(project), run.engineName, made].filter(Boolean);
+  return [run?.seconds && duration(Math.round(run.seconds)), height(run), run?.engineName, made].filter(Boolean);
 };
 
 /** Loads when it comes near the screen. */
@@ -59,7 +61,7 @@ export function lazy(node, wake) {
   return node;
 }
 
-export function picture(source, path, alt = "", { shrink = false } = {}) {
+export function picture(source, path, alt = "", { shrink = false, front = false } = {}) {
   const box = h("div.picture");
   if (!path) return box;
   return lazy(box, async () => {
@@ -67,6 +69,13 @@ export function picture(source, path, alt = "", { shrink = false } = {}) {
       const image = h("img", { alt, decoding: "async", referrerpolicy: "no-referrer", src: await source.url(path) });
       await image.decode();
       let shown = image;
+      const cell = front ? frontOf(image.naturalWidth, image.naturalHeight) : null;
+      if (front) box.classList.add(cell ? "front" : "whole");
+      if (cell) {
+        const side = Math.min(640, cell.side);
+        shown = h("canvas", { width: side, height: side, role: "img", "aria-label": alt });
+        shown.getContext("2d").drawImage(image, cell.x, cell.y, cell.side, cell.side, 0, 0, side, side);
+      }
       if (shrink && image.naturalWidth > 1400) { // a frame weighs megabytes once decoded: keep a small copy
         const scale = 640 / Math.max(image.naturalWidth, image.naturalHeight);
         shown = h("canvas", { width: Math.round(image.naturalWidth * scale), height: Math.round(image.naturalHeight * scale), role: "img", "aria-label": alt });
@@ -116,11 +125,38 @@ export const money = (project) => (project.unpriced ? `${usd(project.cost)}+` : 
 /** Two prices that must not be taken for one another: the film or the pictures as they are now, and all that the project spent. */
 export const FILM_COST = "As it is now: each frame of the film and each picture once, whichever run made it, and the run that finished it";
 export const ALL_COST = "Everything the project spent: earlier versions, stills, animatics, drafts, estimates, failed runs";
-const finished = (project) => project.films.length + project.pictures.length > 0;
+export const MADE_COST = "All their takes. What a Space made costs quota, not money";
+const finished = (project) => project.films.length + project.pictures.length > 0 || project.onlyMakes;
 export const filmName = (project) => [project.films.length > 1 ? `${project.films.length} films` : project.films.length ? "Film" : "", project.pictures.length > 0 && "pictures"].filter(Boolean).join(", ").replace(/^p/, "P");
 export const filmMoney = (project) => (!finished(project) ? "–" : project.resultCost === null ? "not known" : usd(project.resultCost));
 export function costs(project) {
+  if (project.onlyMakes) return h("div.card-numbers", {}, h("p.film-cost", { "data-tip": MADE_COST }, h("b", {}, usd(project.resultCost))), h("p", {}, "all takes"));
   return h("div.card-numbers", {},
     h("p.film-cost", { "data-tip": finished(project) ? FILM_COST : undefined }, finished(project) ? [h("span", {}, filmName(project)), " ", h("b", {}, filmMoney(project))] : h("span", {}, project.drafts.length ? "Draft, no film yet" : project.pictureDraft ? "Draft, no picture yet" : "Nothing finished yet")),
     h("p", { "data-tip": ALL_COST }, `${money(project)} ${finished(project) ? "with all tests" : project.live.length ? "so far" : "in tests"}`));
+}
+
+// ---- assets and songs, one alone
+
+export const row = (name, value, note) => value && h("div", {}, h("dt", {}, name), h("dd", {}, value, note && h("small", {}, note)));
+export const warnings = (all) => all.map((text) => h("p.problem", {}, icon("warn"), h("span", {}, text)));
+
+/** The take in use says so; for another one, the line that takes it. */
+export function choice(make, take, use) {
+  if (take.chosen) return h("p.fine.in-use", {}, icon("check"), `This is the take in use: ${make.folder.split("/").slice(1).join("/")}`);
+  return take.file ? command(use, "Take this one instead, free") : h("p.fine", {}, "Its files were deleted: it can no longer be chosen.");
+}
+
+/** What made a take: rows of a <dl>. */
+export function originRows(project, take) {
+  const onSpace = take.place === "space", run = take.run && project.runs.find((one) => one.id === take.run);
+  const place = [take.place && `on a ${onSpace ? "Space" : take.place === "job" ? "Job" : take.place}`, take.hardware].filter(Boolean).join(", ");
+  return [
+    row("Preset", take.preset),
+    row("Models", take.models.length > 0 && take.models.map((id) => h("span.model", {}, /^[\w.-]+\/[\w.-]+$/.test(id) ? h("a", { href: `https://huggingface.co/${id}` }, id) : id)), "Check the licence of each one for your use."),
+    row("Seed", take.seed !== null && String(take.seed)),
+    row("GPU", take.gpuSeconds !== null && duration(Math.round(take.gpuSeconds)), place),
+    row("Price", take.usd !== null && usd(take.usd), onSpace ? "It used the GPU quota of the day, not money" : run && run.cost !== null && `Its run, with all it made: ${usd(run.cost)}`),
+    row("Made", take.made && ago(take.made)),
+  ];
 }

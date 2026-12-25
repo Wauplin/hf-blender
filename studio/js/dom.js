@@ -48,6 +48,7 @@ export const fill = (node, ...children) => {
 
 const PATHS = {
   play: "M7 4.5v15l12-7.5z",
+  pause: "M8.5 5v14M15.5 5v14",
   search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20",
   copy: "M9 9h10v11H9zM5 15V4h10",
   check: "M4.5 12.5l5 5 10-11",
@@ -135,6 +136,14 @@ export function command(text, label) {
     label && h("span.command-label", {}, label),
     h("code", {}, safe),
     h("button.icon-button", { type: "button", "aria-label": `Copy: ${label ?? safe}`, title: "Copy", onclick: () => copy(safe) }, icon("copy")));
+}
+
+/** Lines for a file. A long one goes on under itself: nothing is hidden. */
+export function lines(all, label) {
+  // eslint-disable-next-line no-control-regex
+  const safe = all.map((line) => String(line).replace(/[\u0000-\u001f\u007f]+/g, " ").trimEnd());
+  return h("div.command.lines", {}, h("span.command-label", {}, label), h("pre", {}, safe.map((line) => h("code", {}, line || "\u00a0"))),
+    h("button.icon-button", { type: "button", "aria-label": `Copy: ${label}`, title: "Copy", onclick: () => copy(safe.join("\n")) }, icon("copy")));
 }
 
 export function dialog(title, ...children) {

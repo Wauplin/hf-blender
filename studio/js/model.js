@@ -1,7 +1,8 @@
 // What the page says about a project, computed from its files and records. Pure: no network, no DOM.
 
+import { madeWords, priceOfMakes, readMakes } from "./makes.js";
 import { coverOf, currentPictures, readPicture } from "./pictures.js";
-import { analyse, framePrices, locate, nameOf, renderAgain, select, total } from "./plan.js";
+import { analyse, framePrices, locate, MAKES, nameOf, renderAgain, select, total } from "./plan.js";
 
 /** The parts of the reel, in a fixed order: [id, name, colour slot, categories of plan.js] */
 export const PARTS = [
@@ -9,7 +10,8 @@ export const PARTS = [
   ["old", "Frames of older takes", 2, ["frames_old"]],
   ["tests", "Tests and work in progress", 3, ["frames_tests", "test_out", "recent_tests", "frames_unfinished"]],
   ["films", "Films, pictures, results", 4, ["film", "film_old", "result", "frames_only", "latest"]],
-  ["source", "Source, audio, assets", 5, ["source", "shared"]],
+  ["source", "Source", 5, ["source"]],
+  ["made", "Assets, songs, audio", 6, ["shared", "takes_unused"]],
   ["rest", "Everything else", 0, ["engine", "record", "bake", "bake_kept", "frames_unsure", "other"]],
 ];
 const PART_OF = new Map(PARTS.flatMap(([id, , , categories]) => categories.map((name) => [name, id])));
@@ -19,6 +21,7 @@ export const partOf = (category) => PART_OF.get(category) ?? "rest";
 export const SPEND = [
   ["film", "The film as it is now", 1],
   ["pictures", "The pictures as they are now", 1],
+  ["made", "Assets and songs, with all their takes", 6],
   ["renders", "In progress, or records missing", 1],
   ["earlier", "Earlier versions", 2],
   ["tests", "Stills, animatics and drafts", 3],
@@ -57,7 +60,7 @@ export class Project {
     this.name = name;
     this.uploaded = uploaded;
     this.files = null; // until listed
-    this.metas = {}; this.states = {}; this.bakes = {}; this.shotFiles = {};
+    this.metas = {}; this.states = {}; this.bakes = {}; this.assets = {}; this.songs = {}; this.shotFiles = {};
     this.ready = false; // records read
     this.error = null;
   }
@@ -71,7 +74,7 @@ export class Project {
 
   /** Paths of the records to read, by kind. */
   records(name) {
-    const folder = name === "bake.json" ? "bakes" : name === "shot.json" ? "shots" : "runs";
+    const folder = { "bake.json": "bakes", "shot.json": "shots", "asset.json": "assets", "song.json": "audio" }[name] ?? "runs";
     return this.files.filter((file) => {
       const parts = file.path.split("/");
       return parts.length === 4 && parts[1] === folder && parts[3] === name;
@@ -86,16 +89,18 @@ export class Project {
     this.versions = this.runs.filter((run) => run.film && run.kind !== "image");
     this.pictures = currentPictures(this.runs);
     this.cover = coverOf(this.pictures);
+    this.makes = readMakes(this.name, { assets: this.assets, songs: this.songs }, this.byPath);
     this.live = this.runs.filter((run) => run.live);
     this.drafts = this.findDrafts(); // newest first
-    this.lead = this.films[0] ?? this.drafts.find((run) => run.id) ?? this.runs.find((run) => run.current) ?? this.runs.find((run) => run.videos.length) ?? null;
+    this.lead = this.films[0] ?? this.drafts.find((run) => run.id) ?? this.runs.find((run) => run.current && !MAKES.has(run.kind)) ?? this.runs.find((run) => run.videos.length) ?? null;
     this.last = Math.max(this.uploaded, ...this.runs.map((run) => run.launched), 0);
     const chosen = new Set(select(this.analysis, this.analysis.hasFilm ? "films" : "tidy"));
     this.freeable = [...chosen].reduce((sum, item) => sum + item.size, 0);
     this.reel = reel(this.analysis.items, chosen);
     this.filmCost = this.priceOfFilms();
     this.pictureCost = this.priceOfPictures();
-    this.resultCost = this.films.length && this.pictures.length ? (this.filmCost === null || this.pictureCost === null ? null : this.filmCost + this.pictureCost) : this.filmCost ?? this.pictureCost;
+    this.madeCost = priceOfMakes(this.runs);
+    this.resultCost = this.onlyMakes ? this.madeCost : this.films.length && this.pictures.length ? (this.filmCost === null || this.pictureCost === null ? null : this.filmCost + this.pictureCost) : this.filmCost ?? this.pictureCost;
     this.spend = this.spending();
     this.cost = Object.values(this.spend).reduce((a, b) => a + b, 0);
     this.unpriced = this.runs.filter((run) => run.cost === null && !run.live).length;
@@ -110,6 +115,11 @@ export class Project {
     const file = this.byPath.get(`${this.name}/latest/draft.mp4`);
     if (drafts.length || !file) return drafts;
     return [{ id: null, slug: "draft", draft: true, launched: file.uploaded ?? this.uploaded, videos: [{ path: file.path, label: "Draft", main: true, small: false }], engineName: null, samples: null, width: null, height: null }];
+  }
+
+  /** Assets and songs, and no film or picture, not even a draft of one. */
+  get onlyMakes() {
+    return this.makes.length > 0 && !this.films.length && !this.pictures.length && !this.drafts.length && !this.pictureDraft;
   }
 
   /** The newest draft, when it shows a version that no film shows yet. */
@@ -167,7 +177,7 @@ export class Project {
   spending() {
     const spend = Object.fromEntries(SPEND.map(([id]) => [id, 0]));
     for (const run of this.runs) {
-      const id = run.live && !run.test && ["render", "image"].includes(run.kind) ? "renders" : run.film ? (run.kind === "image" ? "pictures" : run.current ? "film" : "earlier") : run.status === "failed" || run.status === "stopped" ? "failed"
+      const id = MAKES.has(run.kind) ? "made" : run.live && !run.test && ["render", "image"].includes(run.kind) ? "renders" : run.film ? (run.kind === "image" ? "pictures" : run.current ? "film" : "earlier") : run.status === "failed" || run.status === "stopped" ? "failed"
         : run.kind === "run" ? "commands" : run.kind === "estimate" ? "estimates" : run.test ? "tests" : "earlier";
       spend[id] += run.cost ?? 0;
     }
@@ -339,4 +349,4 @@ export const height = (run) => {
   const side = Math.min(run.width, run.height);
   return side >= 2160 ? "4K" : `${side}p`;
 };
-export { nameOf };
+export { madeWords, nameOf };

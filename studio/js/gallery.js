@@ -1,5 +1,6 @@
 // Finished pictures: on the page like prints on a light table, then one at a time, large.
 import { ago, bytes, count, duration, fill, h, icon, toast, usd, when } from "./dom.js";
+import { large, readImage, showFull } from "./large.js";
 import { engineName } from "./model.js";
 import { picture as frame, segmented } from "./parts.js";
 import { dimensions, scenesOf, shapeOf, sizesOf } from "./pictures.js";
@@ -61,36 +62,8 @@ export function gallery(source, project) {
 /** One picture on the whole page. Arrows, swipe, full size, settings, and what it was before. */
 export function look(source, list, start) {
   let index = start, version = 0, full = false, comparing = false, turn = 0;
-  const stage = h("div.look-stage", { tabindex: "-1", autofocus: true }), side = h("aside.look-side");
-  const close = h("button.icon-button.look-close", { type: "button", "aria-label": "Close", title: "Close", onclick: () => box.close() }, icon("close"));
   const step = (by) => { if (list.length < 2) return; index = (index + by + list.length) % list.length; version = 0; full = comparing = false; draw(); };
-  const arrow = (by, name) => h(`button.look-step.${by < 0 ? "before" : "after"}`, { type: "button", "aria-label": name, title: name, onclick: () => step(by) }, icon(by < 0 ? "previous" : "chevron"));
-  const box = h("dialog.look", { "aria-label": "Picture", onclose: () => box.remove(), onkeydown: (event) => {
-    if (event.target.matches("input") || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (!full && event.key === "ArrowLeft") step(-1);
-    else if (!full && event.key === "ArrowRight") step(1);
-    else return;
-    event.preventDefault();
-  } }, stage, side, close);
-
-  // a swipe with one finger, sideways. Two fingers zoom, as everywhere
-  let from = null;
-  stage.addEventListener("touchstart", (event) => { from = event.touches.length === 1 && !full && !comparing ? event.touches[0] : null; }, { passive: true });
-  stage.addEventListener("touchend", (event) => {
-    if (!from || (globalThis.visualViewport?.scale ?? 1) > 1.05) return;
-    const { clientX, clientY } = event.changedTouches[0], x = clientX - from.clientX;
-    if (Math.abs(x) > 45 && Math.abs(x) > 1.6 * Math.abs(clientY - from.clientY)) step(x < 0 ? 1 : -1);
-    from = null;
-  }, { passive: true });
-  // at full size, the mouse pushes the picture
-  stage.addEventListener("pointerdown", (event) => {
-    if (!full || event.pointerType !== "mouse" || event.button) return;
-    const at = [event.clientX + stage.scrollLeft, event.clientY + stage.scrollTop];
-    const move = (now) => stage.scrollTo(at[0] - now.clientX, at[1] - now.clientY);
-    event.preventDefault();
-    stage.addEventListener("pointermove", move);
-    addEventListener("pointerup", () => stage.removeEventListener("pointermove", move), { once: true });
-  });
+  const { box, stage, side, arrows, focus, open } = large("Picture", { step, free: () => !full && !comparing, full: () => full });
 
   async function show() {
     const mine = ++turn, picture = list[index], versions = picture.versions ?? [picture], now = versions[version];
@@ -101,28 +74,22 @@ export function look(source, list, start) {
       const images = await Promise.all(sides.map(async (one) => {
         const path = full ? one.path : one.small;
         if (!path) throw new Error(one.path ? `No preview of this ${one.format}. Download it instead.` : "The file of this picture was deleted.");
-        const load = async () => { const image = h("img", { src: await source.url(path), alt: one.name, draggable: "false", referrerpolicy: "no-referrer" }); await image.decode(); return image; };
-        const image = await load().catch(() => { source.forget(path); return load(); }); // its signed address may have ended
-        if (full) image.style.setProperty("width", `${image.naturalWidth / devicePixelRatio}px`); // one pixel of the picture on one of the screen
-        return image;
+        return readImage(source, path, one.name);
       }));
       if (mine !== turn) return;
       const clear = picture.transparent ? "clear" : "";
-      if (full) {
-        stage.classList.add("full");
-        fill(stage, h("div.whole", { class: clear }, images));
-      } else {
+      if (full) showFull(stage, images, clear);
+      else {
         const shape = h("div.look-picture", { class: `${clear}${comparing ? " wipe" : ""}`, style: { "--ratio": images.at(-1).naturalWidth / images.at(-1).naturalHeight } }, images);
         const edge = comparing && h("input.edge", { type: "range", min: "0", max: "100", value: "50", "aria-label": "Edge between the two versions", oninput: () => shape.style.setProperty("--edge", `${edge.value}%`) });
         if (edge) shape.append(h("span.look-tag", {}, "Before"), h("span.look-tag.new", {}, "Now"), edge);
         fill(stage, shape);
       }
-      if (full) stage.scrollTo((stage.scrollWidth - stage.clientWidth) / 2, (stage.scrollHeight - stage.clientHeight) / 2);
     } catch (error) {
       if (mine === turn) fill(stage, h("p.no-film", {}, error.message || "This picture does not open here. Download it instead."));
     }
     if (mine !== turn) return;
-    if (list.length > 1 && !full && !comparing) stage.append(arrow(-1, "Previous picture"), arrow(1, "Next picture"));
+    if (list.length > 1 && !full && !comparing) arrows("picture");
     for (const by of [1, -1]) { // the neighbours, ready before one asks
       const next = list[(index + by + list.length) % list.length];
       if (next.small) source.url(next.small).then((url) => { new Image().src = url; }, () => {});
@@ -151,12 +118,11 @@ export function look(source, list, start) {
         row("Rendered", now.seconds !== null && `${duration(now.seconds)}${now.gpu ? ` on ${now.gpu}` : ""}`, now.usd !== null && usd(now.usd)),
         row("Made", run && when(run.launched), run && ago(run.launched)),
         row("Source", now.source, [now.blender && `Blender ${now.blender}`, now.seed !== null && `seed ${now.seed}`].filter(Boolean).join(", "))));
-    if (!side.contains(document.activeElement)) stage.focus({ preventScroll: true }); // what had the focus was drawn again: keep the keys working
+    focus();
     show();
   }
 
-  document.body.append(box);
-  box.showModal();
+  open();
   draw();
   return box;
 }
