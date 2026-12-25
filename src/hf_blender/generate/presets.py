@@ -107,7 +107,7 @@ def check_settings(preset: Preset, given: dict) -> None:
     if not preset.recipe or (known := settings_in(path)) is None:
         return
     if unknown := sorted(set(given) - set(known)):
-        raise UserError(f"--set {unknown[0]}: preset {preset.name} has no such setting. It has: {', '.join(known)}.")
+        raise UserError(f"{unknown[0]}: preset {preset.name} has no such setting. It has: {', '.join(known)}.")
 
 
 def settings_in(path: Path) -> list[str] | None:

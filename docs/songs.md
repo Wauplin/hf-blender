@@ -26,7 +26,7 @@ file = "audio/monday/captions.json"      # each line on screen while it is sung;
 
 `audio/<name>/`: `song.flac` (48 kHz stereo, -14 LUFS), `beats.json`, `captions.json` (the time of every word), `lyrics.txt`, `song.json` (models, settings, seeds, price, every take).
 
-**Nobody listened.** Four takes are made; the chosen one measures best: words sung, then tempo, ending, silences. That says nothing about taste. Send the user the links of the takes, then choose: `hf blender song --name monday --use take-3`, free.
+**Nobody listened.** Four takes are made, the most for one command; the chosen one measures best: words sung, then tempo, ending, silences. That says nothing about taste. Send the user the links of the takes, then choose: `hf blender song --name monday --use take-3`, free.
 It says which words are missing, and `song.json` lists the words whose time is not sure (`unsure`): do not cut on those.
 
 | Measured on 25 December 2026, from Enter to the files | Time | Price |
@@ -50,14 +50,14 @@ As for assets, `--on auto` takes the Space while your ZeroGPU day lasts, else a 
 2. `[Verse]`, `[Chorus]`, `[Bridge]` on lines of their own: without them one word in ten is lost.
 3. One line per sung line, 7 to 11 syllables. A repeated chorus is written out. Numbers in letters. Backing voices in (parentheses).
 4. The word that matters goes in the chorus, never in the first line.
-5. The style: a genre, two to four instruments, **one voice**. Words still missing? Only the genre and the voice. Tempo, key and language have their options: `--bpm 120`, `--key "A minor"`, `--language fr` (guessed from the words).
+5. The style: a genre, two to four instruments, **one voice**. Words still missing? Only the genre and the voice. Tempo, key and language have their options: `--bpm 120`, `--key "A minor"`, `--language fr` (guessed from the words, and printed).
 6. Your own words: no existing lyrics, no name of an artist.
 
 A line is still missing: more seconds (30 % more gave 6 points), then other takes. More steps do not help.
 
 ## Length and beats
 
-- 10 to 240 s. `--duration 30` is exact to the sample: whole bars without a voice are taken out, never a word. One take in five then ends over 2 s early, in silence (a warning says so). **Better: make the song first, then cut the film to it.**
+- 10 to 240 s, lyrics of at most 6,000 letters. `--duration 30` is exact to the sample: whole bars without a voice are taken out, never a word. One take in five then ends over 2 s early, in silence (a warning says so). **Better: make the song first, then cut the film to it.**
 - A bar with a round length is easier: 120 bpm = 2 s, 96 = 2.5 s, 80 = 3 s. `--bpm` was right within 2 % in 183 of 184 takes. Cut on the beats of `beats.json`, not on the tempo you asked.
 - **The first beat of the bar is right in 78 % of the cases**, else one beat off: check it against the picture. "No clear beat" is common in slow music.
 - Word times: median error 16 ms in English and 18 ms in French, on synthetic songs with known times; 97 % and 94.5 % within 100 ms. Enough for captions and gestures.
@@ -73,5 +73,5 @@ A line is still missing: more seconds (30 % more gave 6 points), then other take
 Check the licence of each one for your use: [ACE-Step 1.5 XL turbo](https://huggingface.co/ACE-Music/acestep-v15-xl-turbo-diffusers) and [sft](https://huggingface.co/ACE-Music/acestep-v15-xl-sft-diffusers) sing,
 [Mel-band RoFormer](https://huggingface.co/KimberleyJSN/melbandroformer) takes the voice out, [omniASR CTC](https://huggingface.co/SajayR/omniasr-ctc-300m-forced-aligner) and
 [Cohere Transcribe](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) find the words. Nine song models were compared; these two kept the length and the tempo.
-Another model: `--preset mine.py` or `--preset owner/space`, as for [assets](assets.md#another-model); its files are `song.flac`, `beats.json`, `captions.json`. Your copy of our Space: `HF_BLENDER_SPACE_OWNER`.
+Another model: `--preset mine.py` or `--preset owner/space`, as for [assets](assets.md#another-model); its files are `song.flac`, `beats.json`, `captions.json`, and it has the settings `duration`, `bpm`, `key`, `language`, `takes` and `seed`. Your copy of our Space: `HF_BLENDER_SPACE_OWNER`.
 Raw data: [song_runs.json](../benchmarks/data/song_runs.json).

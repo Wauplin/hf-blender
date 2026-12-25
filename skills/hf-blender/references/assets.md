@@ -10,8 +10,8 @@ hf blender asset make lamp.jpg --takes 3              # then: --name lamp --use 
 ```
 
 1. **Open `preview.jpg`.** The back is invented, and no warning tells you that it is bad. Bad back: keep the camera in front, or more takes. Wrong object from a sentence: look at `input.png`, change the words.
-2. Photo: three quarters, whole, alone, soft light, 300 pixels or more. A sentence: object, material, colours, pose; no light, no camera.
-3. **A character that will move: arms away from the body, legs apart, hands empty.**
+2. Photo (JPG or PNG, not HEIC): three quarters, whole, alone, soft light, 300 pixels or more. A sentence: object, material, colours, pose; no light, no camera.
+3. **A character that will move: arms away from the body, legs apart, hands empty.** Say what it is made of: "robot", "tin" or "wooden" give a body that stays stiff, "plush" one that bends.
 4. 2 to 4 minutes on a Job, $0.09 to $0.18; about 1m30s on the user's free quota. It takes the quota first: `--on job` keeps it. Tell the user the wait, work on the scene meanwhile with a simple stand-in.
 
 ```python

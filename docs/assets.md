@@ -48,6 +48,10 @@ The [studio](../studio) shows each asset in 3D, with its takes, moves and price.
 
 By itself (`--on auto`) a Space with a free GPU while your [ZeroGPU day](https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers) lasts, else a GPU Job. It says which one, and the price or the quota, before it starts.
 
+- A Space gets your Hugging Face token, to count the time on your account; a warning says so when the Space is neither ours nor yours. A Job gets no token.
+- A Space that sleeps is waited for 90 s, then a Job starts (`--on space`: 10 minutes, and never a Job). When a Space stops in the middle, a Job makes only what is missing.
+- Ctrl-C does not stop a Job: it prints the `hf blender stop` to type. The takes of a Job that goes on are found later with `--name lamp --use take-1`; those of `animate` are not.
+
 | Measured on 25 December 2026, from Enter to the files | Time | Price |
 |---|---|---|
 | Space, one photo | 1m30s | $0, 34 s of quota |
@@ -68,7 +72,8 @@ Raw data: [asset_runs.json](../benchmarks/data/asset_runs.json), [motion_runs.js
 2. The whole object, one object, at least 300 pixels large. A messy background is fine.
 3. Soft light: reflections stay in the colours as pale patches.
 4. **A character that must move: arms away from the body, legs apart, nothing in the hands.** With the arms along the body, a raised arm pulls the skin of the belly with it.
-5. The cut-out is wrong? Give a picture with a transparent background: it is used as it is.
+5. JPG, PNG, WebP, AVIF or TIFF. Not the HEIC of a phone: save it as JPG first.
+6. The cut-out is wrong? Give a picture with a transparent background: it is used as it is.
 
 A sentence: the object, its material, its colours, its pose. Nothing about light or camera. The picture made from it is `input.png`: when that one is wrong, change the words.
 
@@ -95,6 +100,9 @@ A warning is printed for a cut object, a small one, thin parts that got lost, a 
 | Fish, birds, cars | swim, fly, drive | the kit, with bones made for the shape | good; wheels need a look in close-up |
 
 - `--subject "a small dog"` when the name does not say what it is. `--route clips|code|video|any` to choose the way yourself. `--takes N`: more tries of the skeleton or of the video.
+- **Robots, toys of tin or wood, statues** keep a stiff body: only the joints bend. The words of the sentence or of the name decide ("robot", "tin", "wooden"); for another one, `--subject "a wooden puppet"`; for a soft one, `--subject "a plush robot"`.
+  A take that has its skeleton keeps it: make another take to change that.
+- A hand that waves is kept out of the face. With very short arms and a very large head it may still touch it: look at `motion.jpg`.
 - A second `animate` on the same asset replaces the lines of the first. The ready clips are all in the GLB: `kit.asset.play(robot, "dance")` needs no other Job. After a video, the file holds that clip only: for another motion, first copy it,
   `hf blender asset make assets/dog/dog.glb --name dog-sits`.
 - "Sings" means nods, bobs and gestures on the words, not a mouth: these meshes have none inside. `kit.asset.mouth` draws a simple one, on request.

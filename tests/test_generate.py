@@ -451,7 +451,7 @@ def test_odd_files_and_settings_are_refused_before_a_job(film):
     Path("phone.jpg").write_bytes(b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic")
     Path("page.png").write_bytes(b"<!doctype html>")
     assert "is a HEIC picture" in problem("phone.jpg") and "not a picture" in problem("page.png")
-    assert "preset best has no such setting" in problem("a red ball", settings={"qualty": "fast"})
+    assert "qualty: preset best has no such setting" in problem("a red ball", settings={"qualty": "fast"})
     assert "a seed is a whole number" in problem("a red ball", settings={"seed": "many"})
     assert "at most 500" in problem("a red ball " * 60)
     asset.make(["a red ball " * 30], name="long", **film.options)  # longer than the name of a file may be
