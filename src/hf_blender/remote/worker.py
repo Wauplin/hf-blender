@@ -178,7 +178,8 @@ class Blender:
         os.close(answers_write)
         self.killed = False
         self.commands, self.answers = os.fdopen(commands_write, "w"), os.fdopen(answers_read)
-        threading.Thread(target=self._keep_output, args=(self.process.stdout,), daemon=True).start()
+        self.reader = threading.Thread(target=self._keep_output, args=(self.process.stdout,), daemon=True)
+        self.reader.start()
 
     def _keep_output(self, stream) -> None:
         for line in stream:
@@ -203,6 +204,7 @@ class Blender:
             answer = ""
         if not answer:
             code = self.process.wait()
+            self.reader.join(2)  # its last words say why
             raise BlenderDied(f"Blender crashed or was stopped (code {code}) during {command['cmd']}.")
         return json.loads(answer)
 
