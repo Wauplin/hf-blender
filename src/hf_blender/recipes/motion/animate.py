@@ -14,19 +14,18 @@ With a library, everything runs on any computer in a second: `uv run animate.py 
 Describe one person and one action, in the third person, present tense: "A person walks forward and waves with the right hand."
 
 Writes `animated.glb` (the rigged file with one glTF animation per clip, in place: the travel is removed and its speed kept in
-the extras, so that `asset_motion.py` can move the model along a path without sliding feet), `clips.json` (length, loop, speed,
+the extras, so that `kit.asset` can move the model along a path without sliding feet), `clips.json` (length, loop, speed,
 scores), `clips/<name>.npz` (the motion itself, to reuse on another model with `--library`) and `takes/<name>.npz` with all the
 takes, best first: look at them, then `--library out/takes --motion "wave=wave_3"` keeps the third one.
 
 The bones must carry the names of `rig.py` (hips, spine_1, head, upper_arm_L, forearm_L, thigh_R, shin_R, foot_R ...).
-For animals, fish, birds and objects use the procedural motions of `asset_motion.py`.
+For animals, fish, birds and objects use the procedural motions of `kit.asset`.
 """
 
 import argparse
 import json
 import os
 import re
-import struct
 import subprocess
 import sys
 import tempfile
@@ -34,6 +33,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from glbfile import Glb  # next to this file
 
 SIDES = ("L", "R")
 ARM, LEG = ("clavicle", "upper_arm", "forearm", "hand"), ("thigh", "shin", "foot", "toe")
@@ -41,7 +41,7 @@ JOINTS = ["hips", "spine", "chest", "neck", "head"] + [f"{b}_{s}" for s in SIDES
 KIMODO = "e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954"
 # The shortest cycle worth keeping, in seconds (0.7 for steps): a dance of one second gets boring
 PHRASE = {"idle": 3, "dance": 3, "groove": 2.5, "clap": 1.5, "talk": 4, "sing": 4}
-# (a full turn on the spot is not here: the model stops after half of it. asset_motion.spin does it.)
+# (a full turn on the spot is not here: the model stops after half of it. kit.asset.spin does it.)
 # What to ask the model for the usual clips: name -> (sentence, seconds, does it loop)
 USUAL = {
     "idle": ("A person stands still in a relaxed pose, breathing and shifting weight slightly.", 6, True),
@@ -341,10 +341,8 @@ class Rig:
     """Joints, weights and points of a GLB written by `rig.py`, turned to face +Z with the floor at 0."""
 
     def __init__(self, path):
-        data = Path(path).read_bytes()
-        size = struct.unpack_from("<I", data, 12)[0]
-        self.doc = json.loads(data[20 : 20 + size])
-        self.bin = bytearray(data[28 + size :])
+        self.glb = Glb(path)
+        self.doc = self.glb.json
         skin = self.doc["skins"][0]
         nodes = self.doc["nodes"]
         self.nodes = skin["joints"]
@@ -352,7 +350,7 @@ class Rig:
         above = {c: i for i, n in enumerate(nodes) for c in n.get("children", [])}
         self.names = [nodes[n]["name"] for n in self.nodes]
         self.parents = np.array([order.get(above.get(n), -1) for n in self.nodes])
-        bind = self.read(skin["inverseBindMatrices"]).reshape(-1, 4, 4).astype(float)
+        bind = self.glb.read(skin["inverseBindMatrices"]).reshape(-1, 4, 4).astype(float)
         self.joints = -bind[:, 3, :3]  # rig.py writes joints without rotation
         self.home = next(i for i, n in enumerate(nodes) if n.get("name") == "Rig")
         self.extras = nodes[self.home].setdefault("extras", {})
@@ -360,8 +358,8 @@ class Rig:
         points, owner = [], []
         for primitive in self.doc["meshes"][0]["primitives"]:
             a = primitive["attributes"]
-            points.append(self.read(a["POSITION"]))
-            bone, share = self.read(a["JOINTS_0"]).astype(int), self.read(a["WEIGHTS_0"])
+            points.append(self.glb.read(a["POSITION"]))
+            bone, share = self.glb.read(a["JOINTS_0"]).astype(int), self.glb.read(a["WEIGHTS_0"])
             owner.append(bone[np.arange(len(bone)), share.argmax(1)])
         turn = yaw(np.float64(-self.front))
         self.points, self.owner = np.concatenate(points).astype(float) @ turn.T, np.concatenate(owner)
@@ -371,50 +369,21 @@ class Rig:
         self.where = {n: i for i, n in enumerate(self.names)}
         self.height = self.points[:, 1].max()
 
-    def read(self, index):
-        types = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
-        accessor = self.doc["accessors"][index]
-        kind = np.dtype(types[accessor["componentType"]])
-        width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}[accessor["type"]]
-        view = self.doc["bufferViews"][accessor["bufferView"]]
-        start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
-        step = view.get("byteStride") or kind.itemsize * width
-        return np.array(np.ndarray((accessor["count"], width), kind, self.bin, start, (step, kind.itemsize)))
-
-    def add(self, values, shape):
-        values = np.ascontiguousarray(values, "<f4")
-        self.bin += b"\0" * (-len(self.bin) % 4)
-        self.doc["bufferViews"].append({"buffer": 0, "byteOffset": len(self.bin), "byteLength": values.nbytes})
-        self.bin += values.tobytes()
-        accessor = {"bufferView": len(self.doc["bufferViews"]) - 1, "componentType": 5126, "count": len(values), "type": shape}
-        if shape == "SCALAR":
-            accessor |= {"min": [float(values.min())], "max": [float(values.max())]}
-        self.doc["accessors"].append(accessor)
-        return len(self.doc["accessors"]) - 1
-
     def add_clip(self, name, turns, root, fps):
         """`turns` (frames, joints, 3, 3) against the parent, `root` (frames, 3) the place of the first joint; both as the file faces."""
-        clock = self.add(np.arange(len(turns))[:, None] / fps, "SCALAR")
+        clock = self.glb.add(np.arange(len(turns))[:, None] / fps, "<f4", "SCALAR")
         q = quaternions(turns)
         samplers, channels = [], []
         for j, node in enumerate(self.nodes):
             if np.abs(q[..., j, :3]).max() < 1e-4:
                 continue  # never moves
-            samplers.append({"input": clock, "output": self.add(q[:, j], "VEC4"), "interpolation": "LINEAR"})
+            samplers.append({"input": clock, "output": self.glb.add(q[:, j], "<f4", "VEC4"), "interpolation": "LINEAR"})
             channels.append({"sampler": len(samplers) - 1, "target": {"node": node, "path": "rotation"}})
-        samplers.append({"input": clock, "output": self.add(root, "VEC3"), "interpolation": "LINEAR"})
+        samplers.append({"input": clock, "output": self.glb.add(root, "<f4", "VEC3"), "interpolation": "LINEAR"})
         first = int(np.nonzero(self.parents < 0)[0][0])
         channels.append({"sampler": len(samplers) - 1, "target": {"node": self.nodes[first], "path": "translation"}})
         self.doc["animations"] = [a for a in self.doc.get("animations", []) if a["name"] != name]
         self.doc["animations"].append({"name": name, "samplers": samplers, "channels": channels})
-
-    def save(self, path):
-        self.bin += b"\0" * (-len(self.bin) % 4)
-        self.doc["buffers"] = [{"byteLength": len(self.bin)}]
-        text = json.dumps(self.doc, separators=(",", ":")).encode()
-        text += b" " * (-len(text) % 4)
-        head = struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(self.bin))
-        Path(path).write_bytes(head + struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(self.bin), b"BIN\0") + self.bin)
 
     def place(self, turns, root):
         """Forward kinematics: rotations in the world and the place of the first joint -> places of all joints."""
@@ -444,7 +413,7 @@ def retarget(clip, rig, clear=True, lock=True):
     where, src, rest, n = rig.where, {j: i for i, j in enumerate(JOINTS)}, rig.rest, len(clip["rot"])
     missing = [j for j in ("hips", "head", "upper_arm_L", "upper_arm_R", "thigh_L", "thigh_R", "shin_L", "shin_R", "foot_L", "foot_R") if j not in where]
     if missing:
-        raise SystemExit(f"this rig has no {', '.join(missing)}: animate.py needs a biped; see asset_motion.py for the rest")
+        raise SystemExit(f"this rig has no {', '.join(missing)}: animate.py needs a biped; see kit.asset.py for the rest")
     loop = clip["info"]["loop"]
     align = np.tile(np.eye(3), (len(rest), 1, 1))
     for s in SIDES:
@@ -766,7 +735,7 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
         rig = Rig(asset)
         record = {name: put(rig, name, clips[name]) for name in wanted}
-        rig.save(folder / "animated.glb")
+        rig.glb.save(folder / "animated.glb")
         (folder / "clips.json").write_text(json.dumps(dict(asset=str(asset), clips=record, model=times), indent=1))
         print(f"{folder / 'animated.glb'}: {', '.join(record)} in {time.time() - start:.1f} s", flush=True)
     print(f"done in {time.time() - begin:.0f} s", flush=True)

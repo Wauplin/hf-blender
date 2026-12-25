@@ -23,6 +23,7 @@ JUST_WRITTEN_NS = 2_000_000_000
 # renders. Give it a new name when one of them changes pixels (tests/test_spec.py notices): finished frames are then
 # offered for --keep-frames or --new-frames.
 ENVIRONMENT = "blender-5.2.6"
+YOUNGER = ("asset",)  # modules of the kit that came after films were published with the others: see kit_modules
 UNNAMED = "blender-5.2.6"  # the one of all frames made before it had a name: they are still good
 
 
@@ -170,7 +171,7 @@ class Shot:
             if found[0] == "film/runtime_blend.py":
                 found.append("film/runtime.py")
             code += "\n" + "\n".join(python_code(PACKAGE / path) for path in found)
-        return sorted(raw + found + [f"kit/{name}.py" for name in kit_modules(code)])
+        return sorted(raw + found + [f"kit/{name}.py" for name in with_parts(kit_modules(code))])
 
     def defaults(self) -> dict:
         """What `build(ctx)` starts from. A `.blend` has its own."""
@@ -319,8 +320,11 @@ def environment() -> str:
 
 
 def kit_modules(code: str) -> set[str]:
-    """The modules of hf_blender.kit that some Python code uses: all of them when it hides which ones."""
+    """The modules of hf_blender.kit that some Python code uses: all of them when it hides which ones.
+
+    A module of YOUNGER counts only where its name appears: scripts from before it must keep their frames."""
     known = {path.stem for path in (PACKAGE / "kit").glob("[a-z]*.py")}
+    known -= {name for name in YOUNGER if not re.search(rf"\.{name}\.\w|[\"']{name}[\"']|\bimport\b.*\b{name}\b", code)}
     if not re.search(r"\bkit\b", code):
         return set()
     names = set(re.findall(r"\bkit\.(\w+)", code))
@@ -331,6 +335,18 @@ def kit_modules(code: str) -> set[str]:
     aliases = re.findall(r"(\w+)\s*=\s*(?:\w+\.)*kit\b(?!\s*\.)", code) + re.findall(r"\bkit\s+as\s+(\w+)", code)
     hidden = set(aliases) - {"kit"} or re.search(r"getattr\([^)]*\bkit\b", code)
     return known if hidden or not names & known else names & known
+
+
+def with_parts(modules: set[str]) -> set[str]:
+    """These modules of the kit and those that they import from it."""
+    found, waiting = set(), set(modules)
+    while waiting:
+        found.add(name := waiting.pop())
+        code = python_code(PACKAGE / "kit" / f"{name}.py")
+        names = re.findall(r"^\s*from \.(\w+) import", code, re.M)
+        names += re.findall(r"\w+", " ".join(re.findall(r"^\s*from \. import (.*)", code, re.M)))
+        waiting |= set(names) - found
+    return found
 
 
 def changes(before: dict, now: dict) -> list[str]:

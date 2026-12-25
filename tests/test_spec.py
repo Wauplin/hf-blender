@@ -137,7 +137,18 @@ def test_kit_modules_in_use():
     assert kit_modules("kit = ctx.kit\nkit.light.studio()\nrig.bake()") == {"light"}
     assert kit_modules("from hf_blender.kit import (camera,\n  light as l)") == {"camera", "light"}
     assert kit_modules("color = ctx.kit.rgb('#fff')") == {"material"}
-    assert {"camera", "text"} <= kit_modules("k = ctx.kit\nk.light.studio()")  # hidden behind a name: all of them
+    hidden = kit_modules(
+        "k = ctx.kit\nk.light.studio()"
+    )  # behind a name: all of them, but those that films from before cannot use
+    assert {"camera", "text"} <= hidden and "asset" not in hidden
+    assert "asset" in kit_modules("k = ctx.kit\nk.asset.load(ctx.asset('lamp'))")
+    assert kit_modules("lamp = kit.asset.load(ctx.asset('lamp'))") == {"asset"}
+
+
+def test_a_kit_module_counts_with_the_files_it_is_made_of():
+    assert spec.with_parts({"light", "camera"}) == {"light", "camera"}
+    parts = {path.stem for path in (spec.PACKAGE / "kit").glob("_asset_*.py")}
+    assert len(parts) > 3 and spec.with_parts({"asset"}) == {"asset", *parts}
 
 
 def surroundings() -> str:

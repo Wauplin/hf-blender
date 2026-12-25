@@ -1,195 +1,195 @@
-"""A photo -> a textured GLB, with TRELLIS.2. See shared/host.py for what each function does."""
+"""A photo or a sentence -> a textured GLB that stands on the ground, with Pixal3D. See shared/host.py for what each function does.
 
-import json
-import os
-import sys
-import tempfile
-import time
-from contextlib import contextmanager
+Cut out (BiRefNet) -> materials without the light of the photo (Qwen-Image 2.1 + SUPRA-Tex) -> shape and colours (Pixal3D) ->
+the photo's materials on the side that it shows -> clean mesh -> on the CPU: textures, pose, preview."""
+
 from pathlib import Path
 
-os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
-os.environ.setdefault("ATTN_BACKEND", "flash_attn")
-
+import bake
+import engine
+import glb
+import numpy as np
+import picture
+import preview
+import shape
 import torch
-from bake import lighten, paint
+import weights
 from host import Refused
-from huggingface_hub import snapshot_download
 from PIL import Image, ImageOps
 
-MODEL = ("microsoft/TRELLIS.2-4B", "af44b45f2e35a493886929c6d786e563ec68364d")
-EYES = ("timm/vit_large_patch16_dinov3.lvd1689m", "30c1109559f65dea34316b0d4842d35c5771fe11")  # DINOv3, open to all
-CUTTER = ("ZhengPeng7/BiRefNet", "ee8863f3d5a45cee9a24359528309b5b8b8ced06")
-CODE = ("microsoft/TRELLIS.2", "f345c5274b7c85fdd3ea3031033ec75ae5dd8284")  # the Space of its authors
-FULL = 5500  # cells of the first volume (32 x 32 x 32): most objects fill 2000 to 5000
-CASCADE = {"512": "512", "1024": "1024_cascade", "1536": "1536_cascade"}
-
+CARDS = [weights.PIXAL3D, weights.SDFORCER, weights.BIREFNET, weights.MOGE, weights.ZIMAGE]
+# steps: volume, shape at 512, shape at 1024, colours. Grid: cells of the clean mesh
+QUALITY = {
+    "best": {"steps": (12, 12, 12, 12), "grid": 512, "faces": 100_000, "texture": 2048},
+    "fast": {"steps": (8, 6, 8, 6), "grid": 384, "faces": 30_000, "texture": 1024},
+}
 CARD = {
-    "name": "trellis2",
-    "makes": "a photo of one object -> a textured GLB",
-    "models": [{"id": name, "revision": revision} for name, revision in (MODEL, EYES, CUTTER)],
+    "name": "pixal3d",
+    "makes": "a photo of one object, or a sentence -> a textured GLB",
+    "models": [{"id": name, "revision": revision} for name, revision in CARDS],
     # name: (default, allowed values) or (default, lowest, highest)
     "settings": {
-        "seed": (0, 0, 2**31 - 1),
-        "resolution": ("1024", tuple(CASCADE)),
-        "faces": (200_000, 5_000, 1_000_000),
-        "texture": (2048, (1024, 2048, 4096)),
-        "steps": (12, 4, 50),
+        "seed": (0, 0, 2**31 - 2),
+        "quality": ("best", tuple(QUALITY)),
+        "faces": (0, 0, 500_000),  # 0: what the quality says
+        "texture": (0, (0, 1024, 2048, 4096)),
+        "turn": ("auto", ("auto", "no")),  # auto: an object with flat sides is lined up with the axes
     },
 }
-pipeline = cutter = None
+SENTENCE_LETTERS = 500
+SMALL = 300  # pixels of the object in the photo
+BOXY = 0.3  # how much the walls must agree on a direction, see glb.boxy
+
+
+MODELS = [
+    picture.cutter, picture.material_reader, picture.material_model, shape.depth, shape.eyes, shape.flow, shape.shape_vae,
+    shape.colour_vae,
+]  # fmt: skip
 
 
 def load() -> None:
-    global pipeline, cutter
-    code = snapshot_download(
-        CODE[0], repo_type="space", revision=CODE[1], allow_patterns=["trellis2/**", "autotune_cache.json"]
-    )
-    os.environ["FLEX_GEMM_AUTOTUNE_CACHE_PATH"] = f"{code}/autotune_cache.json"
-    sys.path.insert(0, code)
-    from trellis2 import models
-    from trellis2.modules import image_feature_extractor
-    from trellis2.pipelines import Trellis2ImageTo3DPipeline
-
-    image_feature_extractor.DinoV3FeatureExtractor = Eyes
-    models.from_pretrained = straight_from_file()(models.from_pretrained)
-    flow = models.SparseStructureFlowModel  # it makes a table on the device of its (still missing) weights
-    where = flow.device.fget
-    flow.device = property(lambda model: torch.device("cpu") if where(model).type == "meta" else where(model))
-    weights = Path(snapshot_download(MODEL[0], revision=MODEL[1], ignore_patterns=["*_enc_*"]))
-    config = json.loads((weights / "pipeline.json").read_text())
-    config["args"]["rembg_model"]["args"]["model_name"] = snapshot_download(CUTTER[0], revision=CUTTER[1])
-    folder = Path(tempfile.mkdtemp())
-    (folder / "pipeline.json").write_text(json.dumps(config))
-    (folder / "ckpts").symlink_to(weights / "ckpts")
-    pipeline = Trellis2ImageTo3DPipeline.from_pretrained(str(folder))
-    pipeline.low_vram = False
-    cutter = pipeline.rembg_model
-    cutter.model.float()
-    pipeline.to(torch.device("cuda"))
+    """On a Job the models are read in the background, those for a sentence only when one is asked: the first photo does not wait.
+    On a Space all are read before the first call, into main memory."""
+    engine.start()
+    for model in MODELS if not engine.SPACE else [*MODELS, *picture.PAINTERS]:
+        model() if engine.SPACE else engine.readers.submit(model)
 
 
-@contextmanager
-def straight_from_file():
-    """TRELLIS.2 fills 10 GB with random numbers, then reads the real ones over them: over a minute lost. Here the models have
-    no memory before their weights come."""
-    from accelerate import init_empty_weights
+def prepare(inputs: dict, settings: dict) -> dict:
+    sentence = (inputs.get("text") or "").strip()
+    if bool(inputs.get("image")) == bool(sentence):
+        raise Refused("Give a picture of the object, or a sentence that describes it.")
+    if len(sentence) > SENTENCE_LETTERS:
+        raise Refused(f"The sentence is too long: at most {SENTENCE_LETTERS} letters.")
+    return {"text": sentence} if sentence else {"photo": read(inputs["image"])}
 
-    plain, register = torch.nn.Module.load_state_dict, torch.nn.Module.register_parameter
 
-    def load_state_dict(model, weights, strict=True, assign=True):
-        kinds = {name: tensor.dtype for name, tensor in model.state_dict().items()}
-        weights = {name: tensor.to(kinds[name]) for name, tensor in weights.items() if name in kinds}
-        torch.nn.Module.register_parameter = register  # else accelerate throws the real weights away too
-        return plain(model, weights, strict=strict, assign=True)
-
-    torch.nn.Module.load_state_dict = load_state_dict
+def read(path) -> Image.Image:
     try:
-        with init_empty_weights(include_buffers=False):
-            yield
-    finally:
-        torch.nn.Module.load_state_dict = plain
-
-
-class Eyes:
-    """DINOv3 from timm, in place of the one of Transformers, whose repository is closed without a token."""
-
-    image_size = 512
-
-    def __init__(self, **_):
-        import timm
-        from safetensors.torch import load_file
-
-        file = snapshot_download(EYES[0], revision=EYES[1]) + "/model.safetensors"
-        with straight_from_file():
-            self.model = timm.create_model(
-                EYES[0].split("/")[1], pretrained=False, num_classes=0, dynamic_img_size=True
-            )
-            self.model.load_state_dict(load_file(file))
-        self.model.eval()
-
-    def to(self, device) -> None:
-        self.model.to(device)
-
-    @torch.no_grad()
-    def __call__(self, images) -> torch.Tensor:
-        from torchvision.transforms import functional as F
-
-        size = (self.image_size, self.image_size)
-        batch = torch.stack([F.to_tensor(image.convert("RGB").resize(size, Image.LANCZOS)) for image in images]).cuda()
-        x = self.model.patch_embed(F.normalize(batch, [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]))
-        x, rope = self.model._pos_embed(x)
-        x = self.model.norm_pre(x)
-        for block in self.model.blocks:
-            x = block(x, rope=rope)
-        return torch.nn.functional.layer_norm(x, x.shape[-1:])
-
-
-def prepare(inputs: dict, settings: dict) -> Image.Image:
-    if not inputs.get("image"):
-        raise Refused("Give a picture of the object.")
-    try:
-        image = Image.open(inputs["image"])
+        image = Image.open(path)
         if image.width * image.height > 50_000_000:
             raise Refused("The picture is too large: 50 million pixels at most.")
         image = ImageOps.exif_transpose(image).convert("RGBA")
     except (OSError, ValueError) as error:
         raise Refused(f"This picture cannot be read: {error}") from None
-    image.thumbnail((1024, 1024), Image.LANCZOS)
+    image.thumbnail((2048, 2048), Image.LANCZOS)
     return image
 
 
 def gpu_seconds(work, settings: dict) -> int:
-    # a little over what was measured on ZeroGPU (25 Dec 2026): 9 to 18 s, 30 to 70 s. It lets a call end when it runs over
-    return {"512": 25, "1024": 75, "1536": 160}[settings["resolution"]]
+    return {"best": 75, "fast": 45}[settings["quality"]]
 
 
-@torch.no_grad()
-def generate(work: Image.Image, settings: dict):
-    p, kind = pipeline, CASCADE[settings["resolution"]]
-    yield 0.05, "cutting out the object"
-    image = p.preprocess_image(work if work.getextrema()[3][0] < 255 else work.convert("RGB"))
-    torch.manual_seed(settings["seed"])
-    steps = {"steps": settings["steps"]}
-    small = p.get_cond([image], 512)
-    large = small if kind == "512" else p.get_cond([image], 1024)
-    yield 0.1, "finding the volume"
-    coords = p.sample_sparse_structure(small, 32, 1, steps)
-    if len(coords) > FULL and kind != "512":  # fur and foam: ten times the voxels, too much for 48 GB
-        kind = "512"
-    yield 0.2, "drawing the shape"
-    flow = p.models
-    if kind == "512":
-        large = small
-        shape, size = p.sample_shape_slat(small, flow["shape_slat_flow_model_512"], coords, steps), 512
+def tensors(photo: Image.Image):
+    """The picture, and its own cut-out when it has one."""
+    pixels = torch.from_numpy(np.asarray(photo).astype(np.float32) / 255)[None]
+    return pixels[..., :3], pixels[..., 3] if photo.getextrema()[3][0] < 250 else None
+
+
+@torch.inference_mode()
+def generate(work: dict, settings: dict):
+    try:
+        return (yield from make(work, settings))
+    except torch.OutOfMemoryError:
+        pass  # the memory of the first try is free only once its error is gone
+    engine.forget()
+    yield 0.01, "again, with nothing else on the GPU"
+    return (yield from make(work, settings))
+
+
+def make(work: dict, settings: dict):
+    quality, seed = QUALITY[settings["quality"]], settings["seed"]
+    if "text" in work:
+        yield 0.02, "drawing the picture"
+        photo, alpha = picture.draw(work["text"], seed), None
     else:
-        both = flow["shape_slat_flow_model_512"], flow["shape_slat_flow_model_1024"]
-        shape, size = p.sample_shape_slat_cascade(
-            small, large, *both, 512, int(settings["resolution"]), coords, steps, 49152
-        )
+        photo, alpha = tensors(work["photo"])
+    yield 0.1, "cutting out the object"
+    image, mask, found = picture.cut_out(photo, alpha)
+    yield 0.15, "reading its materials"
+    maps = picture.materials(image, mask)
+    yield 0.25, "looking at it"
+    seen = shape.look(image)
+    yield 0.3, "finding the volume"
+    volume, small, fine, tint = quality["steps"]
+    cells = shape.volume(seen, seed, volume)
+    yield 0.35, "drawing the shape"
+    dense, form, resolution = shape.surface(seen, cells, seed, (small, fine))
     yield 0.55, "painting"
-    texture = p.sample_tex_slat(large, flow[f"tex_slat_flow_model_{512 if kind == '512' else 1024}"], shape, steps)
-    yield 0.7, "building the mesh"
-    mesh = p.decode_latent(shape, texture, size)[0]
-    mesh.simplify(16777216)
+    voxels = shape.colours(form, seed, tint)
+    cells, values, lost = shape.paint(voxels, seen, maps, mask)
+    yield 0.65, "cleaning the mesh"
+    mesh = shape.clean(dense, quality["grid"])
     yield 0.8, "making it light"
-    light = lighten(mesh, p.pbr_attr_layout, settings["faces"])
-    torch.cuda.empty_cache()
-    return light, image
-
-
-def finish(result, settings: dict, folder: Path):
-    light, image = result
-    start = time.time()
-    glb = paint(light, settings["texture"])
-    baked = time.time()
-    files = {"model.glb": folder / "model.glb", "input.png": folder / "input.png"}
-    glb.export(files["model.glb"])
-    image.save(files["input.png"])
-    size = [round(float(x), 4) for x in glb.extents]
-    return files, {
-        "bake": round(baked - start, 2),
-        "faces": len(glb.faces),
-        "size": size,
-        "bytes": files["model.glb"].stat().st_size,
+    light, strays = shape.lighten(mesh, settings["faces"] or quality["faces"])
+    light = shape.unwrap(light, settings["texture"] or quality["texture"])
+    result = {
+        "light": {"points": light.vertices[0], "faces": light.faces[0], "uv": light.uvs[0]},
+        "fine": {"points": mesh.vertices[0], "faces": mesh.faces[0]},
+        "voxels": {"cells": cells.short(), "values": (values * 255).round().byte()},
     }
+    result = {part: {name: t.cpu().numpy() for name, t in group.items()} for part, group in result.items()}
+    result["voxels"]["size"] = int(voxels.resolution)
+    facts = {**found, "lost": lost, "strays": strays, "resolution": resolution}
+    return {**result, "input": picture.to_pil(image, mask), "facts": facts}
+
+
+def finish(result: dict, settings: dict, folder: Path):
+    light, fine, found = result["light"], result["fine"], result["facts"]
+    texture = settings["texture"] or QUALITY[settings["quality"]]["texture"]
+    light["normals"] = bake.normals_of(light["points"], light["faces"])
+    light["tangents"] = bake.tangents_of(light["points"], light["faces"], light["uv"], light["normals"])
+    fine["normals"] = bake.normals_of(fine["points"], fine["faces"])
+    images = bake.textures(light, fine, result["voxels"], texture)
+    pose = put_down(light, settings["turn"] == "auto")
+    size = np.ptp(light["points"], 0)
+    data = glb.write(light, images, {"front": 0, "size": [round(float(x), 4) for x in size]})
+    files = {name: folder / name for name in ("model.glb", "preview.jpg", "input.png")}
+    files["model.glb"].write_bytes(data)
+    result["input"].save(files["input.png"])
+    preview.sheet(light, images, result["input"]).save(files["preview.jpg"], quality=90)
+    return files, {
+        "faces": len(light["faces"]),
+        "bytes": len(data),
+        "size": [round(float(x), 4) for x in size],
+        "front": 0,
+        "warnings": warnings(found, pose),
+        "texture": texture,
+        "pose": pose,
+        "mesh": glb.stats(light["points"], light["faces"]),
+        "found": found,
+    }
+
+
+def put_down(light: dict, turn: bool) -> dict:
+    """On the ground, the origin under its middle, turned so that its walls follow the axes. Changes `light`."""
+    points = light["points"].astype(np.float64)
+    rotation, pose = glb.stand(points[:: max(1, len(points) // 60_000)])
+    walls, strength = glb.boxy(points @ rotation.T, light["faces"])
+    turned = turn and strength > BOXY
+    rotation = glb.around_y(walls if turned else 0) @ rotation
+    points = points @ rotation.T
+    low, high = points.min(0), points.max(0)
+    points -= [(low[0] + high[0]) / 2, low[1] + pose["sink"], (low[2] + high[2]) / 2]
+    light["points"] = points.astype(np.float32)
+    light["normals"] = (light["normals"] @ rotation.T).astype(np.float32)
+    light["tangents"][:, :3] = light["tangents"][:, :3] @ rotation.T
+    return {**pose, "walls": round(walls, 1), "boxy": round(strength, 3), "turned": turned}
+
+
+def warnings(found: dict, pose: dict) -> list[str]:
+    """What a user must know before using this asset, in plain words."""
+    said = []
+    if found["cut"] > 0.05:
+        said.append("The frame of the photo cuts the object: what is outside is missing or invented.")
+    if found["pixels"] < SMALL:
+        said.append(f"The object is only {found['pixels']} pixels large in the photo: its texture is coarse.")
+    if found["lost"] > 0.03:
+        said.append(f"{found['lost']:.0%} of the object in the photo is not in the asset: look at its thin parts.")
+    if found["resolution"] < shape.RESOLUTION:
+        said.append(f"Too complex for the full resolution: made at {found['resolution']}.")
+    if pose["base"] < 0.01:
+        said.append("It has almost no base to stand on: check how it stands.")
+    if abs(pose["tilt"]) > 35:
+        said.append(f"It was tilted by {abs(pose['tilt']):.0f} degrees to stand: check that it is upright.")
+    return said

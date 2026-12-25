@@ -30,10 +30,10 @@ def _points(model, frame):
 
 
 def test_a_hop_leaves_the_floor_and_lands_where_asked(bar):
-    from hf_blender.kit import asset_motion
+    from hf_blender.kit import asset
 
-    model = asset_motion.load(bar, height=1.0)
-    asset_motion.hop(model, [(101, (0, 0)), (125, (1, 0)), (149, (2, 0))])
+    model = asset.load(bar, height=1.0)
+    asset.hop(model, [(101, (0, 0)), (125, (1, 0)), (149, (2, 0))])
     assert abs(_points(model, 101)[:, 2].min()) < 0.01
     assert _points(model, 113)[:, 2].min() > 0.05
     landed = _points(model, 160)
@@ -42,40 +42,80 @@ def test_a_hop_leaves_the_floor_and_lands_where_asked(bar):
 
 
 def test_a_model_without_a_skeleton_swims_the_same_way_twice(bar):
-    from hf_blender.kit import asset_motion
+    from hf_blender.kit import asset
 
     seen = []
     for _ in range(2):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.context.scene.frame_start, bpy.context.scene.frame_end = 101, 200
-        model = asset_motion.load(bar, height=1.0)
-        asset_motion.rig(model, "long")
-        asset_motion.swim(model, 101, 200)
+        model = asset.load(bar, height=1.0)
+        asset.rig(model, "long")
+        asset.swim(model, 101, 200)
         seen.append(_points(model, 140))
         moved = np.linalg.norm(_points(model, 101 + 45) - _points(model, 101 + 56), axis=1).max()
         assert moved > 0.02
     assert np.array_equal(*seen)
 
 
-def test_the_mouth_lies_on_the_face_wherever_the_model_stands(bar):
-    from hf_blender.kit import asset_motion
+def test_a_thing_sings_with_its_whole_body(bar):
+    """The words of a film, (text, first frame, last frame), and those of captions, in seconds."""
+    from hf_blender.kit import asset
 
-    model = asset_motion.load(bar, height=1.0, at=(-0.7, 0.9, 0))
-    asset_motion.groove(model, beats=range(103, 200, 12))
-    lips = asset_motion.sing(model, [(0.2, 0.8, "hello")], start=101, mouth=(0, 0.6))
+    model = asset.load(bar, height=1.0)
+    assert asset.sing(model, [("hello", 110, 116), ("wooorld", 125, 150)]) == 150
+    tall = [model.scale[model.frame(f), 2] for f in (103, 112, 140)]
+    assert (
+        abs(tall[0] - 1) < 0.02 and tall[1] < 0.95 and tall[2] > 1.05
+    )  # squashed on the word, stretched on the long note
+    seconds = [{"text": "hello", "start": 0.5, "end": 0.8}]
+    assert asset.sing(model, {"words": seconds}, start=101) == 101 + round(0.8 * bpy.context.scene.render.fps)
+
+
+def test_the_mouth_is_a_wish_and_lies_on_the_face(bar):
+    from hf_blender.kit import asset
+
+    model = asset.load(bar, height=1.0, at=(-0.7, 0.9, 0))
+    count = len(bpy.data.objects)
+    asset.sing(model, [("hello", 106, 120)])
+    assert len(bpy.data.objects) == count
+    lips = asset.mouth(model, [("hello", 106, 120)], at=(0, 0.6))
     bpy.context.scene.frame_set(101)
-    front = _points(model, 101)[:, 1].min()
     place = lips.matrix_world.translation
-    assert abs(place.x + 0.7) < 0.1 and abs(place.y - front) < 0.1
-    bpy.context.scene.frame_set(101 + round(0.35 * bpy.context.scene.render.fps))
-    assert lips.scale.y > 0.02
+    assert abs(place.x + 0.7) < 0.1 and abs(place.y - _points(model, 101)[:, 1].min()) < 0.15
+    assert max(_scale(lips, f) for f in range(106, 121)) > 4 * _scale(lips, 101)
+
+
+def _scale(obj, frame):
+    bpy.context.scene.frame_set(frame)
+    return obj.scale.y
+
+
+def test_a_file_without_a_skeleton_stands_on_the_floor_at_the_size_asked(bar):
+    from hf_blender.kit import asset
+
+    model = asset.load(bar, height=0.4, at=(1, 2))
+    points = _points(model, 120)
+    assert abs(points[:, 2].min()) < 1e-3 and abs(points[:, 2].max() - 0.4) < 1e-3
+    assert abs(points[:, 0].mean() - 1) < 1e-2 and abs(points[:, 1].mean() - 2) < 1e-2
+    assert np.allclose(points, asset.places(model))
+
+
+def test_the_file_says_where_its_front_is(bar, tmp_path):
+    from hf_blender.kit import asset
+    from hf_blender.recipes.motion.glbfile import Glb
+
+    glb = Glb(bar)
+    glb.json["nodes"][0]["extras"] = {"front": 90}
+    glb.save(tmp_path / "turned.glb")
+    wide = [np.ptp(_points(asset.load(p, height=1.0), 101), axis=0) for p in (bar, tmp_path / "turned.glb")]
+    assert np.allclose(wide[0][[1, 0]], wide[1][[0, 1]], atol=1e-3)
 
 
 def test_a_clip_whose_joints_travel_is_played(bar, tmp_path):
     """The files made from a video: joints without a hierarchy, which move by their place."""
-    from hf_blender.kit import asset_motion
+    from hf_blender.kit import asset
 
-    model = asset_motion.load(bar, height=1.0)
+    model = asset.load(bar, height=1.0)
     bpy.ops.object.armature_add(location=(0, 0, 0))
     rig = bpy.context.object
     bpy.ops.object.mode_set(mode="EDIT")
@@ -96,8 +136,8 @@ def test_a_clip_whose_joints_travel_is_played(bar, tmp_path):
     bpy.ops.export_scene.gltf(filepath=str(path), use_selection=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.frame_start, bpy.context.scene.frame_end = 101, 200
-    model = asset_motion.load(path, height=1.0)
+    model = asset.load(path, height=1.0)
     clip = next(iter(model.clips))
-    asset_motion.play(model, [(101, clip)])
+    asset.play(model, [(101, clip)])
     tops = [_points(model, f)[:, 2].max() for f in range(101, 122)]
     assert max(tops) - min(tops) > 0.2

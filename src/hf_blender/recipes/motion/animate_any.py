@@ -11,7 +11,7 @@ Writes `<out>/<asset>.glb` (the same file, meshes and materials untouched, with 
 `animation.json` (model, seeds, scores of each take, seconds, price). The motion comes from UniMate
 (https://huggingface.co/Linzhan/UniMate, ONNX by https://huggingface.co/emojiiii98/UniMate-UniML3D-F60-v3-ONNX): 60 frames at
 30 per second. Here it is turned to the front, cut into a loop when it is a cycle, kept in place and put on the floor. The speed that keeps
-the feet from sliding goes into the extras of the skeleton, where asset_motion.py finds it: `walk(model, path, first, clip="walks-in-place")`.
+the feet from sliding goes into the extras of the skeleton, where kit.asset finds it: `walk(model, path, first, clip="walks-in-place")`.
 Best wording: what the model was trained on, "walks in place", "flaps its wings", "swims in place".
 
 A file rigged by rig.py needs nothing else: the names of its bones say what they are, and it knows its front. For any other file,
@@ -26,60 +26,16 @@ import json
 import math
 import os
 import re
-import struct
 import time
 from collections import deque
 from pathlib import Path
 
 import numpy as np
+from glbfile import Glb  # next to this file
 
 REPO, REVISION = "emojiiii98/UniMate-UniML3D-F60-v3-ONNX", "03635beb020db2dafef356c177d7ef3c1f21eb06"
 FRAMES, FPS, MOST_JOINTS = 60, 30, 71
-TYPES = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
-SIZES = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 PRICES = {"cpu-basic": 0.0002, "cpu-upgrade": 0.0005, "cpu-xl": 0.0167, "cpu-performance": 0.0317, "t4-small": 0.0067, "l4x1": 0.0133, "a10g-small": 0.0167}
-
-
-# ---------------------------------------------------------------------------------------------------------------- glTF
-
-
-class Glb:
-    def __init__(self, path):
-        data = Path(path).read_bytes()
-        if data[:4] != b"glTF":
-            raise SystemExit(f"{path} is not a GLB file")
-        size = struct.unpack_from("<I", data, 12)[0]
-        self.json = json.loads(data[20 : 20 + size])
-        start = 20 + size
-        self.bin = bytearray(data[start + 8 : start + 8 + struct.unpack_from("<I", data, start)[0]]) if len(data) > start else bytearray()
-
-    def read(self, index):
-        accessor = self.json["accessors"][index]
-        kind, width = np.dtype(TYPES[accessor["componentType"]]), SIZES[accessor["type"]]
-        view = self.json["bufferViews"][accessor["bufferView"]]
-        offset = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
-        stride = view.get("byteStride") or kind.itemsize * width
-        values = np.array(np.ndarray((accessor["count"], width), kind, self.bin, offset, (stride, kind.itemsize)))
-        return values.astype(np.float32) / np.iinfo(kind).max if accessor.get("normalized") else values
-
-    def add(self, values, shape):
-        values = np.ascontiguousarray(values, dtype="<f4")
-        self.bin += b"\0" * (-len(self.bin) % 4)
-        self.json.setdefault("bufferViews", []).append({"buffer": 0, "byteOffset": len(self.bin), "byteLength": values.nbytes})
-        self.bin += values.tobytes()
-        accessor = {"bufferView": len(self.json["bufferViews"]) - 1, "componentType": 5126, "count": len(values), "type": shape}
-        if shape == "SCALAR":
-            accessor["min"], accessor["max"] = [float(values.min())], [float(values.max())]
-        self.json.setdefault("accessors", []).append(accessor)
-        return len(self.json["accessors"]) - 1
-
-    def save(self, path):
-        self.bin += b"\0" * (-len(self.bin) % 4)
-        self.json["buffers"] = [{"byteLength": len(self.bin)}]
-        text = json.dumps(self.json, separators=(",", ":")).encode()
-        text += b" " * (-len(text) % 4)
-        head = struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(self.bin))
-        Path(path).write_bytes(head + struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(self.bin), b"BIN\0") + self.bin)
 
 
 def to_matrix(q):
@@ -485,11 +441,11 @@ def measure(rig, turns, root, ahead):
 
 
 def write_clip(glb, rig, name, turns, root, extras):
-    times = glb.add(np.arange(len(turns)) / FPS, "SCALAR")
+    times = glb.add(np.arange(len(turns))[:, None] / FPS, "<f4", "SCALAR")
     channels, samplers = [], []
 
     def channel(node, path, values, shape):
-        samplers.append({"input": times, "output": glb.add(values, shape), "interpolation": "LINEAR"})
+        samplers.append({"input": times, "output": glb.add(values, "<f4", shape), "interpolation": "LINEAR"})
         channels.append({"sampler": len(samplers) - 1, "target": {"node": node, "path": path}})
 
     for j, p in enumerate(rig.parents):

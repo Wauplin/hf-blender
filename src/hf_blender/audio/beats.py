@@ -165,16 +165,21 @@ def detect_beats(audio: np.ndarray, low: float = 60, high: float = 180, beats_pe
         return beats + 0.5 * comb(bpm * 2, offsets) + 0.5 * comb(bpm * 4, offsets)
 
     background = 2 * smooth.mean()
+
+    # a slower grid picks only the strongest beats: weigh by how many beats it explains
+    def value(strength, bpm):
+        return (strength - background) * bpm**0.6 * np.exp(-0.5 * (np.log2(bpm / 110) / 0.8) ** 2)
+
+    centers = rate * 60 / best_lags
+    step = max(0.02, 0.6 / max(times[-1], 1))
+    tempos = np.concatenate([np.arange(center * 0.98, center * 1.02, step) for center in centers])
+    promising = np.argsort(value(_rough_fitness(smooth, rate, tempos), tempos))[::-1][:80]
     best = (-1.0, 120.0, 0.0)
-    for lag in best_lags:
-        center = rate * 60 / lag
-        for bpm in np.arange(center * 0.98, center * 1.02, max(0.02, 0.6 / max(times[-1], 1))):
-            offsets = np.arange(0, 60 / bpm, 0.008)
-            values = fitness(bpm, offsets)
-            # a slower grid picks only the strongest beats: weigh by how many beats it explains
-            value = (values.max() - background) * bpm**0.6 * np.exp(-0.5 * (np.log2(bpm / 110) / 0.8) ** 2)
-            if value > best[0]:
-                best = (float(value), float(bpm), float(offsets[values.argmax()]))
+    for bpm in tempos[np.sort(promising)]:
+        offsets = np.arange(0, 60 / bpm, 0.008)
+        values = fitness(bpm, offsets)
+        if value(values.max(), bpm) > best[0]:
+            best = (float(value(values.max(), bpm)), float(bpm), float(offsets[values.argmax()]))
     _, bpm, offset = best
     if abs(bpm - round(bpm)) < 0.12:  # produced music nearly always has a whole tempo
         offsets = np.arange(0, 60 / round(bpm), 0.004)
@@ -223,6 +228,18 @@ def detect_beats(audio: np.ndarray, low: float = 60, high: float = 180, beats_pe
     grid.downbeats = list(range(phase, len(grid.beats), beats_per_bar))
     grid.info = {"source": "detected", "confidence": round(float(near_grid), 2)}
     return grid
+
+
+def _rough_fitness(smooth: np.ndarray, rate: float, tempos: np.ndarray, harmonics: int = 28) -> np.ndarray:
+    """What `fitness` of detect_beats gives at the best offset, for many tempos at once. The mean on a regular grid is a sum over the
+    harmonics of its tempo in the spectrum; those of the eighths and sixteenths are every second and every fourth one."""
+    padded = 2 ** int(np.ceil(np.log2(8 * len(smooth))))
+    spectrum = np.fft.rfft(smooth, padded) / len(smooth)
+    k = np.arange(harmonics + 1)
+    bins = np.round(tempos[:, None] / 60 * k / rate * padded).astype(int)
+    weights = 1 + 0.5 * (k % 2 == 0) + 0.5 * (k % 4 == 0)
+    found = np.where(bins < len(spectrum), spectrum[np.minimum(bins, len(spectrum) - 1)], 0) * weights
+    return np.fft.irfft(found, 64, axis=1, norm="forward").max(axis=1)
 
 
 def _beat_chroma(mono, offset, beat_s, count):

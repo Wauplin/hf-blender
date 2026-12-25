@@ -17,7 +17,10 @@ def empty_scene():
     bpy.context.scene.frame_start, bpy.context.scene.frame_end = 101, 200
 
 
-@pytest.mark.parametrize("path", [p for p in KIT.glob("*.py") if p.name != "__init__.py"], ids=lambda p: p.stem)
+ALONE = [p for p in KIT.glob("*.py") if p.stem != "__init__" and "asset" not in p.stem]  # kit.asset has several files
+
+
+@pytest.mark.parametrize("path", ALONE, ids=lambda p: p.stem)
 def test_each_module_works_alone(path):
     loader = importlib.util.spec_from_file_location(f"alone_{path.stem}", path)
     module = importlib.util.module_from_spec(loader)

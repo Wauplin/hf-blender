@@ -1,21 +1,26 @@
-"""The recipe on a GPU Job, with the image of the Space: the same code, the same libraries.
+"""The recipe on a GPU Job: the same code as in the Space, taken from the version of hf-blender that asks for it.
 
-    hf jobs run --flavor rtx-pro-6000 -v hf://buckets/<you>/blender-projects/<project>:/project \
-        hf.co/spaces/Wauplin/hf-blender-assets python job.py /project/assets/robot/request.json
+    image ghcr.io/astral-sh/uv:python3.12-bookworm, the project's folder of the bucket at /project, the package at /project/runs/<run>/code
+    bash /project/runs/<run>/code/hf_blender/recipes/shared/job.sh <recipe> /project/runs/<run>/requests.json
 
-request.json: one request or a list: {"inputs": {"image": "photo.jpg"}, "settings": {"seed": 1}, "out": "take-1"}. Paths are
-relative to its folder. The models are loaded once: several takes in one job cost little more than one.
+requests.json: one request or a list, {"inputs": {"image": "photo.jpg"}, "settings": {"seed": 1}, "out": "/project/assets/lamp/takes/1"}.
+Relative paths start at its folder. The models are loaded once: more takes in one Job cost little. `out` gets the files of the recipe and
+`result.json`: the facts, or {"error": ...}; a request that fails does not stop the others.
 """
 
 import json
+import os
 import sys
+import threading
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import host
 
 FILES = ("image", "audio")  # the inputs that are files
+AT_ONCE = 3  # requests: one on the GPU, while the files of the ones before are written
 
 
 def main(request_file: str) -> int:
@@ -26,27 +31,44 @@ def main(request_file: str) -> int:
     recipe = host.load_recipe()
     recipe.load()
     loaded = round(time.time() - start, 1)
-    print(f"models ready after {loaded} s", flush=True)
-    failed = 0
-    for number, request in enumerate(requests, 1):
-        inputs = {k: path.parent / v if k in FILES and v else v for k, v in request["inputs"].items()}
-        out = path.parent / request.get("out", ".")
-        steps = host.make(recipe, host.timed(recipe.generate), inputs, request.get("settings", {}), out)
-        try:
-            _, facts = host.drain(
-                steps, lambda share, text, number=number: print(f"[{number}] {share:.0%} {text}", flush=True)
-            )
-            facts["seconds"]["load"] = loaded
-        except host.Refused as error:
-            facts, failed = {"error": str(error)}, failed + 1
-        except Exception as error:  # one bad request must not lose the others
-            traceback.print_exc()
-            facts, failed = {"error": f"{type(error).__name__}: {error}"}, failed + 1
-        out.mkdir(parents=True, exist_ok=True)
-        host.write_facts(facts, out, "result.json")
-        print(json.dumps(facts), flush=True)
-    return 1 if failed else 0
+    print(f"ready after {loaded} s", flush=True)
+    generate = one_by_one(host.timed(recipe.generate))
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        numbers = range(1, len(requests) + 1)
+        done = list(pool.map(lambda n: one(recipe, generate, requests[n - 1], n, path.parent, loaded), numbers))
+    return 0 if all(done) else 1
+
+
+def one_by_one(generate):
+    """`generate`, which waits until no other request is on the GPU."""
+    gpu = threading.Lock()
+
+    def run(work, settings):
+        with gpu:
+            yield from generate(work, settings)
+
+    return run
+
+
+def one(recipe, generate, request: dict, number: int, folder: Path, loaded: float) -> bool:
+    inputs = {k: folder / v if k in FILES and v else v for k, v in request["inputs"].items()}
+    out = folder / request.get("out", ".")
+    try:
+        steps = host.make(recipe, generate, inputs, request.get("settings", {}), out)
+        _, facts = host.drain(steps, lambda share, text: print(f"[{number}] {share:.0%} {text}", flush=True))
+        facts["seconds"]["load"] = loaded
+    except host.Refused as error:
+        facts = {"error": str(error)}
+    except Exception as error:  # one bad request must not lose the others
+        traceback.print_exc()
+        facts = {"error": f"{type(error).__name__}: {error}"}
+    out.mkdir(parents=True, exist_ok=True)
+    host.write_facts(facts, out, "result.json")
+    print(json.dumps(facts), flush=True)
+    return "error" not in facts
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    code = main(sys.argv[1])
+    sys.stdout.flush()
+    os._exit(code)  # taking the models down properly would only cost seconds

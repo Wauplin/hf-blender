@@ -8,20 +8,24 @@ sdk_version: 6.34.0
 python_version: "3.12"
 app_file: app.py
 startup_duration_timeout: 1h
-short_description: A photo in, a textured 3D asset (GLB) out
+short_description: A photo or a sentence in, a textured 3D asset out
 models:
-  - microsoft/TRELLIS.2-4B
-  - timm/vit_large_patch16_dinov3.lvd1689m
-  - ZhengPeng7/BiRefNet
+  - Comfy-Org/Pixal3D
+  - Comfy-Org/SDForcer
+  - Comfy-Org/BiRefNet
+  - Comfy-Org/MoGe
+  - Comfy-Org/Z-Image-Turbo
 ---
 
-A photo of one object becomes a textured GLB. Made for `hf blender asset make`, part of [hf-blender](https://github.com/Wauplin/hf-blender),
-where this folder comes from: change it there.
+A photo of one object, or a sentence, becomes a textured GLB that stands on the ground. Made for `hf blender asset make`, part of
+[hf-blender](https://github.com/Wauplin/hf-blender), where this folder comes from: change it there.
 
-- **From a program**: `/plan` says the version and the GPU time that a call needs, `/make` takes `image` and `settings` and returns the files and a
-  JSON with models, settings, seed and seconds.
-- **On a GPU Job**, same code. The same seed gives a slightly different object there: `hf jobs run --flavor rtx-pro-6000 ... hf.co/spaces/<this Space> python job.py request.json`.
+- **From a program**: `/plan` says the version and the GPU time that a call needs, `/make` takes `image` or `text`, and `settings`, and returns
+  the files and a JSON with models, settings, seed, seconds and warnings.
+- **On a GPU Job**, same code: `bash job.sh assets requests.json` in a folder with the recipes of hf-blender.
 - **Your own copy**: duplicate this Space on ZeroGPU, then `export HF_BLENDER_SPACE_OWNER=<you>`. It needs no secret.
 - **Privacy**: pictures and assets are deleted within about 20 minutes. Nothing else is kept.
-- **Models**: [TRELLIS.2](https://huggingface.co/microsoft/TRELLIS.2-4B), [DINOv3 in timm](https://huggingface.co/timm/vit_large_patch16_dinov3.lvd1689m),
-  [BiRefNet](https://huggingface.co/ZhengPeng7/BiRefNet). Check the licence of each model for your use.
+- **Models**: [Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D), [Qwen-Image 2.1 with SUPRA-Tex](https://huggingface.co/Comfy-Org/SDForcer),
+  [BiRefNet](https://huggingface.co/Comfy-Org/BiRefNet), [MoGe](https://huggingface.co/Comfy-Org/MoGe),
+  [Z-Image-Turbo](https://huggingface.co/Comfy-Org/Z-Image-Turbo). They run with the code of [ComfyUI](https://github.com/comfyanonymous/ComfyUI).
+  Check the licence of each model for your use.
