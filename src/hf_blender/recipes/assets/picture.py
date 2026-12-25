@@ -98,16 +98,51 @@ def materials(image: torch.Tensor, mask: torch.Tensor, share_of_photo: float = 0
     )  # fmt: skip
     latent = engine.sample(material_model(), 42, 1, 1.0, positive, negative, latent, "euler", "simple")
     colour, metal, rough = node("SupraTexMaterialDecode", samples=latent, vae=vae)
-    return tint(colour[..., :3].cpu().float(), image[..., :3].cpu().float(), share_of_photo), metal, rough
+    colour, metal_here, photo = (x[..., :3].cpu().float().clamp(0, 1) for x in (colour, metal, image))
+    size = colour.shape[1:3]
+    photo, solid = fit(photo, size), fit(mask.reshape(1, *image.shape[1:3], 1).cpu().float(), size)
+    colour = brighten(colour, photo, (solid[..., 0] > 0.98) & (metal_here[..., 0] < 0.3))
+    return tint(colour, photo, share_of_photo), metal, rough
+
+
+def fit(picture: torch.Tensor, size) -> torch.Tensor:
+    """[1, height, width, n] at another size."""
+    if picture.shape[1:3] == size:
+        return picture
+    return torch.nn.functional.interpolate(picture.movedim(-1, 1), size=size, mode="area").movedim(1, -1)
+
+
+def brighten(colour: torch.Tensor, photo: torch.Tensor, usable: torch.Tensor, share=0.8, groups=12) -> torch.Tensor:
+    """The estimate makes dark colours too dark, up to 6 times. For each material (a group of like colours), the median of
+    photo / estimate says by how much: highlights and shadows are the minority. It only brightens. `usable`: where to learn it,
+    on the object and not on metal."""
+    if int(usable.sum()) < 2000:
+        return colour
+    dark = 0.003
+    gain = ((brightness(photo) + dark) / (brightness(colour) + dark)).log()
+    lab, dice = to_lab(colour), torch.Generator().manual_seed(0)
+    pick = torch.randperm(int(usable.sum()), generator=dice)[:40_000]
+    seen, gain = lab[usable][pick], gain[usable][pick]
+    centres = seen[:1]
+    while len(centres) < groups:  # far apart, so that small materials count too
+        farthest = torch.cdist(seen, centres).min(1).values.argmax()
+        centres = torch.cat([centres, seen[farthest][None]])
+    for _ in range(15):
+        group = torch.cdist(seen, centres).argmin(1)
+        centres = torch.stack([seen[group == i].mean(0) if (group == i).any() else centres[i] for i in range(groups)])
+    group = torch.cdist(seen, centres).argmin(1)
+    used = group.unique()  # a picture of three flat colours has three groups
+    centres, known = centres[used], [gain[group == i] for i in used]
+    more = share * torch.stack([g.median().clamp(0, 1.8) if len(g) > 100 else torch.tensor(0.0) for g in known])
+    weight = torch.softmax(-((torch.cdist(lab.reshape(-1, 3), centres) / 8) ** 2), 1)
+    linear = to_linear(colour) * (weight @ more).exp().reshape(*colour.shape[:-1], 1)
+    return from_linear(linear / linear.amax(-1, keepdim=True).clamp(min=1))
 
 
 def tint(colour: torch.Tensor, photo: torch.Tensor, share: float) -> torch.Tensor:
     """The estimate leaves the light out, but makes pale colours too strong: takes a part of the hue and the saturation of the
     photo, not on its highlights."""
-    if photo.shape != colour.shape:
-        size = colour.shape[1:3]
-        photo = torch.nn.functional.interpolate(photo.movedim(-1, 1), size=size, mode="area").movedim(1, -1)
-    ours, theirs = to_lab(colour.clamp(0, 1)), to_lab(photo.clamp(0, 1))
+    ours, theirs = to_lab(colour), to_lab(photo)
     highlight = ((theirs[..., :1] - ours[..., :1] - 8) / 15).clamp(0, 1)
     weight = share * (1 - highlight) * (theirs[..., :1] / 25).clamp(0, 1)
     return from_lab(torch.cat([ours[..., :1], torch.lerp(ours[..., 1:], theirs[..., 1:], weight)], -1))
@@ -117,9 +152,20 @@ XYZ = torch.tensor([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193,
 WHITE = torch.tensor([0.9505, 1.0, 1.089])
 
 
+def to_linear(colour: torch.Tensor) -> torch.Tensor:
+    return torch.where(colour <= 0.04045, colour / 12.92, ((colour + 0.055) / 1.055) ** 2.4)
+
+
+def from_linear(linear: torch.Tensor) -> torch.Tensor:
+    return torch.where(linear <= 0.0031308, linear * 12.92, 1.055 * linear.clamp(min=1e-9) ** (1 / 2.4) - 0.055)
+
+
+def brightness(colour: torch.Tensor) -> torch.Tensor:
+    return to_linear(colour) @ XYZ[1].to(colour)
+
+
 def to_lab(colour: torch.Tensor) -> torch.Tensor:
-    linear = torch.where(colour <= 0.04045, colour / 12.92, ((colour + 0.055) / 1.055) ** 2.4)
-    x = linear @ XYZ.T.to(linear) / WHITE.to(linear)
+    x = to_linear(colour) @ XYZ.T.to(colour) / WHITE.to(colour)
     f = torch.where(x > 0.008856, x.clamp(min=1e-9) ** (1 / 3), 7.787 * x + 16 / 116)
     return torch.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
@@ -128,8 +174,7 @@ def from_lab(lab: torch.Tensor) -> torch.Tensor:
     y = (lab[..., 0] + 16) / 116
     f = torch.stack([y + lab[..., 1] / 500, y, y - lab[..., 2] / 200], -1)
     x = torch.where(f > 0.206893, f**3, (f - 16 / 116) / 7.787) * WHITE.to(lab)
-    linear = (x @ torch.linalg.inv(XYZ).T.to(x)).clamp(0, 1)
-    return torch.where(linear <= 0.0031308, linear * 12.92, 1.055 * linear.clamp(min=1e-9) ** (1 / 2.4) - 0.055)
+    return from_linear((x @ torch.linalg.inv(XYZ).T.to(x)).clamp(0, 1))
 
 
 def to_pil(image: torch.Tensor, mask: torch.Tensor) -> Image.Image:

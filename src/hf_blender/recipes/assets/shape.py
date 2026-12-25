@@ -9,6 +9,7 @@ from engine import node
 from picture import from_lab, to_lab
 
 RESOLUTION = 1024
+CRUMB = 0.002  # of the faces of the main part
 
 
 def eyes():
@@ -184,7 +185,8 @@ def lighten(mesh, faces: int):
 
 
 def drop_strays(points: torch.Tensor, triangles: torch.Tensor):
-    """Small parts outside the box of the main one (a slab under a teapot) are not the object. A bulb inside a lamp shade is."""
+    """Small parts outside the box of the main one (a slab under a teapot) are not the object, nor are crumbs that float away from it.
+    A bulb inside a lamp shade is."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
 
@@ -197,14 +199,19 @@ def drop_strays(points: torch.Tensor, triangles: torch.Tensor):
     low, high = main.min(0).values, main.max(0).values
     strays = []
     for i in torch.nonzero((count > 0) & (count < 0.05 * count.max())).ravel().tolist():
-        middle = points[triangles[part == i].ravel()].mean(0)
-        if bool(((middle < low) | (middle > high)).any()):
+        corners = points[triangles[part == i].ravel()]
+        outside = bool(((corners.mean(0) < low) | (corners.mean(0) > high)).any())
+        if outside or (count[i] < CRUMB * count.max() and gap(corners, main) > 0.02 * float((high - low).max())):
             strays.append(i)
     if strays:
         triangles = triangles[~torch.isin(part, torch.tensor(strays))]
         used, triangles = torch.unique(triangles, return_inverse=True)
         points = points[used]
     return points, triangles, len(strays)
+
+
+def gap(corners: torch.Tensor, main: torch.Tensor) -> float:
+    return min(float(torch.cdist(corners, some).min()) for some in main.split(1 << 18))
 
 
 def unwrap(mesh, texture: int):

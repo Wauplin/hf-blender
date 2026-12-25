@@ -53,6 +53,8 @@ def load() -> None:
     engine.start()
     for model in MODELS if not engine.SPACE else [*MODELS, *picture.PAINTERS]:
         model() if engine.SPACE else engine.readers.submit(model)
+    if engine.SPACE:
+        print(f"weights read in {weights.read_ahead(weights.SOURCES | weights.FOR_SENTENCES)} s", flush=True)
 
 
 def prepare(inputs: dict, settings: dict) -> dict:
@@ -61,7 +63,10 @@ def prepare(inputs: dict, settings: dict) -> dict:
         raise Refused("Give a picture of the object, or a sentence that describes it.")
     if len(sentence) > SENTENCE_LETTERS:
         raise Refused(f"The sentence is too long: at most {SENTENCE_LETTERS} letters.")
-    return {"text": sentence} if sentence else {"photo": read(inputs["image"])}
+    work = {"text": sentence} if sentence else {"photo": read(inputs["image"])}
+    if engine.SPACE:  # what the machine forgot since the last call: here it costs no GPU time
+        weights.read_ahead(weights.needed([inputs]))
+    return work
 
 
 def read(path) -> Image.Image:
@@ -77,7 +82,8 @@ def read(path) -> Image.Image:
 
 
 def gpu_seconds(work, settings: dict) -> int:
-    return {"best": 75, "fast": 45}[settings["quality"]]
+    """Measured on ZeroGPU's half card: 30 to 45 s for best, 31 s for fast when the models must also be copied to a new worker."""
+    return {"best": 55, "fast": 40}[settings["quality"]]
 
 
 def tensors(photo: Image.Image):

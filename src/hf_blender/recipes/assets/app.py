@@ -9,7 +9,8 @@ service = page.Service(recipe, spaces.GPU)
 PRIVATE = {"api_visibility": "private"}
 
 
-def make(image=None, text="", settings=None, progress=gr.Progress()):
+# None as default is what lets a program leave an argument out
+def make(image=None, text=None, settings=None, progress=gr.Progress()):
     yield from service.make({"image": image, "text": text}, settings, progress)
 
 
