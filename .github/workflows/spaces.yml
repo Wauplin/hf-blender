@@ -1,13 +1,13 @@
-# The two ZeroGPU Spaces are copies of spaces/<name>/ and spaces/shared/, replaced after each change on main.
+# The two ZeroGPU Spaces are made from src/hf_blender/recipes/ by spaces/build.py, and replaced after each change on main.
 # No secret: the Hub trusts this workflow of this repository on main ("Trusted Publishers", in the settings of each Space).
 # https://huggingface.co/docs/hub/trusted-publishers
 name: spaces
 on:
   push:
     branches: [main]
-    paths: [spaces/**, .github/workflows/spaces.yml]
+    paths: [spaces/**, src/hf_blender/recipes/**, src/hf_blender/audio/**, .github/workflows/spaces.yml]
   pull_request:
-    paths: [spaces/**, src/hf_blender/space_client.py, .github/workflows/spaces.yml]
+    paths: [spaces/**, src/hf_blender/recipes/**, src/hf_blender/audio/**, src/hf_blender/space_client.py, .github/workflows/spaces.yml]
   workflow_dispatch:
 permissions:
   contents: read

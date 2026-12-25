@@ -30,7 +30,7 @@ pythonpath = ["src"]
 # Only the Python package is first-party. The web page shares its name with a film helper (studio.py).
 src = ["src"]
 line-length = 120
-extend-exclude = ["benchmarks", "runtime", "src/hf_blender/film", "src/hf_blender/kit", "src/hf_blender/remote/motion"]
+extend-exclude = ["benchmarks", "runtime", "src/hf_blender/film", "src/hf_blender/kit", "src/hf_blender/recipes/motion"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -39,4 +39,4 @@ ignore = ["E501", "B905"]  # the formatter wraps code; long strings and lengths 
 [tool.ruff.lint.per-file-ignores]
 # The published film: a fix would change its shots' hashes, and its frames would be rendered again.
 "examples/films/paper-plane/**" = ["B007", "B023", "F401", "F841"]
-"spaces/*/app.py" = ["B008"]  # Gradio finds the progress bar in the defaults of a function
+"src/hf_blender/recipes/*/app.py" = ["B008"]  # Gradio finds the progress bar in the defaults of a function

@@ -27,7 +27,7 @@ from .spec import UserError
 
 # What any request of huggingface_hub's session may raise: httpx.HTTPError or httpx2.HTTPError, by version.
 NetworkError = next(kind for kind in HfHubHTTPError.__mro__[1:] if kind.__name__ == "HTTPError")
-API = 1  # the form of the endpoints of our own Spaces: see spaces/shared/host.py
+API = 1  # the form of the endpoints of our own Spaces: see recipes/shared/host.py
 SILENCE = 60  # seconds without a word before the stream counts as lost. Gradio says something every 15 s
 STARTING = ("BUILDING", "RUNNING_BUILDING", "APP_STARTING", "RUNNING_APP_STARTING", "SLEEPING")
 ANSWERS = (
@@ -171,7 +171,7 @@ class Space:
         raise SpaceError(_quota_message(need, quota.remaining, wait), "quota", wait)
 
     def plan(self, settings: dict) -> dict:
-        """Of our own Spaces (spaces/shared/page.py): the settings in full, and `quota_seconds`, what a call needs."""
+        """Of our own Spaces (recipes/shared/page.py): the settings in full, and `quota_seconds`, what a call needs."""
         follow, self.follow = self.follow, lambda event: None
         try:
             plan = self.call("plan", {"settings": settings}).data[0]
@@ -355,7 +355,7 @@ class Space:
             if numbers:
                 text = _quota_message(int(numbers[1]), int(numbers[2]), wait)
             return SpaceError(text, "quota", wait)
-        if title == "Refused":  # by the recipe: see spaces/shared/host.py
+        if title == "Refused":  # by the recipe: see recipes/shared/host.py
             return SpaceError(text, "refused")
         if title == "ZeroGPU illegal duration":
             return SpaceError(f"This is too long for one ZeroGPU task: {text}", "quota")

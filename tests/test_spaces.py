@@ -1,4 +1,4 @@
-"""The code that a Space and a Job share (spaces/shared/host.py), with a small recipe and without a GPU."""
+"""The code that a Space and a Job share (recipes/shared/host.py), with a small recipe and without a GPU."""
 
 import subprocess
 import sys
@@ -7,12 +7,13 @@ from types import SimpleNamespace
 
 import pytest
 
-SPACES = Path(__file__).parents[1] / "spaces"
+ROOT = Path(__file__).parents[1]
+SHARED = ROOT / "src" / "hf_blender" / "recipes" / "shared"
 
 
 @pytest.fixture
 def host(monkeypatch):
-    monkeypatch.syspath_prepend(str(SPACES / "shared"))
+    monkeypatch.syspath_prepend(str(SHARED))
     cuda = SimpleNamespace(
         reset_peak_memory_stats=lambda: None,
         synchronize=lambda: None,
@@ -71,7 +72,7 @@ def test_wrong_settings_are_refused(host, given, message):
 
 @pytest.mark.parametrize("name", ["hf-blender-assets", "hf-blender-songs"])
 def test_a_space_is_its_folder_and_the_shared_files(tmp_path, name):
-    subprocess.run([sys.executable, SPACES / "build.py", name, tmp_path / "space"], check=True)
+    subprocess.run([sys.executable, ROOT / "spaces" / "build.py", name, tmp_path / "space"], check=True)
     names = {path.name for path in (tmp_path / "space").iterdir()}
     assert {"app.py", "recipe.py", "README.md", "requirements.txt", "host.py", "job.py", "page.py", "VERSION"} <= names
 

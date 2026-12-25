@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import re
+import time
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -17,6 +18,7 @@ from pathlib import Path
 from .layout import slugify
 
 PACKAGE = Path(__file__).parent
+JUST_WRITTEN_NS = 2_000_000_000
 # What surrounds every scene: the Blender of the runtime image, PY_DEFAULTS, and what remote/blender_host.py sets before it
 # renders. Give it a new name when one of them changes pixels (tests/test_spec.py notices): finished frames are then
 # offered for --keep-frames or --new-frames.
@@ -363,6 +365,8 @@ def changes(before: dict, now: dict) -> list[str]:
 def file_hash(path: Path) -> str:
     """Hash of the content. Of its syntax tree for Python. Read once: the shots of a film may share a large .blend."""
     state = path.stat()
+    if time.time_ns() - state.st_mtime_ns < JUST_WRITTEN_NS:  # it may change again without a new time nor a new size
+        return _file_hash.__wrapped__(path)
     return _file_hash(path, state.st_mtime_ns, state.st_size)
 
 
