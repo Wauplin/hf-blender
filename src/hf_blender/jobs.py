@@ -143,6 +143,10 @@ class Launcher:
     def coordinator(self, flavor: str = COORDINATOR_FLAVOR, volumes: Iterable[Volume] = ()) -> JobInfo:
         """The CPU job that shares the frames out and makes the video. No GPU job ever does it. `volumes`: more folders."""
         command = ["python3", "-m", "hf_blender.remote.coordinator", PROJECT_MOUNT, self.run, RUN_MOUNT]
+        # it may start while its files are still being sent: job.json comes last
+        code = f"{PROJECT_MOUNT}/runs/{self.run}/code/hf_blender/remote/coordinator.py"
+        waiting = f"for i in $(seq 600); do [ -s {RUN_MOUNT}/job.json ] && [ -s {code} ] && break; sleep 0.2; done"
+        command = ["bash", "-c", f'{waiting}; exec "$@"', "coordinator", *command]
         network = {"network_group": self.group, "network_aliases": ["coordinator"]}
         return self._start("coordinator", flavor, command, writes=True, more=volumes, **network)
 

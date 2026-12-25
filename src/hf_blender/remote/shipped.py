@@ -41,6 +41,17 @@ def relink() -> list[str]:
             if found := equivalent(image.filepath, datafiles):
                 image.filepath = str(found)
                 done.append(f"{image.name}: {found.name} of this Blender")
+    for font in list(bpy.data.fonts):  # a text whose font is missing is drawn as empty boxes, without an error
+        if (
+            not font.users
+            or font.packed_file
+            or font.filepath.startswith("<")
+            or Path(bpy.path.abspath(font.filepath)).exists()
+        ):
+            continue
+        if found := equivalent(font.filepath, datafiles):
+            font.user_remap(bpy.data.fonts.load(str(found)))  # a new path alone does not read the file
+            done.append(f"{font.name}: {found.name} of this Blender")
     for library in list(bpy.data.libraries):
         if Path(bpy.path.abspath(library.filepath)).exists() or not (missing := missing_from(library)):
             continue

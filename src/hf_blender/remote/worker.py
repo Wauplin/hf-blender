@@ -34,6 +34,7 @@ from .ramp import Ramp
 
 HEARTBEAT_SECONDS = 5
 COORDINATOR_LOST_SECONDS = 90
+LEAD_SECONDS = 90
 SILENT_SECONDS = 180  # state.json is written every 3 s, and reaches other machines within about 30 s
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # the coordinator is on our own network
 
@@ -535,6 +536,14 @@ def list_gpus() -> list[str]:
         return []
 
 
+def wait_for_lead(state: Path) -> None:
+    """This job may be there before its coordinator: a name that does not resolve yet would stay unknown for 30 s. The
+    coordinator writes its state once it listens."""
+    deadline = time.monotonic() + LEAD_SECONDS
+    while not state.exists() and time.monotonic() < deadline:
+        time.sleep(0.3)
+
+
 def main(url: str, project: str, run: str) -> int:
     indexes = list_gpus()
     job = os.environ.get("JOB_ID", str(os.getpid()))[-6:]
@@ -545,6 +554,8 @@ def main(url: str, project: str, run: str) -> int:
     limit = min(description["options"].get("ramp", 1), (cores + 1) // 2)  # 3 cores for the 4 vCPU of a t4-small
     log(f"worker {job}: {flavor}, {len(indexes)} GPU, {procs} Blender process(es) on each")
     codes, workers = [], []
+    if description["options"].get("early"):
+        wait_for_lead(Path(project) / "runs" / run / "state.json")
 
     def cancelled(*_) -> None:
         """Without a handler, the main process of a container ignores SIGTERM: a cancelled job would go on for a minute,

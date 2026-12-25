@@ -107,11 +107,23 @@ class Store:
     def _check_bucket(self) -> None:
         try:
             self.api.bucket_info(self.bucket)
-        except HfHubHTTPError:
-            raise UserError(f"Bucket {self.bucket} does not exist or is not yours. Run: hf blender init") from None
+        except HfHubHTTPError as error:
+            if self._bucket or error.response is None or error.response.status_code != 404:
+                raise UserError(f"Bucket {self.bucket} does not exist or is not yours. Run: hf blender init") from None
+            self.create()  # the first command of somebody new. One that was named may be a typing mistake
 
-    def upload(self, files: dict[str, str | Path | bytes]) -> None:
-        """`{path in the bucket: local file or bytes}`. A large file that goes to several places is sent once."""
+    def upload(self, files: dict[str, str | Path | bytes], last: str = "") -> None:
+        """`{path in the bucket: local file or bytes}`. A large file that goes to several places is sent once.
+        `last`: the file that says that all the others are there."""
+        try:
+            self._upload(files, last)
+        except (HfHubHTTPError, ConnectionError) as error:  # the second one comes from the part that sends the content
+            if "404" not in str(error):
+                raise
+            self._check_bucket()
+            self._upload(files, last)
+
+    def _upload(self, files: dict[str, str | Path | bytes], last: str) -> None:
         first: dict[Path, str] = {}
         copies = {}
         for target, source in files.items():
@@ -122,12 +134,15 @@ class Store:
             ):
                 copies[target] = first[source]
         if add := [(source, target) for target, source in files.items() if target not in copies]:
-            self.api.batch_bucket_files(self.bucket, add=add)
+            late = [pair for pair in add if copies and pair[1] == last]
+            self.api.batch_bucket_files(self.bucket, add=[pair for pair in add if pair not in late])
         if copies:
             found = self.api.get_bucket_paths_info(self.bucket, sorted(set(copies.values())))
             hashes = {info.path: info.xet_hash for info in found}
             same = [("bucket", self.bucket, hashes[source], target) for target, source in copies.items()]
             self.api.batch_bucket_files(self.bucket, copy=same)
+            if late:
+                self.api.batch_bucket_files(self.bucket, add=late)
 
     def write_json(self, path: str, data: dict) -> None:
         self.upload({path: json.dumps(data, indent=1).encode()})

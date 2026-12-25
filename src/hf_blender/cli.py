@@ -6,6 +6,7 @@ import re
 import shlex
 import sys
 from collections import defaultdict
+from functools import partial
 from importlib.resources import files
 from pathlib import Path
 
@@ -22,7 +23,7 @@ from .film.cli import add_draft_arguments, add_film_commands
 from .layout import slugify, studio_url
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
-from .render import RenderError, Run, inspect_shots, progress_line, render
+from .render import NoGpu, RenderError, Run, inspect_shots, progress_line, render
 from .sizes import after_render, by_size, next_step, table
 from .spec import Finish, RenderJob, Settings, Shot, UserError, parse_duration, parse_fleet, parse_frames, python_tree
 from .store import Store
@@ -346,9 +347,18 @@ def launch_draft(args, job: RenderJob, target: Path) -> None:
     shots = inspect_shots(job, store)
     option, message = draft.plan_draft(job, shots, store, args.flavor, args.workers, args.max_usd)
     say(message)
-    run = render(
-        job, detach=args.detach, store=store, shots=shots, estimate=option, max_usd=args.max_usd, on_progress=say
-    )
+    start = partial(render, store=store, detach=args.detach, max_usd=args.max_usd, on_progress=say)
+    try:
+        run = start(job, shots=shots, estimate=option, patience=None if args.flavor else draft.PATIENCE)
+    except NoGpu as error:
+        say(f"{error} CPUs draw this draft instead: any light scene takes about a minute more, an interior several.")
+        for shot in job.shots:
+            shot.look = {**(shot.look or {}), "name": draft.look(flavor=draft.CPU)["name"]}
+        job.allow_cpu, shots = True, inspect_shots(job, store)
+        left = args.max_usd - ((error.run.meta.get("actual") or {}).get("cost_usd") or 0)
+        option, message = draft.plan_draft(job, shots, store, draft.CPU, args.workers, left)
+        say(message)
+        run = start(job, shots=shots, max_usd=left)
     link = store.link(f"{run.project}/latest/draft.mp4") if job.publish else ""
     if args.detach:
         text = [run.url, f"Follow: hf blender status {run.project} {run.id}"]

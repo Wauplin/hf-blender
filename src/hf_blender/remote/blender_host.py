@@ -100,6 +100,7 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
         apply_settings(bpy.context.scene, shot["settings"])
         with contextlib.redirect_stdout(Tee(sys.stdout)) as tee:
             run_script(shot, folder)
+        shipped.relink()  # what the script took from another .blend
         printed = tee.lines(PRINTED_LINES)
     scene = bpy.context.scene
     apply_settings(scene, shot["settings"])
@@ -139,7 +140,40 @@ def make_draft(scene, look: dict) -> dict:
         factor = min(1.0, short / min(size))
         render.resolution_x, render.resolution_y = (round(side * factor / 2) * 2 for side in size)
         render.resolution_percentage = 100
-    return make_raw(scene, look["name"], look.get("samples"))
+    name, why = look["name"], []
+    if name == "auto":
+        name, counted = "cycles", geometry()
+        if scene.render.engine == "BLENDER_EEVEE":
+            name = "eevee"
+        elif any(counted[what] >= limit for what, limit in HEAVY.items()):
+            name, why = (
+                "eevee",
+                ["look eevee: so much geometry takes Cycles seconds per frame, light and metal are less exact"],
+            )
+            if counted["instances"] >= CROWD:
+                why.append(f"{counted['instances']} instances: --flavor cpu-upgrade is cheaper for this scene")
+    report = make_raw(scene, name, look.get("samples"))
+    return {**report, "notes": why + report["notes"]}
+
+
+# From which point Cycles needs 2 to 15 times longer than EEVEE for a raw frame: preparing the scene takes all the time.
+# Measured on the shots of examples/films, see benchmarks/data/draft_films.json.
+HEAVY = {"instances": 1000, "meshes": 300, "vertices": 600_000}
+CROWD = 20_000
+
+
+def geometry() -> dict:
+    """What Blender prepares for each frame, modifiers and instances included."""
+    objects = instances = vertices = 0
+    seen = set()
+    for instance in bpy.context.evaluated_depsgraph_get().object_instances:
+        instances += 1
+        data = instance.object.data
+        if instance.object.type == "MESH" and data and data.as_pointer() not in seen:
+            seen.add(data.as_pointer())
+            vertices += len(data.vertices)
+            objects += 1
+    return {"instances": instances, "meshes": objects, "vertices": vertices}
 
 
 def run_script(shot: dict, folder: Path, function: str = "build", out: Path | None = None) -> None:
@@ -244,15 +278,15 @@ def missing_files() -> list[str]:
     def absolute(path: str) -> str:
         return os.path.normpath(bpy.path.abspath(path))
 
-    unused = {absolute(image.filepath) for image in bpy.data.images if not image.users}
+    unused = {
+        absolute(item.filepath) for items in (bpy.data.images, bpy.data.fonts) for item in items if not item.users
+    }
     for modifier in (m for o in bpy.data.objects for m in o.modifiers if m.type == "OCEAN" and not m.is_cached):
         unused.add(absolute(modifier.filepath))  # where it would be baked, never read otherwise
     unused |= {absolute(lib.filepath) for lib in bpy.data.libraries if not shipped.missing_from(lib)}
     missing = []
     for path in sorted(set(bpy.utils.blend_paths(absolute=True, packed=False, local=False))):
         if not path or path.startswith("<") or os.path.normpath(path) in unused:
-            continue
-        if "/datafiles/fonts/" in path.replace("\\", "/"):  # Blender's own font, saved as a path into its installation
             continue
         pattern = re.sub(r"<UDIM>|<UVTILE>|#+", "*", os.path.basename(path))
         folder = Path(os.path.normpath(os.path.dirname(path)))

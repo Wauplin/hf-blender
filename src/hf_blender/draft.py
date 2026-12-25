@@ -16,6 +16,8 @@ from .render import ShotFiles
 from .spec import RenderJob, UserError
 from .store import Store
 
+PATIENCE = 60  # seconds without any GPU, from their launch, after which CPUs do it
+CPU = "cpu-upgrade"
 SEVERAL_BLENDERS = 80  # frames for each GPU from which more than one Blender on it is worth its start
 UNKNOWN_FRAMES = 250  # of a .blend that nobody opened yet, which is also what a new one says
 

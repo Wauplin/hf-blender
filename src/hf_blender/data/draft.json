@@ -1,18 +1,20 @@
 {
  "about": [
-  "What `hf blender draft` does by default: benchmarks/data/draft_choice.json, measured in docs/draft.md. look: a key of remote/raw.py.",
+  "What `hf blender draft` does by default: benchmarks/data/draft_choice.json, measured in docs/draft.md. look: a key of remote/raw.py, or auto: cycles,",
+  "but eevee for films made for it and where Cycles is slow, see blender_host.make_draft.",
   "gpus: seconds of a 480p frame of one Blender on them. They only size the fleet and say the price, before anything is known of the",
-  "scene: heavy scenes take three times longer. load, first: seconds to open the scene, and that the first frame takes more.",
-  "cpu: a fleet for when no GPU is free, only on demand: --flavor cpu-upgrade."
+  "scene: the middle of the films of examples/films, slower than the scenes of docs/draft.md. load, first: seconds to open the scene, and",
+  "that the first frame takes more.",
+  "cpu: a fleet for when no GPU comes, or on demand: --flavor cpu-upgrade."
  ],
- "look": "cycles",
+ "look": "auto",
  "resolution": "480p",
  "fps": 24,
- "gpus": {"l4x1": 0.15, "t4-small": 0.25},
+ "gpus": {"l4x1": 0.25, "t4-small": 0.45},
  "blenders": {"l4x1": 3, "t4-small": 2},
- "load": 1.5,
- "first": 2.5,
- "error": 0.5,
+ "load": 8,
+ "first": 4,
+ "error": 0.6,
  "max_jobs": 18,
  "cpu": {"look": "cycles-fast", "frames_per_job": 20, "min_jobs": 8, "max_jobs": 60},
  "max_usd": 1.0

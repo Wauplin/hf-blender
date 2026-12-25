@@ -1,9 +1,11 @@
 import http.server
 import logging
 import threading
+from types import SimpleNamespace
 
 import pytest
 from huggingface_hub import HfApi
+from huggingface_hub.errors import HfHubHTTPError
 
 from hf_blender import store
 from hf_blender.store import Store
@@ -86,3 +88,63 @@ def test_fetch_does_not_report_an_old_local_file_as_a_new_download(tmp_path, mon
     with pytest.raises(store.UserError, match="film.mp4"):
         Store(api, bucket="me/projects").fetch({"p/out/film.mp4": local})
     assert local.read_bytes() == b"previous version"
+
+
+class NewUser:
+    """The bucket API of somebody who has no bucket."""
+
+    endpoint = "https://hub"
+
+    def __init__(self, status=404):
+        self.status, self.files, self.batches = status, None, []
+
+    def whoami(self):
+        return {"name": "me"}
+
+    def create_bucket(self, name, **options):
+        assert name == "me/blender-projects" and options["private"] is True
+        self.files = {}
+
+    def _open(self):
+        if self.files is None:
+            response = SimpleNamespace(status_code=self.status, headers={}, request=None)
+            raise HfHubHTTPError(f"{self.status}: Bucket Not Found", response=response)
+
+    def bucket_info(self, name):
+        self._open()
+
+    def list_bucket_tree(self, *_, **__):
+        self._open()
+        return []
+
+    def batch_bucket_files(self, name, add):
+        if self.files is None:
+            raise ConnectionError("Network error: HTTP status client error (404 Not Found), domain: xet-write-token")
+        self.batches.append([target for _, target in add])
+
+
+def test_the_first_command_of_somebody_new_creates_the_bucket():
+    for use in (lambda s: s.files("film/"), lambda s: s.folders(), lambda s: s.upload({"a": b"x"})):
+        api = NewUser()
+        use(Store(api))
+        assert api.files == {}
+    assert api.batches == [["a"]]
+
+
+def test_a_bucket_that_was_named_or_is_refused_is_not_created():
+    for api, name in ((NewUser(), "me/typo"), (NewUser(403), None)):
+        with pytest.raises((store.UserError, HfHubHTTPError)):
+            Store(api, name).files("film/")
+        assert api.files is None
+
+
+def test_the_file_that_says_all_is_there_comes_last(tmp_path):
+    """A coordinator that is there already starts when it sees job.json."""
+    large, calls = tmp_path / "large.blend", []
+    large.write_bytes(b"x" * (store.SENT_ONCE + 1))
+    api = SimpleNamespace(
+        batch_bucket_files=lambda _, add=(), copy=(): calls.append([pair[-1] for pair in [*add, *copy]]),
+        get_bucket_paths_info=lambda _, paths: [SimpleNamespace(path=path, xet_hash="h") for path in paths],
+    )
+    Store(api, "me/b").upload({"job.json": b"{}", "a/large.blend": large, "b/large.blend": large}, last="job.json")
+    assert calls == [["a/large.blend"], ["b/large.blend"], ["job.json"]]

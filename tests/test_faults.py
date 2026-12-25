@@ -5,6 +5,7 @@ import itertools
 import json
 import os
 import shutil
+import subprocess
 import threading
 import time
 from datetime import datetime, timezone
@@ -290,10 +291,24 @@ def test_probes_are_paid_from_the_cap(monkeypatch):
     assert len(caps) == 2 and sum(caps) == pytest.approx(0.4)
 
 
-@pytest.mark.parametrize("cap", [0, -1])
+def test_probes_that_the_cap_cannot_start_are_refused(monkeypatch):
+    monkeypatch.setattr(measure, "render", lambda *_, **__: pytest.fail("launched"))
+    monkeypatch.setattr(measure.jobs_api, "prices", lambda api: {"gpu": 0.01, "cpu-upgrade": 0.0005})
+    remote = {"files": {}, "settings": {}, "scene": None, "source": "a.py", "params": {}, "name": "a"}
+    shots = [SimpleNamespace(remote=remote, missing=[1, 2], probe=None)]
+    job = spec.RenderJob(project="p", shots=[SimpleNamespace(name="a")])
+    with pytest.raises(spec.UserError, match="only to start"):
+        measure.measure(job, shots, shots, "gpu", 5, SimpleNamespace(api=None), print, lambda _: 60.0, max_usd=0.02)
+
+
+@pytest.mark.parametrize("cap", [0, -1, float("nan"), float("inf")])
 def test_a_cap_of_nothing_is_refused(cap):
     with pytest.raises(spec.UserError, match="max-usd"):
         estimate.check_cap(cap, None)
+    job = spec.RenderJob(project="p", shots=[], fleet=[("t4-small", 1)])
+    job.validate = lambda: None
+    with pytest.raises(spec.UserError, match="max-usd"):
+        render.render(job, max_usd=cap)
 
 
 def test_an_unmeasured_fleet_above_the_cap_is_refused():
@@ -487,6 +502,34 @@ def test_durations_are_seconds_everywhere(monkeypatch):
     assert sent["timeout"] == 90 and sent["scheduling_timeout"] == 600
 
 
+@pytest.mark.parametrize("text", ["0s", "0", "0m", "0h0m0s", 0, -5, float("nan"), "", ".", "1.2.3m", "nan"])
+def test_a_duration_of_nothing_is_refused(text):
+    with pytest.raises(spec.UserError):
+        spec.parse_duration(text)
+
+
+@pytest.mark.parametrize("text, seconds", [("90s", 90), ("5m", 300), ("5", 300), ("1.5m", 90), ("1h", 3600), ("1h5", 3900),
+                                           ("1m30s", 90), ("1h2m3s", 3723), (45, 45)])  # fmt: skip
+def test_durations(text, seconds):
+    assert spec.parse_duration(text) == seconds
+
+
+def test_the_check_of_the_scenes_has_an_end(no_waiting, monkeypatch):
+    """The launcher used to wait forever when the coordinator died after its first report."""
+    hub = Hub()
+    lead = hub.run_job(labels={"hf-blender": "1", "run": "r", "role": "coordinator"})
+    state = {"checked": False, "error": None, "status": "running", "shots": {}}
+    fake = SimpleNamespace(api=hub, read_json=lambda _: state, url=str)
+    hub.fetch_job_logs = lambda **_: ["out of memory"]
+    run = render.Run(fake, "p", "r", {"kind": "render", "shots": {}})
+    monkeypatch.setattr(render, "time", jobs_api.time)
+    with pytest.raises(spec.UserError, match="not checked after 30m"):
+        run._wait_for_check(print)
+    lead.status.stage = "ERROR"
+    with pytest.raises(render.RenderError, match="job-0 ended as ERROR"):
+        run._wait_for_check(print)
+
+
 def test_an_existing_public_bucket_is_not_called_private(monkeypatch, capsys):
     info = SimpleNamespace(private=False)
     api = SimpleNamespace(create_bucket=lambda *_, **__: None, bucket_info=lambda _: info)
@@ -512,6 +555,61 @@ def test_notes_written_during_the_update_of_a_page_are_kept(monkeypatch):
     fake = SimpleNamespace(read=pages.get, upload=pages.update)
     projects.update_project_page(fake, "p")
     assert b"new note" in pages["p/PROJECT.md"]
+
+
+def test_a_run_without_any_gpu_is_given_up(no_waiting, monkeypatch):
+    hub = Hub()
+    for role in ("coordinator", "worker"):
+        hub.run_job(labels={"hf-blender": "1", "run": "r", "role": role})
+    state = {
+        "status": "running",
+        "stage": "waiting for workers",
+        "shots": {},
+        "workers": [],
+        "times": {},
+        "spend_usd": 0,
+    }
+    state |= {"frames": {"done": 0, "total": 9, "known": True, "reused": 0, "reissued": 0}}
+    fake = SimpleNamespace(api=hub, read_json=lambda _: state, url=str)
+    run = render.Run(fake, "p", "r", {"kind": "draft", "fleet": [], "shots": {}, "launched": 0, "actual": {}})
+    monkeypatch.setattr(render, "time", jobs_api.time)
+    monkeypatch.setattr(render.Run, "finalize", lambda *_: None)
+    with pytest.raises(render.NoGpu, match="No GPU came"):
+        run.wait(patience=60)
+    assert not hub.running
+
+
+def test_a_worker_that_is_first_waits_for_its_coordinator(tmp_path, monkeypatch):
+    state, waited = tmp_path / "state.json", []
+
+    def sleep(seconds):
+        waited.append(seconds)
+        if len(waited) == 5:
+            state.write_text("{}")
+
+    monkeypatch.setattr(work, "time", SimpleNamespace(monotonic=time.monotonic, sleep=sleep))
+    work.wait_for_lead(state)
+    assert len(waited) == 5
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_the_coordinator_waits_for_its_files(tmp_path, late):
+    sent = {}
+    api = SimpleNamespace(run_job=lambda **options: sent.update(options) or SimpleNamespace(id="x"))
+    jobs_api.Launcher(jobs_api.Launch(api), "me/b", "p", "r", 600, 300).coordinator()
+    command = [part.replace(jobs_api.PROJECT_MOUNT, f"{tmp_path}/project").replace(jobs_api.RUN_MOUNT, f"{tmp_path}/run")
+               for part in sent["command"]]  # fmt: skip
+    command[command.index("python3") :] = ["echo", "started"]
+    code = tmp_path / "project/runs/r/code/hf_blender/remote/coordinator.py"
+    for file in (code, tmp_path / "run/job.json"):
+        file.parent.mkdir(parents=True)
+    code.write_text("x")
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+    if late:
+        time.sleep(0.6)
+        assert process.poll() is None
+    (tmp_path / "run/job.json").write_text("{}")
+    assert process.communicate(timeout=20)[0] == "started\n"
 
 
 def test_a_large_coordinator_that_does_not_come_is_replaced(no_waiting):

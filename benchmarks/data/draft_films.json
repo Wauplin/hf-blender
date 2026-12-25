@@ -1,0 +1,606 @@
+{
+ "note": "Whole runs of 24 December 2026, launched with `hf blender film draft|render`, `draft --blend`, `render` and `assemble` from one machine; time_s from the command to the finished video, cost_usd for all jobs of the run. The drafts of 22:46 left out frames (12 to 15 per second); the first ones waited for a check of the scenes and for GPUs.",
+ "geometry_of_paper_plane": {
+  "canyon": {
+   "instances": 9603,
+   "meshes": 48,
+   "vertices": 1043660
+  },
+  "clockwork": {
+   "instances": 411,
+   "meshes": 392,
+   "vertices": 713402
+  },
+  "reef": {
+   "instances": 1730,
+   "meshes": 27,
+   "vertices": 455142
+  },
+  "city": {
+   "instances": 214,
+   "meshes": 165,
+   "vertices": 417136
+  },
+  "aurora": {
+   "instances": 47,
+   "meshes": 31,
+   "vertices": 482458
+  },
+  "desk, home": {
+   "instances": 76,
+   "meshes": 70,
+   "vertices": 138558
+  }
+ },
+ "frames_saved": [
+  {
+   "run": "stopped by hand",
+   "rendered": 65,
+   "in_bucket": 65
+  },
+  {
+   "run": "stopped by --max-usd",
+   "rendered": 81,
+   "in_bucket": 81
+  }
+ ],
+ "runs": [
+  {
+   "film": "totem-film",
+   "kind": "draft",
+   "run": "20261224-2246-draft-81c1",
+   "fleet": [
+    [
+     "t4-small",
+     5
+    ]
+   ],
+   "time_s": 64.8,
+   "cost_usd": 0.0343,
+   "frames": 165,
+   "first_frame_s": 42.4,
+   "last_frame_s": 60.9,
+   "seconds_per_frame": {
+    "stack": {
+     "t4-small": 0.278
+    },
+    "detail": {
+     "t4-small": 0.299
+    },
+    "garden": {
+     "t4-small": 0.919
+    }
+   },
+   "frame_step": 1,
+   "look": [
+    "eevee"
+   ]
+  },
+  {
+   "film": "totem-film",
+   "kind": "render",
+   "run": "20261224-2308-film-6693",
+   "fleet": [
+    [
+     "t4-small",
+     20
+    ]
+   ],
+   "time_s": 172.4,
+   "cost_usd": 0.2687,
+   "frames": 329,
+   "first_frame_s": 40.6,
+   "last_frame_s": 140.9,
+   "frame_step": 1,
+   "look": []
+  },
+  {
+   "film": "totem-film",
+   "kind": "draft",
+   "run": "20261224-2327-draft-2ea3",
+   "fleet": [
+    [
+     "l4x1",
+     4
+    ],
+    [
+     "t4-small",
+     2
+    ]
+   ],
+   "time_s": 92.9,
+   "cost_usd": 0.0343,
+   "frames": 329,
+   "first_frame_s": 44.9,
+   "last_frame_s": 85.8,
+   "seconds_per_frame": {
+    "stack": {
+     "t4-small": 0.18
+    },
+    "detail": {
+     "t4-small": 0.156,
+     "l4x1": 0.12
+    },
+    "garden": {
+     "t4-small": 0.327
+    }
+   },
+   "frame_step": 1,
+   "look": [
+    "cycles"
+   ]
+  },
+  {
+   "film": "totem-film",
+   "kind": "draft",
+   "run": "20261224-2345-draft-98d3",
+   "fleet": [
+    [
+     "t4-small",
+     5
+    ]
+   ],
+   "time_s": 52.3,
+   "cost_usd": 0.0477,
+   "frames": 329,
+   "first_frame_s": 19.9,
+   "last_frame_s": 45.6,
+   "seconds_per_frame": {
+    "stack": {
+     "t4-small": 0.176
+    },
+    "detail": {
+     "t4-small": 0.204
+    },
+    "garden": {
+     "t4-small": 0.346
+    }
+   },
+   "frame_step": 1,
+   "look": [
+    "auto"
+   ]
+  },
+  {
+   "film": "paper-plane",
+   "kind": "draft",
+   "run": "20261224-2246-draft-0587",
+   "fleet": [
+    [
+     "t4-small",
+     12
+    ]
+   ],
+   "time_s": 289.6,
+   "cost_usd": 0.1158,
+   "frames": 494,
+   "first_frame_s": 109.8,
+   "last_frame_s": 282.0,
+   "seconds_per_frame": {
+    "desk": {
+     "t4-small": 0.501
+    },
+    "city": {
+     "t4-small": 0.667
+    },
+    "canyon": {
+     "t4-small": 0.415
+    },
+    "clockwork": {
+     "t4-small": 0.665
+    },
+    "reef": {
+     "t4-small": 1.046
+    },
+    "aurora": {
+     "t4-small": 0.272
+    },
+    "home": {
+     "t4-small": 0.582
+    }
+   },
+   "frame_step": 1,
+   "look": [
+    "eevee"
+   ]
+  },
+  {
+   "film": "paper-plane",
+   "kind": "draft",
+   "run": "20261224-2327-draft-19c8",
+   "fleet": [
+    [
+     "t4-small",
+     12
+    ],
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "time_s": 487.6,
+   "cost_usd": 0.4645,
+   "frames": 984,
+   "first_frame_s": 114.1,
+   "last_frame_s": 467.8,
+   "seconds_per_frame": {
+    "desk": {
+     "l4x1": 0.449
+    },
+    "city": {
+     "t4-small": 1.05
+    },
+    "canyon": {
+     "t4-small": 6.924,
+     "l4x1": 3.452
+    },
+    "clockwork": {
+     "t4-small": 4.075
+    },
+    "reef": {
+     "t4-small": 3.201
+    },
+    "aurora": {
+     "l4x1": 1.504,
+     "t4-small": 2.953
+    },
+    "home": {
+     "t4-small": 0.894
+    }
+   },
+   "frame_step": 1,
+   "look": [
+    "cycles"
+   ]
+  },
+  {
+   "film": "paper-plane",
+   "kind": "draft",
+   "run": "20261224-2345-draft-932f",
+   "fleet": [
+    [
+     "t4-small",
+     12
+    ],
+    [
+     "l4x1",
+     1
+    ]
+   ],
+   "time_s": 158.3,
+   "cost_usd": 0.302,
+   "frames": 984,
+   "first_frame_s": 37.2,
+   "last_frame_s": 148.4,
+   "seconds_per_frame": {
+    "desk": {
+     "t4-small": 0.899
+    },
+    "city": {
+     "t4-small": 1.06
+    },
+    "canyon": {
+     "t4-small": 0.574
+    },
+    "clockwork": {
+     "l4x1": 0.288
+    },
+    "reef": {
+     "t4-small": 0.837
+    },
+    "aurora": {
+     "t4-small": 3.077,
+     "l4x1": 1.534
+    },
+    "home": {
+     "t4-small": 0.911,
+     "l4x1": 0.458
+    }
+   },
+   "frame_step": 1,
+   "look": [
+    "auto"
+   ]
+  },
+  {
+   "film": "social-ad",
+   "kind": "draft",
+   "run": "20261224-2246-draft-f1b2",
+   "fleet": [
+    [
+     "t4-small",
+     10
+    ]
+   ],
+   "time_s": 134.6,
+   "cost_usd": 0.0815,
+   "frames": 214,
+   "first_frame_s": 63.3,
+   "last_frame_s": 128.5,
+   "seconds_per_frame": {
+    "slam": {
+     "t4-small": 1.845
+    },
+    "frost": {
+     "t4-small": 0.272
+    },
+    "crack": {
+     "t4-small": 0.56
+    },
+    "layers": {
+     "t4-small": 0.833
+    },
+    "yuzu": {
+     "t4-small": 0.417
+    },
+    "lime": {
+     "t4-small": 0.33
+    },
+    "mandarin": {
+     "t4-small": 0.462
+    },
+    "pomelo": {
+     "t4-small": 0.429
+    },
+    "swirl": {
+     "t4-small": 0.859
+    },
+    "family": {
+     "t4-small": 0.433
+    }
+   },
+   "frame_step": 1,
+   "look": [
+    "eevee"
+   ]
+  },
+  {
+   "film": "social-ad",
+   "kind": "draft",
+   "run": "20261224-2327-draft-bcb0",
+   "fleet": [
+    [
+     "l4x1",
+     4
+    ],
+    [
+     "t4-small",
+     6
+    ]
+   ],
+   "time_s": 190.9,
+   "cost_usd": 0.1087,
+   "frames": 420,
+   "first_frame_s": 67.8,
+   "last_frame_s": 178.8,
+   "seconds_per_frame": {
+    "slam": {
+     "t4-small": 1.963
+    },
+    "frost": {
+     "t4-small": 0.651
+    },
+    "crack": {
+     "t4-small": 0.479
+    },
+    "layers": {
+     "t4-small": 0.965
+    },
+    "yuzu": {
+     "t4-small": 0.885
+    },
+    "lime": {
+     "t4-small": 0.779
+    },
+    "mandarin": {
+     "t4-small": 0.901
+    },
+    "pomelo": {
+     "t4-small": 0.908
+    },
+    "swirl": {
+     "t4-small": 1.086
+    },
+    "family": {
+     "t4-small": 1.444
+    }
+   },
+   "frame_step": 1,
+   "look": [
+    "cycles"
+   ]
+  },
+  {
+   "film": "social-ad",
+   "kind": "draft",
+   "run": "20261224-2347-draft-5092",
+   "fleet": [
+    [
+     "cpu-upgrade",
+     21
+    ]
+   ],
+   "time_s": 63.0,
+   "cost_usd": 0.0135,
+   "frames": 420,
+   "first_frame_s": 18.9,
+   "last_frame_s": 53.9,
+   "seconds_per_frame": {
+    "slam": {
+     "cpu-upgrade": 1.839
+    },
+    "frost": {
+     "cpu-upgrade": 1.442
+    },
+    "crack": {
+     "cpu-upgrade": 0.76
+    },
+    "layers": {
+     "cpu-upgrade": 1.004
+    },
+    "yuzu": {
+     "cpu-upgrade": 1.337
+    },
+    "lime": {
+     "cpu-upgrade": 1.268
+    },
+    "mandarin": {
+     "cpu-upgrade": 1.165
+    },
+    "pomelo": {
+     "cpu-upgrade": 1.235
+    },
+    "swirl": {
+     "cpu-upgrade": 1.254
+    },
+    "family": {
+     "cpu-upgrade": 1.457
+    }
+   },
+   "frame_step": 1,
+   "look": [
+    "cycles-fast"
+   ]
+  },
+  {
+   "film": "heads (own .blend and script)",
+   "kind": "draft",
+   "run": "20261224-2307-draft-db6e",
+   "fleet": [
+    [
+     "t4-small",
+     2
+    ]
+   ],
+   "time_s": 59.5,
+   "cost_usd": 0.0277,
+   "frames": 66,
+   "first_frame_s": 48.4,
+   "last_frame_s": 53.2,
+   "seconds_per_frame": {
+    "one": {
+     "t4-small": 0.193
+    },
+    "two": {
+     "t4-small": 0.198
+    }
+   },
+   "frame_step": 1,
+   "look": [
+    "eevee"
+   ]
+  },
+  {
+   "film": "60 frames, one GPU",
+   "kind": "render",
+   "run": "20261224-2253-scene-9171",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "time_s": 249.9,
+   "cost_usd": 0.0333,
+   "frames": 60,
+   "first_frame_s": 19.7,
+   "last_frame_s": 244.4,
+   "frame_step": null,
+   "look": []
+  },
+  {
+   "film": "60 frames, one GPU",
+   "kind": "render",
+   "run": "20261224-2253-scene-c928",
+   "fleet": [
+    [
+     "t4-small",
+     1
+    ]
+   ],
+   "time_s": 263.9,
+   "cost_usd": 0.0363,
+   "frames": 60,
+   "first_frame_s": 36.9,
+   "last_frame_s": 259.7,
+   "frame_step": 1,
+   "look": []
+  },
+  {
+   "film": "assembly alone",
+   "kind": "assemble",
+   "run": "20261224-2307-assemble-2157",
+   "fleet": [
+    [
+     "cpu-basic",
+     1
+    ]
+   ],
+   "time_s": 23.4,
+   "cost_usd": 0.0002,
+   "frames": 0,
+   "first_frame_s": null,
+   "last_frame_s": null,
+   "seconds_per_frame": {},
+   "frame_step": null,
+   "look": []
+  },
+  {
+   "film": "assembly alone",
+   "kind": "assemble",
+   "run": "20261224-2314-assemble-471b",
+   "fleet": [
+    [
+     "cpu-basic",
+     1
+    ]
+   ],
+   "time_s": 142.0,
+   "cost_usd": 0.0005,
+   "frames": 0,
+   "first_frame_s": null,
+   "last_frame_s": null,
+   "seconds_per_frame": {},
+   "frame_step": null,
+   "look": []
+  },
+  {
+   "film": "assembly alone",
+   "kind": "assemble",
+   "run": "20261224-2314-assemble-a2fd",
+   "fleet": [
+    [
+     "cpu-upgrade",
+     1
+    ]
+   ],
+   "time_s": 102.2,
+   "cost_usd": 0.001,
+   "frames": 0,
+   "first_frame_s": null,
+   "last_frame_s": null,
+   "seconds_per_frame": {},
+   "frame_step": null,
+   "look": []
+  },
+  {
+   "film": "assembly alone",
+   "kind": "assemble",
+   "run": "20261224-2314-assemble-a85f",
+   "fleet": [
+    [
+     "cpu-xl",
+     1
+    ]
+   ],
+   "time_s": 41.9,
+   "cost_usd": 0.0167,
+   "frames": 0,
+   "first_frame_s": null,
+   "last_frame_s": null,
+   "seconds_per_frame": {},
+   "frame_step": null,
+   "look": []
+  }
+ ]
+}

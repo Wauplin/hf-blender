@@ -98,3 +98,43 @@ def test_a_library_of_yours_that_is_missing_is_told(tmp_path):
     (tmp_path / "props.blend").unlink()
     bpy.ops.wm.open_mainfile(filepath=str(tmp_path / "scene.blend"))
     assert shipped.relink() == [] and blender_host.missing_files() == ["//props.blend"]
+
+
+@pytest.mark.parametrize("place", ["//../opt/blender/5.2/datafiles/fonts/", "C:\\Blender 5.1\\5.1\\datafiles\\fonts\\"])
+def test_a_text_keeps_the_font_of_blender(place, tmp_path):
+    """It was drawn as empty boxes: the path of the font led into the installation of somebody else."""
+    bpy = pytest.importorskip("bpy")
+    from hf_blender.remote import blender_host, shipped
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    datafiles = Path(bpy.utils.system_resource("DATAFILES"))
+    bpy.ops.object.text_add()
+    text = bpy.context.object.data
+    text.body = "Hello"
+    text.font = bpy.data.fonts.load(str(datafiles / "fonts" / "Inter.woff2"))
+    bpy.context.view_layer.update()
+    width = bpy.context.object.dimensions.x
+    text.font.filepath = place + "Inter.woff2"
+    scene = str(tmp_path / "scene.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=scene)
+    bpy.ops.wm.open_mainfile(filepath=scene)
+    assert shipped.relink() and blender_host.missing_files() == []
+    text = bpy.data.objects["Text"]
+    assert Path(text.data.font.filepath) == datafiles / "fonts" / "Inter.woff2"
+    bpy.context.view_layer.update()
+    assert text.dimensions.x == pytest.approx(width, rel=0.01)
+    assert shipped.relink() == []
+
+
+def test_a_font_of_yours_that_is_missing_is_told(tmp_path):
+    bpy = pytest.importorskip("bpy")
+    from hf_blender.remote import blender_host, shipped
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.object.text_add()
+    datafiles = Path(bpy.utils.system_resource("DATAFILES"))
+    font = bpy.data.fonts.load(str(datafiles / "fonts" / "Inter.woff2"))
+    bpy.context.object.data.font = font
+    bpy.ops.wm.save_as_mainfile(filepath=str(tmp_path / "scene.blend"))
+    font.filepath = "//mine.ttf"
+    assert shipped.relink() == [] and blender_host.missing_files() == ["//mine.ttf"]

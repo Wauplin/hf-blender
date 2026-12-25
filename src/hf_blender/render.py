@@ -23,11 +23,12 @@ from .layout import new_run_id, parse_frame_name, run_dir, shot_dir
 from .planner import MAX_PROCS, Option, duration, procs_note
 from .projects import update_project_page
 from .remote.finish import ranges
-from .spec import RenderJob, UserError
+from .spec import RenderJob, UserError, check_dollars
 from .store import Store
 
 RAMP_FRAMES = 8  # for each Blender process that a GPU may get without an estimate
 ENGINES = {"CYCLES": "Cycles", "BLENDER_EEVEE": "EEVEE", "BLENDER_WORKBENCH": "Workbench"}
+CHECK_SECONDS = 1800  # opening new scenes on CPU: a machine that says nothing for longer is lost
 PROGRESS_SECONDS = 15  # one line of progress that often, and at each change of stage
 ENDED = ("done", "failed", "stopped")
 MAX_LINKS = 4  # more: the address of their folder
@@ -40,6 +41,10 @@ class RenderError(Exception):
     def __init__(self, message: str, run: "Run"):
         super().__init__(message)
         self.run = run
+
+
+class NoGpu(RenderError):
+    """No GPU came in the time that the caller gave: everything was stopped, nothing was rendered."""
 
 
 @dataclass
@@ -115,9 +120,11 @@ def render(
     shots: list[ShotFiles] | None = None,
     estimate: Option | None = None,
     max_usd: float | None = None,
+    patience: float | None = None,
     on_progress: Callable[[str], None] = lambda message: None,
 ) -> "Run":
     """Start a run. `estimate` is only recorded, to be compared with reality; `max_usd` stops the run when reached.
+    `patience`: seconds after which a run that got no GPU at all is stopped, with NoGpu.
 
     One CPU job, the coordinator, shares out the frames, saves each one in the bucket and makes the video: never a GPU job.
     Scenes never seen before are first opened there when a fleet would wait for them: a missing texture or a script that
@@ -125,8 +132,7 @@ def render(
     """
     launched = time.time()
     job.validate()
-    if max_usd is not None and max_usd <= 0:
-        raise UserError(f"--max-usd must be more than nothing, not {max_usd:g}.")
+    check_dollars(max_usd)
     if not job.fleet:
         raise UserError("RenderJob.fleet is empty: give one, or let hf_blender.estimate.choose_fleet() decide.")
     store = store or Store()
@@ -140,7 +146,12 @@ def render(
     procs = procs_per_gpu(job, fleet, estimate, left)
     # one GPU opens a script itself, sooner; but we know nothing of a new .blend: look at it first, even for one still
     several = sum(count for _, count in fleet) > 1
-    check = left != 0 and any(shot.info is None and (several or opens_blend(shot.remote)) for shot in shots)
+    # the GPUs of a draft cost less than the wait
+    check = (
+        left != 0
+        and job.kind != "draft"
+        and any(shot.info is None and (several or opens_blend(shot.remote)) for shot in shots)
+    )
 
     run_id = new_run_id(job.slug)
     folder = run_dir(job.project, run_id)
@@ -150,6 +161,7 @@ def render(
         "max_attempts": job.max_attempts,
         "allow_cpu": job.allow_cpu or all(flavor.startswith("cpu") for flavor, _ in job.fleet),
         "on_request": job.on_request,
+        "early": not check and lead == jobs_api.COORDINATOR_FLAVOR,  # workers may start before the coordinator
         "check_scenes": check,
         "start_timeout": job.queue_timeout + 60,
         "coordinator_flavor": lead,
@@ -193,17 +205,21 @@ def render(
                 uploads[f"{shot.folder}/src/{path}"] = file
         if f"{shot.folder}/shot.json" not in shot.stored:
             uploads[f"{shot.folder}/shot.json"] = _encode(shot.remote)
-    store.upload(uploads)
 
     run = Run(store, job.project, run_id, meta, prices)
     run.asked = {shot.remote["name"]: shot.remote for shot in shots}
     run.tell({shot.remote["name"]: {"info": shot.info} for shot in shots}, on_progress)
     timeout = job.timeout or (max(1200, 3 * estimate.time_p90) if estimate else 3600)
     try:
-        with jobs_api.Launch(store.api) as launch:
+        with jobs_api.Launch(store.api) as launch, ThreadPoolExecutor(1) as pool:
             launcher = jobs_api.Launcher(launch, store.bucket, job.project, run_id, timeout, job.queue_timeout)
-            started = [launcher.lead(lead, on_progress)]
-            if left != 0:
+            coming = pool.submit(
+                launcher.lead, lead, on_progress
+            )  # a machine takes about 10 s: send the files meanwhile
+            store.upload(uploads, last=f"{folder}/job.json")  # the coordinator starts when it sees that one
+            started = launcher.workers(fleet) if options["early"] and left != 0 else []
+            started = [coming.result(), *started]
+            if left != 0 and not options["early"]:
                 if check:
                     on_progress("checking the scenes on CPU before starting GPUs")
                     left = run._wait_for_check(on_progress)
@@ -216,7 +232,7 @@ def render(
     except Exception as error:
         raise UserError(f"Could not start the jobs, everything was cancelled: {error}") from error
     on_progress(f"run {run_id}: {fleet_text(fleet, procs)}")
-    return run if detach else run.wait(on_progress)
+    return run if detach else run.wait(on_progress, patience=patience)
 
 
 def fleet_text(fleet: list, procs: dict[str, int] | None = None) -> str:
@@ -367,22 +383,35 @@ class Run:
                     on_progress(line)
 
     def _wait_for_check(self, on_progress: Callable[[str], None]) -> int:
-        """Wait for the scenes to be opened on CPU. Returns the number of frames to render."""
+        """Wait for the scenes to be opened on CPU. Returns the number of frames to render. An error here cancels what
+        was started, or says which jobs may still run."""
+        deadline, polls = time.monotonic() + CHECK_SECONDS, 0
         while True:
+            polls += 1
             state = self.state()
             if state and state["checked"] and not state["error"]:
                 self.tell(state["shots"], on_progress)
                 return state["frames"]["total"] - state["frames"]["reused"]
-            if state and state["status"] in ENDED or not state and not self._coordinator_active():
+            if state and state["status"] in ENDED:
+                self._raise(state)
+            if polls % 5 == 0 and not self._coordinator_active():
                 self._raise(self.state() or {})
+            if time.monotonic() > deadline:
+                raise UserError(f"the scenes were not checked after {duration(CHECK_SECONDS)}. Logs: {self.url}")
             time.sleep(1)
 
     def _coordinator_active(self) -> bool:
         lead = [job for job in self.jobs() if (job.labels or {}).get("role") in LEADS]
         return not lead or any(map(jobs_api.is_active, lead))
 
-    def wait(self, on_progress: Callable[[str], None] = lambda message: None, poll: float = 1.0) -> "Run":
+    def wait(
+        self,
+        on_progress: Callable[[str], None] = lambda message: None,
+        poll: float = 1.0,
+        patience: float | None = None,
+    ) -> "Run":
         """Block until the run ends, clean up its jobs, record the actual cost. Raises RenderError if it failed."""
+        late = patience and time.monotonic() + patience
         stage, shown, polls = "", 0.0, 0
         while True:
             state, polls = self.state(), polls + 1
@@ -390,6 +419,13 @@ class Run:
                 self.tell(state["shots"], on_progress)
             if state and state["status"] in ENDED:
                 break
+            if late and state and state["workers"]:
+                late = None
+            if late and time.monotonic() > late:
+                self.stop()
+                self._clean_up()
+                self.finalize(state)
+                raise NoGpu(f"No GPU came in {duration(patience)}.", self)
             if polls % 10 == 0 and not self._coordinator_active():
                 state = self.state()  # it may have ended normally in between
                 break
