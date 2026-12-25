@@ -12,7 +12,7 @@ SURE = 0.85  # confidence of a word. On generated songs, five times in six a wor
 # A take is good enough when this share of its words was found with a confidence over SURE, and with this score. The study of the singers
 # asks 95 % of the words from a speech recogniser, which this recipe has not. On its 80 takes, "90 % are sure" says the same for 48 of the 49
 # good ones and for 21 of the 31 others; of the 10 let through, 3 had less than 90 % of the words (short jingles, mostly)
-ENOUGH_SURE, ENOUGH_SCORE = 0.9, 0.9
+ENOUGH_SURE, ENOUGH_SCORE, ENOUGH_SUNG = 0.9, 0.9, 0.95
 UNREAD = (
     "ja",
     "ko",
@@ -79,9 +79,9 @@ def enough(take: dict, language: str) -> bool:
     """Is there nothing to sing again? The words are there, and nothing that breaks a film."""
     if not take["words"]:
         return True
-    if language[:2].lower() in UNREAD:
-        return take["sung"] >= 0.95
-    return take["clear"] >= ENOUGH_SURE and take["score"] >= ENOUGH_SCORE
+    if take["sung"] < ENOUGH_SUNG:  # what is not even found is missing for certain
+        return False
+    return language[:2].lower() in UNREAD or take["clear"] >= ENOUGH_SURE and take["score"] >= ENOUGH_SCORE
 
 
 def judge(take: dict) -> tuple[float, list[str]]:
