@@ -1,13 +1,14 @@
 // What the page says about a project, computed from its files and records. Pure: no network, no DOM.
 
+import { coverOf, currentPictures, readPicture } from "./pictures.js";
 import { analyse, framePrices, locate, nameOf, renderAgain, select, total } from "./plan.js";
 
 /** The parts of the reel, in a fixed order: [id, name, colour slot, categories of plan.js] */
 export const PARTS = [
-  ["frames", "Frames of the films", 1, ["frames_current"]],
+  ["frames", "Frames of films and pictures", 1, ["frames_current"]],
   ["old", "Frames of older takes", 2, ["frames_old"]],
   ["tests", "Tests and work in progress", 3, ["frames_tests", "test_out", "recent_tests", "frames_unfinished"]],
-  ["films", "Films and results", 4, ["film", "film_old", "result", "frames_only", "latest"]],
+  ["films", "Films, pictures, results", 4, ["film", "film_old", "result", "frames_only", "latest"]],
   ["source", "Source, audio, assets", 5, ["source", "shared"]],
   ["rest", "Everything else", 0, ["engine", "record", "bake", "bake_kept", "frames_unsure", "other"]],
 ];
@@ -17,8 +18,9 @@ export const partOf = (category) => PART_OF.get(category) ?? "rest";
 /** What the money went to: [id, name, colour slot], the same colours as the storage of the same frames */
 export const SPEND = [
   ["film", "The film as it is now", 1],
+  ["pictures", "The pictures as they are now", 1],
   ["renders", "In progress, or records missing", 1],
-  ["earlier", "Earlier versions of films", 2],
+  ["earlier", "Earlier versions", 2],
   ["tests", "Stills, animatics and drafts", 3],
   ["estimates", "Estimates", 4],
   ["bakes", "Simulations", 5],
@@ -80,16 +82,20 @@ export class Project {
     this.analysis = analyse({ project: this.name, files: this.files, runs: this.metas, states: this.states, bakes: this.bakes, active, now });
     this.prices = framePrices(this.analysis, this.states);
     this.runs = this.analysis.runs.map((run) => describe(run, this)).reverse(); // newest first
-    this.films = this.runs.filter((run) => run.current);
-    this.versions = this.runs.filter((run) => run.film);
+    this.films = this.runs.filter((run) => run.current && run.kind !== "image");
+    this.versions = this.runs.filter((run) => run.film && run.kind !== "image");
+    this.pictures = currentPictures(this.runs);
+    this.cover = coverOf(this.pictures);
     this.live = this.runs.filter((run) => run.live);
     this.drafts = this.findDrafts(); // newest first
-    this.lead = this.films[0] ?? this.drafts.find((run) => run.id) ?? this.runs.find((run) => run.videos.length) ?? null;
+    this.lead = this.films[0] ?? this.drafts.find((run) => run.id) ?? this.runs.find((run) => run.current) ?? this.runs.find((run) => run.videos.length) ?? null;
     this.last = Math.max(this.uploaded, ...this.runs.map((run) => run.launched), 0);
     const chosen = new Set(select(this.analysis, this.analysis.hasFilm ? "films" : "tidy"));
     this.freeable = [...chosen].reduce((sum, item) => sum + item.size, 0);
     this.reel = reel(this.analysis.items, chosen);
     this.filmCost = this.priceOfFilms();
+    this.pictureCost = this.priceOfPictures();
+    this.resultCost = this.films.length && this.pictures.length ? (this.filmCost === null || this.pictureCost === null ? null : this.filmCost + this.pictureCost) : this.filmCost ?? this.pictureCost;
     this.spend = this.spending();
     this.cost = Object.values(this.spend).reduce((a, b) => a + b, 0);
     this.unpriced = this.runs.filter((run) => run.cost === null && !run.live).length;
@@ -110,6 +116,29 @@ export class Project {
   get ahead() {
     const [draft] = this.drafts;
     return draft && this.films.every((film) => film.launched < draft.launched) ? draft : null;
+  }
+
+  /** The newest draft of pictures, while one of them was not made for good since. */
+  get pictureDraft() {
+    const draft = this.runs.find((run) => run.draft && run.images.length);
+    const made = new Map(this.pictures.map((picture) => [picture.name, picture.run.launched]));
+    return draft?.images.some((picture) => !(made.get(picture.name) > draft.launched)) ? draft : null;
+  }
+
+  /** What the pictures cost as they are now: each one once, from the run that rendered it, and the runs that only finished some. */
+  priceOfPictures() {
+    if (!this.pictures.length) return null;
+    const masters = new Set(this.pictures.map((picture) => picture.key));
+    let sum = 0;
+    for (const key of masters) {
+      if (!this.prices[key]) return null;
+      sum += this.prices[key].usd;
+    }
+    for (const run of new Set(this.pictures.map((picture) => picture.run))) {
+      if (run.cost === null) return null;
+      if (run.rendered === 0) sum += run.cost; // else its price is already in that of what it rendered
+    }
+    return sum;
   }
 
   /**
@@ -138,7 +167,7 @@ export class Project {
   spending() {
     const spend = Object.fromEntries(SPEND.map(([id]) => [id, 0]));
     for (const run of this.runs) {
-      const id = run.live && !run.test && run.kind === "render" ? "renders" : run.film ? (run.current ? "film" : "earlier") : run.status === "failed" || run.status === "stopped" ? "failed"
+      const id = run.live && !run.test && ["render", "image"].includes(run.kind) ? "renders" : run.film ? (run.kind === "image" ? "pictures" : run.current ? "film" : "earlier") : run.status === "failed" || run.status === "stopped" ? "failed"
         : run.kind === "run" ? "commands" : run.kind === "estimate" ? "estimates" : run.test ? "tests" : "earlier";
       spend[id] += run.cost ?? 0;
     }
@@ -155,12 +184,21 @@ export class Project {
       for (const id of ["failed", "estimates", "tests"]) if (more < 0) { const taken = Math.min(spend[id], -more); spend[id] -= taken; more += taken; }
       spend.film += Math.min(0, more);
     }
+    if (this.pictureCost === null) { spend.renders += spend.pictures; spend.pictures = 0; }
+    else {
+      const taken = Math.min(this.pictureCost, spend.pictures);
+      spend.earlier += spend.pictures - taken;
+      spend.pictures = taken;
+      // a picture may come from a run that failed: take it there, the total stays what the runs recorded
+      let more = this.pictureCost - taken;
+      for (const id of ["failed", "tests"]) { const found = Math.min(spend[id], more); spend[id] -= found; spend.pictures += found; more -= found; }
+    }
     for (const bake of Object.values(this.bakes)) spend.bakes += finite(plain(bake).cost_usd) ?? 0;
     return spend;
   }
 
   picture() {
-    for (const run of [...this.films, ...this.runs]) if (run.poster) return run.poster;
+    for (const run of [...this.films, ...(this.cover[0] ? [{ poster: this.cover[0].small }] : []), ...this.runs]) if (run.poster) return run.poster;
     for (const run of this.runs) for (const shot of this.shots(run)) if (shot.picture) return shot.picture;
     return null;
   }
@@ -201,12 +239,13 @@ export class Project {
     return { items, bytes: total(items), again: renderAgain(items, this.prices), older: renderAgain(items, this.prices, ["frames_old"]) };
   }
 
-  /** Pictures made on the way: stills, posters, contact sheets. */
+  /** Pictures made on the way: stills, posters, contact sheets. Finished ones are in `pictures`. */
   gallery() {
     const runs = new Map(this.runs.map((run) => [run.id, run]));
     return this.analysis.items
-      .filter((item) => item.what === "out" && (isPicture(item.path) || isVideo(item.path)) && !/\/out\/shots\/[^/]+\.mp4$/.test(item.path) && !/preview[^/]*\.(gif|webp)$/.test(item.path))
+      .filter((item) => item.what === "out" && (isPicture(item.path) || isVideo(item.path)) && !/\/out\/shots\/[^/]+\.mp4$/.test(item.path) && !/preview[^/]*\.(gif|webp)$/.test(item.path) && !/\/out\/previews\//.test(item.path))
       .map((item) => ({ ...item, run: runs.get(item.id) }))
+      .filter((item) => !(item.run?.film && item.run.kind === "image"))
       .sort((a, b) => (b.run?.launched ?? 0) - (a.run?.launched ?? 0) || (a.path < b.path ? -1 : 1));
   }
 
@@ -219,6 +258,9 @@ export class Project {
 }
 
 export const engineName = (name) => ({ CYCLES: "Cycles", BLENDER_EEVEE: "EEVEE", BLENDER_EEVEE_NEXT: "EEVEE" })[name] ?? (typeof name === "string" ? name : null);
+
+/** What a run counts: "3 of 12 frames", "3 of 12 pictures" */
+export const progressOf = (run) => (run.progress.total ? `${run.progress.done} of ${run.progress.total} ${run.ofPictures ? "pictures" : "frames"}` : run.progress.stage);
 
 /** plan.js knows what matters for deletion; here is what people want to read. */
 function describe(run, project) {
@@ -234,7 +276,7 @@ function describe(run, project) {
   const fleet = (Array.isArray(meta.fleet) ? meta.fleet : []).filter((one) => Array.isArray(one)).map(([flavor, number]) => ({ flavor: String(flavor), count: finite(number) ?? 0 }));
   const frames = plain(state.frames);
   const finished = finite(times.finished);
-  return {
+  const base = {
     ...run,
     outputs, clips,
     videos: outputs.filter(isVideo).map((path) => ({ path, label: label(path.slice(prefix.length), check), main: path === prefix + run.video, small: /(^|\/)(preview|social)[^/]*$/.test(path.slice(prefix.length)) }))
@@ -255,6 +297,14 @@ function describe(run, project) {
     progress: { stage: typeof state.stage === "string" ? state.stage : "starting", done: finite(frames.done) ?? 0, total: finite(frames.known === false ? null : frames.total), left: secondsLeft(state), updated: finite(times.updated), workers: Array.isArray(state.workers) ? new Set(state.workers.filter((worker) => plain(worker).alive).map((worker) => worker.job)).size : 0 },
     minutely: run.live ? fleet.length : 0,
   };
+  const files = new Set(all);
+  base.images = run.pictures ? result.images.map((row) => ({ ...readPicture(row, prefix, (path) => files.has(path)), run: base })) : [];
+  for (const picture of base.images) picture.usd = project.prices[picture.key]?.usd ?? null;
+  // a draft at work has no result yet: its command says what it makes
+  base.ofPictures = run.kind === "image" || base.images.length > 0 || (run.draft && /\bblender image\b/.test(base.command ?? ""));
+  base.making = run.live && base.ofPictures ? Object.keys(run.shots).map((name) => ({ name, done: Object.keys(plain(plain(plain(state.shots)[name]).timings)).length > 0 })) : [];
+  if (run.kind === "image" && base.images.length) base.poster = base.images.find((picture) => picture.small)?.small ?? null;
+  return base;
 }
 
 function label(name, check) {
@@ -281,6 +331,10 @@ function secondsLeft(state) {
 }
 
 export const height = (run) => {
+  if (run?.images?.length) {
+    const sizes = new Set(run.images.map((one) => `${one.width} × ${one.height}`));
+    return sizes.size === 1 ? [...sizes][0] : `${sizes.size} sizes`;
+  }
   if (!run?.width || !run?.height) return null;
   const side = Math.min(run.width, run.height);
   return side >= 2160 ? "4K" : `${side}p`;

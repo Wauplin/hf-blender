@@ -119,6 +119,8 @@ export class Hub {
     return found;
   }
 
+  forget() {}
+
   async remove(paths) {
     await sleep(260);
     const gone = new Set(paths);

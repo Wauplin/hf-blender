@@ -21,6 +21,9 @@ test("the sample data says what the published records say", async () => {
   near(cost("space-museum"), 0.92);
   near(cost("how-it-works"), (0.1833 * (162 + 144 + 198)) / 1170 + 0.0917 + 0.1375 + 0.0633, "whole film, then one shot, three shots, a text:");
   assert.equal(cost("space-museum-4k"), null);
+  const pictures = (name) => library.projects.get(name).pictures.length;
+  assert.deepEqual([pictures("table-lamp"), pictures("space-museum"), pictures("paper-plane")], [14, 2, 0]);
+  assert.equal(library.projects.get("table-lamp").films.length, 0);
   for (const project of library.list) {
     near(total(project), project.cost, project.name);
     if (!project.live.length) near(project.cost, project.runs.reduce((sum, run) => sum + run.cost, 0) + Object.values(project.bakes).reduce((sum, bake) => sum + bake.cost_usd, 0), project.name);

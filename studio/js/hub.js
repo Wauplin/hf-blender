@@ -167,14 +167,20 @@ export class Hub {
    * An address that <video> and <img> can read by themselves. A private file needs the token, which a tag cannot send: we ask
    * for its first byte, and keep the address where the Hub sends us, signed for about an hour and for this file only.
    */
-  async url(path) {
-    const known = this.urls.get(path);
+  async url(path, { download = false } = {}) {
+    const place = `${this.resolve(path)}${download ? "?download=true" : ""}`; // the browser saves this one, instead of showing it
+    const known = this.urls.get(place);
     if (known && known.expires > Date.now()) return known.url;
-    const response = await this.reads(() => this.request(this.resolve(path), { headers: { Range: "bytes=0-0" } }));
+    const response = await this.reads(() => this.request(place, { headers: { Range: "bytes=0-0" } }));
     response.body?.cancel();
     const ends = Number(new URL(response.url).searchParams.get("Expires")) * 1000;
-    this.urls.set(path, { url: response.url, expires: ends ? ends - 60000 : Date.now() + 600000 });
+    this.urls.set(place, { url: response.url, expires: ends ? ends - 60000 : Date.now() + 600000 });
     return response.url;
+  }
+
+  /** The next call of url() asks for a new address. */
+  forget(path) {
+    this.urls.delete(this.resolve(path));
   }
 
   /** Deletes a batch. Returns the paths that are still there. */

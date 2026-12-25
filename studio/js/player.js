@@ -36,7 +36,7 @@ function film(source, video, run, extra = {}) {
       return;
     }
     renewed = Date.now();
-    source.urls?.delete(video.path);
+    source.forget(video.path);
     load(node.currentTime);
   });
   load();
@@ -114,6 +114,6 @@ export function player(source, project) {
 }
 
 export async function download(source, path) {
-  const url = await source.url(path);
+  const url = await source.url(path, { download: true });
   h("a", { href: url, download: path.split("/").pop() }).click();
 }

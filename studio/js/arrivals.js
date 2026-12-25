@@ -1,6 +1,13 @@
 // The shots of a run at work: each can be watched as soon as it is there, before the film is put together.
 import { count, dialog, fill, h, icon } from "./dom.js";
 
+/** The pictures of a run at work: which are done, which are to come. */
+export function picturesOnAir(run) {
+  if (!run.making.length) return null;
+  const shown = run.making.slice(0, 40);
+  return h("ul.making", { "aria-label": "Pictures of this run" }, shown.map(({ name, done }) => h("li", { class: done ? "done" : "" }, done && icon("check"), name)), run.making.length > shown.length && h("li", {}, `${run.making.length - shown.length} more`));
+}
+
 /** Gives a function (run) -> node or null. The node is the same from one call to the next: a new shot does not move the others. */
 export function shotsOnAir(source) {
   const list = h("ul.arrivals"), title = h("p.fine"), box = h("div", {}, title, list), shown = new Map();

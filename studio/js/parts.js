@@ -1,6 +1,7 @@
 // Pieces that several pages use.
 import { bytes, count, duration, fill, h, icon, usd } from "./dom.js";
 import { height, PARTS, SPEND } from "./model.js";
+import { sizesOf } from "./pictures.js";
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -35,14 +36,16 @@ export function spendBar(spend) {
 export function badge(project) {
   if (project.error) return h("span.badge.bad", {}, "Not read");
   if (!project.ready) return null;
-  const draft = project.ahead && h("span.badge.draft", {}, project.films.length ? "Newer draft" : "Draft");
+  const draft = (project.ahead || project.pictureDraft) && h("span.badge.draft", {}, project.films.length || project.pictures.length ? "Newer draft" : "Draft");
   if (project.live.length) return [draft, h("span.badge.live", {}, h("i.dot"), project.live[0].progress.total ? `Live, ${Math.floor((100 * project.live[0].progress.done) / project.live[0].progress.total)}%` : "Live")];
   if (!project.files.length) return h("span.badge", {}, "Empty");
   return draft;
 }
 
+export const pictureSizes = ({ pictures }) => { const sizes = sizesOf(pictures); return sizes > 1 ? `${sizes} sizes` : height({ images: pictures }); };
 export const facts = (project) => {
-  const run = project.lead;
+  const run = project.lead, pictures = project.pictures?.length > 0 && count(project.pictures.length, "picture");
+  if (pictures && run?.kind === "image") return [pictures, pictureSizes(project), run.engineName].filter(Boolean);
   return [run?.seconds && duration(Math.round(run.seconds)), height(run), run?.engineName].filter(Boolean);
 };
 
@@ -110,13 +113,14 @@ export function segmented(label, options, value, onPick) {
 
 export const money = (project) => (project.unpriced ? `${usd(project.cost)}+` : usd(project.cost));
 
-/** Two prices that must not be taken for one another: the film as it is now, and all that the project spent. */
-export const FILM_COST = "The film as it is now: each of its frames once, whichever run made it, and the run that finished it";
+/** Two prices that must not be taken for one another: the film or the pictures as they are now, and all that the project spent. */
+export const FILM_COST = "As it is now: each frame of the film and each picture once, whichever run made it, and the run that finished it";
 export const ALL_COST = "Everything the project spent: earlier versions, stills, animatics, drafts, estimates, failed runs";
-export const filmName = (project) => (project.films.length > 1 ? `${project.films.length} films` : "Film");
-export const filmMoney = (project) => (!project.films.length ? "–" : project.filmCost === null ? "not known" : usd(project.filmCost));
+const finished = (project) => project.films.length + project.pictures.length > 0;
+export const filmName = (project) => [project.films.length > 1 ? `${project.films.length} films` : project.films.length ? "Film" : "", project.pictures.length > 0 && "pictures"].filter(Boolean).join(", ").replace(/^p/, "P");
+export const filmMoney = (project) => (!finished(project) ? "–" : project.resultCost === null ? "not known" : usd(project.resultCost));
 export function costs(project) {
   return h("div.card-numbers", {},
-    h("p.film-cost", { "data-tip": project.films.length ? FILM_COST : undefined }, project.films.length ? [h("span", {}, filmName(project)), " ", h("b", {}, filmMoney(project))] : h("span", {}, project.drafts.length ? "Draft, no film yet" : "No film yet")),
-    h("p", { "data-tip": ALL_COST }, `${money(project)} ${project.films.length ? "with all tests" : project.live.length ? "so far" : "in tests"}`));
+    h("p.film-cost", { "data-tip": finished(project) ? FILM_COST : undefined }, finished(project) ? [h("span", {}, filmName(project)), " ", h("b", {}, filmMoney(project))] : h("span", {}, project.drafts.length ? "Draft, no film yet" : project.pictureDraft ? "Draft, no picture yet" : "Nothing finished yet")),
+    h("p", { "data-tip": ALL_COST }, `${money(project)} ${finished(project) ? "with all tests" : project.live.length ? "so far" : "in tests"}`));
 }

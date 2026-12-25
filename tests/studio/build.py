@@ -4,7 +4,8 @@
     python tests/studio/build.py --shots DIR   # also the thumbnails of the shots, from the public videos in DIR (needs ffmpeg)
 
 Prices, times, fleets and frame counts of the renders are measured, see each source below. Invented:
-file sizes (a typical PNG of that size), how a total of many small runs is split between them, the drafts, and the run that is "live".
+file sizes (a typical PNG of that size), how a total of many small runs is split between them, the drafts, the prices and times of the pictures
+(their scene, a lamp, was rendered for this folder), and the run that is "live".
 """
 
 import argparse
@@ -119,6 +120,34 @@ class Project:
         self.row("source/film.toml", 1, 2_000, epoch(name))
         for shot, count in shots.items():
             self.frames(f"{shot}-{0xDA:08x}", count, epoch(name), "480p")
+
+    def images(self, name, scene, rows, usd, time, fleet, kind="image", version=1, samples=512, command=None):
+        """`hf blender image`. rows: (name, size, width, height, thumbnail, what else is not as usual)."""
+        ext, dpi = "jpg" if kind == "draft" else "png", {"a3": 300}
+        shots = {row[0]: f"{row[0]}-{version:08x}" for row in rows}
+        pace = {row[0]: round(5 + 2.0e-6 * row[2] * row[3] * samples / 512, 1) for row in rows}
+        self.run(name, kind, shots, usd, time, [fleet], rendered=len(rows), command=command,
+                 timings={shot: [1, seconds] for shot, seconds in pace.items()})  # fmt: skip
+        found = []
+        for picture, size, width, height, thumb, more in rows:
+            weight = round(width * height * (0.12 if ext == "jpg" else 1.25))
+            for path, bytes_ in ((f"{picture}.{ext}", weight), (f"previews/{picture}.webp", 90_000)):
+                self.row(f"runs/{name}/out/{path}", 1, bytes_, epoch(name))
+                self.media[f"runs/{name}/out/{path}"] = f"./sample/shots/{thumb}.webp"
+            key = shots[picture]
+            self.row(f"shots/{key}/frames/{{n}}.png", 1, weight if ext == "png" else weight * 8, epoch(name))
+            self.row(f"shots/{key}/image.json", 1, 700, epoch(name))
+            found.append({"name": picture, "file": f"{picture}.{ext}", "preview": f"previews/{picture}.webp", "width": width, "height": height,
+                          "size": size, "dpi": dpi.get(size), "bytes": weight, "format": ext, "color_depth": 8, "transparent": False, "camera": "Front",
+                          "frame": 1, "params": {}, "engine": self.engine, "samples": samples, "seconds": pace[picture], "flavor": fleet[0],
+                          "reused": False, "shot": key, "source": scene, "blender": "5.2.6", "seed": 0, **more})  # fmt: skip
+            if kind == "image":
+                self.row(f"latest/images/{picture}.png", 1, weight, epoch(name))
+        self.runs[name]["actual"]["result"] = {"images": found, "contact": "contact.jpg", "latest": [], "warnings": []}
+        self.states[name]["shots"] |= {
+            row[0]: {**self.states[name]["shots"][row[0]], "info": {"engine": self.engine, "width": row[2], "height": row[3], "samples": samples}}
+            for row in rows
+        }  # fmt: skip
 
     def text(self, path, file):
         content = (ROOT / file).read_text()
@@ -420,6 +449,79 @@ def museum_live():
     return p
 
 
+def table_lamp():
+    """Finished pictures: one scene, three glazes, four sizes, a cut-out and a detail, two pictures made again, and a draft."""
+    p = Project(
+        "table-lamp", "Table lamp", "A ceramic lamp in three glazes, for a shop, a poster and the feeds.", samples=512
+    )
+    sizes = {"16:9": (3840, 2160), "square": (2160, 2160), "a3": (3508, 4961), "story": (2160, 3840)}
+    glazes, gpu = ("coral", "moss", "ink"), "rtx-pro-6000"
+
+    def rows(glazes, sizes_, after="", folder=""):
+        return [(f"lamp-{glaze}-{size.replace(':', 'x')}", size, *sizes[size], f"table-lamp-{folder}{glaze}{'' if folder else '-' + size.replace(':', 'x')}{after}", {"params": {"glaze": glaze}})
+                for glaze in glazes for size in sizes_]  # fmt: skip
+
+    small = [
+        (name, size, 960, 540, thumb.replace("-before", ""), more)
+        for name, size, _, _, thumb, more in rows(glazes, ["16:9"])
+    ]
+    p.images(
+        "20261224-2104-draft-51aa",
+        "lamp.py",
+        small,
+        0.021,
+        48,
+        (gpu, 1),
+        "draft",
+        1,
+        64,
+        "hf blender image lamp.py --vary glaze=coral,moss,ink --draft",
+    )
+    first = [
+        (*row[:4], f"{row[4]}-before" if row[0] in ("lamp-coral-16x9", "lamp-coral-a3") else row[4], row[5])
+        for row in rows(glazes, sizes)
+    ]
+    p.images(
+        "20261224-2112-lamp-7c0e",
+        "lamp.py",
+        first,
+        0.36,
+        118,
+        (gpu, 4),
+        version=2,
+        command="hf blender image lamp.py --vary glaze=coral,moss,ink --size 16:9,square,a3,story",
+    )
+    p.images("20261224-2121-lamp-b3d4", "lamp.py", [("lamp-coral-cutout", None, 3000, 3000, "table-lamp-cutout", {"params": {"glaze": "coral"}, "transparent": True}),
+             ("lamp-detail-coral", None, 3240, 2160, "table-lamp-detail", {"params": {"glaze": "coral"}, "camera": "Detail"})], 0.064, 61, (gpu, 1), version=3, command="hf blender image lamp.py --transparent")  # fmt: skip
+    p.images(
+        "20261224-2136-lamp-19fe",
+        "lamp.py",
+        rows(["coral"], ["16:9", "a3"]),
+        0.071,
+        64,
+        (gpu, 1),
+        version=4,
+        command="hf blender image lamp.py --vary glaze=coral --size 16:9,a3",
+    )
+    new = [
+        (name, size, 960, 540, thumb, more)
+        for name, size, _, _, thumb, more in rows(["butter", "plum", "bone"], ["16:9"], folder="draft-")
+    ]
+    p.images(
+        "20261224-2150-draft-e208",
+        "lamp.py",
+        new,
+        0.02,
+        46,
+        (gpu, 1),
+        "draft",
+        5,
+        64,
+        "hf blender image lamp.py --vary glaze=butter,plum,bone --draft",
+    )
+    return p
+
+
 SOLZU = {"slam": 0.9, "frost": 2.25, "crack": 3.75, "layers": 6, "yuzu": 7.75, "lime": 8.25, "mandarin": 8.75, "pomelo": 9.25, "swirl": 10.3, "family": 12.8}  # fmt: skip
 SHOTS = {
     "paper-plane": ("paper-plane-v1.mp4", {"desk": 5.5, "city": 10.7, "canyon": 16, "clockwork": 21.3, "reef": 26.7, "aurora": 32, "home": 37.3}),
@@ -467,12 +569,14 @@ def main():
         thumbnails(args.shots)
     museum = small("space-museum", "Space museum", "A museum of space at night. Made by an agent that had read only the README.", ("films/space-museum/space-museum-v1.mp4", 10_851_193, "./sample/shots/space-museum-poster.webp", "films/space-museum/space-museum-v1.webp"),
                    {"arrival": 120, "hall": 110, "helmet": 105, "orrery": 115}, 0.92, 192, {"time_p50": 172, "time_p90": 220, "cost_p50": 0.93, "cost_p90": 1.1}, 1.10, True, 30, 15.0, [("rtx-pro-6000", 6)])  # fmt: skip
+    museum.images("20261224-0342-posters-c5d1", "museum.blend", [(f"museum-{camera.lower()}", None, 3840, 2160, f"space-museum-{thumb}", {"camera": camera}) for camera, thumb in (("Hall", "poster"), ("Helmet", "helmet"))],
+                  0.052, 57, ("rtx-pro-6000", 1), version=6, command="hf blender image museum.blend --camera Hall,Helmet")  # fmt: skip
     first = small("first-film", "The film of film init", "What `hf blender film init` gives: a small totem builds itself, then a garden of them.", ("readme/first-film-1.mp4", 8_748_228, "./sample/shots/first-film-poster.webp", "readme/first-film-1.webp"),
                   {"stack": 95, "detail": 92, "garden": 138}, 0.37, 110, None, 0.39, True, 30, 10.2, [("rtx-pro-6000", 4)], at="20261224-0220")  # fmt: skip
     first.draft("20261224-0310-draft-9c1e", {"stack": 95, "detail": 92, "garden": 138}, 0.05, 60, 10.2, "readme/first-film-1.mp4", "./sample/shots/first-film-poster.webp")  # fmt: skip
     moves = small("transitions", "Every transition", "Twelve ways to go from one shot to the next.", ("film/v2/transitions.mp4", 18_871_762, "film/v2/transitions-poster.jpg", "film/v2/transitions-preview.webp"),
                   {"a": 270, "b": 270, "c": 270}, 0.92, 281, None, 0.92, False, 30, 25.5, [("rtx-pro-6000", 4)], at="20261224-0030")  # fmt: skip
-    projects = [paper_plane(), how_it_works(), social_ad(), museum, museum_live(), first, moves, loops()]
+    projects = [table_lamp(), paper_plane(), how_it_works(), social_ad(), museum, museum_live(), first, moves, loops()]
     data = [{**p.dump(), "live": getattr(p, "live", None), "clip": getattr(p, "clip", None)} for p in projects]
     (HERE / "data.json").write_text(
         json.dumps({"about": __doc__.split("\n\n")[-1].strip(), "projects": data}, separators=(",", ":"))

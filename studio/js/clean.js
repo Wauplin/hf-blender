@@ -7,15 +7,18 @@ import { addReels, reel } from "./model.js";
 import { holdButton, reelBar } from "./parts.js";
 import { byCategory, CATEGORIES, groupOf, renderAgain, total } from "./plan.js";
 
+/** What a choice of projects has: "films", "pictures", or both */
+const results = (projects) => { const films = projects.some((project) => project.films.length), pictures = projects.some((project) => project.pictures.length); return films && pictures ? "films and pictures" : pictures ? "pictures" : "films"; };
+const counted = (projects) => { const sum = (name) => projects.reduce((all, project) => all + project[name].length, 0); return [sum("films") > 0 && count(sum("films"), "film"), sum("pictures") > 0 && count(sum("pictures"), "picture")].filter(Boolean).join(" and "); };
 const LEVELS = [
-  ["tidy", "Tidy up", "Stills, animatics, measurements, and the copies of our own code that each run carried.", "A film can still be changed: only the shots that change are rendered."],
-  ["takes", "Keep the current films", "Also the frames of versions that a later film replaced.", "The current films can still be changed cheaply."],
-  ["films", "Keep only the films", "Also the frames of the films, and simulations.", "Videos, source, prices and notes stay. To change anything later, the frames are rendered again."],
+  ["tidy", "Tidy up", "Stills, animatics, measurements, and the copies of our own code that each run carried.", (what) => (what === "pictures" ? "A picture can still be finished again, in another format, without a new render." : "A film can still be changed: only the shots that change are rendered.")],
+  ["takes", (what) => `Keep the current ${what}`, "Also the frames of versions that were replaced.", (what) => `The current ${what} can still be changed cheaply.`],
+  ["films", (what) => `Keep only the ${what}`, (what) => `Also the frames of the ${what}, and simulations.`, (what) => `${what === "films" ? "Videos" : what === "pictures" ? "The finished files" : "Videos, finished files"}, source, prices and notes stay. To change anything later, the frames are rendered again.`],
 ];
 const EXTRA_TEXT = {
-  film_old: ["Earlier versions of the films", "The videos themselves. Nothing brings them back, except to render them again."],
-  frames_unfinished: ["Frames that are not in a film yet", "Work in progress, or an idea you left."],
-  recent_tests: ["Recent stills and animatics", "Made after the last film of the project, or before any."],
+  film_old: ["Earlier versions", "The videos and pictures themselves. Nothing brings them back, except to render them again."],
+  frames_unfinished: ["Frames of unfinished work", "Work in progress, or an idea you left."],
+  recent_tests: ["Recent stills and animatics", "Made after the last film or pictures of the project, or before any."],
 };
 const state = { picked: new Set(), level: "takes", extras: new Set(), spare: new Set(), bucket: null };
 
@@ -23,7 +26,7 @@ export function cleanView({ library }, query) {
   const { source } = library, bucket = source.bucket;
   if (state.bucket !== bucket || query.has("p")) Object.assign(state, { picked: new Set((query.get("p") ?? "").split(",").filter(Boolean)), extras: new Set(), spare: new Set(), bucket });
   const list = h("div.pick-list"), levels = h("div.levels", { role: "radiogroup", "aria-label": "How far" }), extras = h("div.extras"), preview = h("section.preview"), action = h("section.action");
-  const root = h("div.clean", {}, h("h1", {}, "Clean up"), h("p.lead", {}, "Deleting cannot be undone. Films, source, prices and notes always stay, and you see each file before it goes."),
+  const root = h("div.clean", {}, h("h1", {}, "Clean up"), h("p.lead", {}, "Deleting cannot be undone. Finished films and pictures, source, prices and notes always stay, and you see each file before it goes."),
     h("section", {}, h("h2", {}, "Which projects"), list), h("section", {}, h("h2", {}, "How far"), levels, extras), preview, action);
   let running = null;
   const plans = new Map(); // {`${project}:${level}`: plan}, until something changes
@@ -51,17 +54,18 @@ export function cleanView({ library }, query) {
         const parts = reel(project.analysis.items, new Set(plan.items));
         return h("label.pick-row", { class: refused ? "refused" : "" },
           h("input", { type: "checkbox", checked: !refused && state.picked.has(project.name), disabled: Boolean(refused), onchange: (event) => { event.target.checked ? state.picked.add(project.name) : state.picked.delete(project.name); draw(); } }),
-          h("span.pick-name", {}, h("b", {}, project.name), h("small", {}, refused ? refused.text : project.films.length ? `${count(project.films.length, "film")} stay${project.films.length === 1 ? "s" : ""}` : "No film yet: only copies of our code can go")),
+          h("span.pick-name", {}, h("b", {}, project.name), h("small", {}, refused ? refused.text : counted([project]) ? `${counted([project])} stay${project.films.length + project.pictures.length === 1 ? "s" : ""}` : "Nothing finished yet: only copies of our code can go")),
           reelBar(parts, { label: project.name }), h("span.number", {}, refused ? "–" : bytes(plan.bytes)), h("span.number", {}, bytes(project.size)));
       }));
   }
 
   function drawLevels() {
-    const projects = chosen();
-    fill(levels, LEVELS.map(([id, name, goes, stays]) => {
+    const projects = chosen(), what = results(projects.length ? projects : ready()), say = (text) => (typeof text === "function" ? text(what) : text);
+    fill(levels, LEVELS.map(([id, ...texts]) => {
+      const [name, goes, stays] = texts.map(say);
       const picked = projects.map((project) => planOf(project, id));
       const again = add(picked.map((plan) => plan.again.usd)), older = add(picked.map((plan) => plan.older.usd));
-      const loses = !projects.length ? "" : id === "tidy" ? "Costs nothing later" : id === "takes" ? (older === 0 ? "Costs nothing later" : `Going back to an older version: about ${usd(older)}`) : `Changing the films later: about ${usd(again)}`;
+      const loses = !projects.length ? "" : id === "tidy" ? "Costs nothing later" : id === "takes" ? (older === 0 ? "Costs nothing later" : `Going back to an older version: about ${usd(older)}`) : `Changing the ${what} later: about ${usd(again)}`;
       const input = h("input", { type: "radio", name: "level", value: id, checked: state.level === id, onchange: () => { state.level = id; draw(); } });
       return h("label.level", {}, input, h("span.level-name", {}, name), h("span.level-size", {}, projects.length ? bytes(add(picked.map((plan) => plan.bytes))) : "–"), h("span", {}, goes), h("span.stays", {}, stays), loses && h("span.loses", {}, loses));
     }));
@@ -79,7 +83,7 @@ export function cleanView({ library }, query) {
     const spared = [...state.spare].filter((name) => projects.some((project) => name.startsWith(`${project.name}/`)));
     fill(preview, h("h2", {}, "What goes"),
       h("div.figures", {}, h("div.figure", {}, h("b", {}, bytes(size)), h("span", {}, "freed"), h("small", {}, `of ${bytes(stored)}`)), h("div.figure", {}, h("b", {}, items.length.toLocaleString("en-US")), h("span", {}, "files deleted"), h("small", {}, `in ${count(rows.filter(({ plan }) => plan.items.length).length, "project")}`)),
-        h("div.figure", {}, h("b", {}, String(projects.reduce((sum, project) => sum + project.films.length, 0))), h("span", {}, "films stay"), h("small", {}, state.extras.has("film_old") ? "without their earlier versions" : "with all their earlier versions")), consequence(rows)),
+        h("div.figure", {}, h("b", {}, String(projects.reduce((sum, project) => sum + project.films.length + project.pictures.length, 0))), h("span", {}, `${results(projects)} stay`), h("small", {}, state.extras.has("film_old") ? "without their earlier versions" : "with all their earlier versions")), consequence(rows)),
       reelBar(addReels(rows.map(({ project, plan }) => reel(project.analysis.items, new Set(plan.items)))), { big: true, label: "Selected projects" }),
       projects.flatMap((project) => project.analysis.notes.filter((note) => note.code !== "nofilm").map((note) => h("p.problem", {}, icon("warn"), `${project.name}: ${note.text}`))),
       rows.filter(({ plan }) => plan.items.length).map(({ project, plan }) => projectFiles(project, plan, opened)),
@@ -90,7 +94,7 @@ export function cleanView({ library }, query) {
   function consequence(rows) {
     const again = add(rows.map(({ plan }) => plan.again.usd)), frames = rows.reduce((sum, { plan }) => sum + plan.again.frames, 0), guessed = rows.some(({ plan }) => plan.again.guessed);
     const olds = add(rows.map(({ plan }) => plan.older.usd)), old = rows.reduce((sum, { plan }) => sum + plan.older.frames, 0);
-    const [value, name, note] = frames ? [usd(again), "to change them later", `${frames.toLocaleString("en-US")} frames at their recorded price${guessed ? ", partly guessed" : ""}`] : old ? [usd(olds), "to go back", "to an older version of a film"] : ["$0", "to change them later", "no frame of a film goes"];
+    const [value, name, note] = frames ? [usd(again), "to change them later", `${frames.toLocaleString("en-US")} frames at their recorded price${guessed ? ", partly guessed" : ""}`] : old ? [usd(olds), "to go back", "to an older version"] : ["$0", "to change them later", `no frame of the ${results(rows.map(({ project }) => project))} goes`];
     return h("div.figure.cost", {}, h("b", {}, value), h("span", {}, name), h("small", {}, note));
   }
 
@@ -170,7 +174,7 @@ export function cleanView({ library }, query) {
     const freed = report.reduce((sum, row) => sum + row.bytes, 0), files = report.reduce((sum, row) => sum + row.deleted, 0);
     const wrong = report.filter((row) => row.state !== "done");
     fill(action, h("div.report", { role: "status", tabindex: "-1" }, h("h2", {}, wrong.length ? `${bytes(freed)} freed, not finished` : `${bytes(freed)} freed`),
-      h("p", {}, `${count(files, "file")} deleted, checked by listing each project again. ${state.extras.has("film_old") ? "The latest version of every film is still there." : "Every film is still there."}`),
+      h("p", {}, `${count(files, "file")} deleted, checked by listing each project again. ${state.extras.has("film_old") ? "The latest version of every film and picture is still there." : "Every finished film and picture is still there."}`),
       h("ul", {}, report.map((row) => h("li", { class: row.state === "done" ? "" : "bad" }, icon(row.state === "done" ? "check" : "warn"), h("a", { href: path(bucket, row.project) }, row.project), h("span", {}, row.state === "done" ? `${count(row.deleted, "file")}, ${bytes(row.bytes)}` : `${row.state}: ${row.error ?? ""} ${row.deleted.toLocaleString("en-US")} deleted, ${row.left.toLocaleString("en-US")} left`)))),
       h("p.row", {}, wrong.length > 0 && h("button.button.main", { type: "button", onclick: () => { fill(action); state.picked = new Set(wrong.map((row) => row.project)); draw(); preview.scrollIntoView({ behavior: "smooth" }); } }, "Go on with what is left"),
         h("button.button.quiet", { type: "button", onclick: () => save("cleanup-report.json", JSON.stringify({ bucket, level: state.level, extras: [...state.extras], finished: new Date().toISOString(), projects: report }, null, 1)) }, icon("down"), "Save the report"),

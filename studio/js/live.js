@@ -1,8 +1,9 @@
 // What runs now, and what it has cost so far.
 import { path } from "./app.js";
-import { shotsOnAir } from "./arrivals.js";
+import { picturesOnAir, shotsOnAir } from "./arrivals.js";
 import * as auth from "./auth.js";
 import { command, count, duration, fill, h, icon, toast, usd } from "./dom.js";
+import { progressOf } from "./model.js";
 
 const EVERY = 10000;
 
@@ -34,15 +35,15 @@ export function liveView({ library }) {
     return h("article.run-card", {},
       h("header", {}, h("i.dot"), h("h2", {}, h("a", { href: path(source.bucket, project.name) }, project.name)), run.draft && h("span.badge.draft", {}, "Draft"), h("span", {}, own ? "own command" : progress.stage), h("span.fine", {}, run.id)),
       h("div.figures", {},
-        !own && number(`${Math.floor(100 * share)}%`, progress.total ? `${progress.done} of ${progress.total} frames` : "no frame yet"),
+        !own && number(`${Math.floor(100 * share)}%`, progress.total ? progressOf(run) : run.ofPictures ? "no picture yet" : "no frame yet"),
         number(usd(run.cost), "so far", run.cap ? `stops at ${usd(run.cap)}` : guess && `announced ${usd(guess.usd)}`),
         number(duration(Math.round(elapsed)), "since launch", guess && `announced ${duration(guess.time)}`),
         own ? number(String(jobs.length || run.fleet.reduce((sum, one) => sum + one.count, 0) || "–"), "jobs") : number(progress.left === null ? "–" : duration(Math.round(progress.left)), "left, about", `${count(progress.workers, "machine")} at work`)),
-      !own && h("div.meter.big", { role: "progressbar", "aria-label": `Frames of ${project.name}`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": Math.floor(100 * share) }, h("i", { style: { width: `${100 * share}%` } })),
-      arrivals.get(run.id)(run),
+      !own && h("div.meter.big", { role: "progressbar", "aria-label": `${run.ofPictures ? "Pictures" : "Frames"} of ${project.name}`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": Math.floor(100 * share) }, h("i", { style: { width: `${100 * share}%` } })),
+      run.ofPictures ? picturesOnAir(run) : arrivals.get(run.id)(run),
       silent && h("p.problem", {}, icon("warn"), `Its last report is ${duration(Date.now() / 1000 - progress.updated)} old. Look at its jobs.`),
       h("div.row", {}, jobs.length > 0 ? h("button.button", { type: "button", onclick: () => stop(jobs) }, icon("stop"), `Stop its ${count(jobs.length, "job")}`) : command(`hf blender stop ${run.id}`, "Stop it"),
-        h("p.fine", {}, "Finished frames are kept: the same command goes on from there.")));
+        h("p.fine", {}, `Finished ${run.ofPictures ? "pictures" : "frames"} are kept: the same command goes on from there.`)));
   }
 
   function drawJobs() {

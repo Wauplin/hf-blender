@@ -1,15 +1,17 @@
 // One project: the film first, then what it took to make it.
 import { path } from "./app.js";
-import { shotsOnAir } from "./arrivals.js";
+import { picturesOnAir, shotsOnAir } from "./arrivals.js";
 import { ago, bytes, command, count, dialog, duration, fill, h, icon, toast, usd, when } from "./dom.js";
+import { gallery, look, print } from "./gallery.js";
 import { code, markdown } from "./markdown.js";
-import { height, isPicture, isVideo, PARTS } from "./model.js";
-import { filmMoney, lazy, legend, money, picture, reelBar, spendBar } from "./parts.js";
+import { height, isPicture, isVideo, PARTS, progressOf } from "./model.js";
+import { filmMoney, lazy, legend, money, picture, pictureSizes, reelBar, spendBar } from "./parts.js";
+import { shapeOf } from "./pictures.js";
 import { download, player } from "./player.js";
 
 const quote = (text) => (/^[\w./:-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`);
-const KINDS = { still: "Stills", estimate: "Estimate", render: "Render", run: "Own command", assemble: "Assembly" };
-const kindOf = (run) => (run.draft ? "Draft" : run.preview ? "Animatic" : run.film ? "Film" : KINDS[run.kind] ?? run.kind);
+const KINDS = { still: "Stills", estimate: "Estimate", image: "Pictures", render: "Render", run: "Own command", assemble: "Assembly" };
+const kindOf = (run) => (run.draft ? (run.ofPictures ? "Draft of pictures" : "Draft") : run.preview ? "Animatic" : run.film && run.kind !== "image" ? "Film" : KINDS[run.kind] ?? run.kind);
 
 export function projectView({ library }, name) {
   const { source } = library, bucket = source.bucket, onAir = h("div", { id: "live" });
@@ -26,7 +28,7 @@ export function projectView({ library }, name) {
     if (!project.ready || drawn === project.runs) return;
     // a run in progress rewrites its numbers and publishes its shots: only its own part of the page changes for that
     drawLive(project);
-    const now = project.runs.map((run) => `${run.id} ${run.live} ${run.videos.length}`).join();
+    const now = project.runs.map((run) => `${run.id} ${run.live} ${run.videos.length} ${run.images.length}`).join();
     if (now === shape || (shape !== null && root.querySelector(".player video")?.currentTime > 0)) return;
     shape = now;
     drawn = project.runs;
@@ -39,19 +41,22 @@ export function projectView({ library }, name) {
     const live = project.live[0];
     onAir.hidden = !live;
     if (live) fill(onAir,
-      h("a.on-air", { href: path(bucket, "~live") }, h("i.dot"), h("b", {}, live.draft ? "Draft" : live.slug), h("span", {}, live.progress.total ? `${live.progress.done} of ${live.progress.total} frames` : live.progress.stage), h("span.meter", {}, h("i", { style: { width: `${live.progress.total ? (100 * live.progress.done) / live.progress.total : 3}%` } })), h("span", {}, `${usd(live.cost)} so far`)),
-      arrivals(live));
+      h("a.on-air", { href: path(bucket, "~live") }, h("i.dot"), h("b", {}, live.draft ? "Draft" : live.slug), h("span", {}, progressOf(live)), h("span.meter", {}, h("i", { style: { width: `${live.progress.total ? (100 * live.progress.done) / live.progress.total : 3}%` } })), h("span", {}, `${usd(live.cost)} so far`)),
+      live.ofPictures ? picturesOnAir(live) : arrivals(live));
   }
 
   function page(project) {
-    const run = project.lead, screen = player(source, project);
-    const shots = run ? project.shots(run) : [];
+    const run = project.lead, prints = gallery(source, project);
+    const screen = project.films.length || project.drafts.length || !prints ? player(source, project) : null;
+    const pictures = prints && !screen; // no film: the page opens on the pictures
+    const shots = run && !run.ofPictures ? project.shots(run) : [];
     const sections = [
-      ["film", "Film", null],
+      pictures ? ["gallery", "Pictures", null] : ["film", "Film", null],
+      pictures ? ["price", "Price", h("section", { id: "price" }, h("h2", {}, "Price"), facts(project, run))] : ["gallery", "Pictures", prints],
       ["runs", "Runs", project.runs.length && runsSection(project)],
       ["shots", "Shots", shots.length && shotsSection(project, run, shots)],
       ["storage", "Storage", project.files.length && storageSection(project)],
-      ["pictures", "Pictures", picturesSection(project)],
+      ["stills", "Stills", picturesSection(project)],
       ["files", "Source", project.files.length && filesSection(project)],
       ["commands", "Commands", commandsSection(project)],
     ].filter(([, , node], index) => index === 0 || node);
@@ -61,20 +66,23 @@ export function projectView({ library }, name) {
         h("h1", {}, project.name),
         h("nav.anchors", { "aria-label": "On this page" }, sections.map(([id, text]) => h("button", { type: "button", onclick: () => document.getElementById(id).scrollIntoView({ behavior: "smooth" }) }, text)))),
       onAir,
-      h("section.top", { id: "film" }, screen ? screen.node : h("div.stage", {}, project.poster ? picture(source, project.poster, `A picture of ${project.name}`) : h("p.no-film", {}, project.runs.length ? "No film yet. Its pictures are below." : "Nothing was rendered yet.")), facts(project, run)),
+      pictures ? prints : h("section.top", { id: "film" }, screen ? screen.node : h("div.stage", {}, project.poster ? picture(source, project.poster, `A picture of ${project.name}`) : h("p.no-film", {}, project.runs.length ? "Nothing finished yet. Its stills are below." : "Nothing was rendered yet.")), facts(project, run)),
       sections.slice(1).map(([, , node]) => node),
     ];
   }
+
+  const results = ({ films, pictures }) => [films.length > 1 ? `the ${films.length} films` : films.length && "the film", pictures.length > 1 ? `the ${pictures.length} pictures` : pictures.length && "the picture"].filter(Boolean).join(" and ");
 
   function facts(project, run) {
     const row = (name, value, note) => value && h("div", {}, h("dt", {}, name), h("dd", {}, value, note && h("small", {}, note)));
     const cycles = run && [run.engineName, run.samples && `${run.samples} samples`].filter(Boolean).join(", ");
     return h("aside.facts", {},
-      h("div.price", {}, project.films.length > 0 && [h("b", {}, filmMoney(project)), h("span", {}, project.films.length > 1 ? `for the ${project.films.length} films as they are now` : "for the film as it is now"), h("small", {}, project.filmCost === null ? "Some of its runs left no price" : "Each frame once, whichever run made it, and the finishing")],
+      h("div.price", {}, results(project) && [h("b", {}, filmMoney(project)), h("span", {}, `for ${results(project)} as ${project.films.length + project.pictures.length > 1 ? "they are" : "it is"} now`), h("small", {}, project.resultCost === null ? "Some of the runs left no price" : `Each ${project.films.length ? "frame" : "picture"} once, whichever run made it, and the finishing`)],
         h("p", {}, h("strong", {}, money(project)), ` with all tests and versions, ${count(project.runs.length, "run")}`)),
-      spendBar(project.spend),
+      h("div.spent", {}, spendBar(project.spend)),
       h("dl", {},
         row(run?.draft ? "Draft" : "Film", run?.seconds && `${duration(run.seconds)}, ${[height(run), run.fps && `${run.fps} fps`].filter(Boolean).join(", ")}`),
+        project.pictures.length > 0 && row("Pictures", String(project.pictures.length), pictureSizes(project)),
         row("Look", cycles),
         row("Last render", run?.time && duration(run.time), run?.cost !== null && run?.cost !== undefined && usd(run.cost)),
         row("Stored", bytes(project.size), `${bytes(project.freeable)} can be freed`),
@@ -94,7 +102,7 @@ export function projectView({ library }, name) {
       const gpus = run.fleet.map(({ flavor, count: number }) => `${number > 1 ? `${number} × ` : ""}${flavor}`).join(" + ") || (run.cpu ? "CPU only" : "");
       return h("tr", { class: run.film && run.current ? "is-film" : "" },
         h("th", { scope: "row" }, h("span.kind", {}, h("b", {}, kindOf(run)), run.film && h("small", {}, run.current ? "current" : "replaced"), status[1] && h("small", { class: `state ${status[0]}` }, status[1])), h("time", {}, when(run.launched))),
-        h("td", {}, gpus, h("small", {}, [run.rendered !== null && count(run.rendered, "frame"), run.reused > 0 && `${run.reused} reused`].filter(Boolean).join(", "))),
+        h("td", {}, gpus, h("small", {}, [run.rendered !== null && count(run.rendered, run.ofPictures ? "picture" : "frame"), run.reused > 0 && `${run.reused} reused`].filter(Boolean).join(", "))),
         h("td", {}, [run.engineName, height(run)].filter(Boolean).join(", "), run.samples && h("small", {}, `${run.samples} samples`)),
         h("td.number", {}, run.time ? duration(run.time) : "", guess && h("small", { class: late ? "over" : "" }, `announced ${duration(guess.time)}`)),
         h("td.number", {}, run.cost === null ? "not recorded" : usd(run.cost), guess && h("small", { class: over ? "over" : "" }, `announced ${usd(guess.usd)}${guess.usdMax ? `, at most ${usd(guess.usdMax)}` : ""}`)),
@@ -113,7 +121,8 @@ export function projectView({ library }, name) {
     const pick = project.gallery().filter((item) => item.id === run.id);
     dialog(`${kindOf(run)}, ${when(run.launched)}`, h("p.fine", {}, run.id),
       run.reason && h("pre.reason", {}, run.reason), run.warnings.length > 0 && h("ul", {}, run.warnings.map((text) => h("li", {}, text))),
-      pick.length > 0 && h("div.gallery", {}, pick.slice(0, 24).map((item) => shot(item))),
+      run.images.length > 0 && h("div.strip.small", {}, run.images.slice(0, 40).map((one, index) => print(source, one, shapeOf(one), () => look(source, run.images, index)))),
+      !run.images.length && pick.length > 0 && h("div.gallery", {}, pick.slice(0, 24).map((item) => shot(item))),
       run.command && command(run.command, "As it was typed"), command(`${prefix()}hf blender status ${quote(name)} ${quote(run.id)}`, "Its report"),
       command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/runs/${run.id}/out`)} ${quote(`./${name}-${run.slug}`)}`, "Its files"));
   }
@@ -134,9 +143,9 @@ export function projectView({ library }, name) {
   // ---- storage
 
   function storageSection(project) {
-    const plan = project.analysis.hasFilm ? project.plan("films") : project.plan("tidy");
+    const plan = project.analysis.hasFilm ? project.plan("films") : project.plan("tidy"), stay = project.films.length && project.pictures.length ? "films, the pictures" : project.pictures.length ? "pictures" : "films";
     return h("section", { id: "storage" }, h("h2", {}, "Storage"),
-      h("p.lead", {}, plan.bytes ? `${bytes(plan.bytes)} of ${bytes(project.size)} can go, hatched below. The films and their source stay.` : `${bytes(project.size)}. Nothing to clean here${project.analysis.refusals.length ? ` for now: ${project.analysis.refusals[0].text}` : "."}`),
+      h("p.lead", {}, plan.bytes ? `${bytes(plan.bytes)} of ${bytes(project.size)} can go, hatched below. The ${stay} and their source stay.` : `${bytes(project.size)}. Nothing to clean here${project.analysis.refusals.length ? ` for now: ${project.analysis.refusals[0].text}` : "."}`),
       reelBar(project.reel, { big: true }), legend(PARTS.filter(([id]) => project.reel[id].files).map(([id, text, slot]) => [text, slot, project.reel[id].bytes, count(project.reel[id].files, "file")]), bytes),
       project.analysis.notes.map((note) => h("p.fine", {}, note.text)));
   }
@@ -156,7 +165,7 @@ export function projectView({ library }, name) {
     if (!items.length) return null;
     const grid = h("div.gallery", {}, items.slice(0, 18).map(shot));
     const more = items.length > 18 ? h("button.button.quiet", { type: "button", onclick: () => { for (const item of items.slice(18, 300)) grid.append(shot(item)); more.remove(); } }, `Show ${items.length - 18} more`) : null;
-    return h("section", { id: "pictures" }, h("h2", {}, "Pictures"), h("p.lead", {}, "Stills, contact sheets, animatics and drafts, the latest first."), grid, more);
+    return h("section", { id: "stills" }, h("h2", {}, "Stills and drafts"), h("p.lead", {}, "Stills, posters, contact sheets, animatics and drafts, the latest first."), grid, more);
   }
 
   // ---- source and notes
@@ -190,7 +199,7 @@ export function projectView({ library }, name) {
       buttons.set(file, button);
       return button;
     }));
-    return lazy(h("section", { id: "files" }, h("h2", {}, "Source"), h("p.lead", {}, "Notes of the project, and the exact source of its last film."), h("div.files", {}, tree, view)), () => show(list[0]));
+    return lazy(h("section", { id: "files" }, h("h2", {}, "Source"), h("p.lead", {}, `Notes of the project, and the exact source of its last ${run?.ofPictures ? "pictures" : "film"}.`), h("div.files", {}, tree, view)), () => show(list[0]));
   }
 
   // ---- commands
@@ -201,9 +210,10 @@ export function projectView({ library }, name) {
     const run = project.lead, main = run?.videos[0];
     const folder = run && project.files.some((file) => file.path.startsWith(`${name}/runs/${run.id}/film/`)) ? "film" : "source";
     return h("section", { id: "commands" }, h("h2", {}, "Commands"), h("p.lead", {}, "For your terminal, or your agent."),
+      project.pictures.length > 0 && command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/latest/images`)} ${quote(`./${name}-pictures`)}`, "Get the pictures"),
       main && command(`hf buckets cp ${quote(`hf://buckets/${bucket}/${main.path}`)} ${quote(`${name}${run.draft ? "-draft" : ""}.mp4`)}`, run.draft ? "Get the draft" : "Get the film"),
       run && command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/runs/${run.id}/${folder}`)} ${quote(`./${name}`)}`, "Get its source, to go on"),
-      run && command(folder === "film" ? `${prefix()}hf blender film render ${quote(`./${name}`)} --project ${quote(name)}` : run.command ?? `${prefix()}hf blender status ${quote(name)}`, folder === "film" ? "Render again: only what changed" : "As it was rendered"),
+      run && command(folder === "film" ? `${prefix()}hf blender film render ${quote(`./${name}`)} --project ${quote(name)}` : run.command ?? `${prefix()}hf blender status ${quote(name)}`, folder === "film" ? "Render again: only what changed" : "As it was made"),
       command(`${prefix()}hf blender clean ${quote(name)} --level films --dry-run`, "The same cleanup, in the terminal"));
   }
 
