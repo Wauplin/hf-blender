@@ -138,13 +138,14 @@ def to_shots(pictures: list[Picture], request: Request) -> list[Shot]:
 
 
 def lookup(scene: Path, request: Request) -> Shot:
-    """The scene as it is, opened on a CPU to know its cameras, its size and its samples."""
+    """The scene as it is, opened on a CPU to know its cameras, its size and its samples. With the first variant: a script may
+    not run without a value."""
     return Shot(
         source=scene,
         name=f"{slugify(scene.stem, 34)}-info",
         assets=request.assets_of(scene),
         scene=request.scene,
-        params=request.params,
+        params={**request.params, **parse_variants(request.vary)[0]},
         base=request.base,
         picture={"lookup": True},
     )
@@ -186,7 +187,8 @@ def shape_aware(scene: Path, assets: list) -> bool:
 
 
 def _scripts(scene: Path, assets: list) -> list[Path]:
-    return [scene, *(Path(asset) for asset in assets if str(asset).endswith(".py") and Path(asset).is_file())]
+    """The scene and its helpers, those in a folder too."""
+    return [file for file in Shot(scene, assets=assets).files().values() if file.suffix == ".py"]
 
 
 # ---- what is typed
@@ -204,6 +206,10 @@ def parse_variants(texts: list[str]) -> list[dict]:
             raise UserError(f"--vary {key} is there twice: give its values together, --vary {key}=a,b.")
         keys.append(key)
         lists.append(_values(values))
+        if not lists[-1]:
+            raise UserError(
+                f"--vary {text}: there is no value. Write name=value,value, like --vary flavour=lemon,lime."
+            )
     return [dict(zip(keys, chosen)) for chosen in itertools.product(*lists)]
 
 
@@ -268,10 +274,11 @@ def _name(scene: str, parts: list[str]) -> str:
 
 def _unique(pictures: list[Picture]) -> list[Picture]:
     """Two scenes with the same file name, or names too long to differ: they get a number."""
-    seen: dict[str, int] = {}
+    taken = {"contact"}  # contact.jpg is the page with all of them
     for picture in pictures:
-        name = picture.name
-        seen[name] = seen.get(name, 0) + 1
-        if seen[name] > 1:
-            picture.name = f"{name[: LONGEST - 3].strip('-')}-{seen[name]}"
+        name, number = picture.name, 1
+        while picture.name in taken:
+            number += 1
+            picture.name = f"{name[: LONGEST - 1 - len(str(number))].strip('-')}-{number}"
+        taken.add(picture.name)
     return pictures

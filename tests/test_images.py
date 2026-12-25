@@ -76,6 +76,8 @@ def test_a_name_holds_what_was_asked_and_no_more():
     assert names(size="a3", transparent="shadow") == ["can-v2-cutout-a3"]
     assert names(transparent="clean", settings=Settings(color_depth=16)) == ["can-v2-clean-16bit"]
     assert names(text="Hello") == ["can-v2-text"]
+    assert names(vary=["v=a,a,a-2"]) == ["can-v2-a", "can-v2-a-2", "can-v2-a-2-2"]
+    assert names(scenes=["contact.py"]) == ["contact-2"]  # contact.jpg is the page with all of them
     long = names(vary=["flavour=" + "y" * 60 + "," + "y" * 61], size="a3")
     assert all(len(name) <= 40 for name in long) and len(set(long)) == 2
     with pytest.raises(UserError, match="at most 200"):
@@ -92,7 +94,7 @@ def test_variants_are_json_or_words():
     assert parse_variants(['text=["a, b", "c"]']) == [{"text": "a, b"}, {"text": "c"}]
     [first] = expand(Request(["a.py"], vary=["cap=red"], params={"cap": "blue", "n": 3}))
     assert first.params == {"cap": "red", "n": 3}
-    for wrong in (["cap"], ["cap="], ["a b=1"], ["cap=1", "cap=2"], ["cap=[1,"]):
+    for wrong in (["cap"], ["cap="], ["cap=,"], ["cap=[]"], ["a b=1"], ["cap=1", "cap=2"], ["cap=[1,"]):
         with pytest.raises(UserError, match="--vary"):
             parse_variants(wrong)
 
@@ -115,6 +117,20 @@ def test_a_name_that_the_scene_never_reads_is_not_paid(tmp_path):
         ask(tmp_path / "robot.blend", vary=["colour=red,blue"])
     scene.write_text("def build(ctx):\n    for name, value in ctx.params.items():\n        print(name)\n")
     ask(vary=["anything=1,2"])
+
+
+def test_helpers_in_a_folder_are_read_too(tmp_path):
+    scene = tmp_path / "can.py"
+    scene.write_text("from lib import look\n\ndef build(ctx):\n    ctx.params['cap']\n")
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / "look.py").write_text("def look(ctx):\n    return ctx.params['mood'], ctx.width\n")
+    check_params(scene, Request([scene], assets=[tmp_path / "lib"], vary=["mood=calm,wild"]))
+    assert shape_aware(scene, [tmp_path / "lib"]) and not shape_aware(scene, [])
+
+
+def test_a_scene_is_opened_with_the_first_variant(tmp_path):
+    asked = Request([tmp_path / "can.py"], camera="all", vary=["cap=red,blue"], params={"mood": "calm"})
+    assert lookup(tmp_path / "can.py", asked).params == {"mood": "calm", "cap": "red"}
 
 
 def test_cameras_of_a_blend():
