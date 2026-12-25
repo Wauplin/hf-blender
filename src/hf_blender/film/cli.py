@@ -1,7 +1,8 @@
-"""`hf blender film ...`: init, check, narrate, draft, still, estimate, render, push."""
+"""The commands of a film, a folder with film.toml: draft, still, estimate and render, check, narrate and push, and `init --film`."""
 
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 import sys
@@ -17,73 +18,57 @@ from . import timeline as timeline_module
 from .formats import RESOLUTIONS
 from .shots import render_job, render_shots, still_job
 
-TEMPLATES = Path(__file__).parent / "templates"
+TEMPLATE = Path(__file__).parent / "templates" / "totem"  # what `init --film` copies
+ON_FILM = ("draft", "still", "estimate", "render")  # they take a scene or a film
+NOT_A_FILM = ("--project", "--name", "--out", "--frames-out", "--assets")  # a folder of a film may follow these words, and is not the film
 
 
-def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> None:
-    """Adds `film` to the subparsers of the main CLI. Each command sets `run`, a function of the parsed arguments."""
-    film = commands.add_parser("film", help="Films: several shots, transitions, text, sound (film.toml)")
-    commands = film.add_subparsers(dest="film_command", required=True, metavar="COMMAND")
+def is_film(argv: list[str]) -> bool:
+    """Do these words name a film? A folder with film.toml, or none when that is where you are."""
+    if not argv or argv[0] not in ON_FILM:
+        return False
+    words = [word for before, word in zip(argv, argv[1:]) if before not in NOT_A_FILM]
+    films = [word for word in words if (Path(word) / "film.toml").is_file()]
+    scenes = [word for word in words if word.endswith((".py", ".blend"))]
+    return not scenes and (len(films) == 1 or not films and Path("film.toml").is_file())
 
-    def command(name: str, function, help: str, folder: bool = True):
-        sub = commands.add_parser(name, help=help, description=help)
+
+def film_parser(add_goal_arguments, add_frames_arguments) -> argparse.ArgumentParser:
+    """`draft`, `still`, `estimate` and `render` of a film. Those of a scene are in cli.build_parser: they have other options."""
+    parser = argparse.ArgumentParser(prog="hf blender")
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+
+    def command(name: str, function, help: str):
+        sub = commands.add_parser(name, description=help)
         sub.set_defaults(run=function)
-        if folder:
-            sub.add_argument("film", nargs="?", default=".", help="folder of the film (default: here)")
-        sub.add_argument("--json", action="store_true", help="machine-readable output")
+        add_film_arguments(sub)
         return sub
-
-    sub = command("init", cmd_init, "Create a small film that renders as it is, to adapt", folder=False)
-    sub.add_argument("name", help="folder to create")
-    sub.add_argument("--template", default="totem", choices=sorted(p.name for p in TEMPLATES.iterdir() if p.is_dir()))
-
-    command("check", cmd_check, "Validate film.toml and print the timeline. Free, runs here")
-
-    sub = command("narrate", cmd_narrate, "Speak audio/narration.txt on a CPU job, and store voice and word times")
-    sub.add_argument("--voice", help="instead of film.toml's [narration], like am_michael (see VOICES.md of Kokoro-82M)")
-    sub.add_argument("--speed", type=float, help="instead of film.toml's")
-    sub.add_argument("--project")
 
     usual = draft.choice()
     sub = command("draft", cmd_draft, "The whole film early: small and raw, with its real timing, text and sound. To send to the user")
     add_part_arguments(sub)
     add_draft_arguments(sub, usual["resolution"], usual["fps"])
-    sub.add_argument("--project", help="folder in your bucket (default: name of the film folder)")
+    sub.add_argument("--engine", choices=catalog.ENGINES, help="with the light and materials of the film, in this engine: slower")
 
-    sub = command("preview", cmd_draft, "A smaller draft, with fewer pictures per second: timing and framing for about a cent")
-    add_part_arguments(sub)
-    add_draft_arguments(sub, "360p", 6)
-    sub.add_argument("--engine", choices=catalog.ENGINES, help="with the light and materials of the film, in this engine")
-    sub.add_argument("--project", help="folder in your bucket (default: name of the film folder)")
-
-    sub = command("still", cmd_still, "Finished pictures at a few moments, at full size and quality, to judge the look")
+    sub = command("still", cmd_still, "Full quality at a few moments of the film, to judge the look")
     sub.add_argument("--at", required=True, help='moments: seconds of the film or of a shot, like "0.5,hero:1.2"')
     sub.add_argument("--format", action="append", help='only this aspect ratio, like "9:16" (default: all)')
-    sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
-    sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
-    sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
+    add_look_arguments(sub)
     sub.add_argument("--flavor", help="GPU of the jobs (default: the one for stills)")
     sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the number of pictures and their weight)")
     sub.add_argument("--out", help="local folder (default: <film>/out/stills)")
-    sub.add_argument("--project")
 
-    sub = command(
-        "estimate", cmd_estimate, "Measure a few frames of each shot, then print time and cost of every fleet"
-    )
+    sub = command("estimate", cmd_estimate, "Measure a few frames of each shot, then print time and cost of every fleet")
     add_goal_arguments(sub)
     add_part_arguments(sub)
-    sub.add_argument("--project")
     sub.add_argument("--quick", action="store_true", help="rough rule of thumb, no job")
     add_frames_arguments(sub)
     sub.add_argument("--probe", help="GPU to measure on, or several like t4-small,rtx-pro-6000 (one job each)")
-    sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
-    sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
-    sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
+    add_look_arguments(sub)
 
     sub = command("render", cmd_render, "Render what changed and make the film")
     add_goal_arguments(sub)
     add_part_arguments(sub)
-    sub.add_argument("--project")
     sub.add_argument("--flavor", help="GPU, or a mixed fleet like l4x1:6,t4-small:4 (default: from the estimate)")
     sub.add_argument("--workers", type=int, help="number of GPU jobs (default: from the estimate)")
     sub.add_argument("--max-usd", type=float, help="for this run: refuse to start above this price, stop before it is crossed")
@@ -91,19 +76,39 @@ def add_film_commands(commands, add_goal_arguments, add_frames_arguments) -> Non
         "--force", action="store_true", help="with --max-usd: do not measure first what changed since the estimate"
     )
     add_frames_arguments(sub)
-    sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
-    sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
-    sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k: files go to out/720p")
+    add_look_arguments(sub)
     sub.add_argument("--timeout", default="1h", help="hard limit of each job (default 1h)")
     sub.add_argument("--detach", action="store_true", help="return once the jobs are started")
-    sub.add_argument("--out", help="local folder (default: <film>/out)")
+    sub.add_argument("--out", help="local folder (default: <film>/out, or out/720p for another --resolution)")
+    return parser
 
-    sub = command("push", cmd_push, "Send the film folder to <project>/source/ in your bucket. No job")
-    sub.add_argument("--project")
+
+def add_film_commands(command) -> None:
+    """What only a film has. `command(name, function, help)` adds a subcommand, see cli.build_parser."""
+    add_film_arguments(command("check", cmd_check, "Validate film.toml and print the timeline. Free, runs here"))
+
+    sub = command("narrate", cmd_narrate, "Speak audio/narration.txt of a film on a CPU job, and store voice and word times")
+    add_film_arguments(sub)
+    sub.add_argument("--voice", help="instead of film.toml's [narration], like am_michael (see VOICES.md of Kokoro-82M)")
+    sub.add_argument("--speed", type=float, help="instead of film.toml's")
+
+    add_film_arguments(command("push", cmd_push, "Send the folder of a film to <project>/source/ in your bucket. No job"))
+
+
+def add_film_arguments(sub) -> None:
+    sub.add_argument("film", nargs="?", default=".", metavar="FILM", help="folder of the film (default: here)")
+    sub.add_argument("--project", help="folder in your bucket (default: name of the film folder)")
+    sub.add_argument("--json", action="store_true", help="machine-readable output")
+
+
+def add_look_arguments(sub) -> None:
+    sub.add_argument("--quality", choices=catalog.QUALITIES, help="instead of film.toml's")
+    sub.add_argument("--engine", choices=catalog.ENGINES, help="instead of film.toml's")
+    sub.add_argument("--resolution", help="instead of film.toml's, like 720p or 4k")
 
 
 def add_draft_arguments(sub, resolution: str, fps: float) -> None:
-    """For `film draft`, `film preview` and `draft`."""
+    """For the draft of a scene and of a film."""
     usual = draft.choice()
     sub.add_argument("--resolution", default=resolution, choices=list(RESOLUTIONS), help=f"default {resolution}")
     sub.add_argument("--fps", type=float, default=fps, help=f"pictures rendered per second of video (default {fps:g})")
@@ -156,18 +161,21 @@ def _larger(args, overrides) -> list[str]:
     return words
 
 
-def cmd_init(args) -> None:
-    target = Path(args.name)
+def create(args) -> None:
+    """`init --film`. No bucket and no network: the first command that needs them creates the bucket."""
+    if not args.project:
+        raise UserError("Give the folder to create: hf blender init my-film --film")
+    target = Path(args.dir or args.project)
     if target.exists() and any(target.iterdir()):
         raise UserError(f"{target} exists already. Choose another name.")
-    shutil.copytree(TEMPLATES / args.template, target, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(TEMPLATE, target, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
     _emit(
         args,
         {"film": str(target)},
         f"Created {target}/film.toml and {len(list((target / 'shots').glob('*.py')))} files in {target}/shots\n"
-        f"Next: hf blender film check {target}   (free)\n"
-        f"      hf blender film draft {target}   (a few cents: the whole film, raw, to show early)\n"
-        f"      hf blender film render {target}",
+        f"Next: hf blender check {target}   (free)\n"
+        f"      hf blender draft {target}   (a few cents: the whole film, raw, to show early)\n"
+        f"      hf blender render {target}",
     )
 
 
@@ -243,18 +251,17 @@ def cmd_draft(args) -> None:
     """The scenes are built as for the film, then remote/raw.py strips what is slow. Text, transitions and sound are the real ones."""
     from ..cli import launch_draft
 
-    name = args.film_command
-    engine = getattr(args, "engine", None)
+    engine = args.engine
     overrides = {"resolution": args.resolution, "outputs": ["preview"]} | ({"engine": engine} if engine else {})
     film = spec.load(args.film, **overrides)
     args.format = args.format or [film.formats[0].name]  # one is enough to judge a film
     look = None if engine else draft.look(args.look, flavor=args.flavor)
     settings = Settings(samples=16, noise_threshold=0.1) if engine else Settings()
     job = render_job(
-        film, _project(args), draft.step_of(film.fps, args.fps), overrides, look, settings=settings, kind="draft", slug=name,
+        film, _project(args), draft.step_of(film.fps, args.fps), overrides, look, settings=settings, kind="draft", slug="draft",
         publish="" if args.shot else "draft", timeout=args.timeout, command=args.typed, **_part(args, film),
     )  # fmt: skip
-    launch_draft(args, job, Path(args.out or film.root / "out" / name / _part_folder(args)))
+    launch_draft(args, job, Path(args.out or film.root / "out" / "draft" / _part_folder(args)))
 
 
 def cmd_push(args) -> None:
@@ -373,7 +380,7 @@ def cmd_render(args) -> None:
         return
     sizes = after_render(job, make_goal(args), store, _finish_at(args, film, overrides))
     more = " ".join(["", *_larger(args, overrides)])
-    lines = next_step(sizes, lambda size: f"hf blender film render {args.film}{more} --resolution {size.name.lower()}")
+    lines = next_step(sizes, lambda size: f"hf blender render {args.film}{more} --resolution {size.name.lower()}")
     _finish(args, run, Path(args.out or film.root / "out" / _part_folder(args, film)), sizes, lines)
     point_to_studio(args, store.bucket, run.project, for_agents=True)
 

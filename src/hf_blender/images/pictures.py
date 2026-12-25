@@ -48,6 +48,8 @@ class Request:
     def validate(self) -> None:
         if not self.scenes:
             raise UserError("Give a scene: a .blend, or a .py with build(ctx). Create one: hf blender init my-picture")
+        for film in (scene for scene in self.scenes if Path(scene, "film.toml").is_file()):
+            raise UserError(f"{film} is a film. Its finished pictures, at moments of your choice: hf blender still {film} --at 0.5,2")
         if self.format not in FORMATS:
             raise UserError(f"Unknown format {self.format!r}: use one of {', '.join(FORMATS)}.")
         if self.transparent and self.transparent not in CUT_OUTS:

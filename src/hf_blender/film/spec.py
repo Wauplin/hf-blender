@@ -269,7 +269,7 @@ def load(root: str | Path, *, narrating: bool = False, **overrides: Any) -> Film
     root = Path(root)
     path = root if root.suffix == ".toml" else root / "film.toml"
     if not path.is_file():
-        raise FilmError(path, ["there is no such file; `hf blender film init <name>` creates a film"])
+        raise FilmError(path, ["there is no such file; `hf blender init <name> --film` creates a film"])
     try:
         data = tomllib.loads(path.read_text())
     except tomllib.TOMLDecodeError as error:

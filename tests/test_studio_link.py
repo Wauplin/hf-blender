@@ -63,8 +63,8 @@ def test_a_finished_render_gives_the_address_to_agents_too(kind, extra, bucket, 
         monkeypatch.setattr(f"{target}.after_render", lambda *_: [])
     monkeypatch.setattr(cli, "summary", lambda _: "done")
     if kind == "film":
-        film_cli.shutil.copytree(film_cli.TEMPLATES / "totem", tmp_path / "film")
-        command = ["film", "render", str(tmp_path / "film")]
+        film_cli.shutil.copytree(film_cli.TEMPLATE, tmp_path / "film")
+        command = ["render", str(tmp_path / "film")]
     else:
         (tmp_path / "scene.py").write_text("def build(ctx):\n    pass\n")
         command = ["render", str(tmp_path / "scene.py"), "--project", "film", "--frames", "1-2"]

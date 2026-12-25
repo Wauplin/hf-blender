@@ -19,7 +19,8 @@ from .assets import recall_assets
 from .bake import bake
 from .command import assemble, run_command
 from .estimate import DEFAULT_FLAVORS, AllRendered, Goal, default_flavor, estimate, prepare, rough_fleet
-from .film.cli import add_draft_arguments, add_film_commands
+from .film.cli import ON_FILM, add_draft_arguments, add_film_commands, film_parser, is_film
+from .film.cli import create as create_film
 from .generate.cli import add_generate_commands
 from .images.cli import add_image_command
 from .layout import project_name, studio_url
@@ -46,8 +47,8 @@ FAST_TIME_VALUE = 2.0  # dollars per minute of waiting, for --fast
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
     argv = sys.argv[1:] if argv is None else argv
+    parser = film_parser(add_goal_arguments, add_frames_arguments) if is_film(argv) else build_parser()
     cut = argv.index("--") if argv[:1] == ["run"] and "--" in argv else len(argv)
     args = parser.parse_args(argv[:cut])
     args.words = argv[cut + 1 :]  # the command of `run`
@@ -84,7 +85,7 @@ def point_to_studio(args, bucket: str, project: str = "", for_agents: bool = Fal
 def add_scene_arguments(parser, quality: bool = True) -> None:
     """`quality` False: for drafts, which have their own."""
     parser.add_argument(
-        "scenes", nargs="*", metavar="SCENE", help=".blend, or .py with build(ctx). Several = one after the other"
+        "scenes", nargs="*", metavar="SCENE", help=".blend, .py with build(ctx), or the folder of a film. Several scenes = one after the other"
     )
     parser.add_argument("--project", help="folder in your bucket (default: name of the scene)")
     parser.add_argument("--frames", help="range, like 1-240 (default: the range of the scene)")
@@ -166,6 +167,10 @@ def duration_argument(text: str) -> float:
 def make_job(args, **options) -> RenderJob:
     if not args.scenes:
         raise UserError("Give a scene: a .blend, or a .py with build(ctx). Create one: hf blender init my-video")
+    if folders := [scene for scene in args.scenes if Path(scene).is_dir()]:
+        if any((Path(folder) / "film.toml").is_file() for folder in folders):
+            raise UserError(f"{folders[0]} is a film: give it alone, without scenes or other films.")
+        raise UserError(f"{folders[0]} is a folder without a film.toml. Give a .blend, a .py, or a film. Create a film: hf blender init my-film --film")
     size = re.fullmatch(r"(\d+)x(\d+)", args.size or "")
     if args.size and not size:
         raise UserError(f"Size {args.size!r}: use WIDTHxHEIGHT, like 1920x1080.")
@@ -230,6 +235,8 @@ def make_goal(args) -> Goal:
 
 
 def cmd_init(args) -> None:
+    if args.film:
+        return create_film(args)
     store = Store()
     store.create()
     project = project_name(args.project) if args.project else None
@@ -817,8 +824,9 @@ def cmd_projects(args) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hf blender",
-        description="Render Blender pictures and videos on Hugging Face Jobs. Typical use: init, then image for finished pictures; "
-        "still, draft, estimate, render for a video.",
+        description="3D scenes made with Blender: pictures and videos on Hugging Face Jobs, with the price known before you pay. "
+        "Typical use: init, then image for finished pictures; still, draft, estimate, render for a video. A film is a folder with film.toml: "
+        "several shots, text, sound.",
     )
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
@@ -826,10 +834,13 @@ def build_parser() -> argparse.ArgumentParser:
     def command(name: str, function, help: str):
         sub = commands.add_parser(name, help=help, description=help)
         sub.set_defaults(run=function)
+        if name in ON_FILM:
+            sub.epilog = f"A film, a folder with film.toml, has other options: hf blender {name} my-film --help"
         return sub
 
-    sub = command("init", cmd_init, "Create your bucket, and a project with a starter scene")
-    sub.add_argument("project", nargs="?")
+    sub = command("init", cmd_init, "A starter scene and your bucket. With --film: a small film that renders as it is, to adapt")
+    sub.add_argument("project", nargs="?", help="folder to create, and name of the project")
+    sub.add_argument("--film", action="store_true", help="several shots, transitions, text, sound: a folder with film.toml")
     sub.add_argument("--dir", help="local folder of the starter scene (default: the project name)")
     sub.add_argument("--description", help="one sentence for PROJECT.md")
     sub.add_argument("--json", action="store_true")
@@ -838,7 +849,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--run-job", action="store_true", help="also run a tiny job in the image")
     sub.add_argument("--json", action="store_true")
 
-    sub = command("still", cmd_still, "Render one or a few frames and download them as JPG, to look at them")
+    sub = command("still", cmd_still, "A quick look: a few frames of a scene, or moments of a film")
     add_scene_arguments(sub)
     sub.add_argument("--at", help="frames, like 1,60,120 (default: the first)")
     sub.add_argument("--scale", type=int, help="percent of the resolution, like 50")
@@ -852,7 +863,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_image_command(command)
     add_generate_commands(commands, command)
 
-    sub = command("draft", cmd_draft, "The whole video early: small and raw, to send to the user while you go on")
+    sub = command("draft", cmd_draft, "The whole video or film early: small and raw, in a minute, for a few cents")
     add_scene_arguments(sub, quality=False)
     add_draft_arguments(sub, draft.choice()["resolution"], draft.choice()["fps"])
     sub.add_argument("--audio", help="sound file, cut at the end of the video")
@@ -879,7 +890,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub.set_defaults(camera=None, scene=None)
 
-    sub = command("estimate", cmd_estimate, "Measure a few frames, then print time and cost of every fleet")
+    sub = command("estimate", cmd_estimate, "Time and price before you pay: measures a few frames of a scene or film")
     add_scene_arguments(sub)
     add_goal_arguments(sub)
     sub.add_argument("--probe", help="GPU(s) to measure on, like l4x1,a10g-small (default: one inexpensive GPU)")
@@ -887,7 +898,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--quick", action="store_true", help="rough rule of thumb, no job")
     add_frames_arguments(sub)
 
-    sub = command("render", cmd_render, "Render all frames and make the video")
+    sub = command("render", cmd_render, "The finished video of a scene or film")
     add_scene_arguments(sub)
     add_goal_arguments(sub)
     sub.add_argument("--flavor", help="GPU, or a mixed fleet like l4x1:6,t4-small:4 (default: from the estimate)")
@@ -923,7 +934,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--max-attempts", type=int, default=3, help="per frame")
     sub.add_argument("--allow-cpu", action="store_true", help="accept to render on CPU, much slower")
 
-    add_film_commands(commands, add_goal_arguments, add_frames_arguments)
+    add_film_commands(command)
 
     sub = command(
         "run", cmd_run, "Your own command in jobs, with the project folder at /project: seen by status, stop, costs"
