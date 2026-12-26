@@ -36,7 +36,7 @@ def make(
     """`lyrics`: a text file. Without it, `instrumental` music. `audio`: a song made elsewhere, whose beats and words are found."""
     words = read_lyrics(lyrics)
     if not audio and not words and not instrumental:
-        raise UserError("Give --lyrics FILE, or --instrumental for music without a voice.")
+        raise UserError("Give a text file with the lyrics, or --instrumental for music without a voice.")
     if instrumental and words:
         raise UserError("--instrumental has no lyrics: leave one of the two out.")
     if not audio and not style.strip():
@@ -71,13 +71,13 @@ def read_lyrics(path: str | None) -> str:
         return ""
     file = Path(path).expanduser()
     if not file.is_file():
-        raise UserError(f"--lyrics {path} does not exist: write the words in a text file, one line per sung line.")
+        raise UserError(f"Lyrics {path}: no such file. Write the words in a text file, one line per sung line.")
     try:
         words = file.read_text(encoding="utf-8-sig").strip()
     except UnicodeDecodeError:
-        raise UserError(f"--lyrics {path} is not a text file in UTF-8. Save it as plain text, UTF-8: not .docx, .pdf or .rtf.") from None
+        raise UserError(f"Lyrics {path}: not a text file in UTF-8. Save it as plain text, UTF-8: not .docx, .pdf or .rtf.") from None
     if not fit.parse(words)[0]:
-        raise UserError(f"--lyrics {path} has no words to sing. For music without a voice: --instrumental, without --lyrics.")
+        raise UserError(f"Lyrics {path}: no words to sing. For music without a voice, give --instrumental and no lyrics.")
     return words
 
 

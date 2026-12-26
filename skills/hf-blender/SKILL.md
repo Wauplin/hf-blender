@@ -54,7 +54,7 @@ hf blender asset animate lamp --motion "dances and sings"         # legs, no leg
 hf blender song --lyrics monday.txt --style "bouncy indie pop, warm female voice"
 ```
 
-**Open `takes.jpg`: 4 takes, front and back. The backs are invented: look at them, choose (`--use take-3`, free), say why, and show the user the picture.** Then open `motion.jpg`. Give the user the links of the 4 takes of the song: you cannot hear. Make the song first, then cut the film to it. Simple shapes, glass, exact sizes: model them in Python instead.
+**Open `takes.jpg`: 4 takes, front and back. The backs are invented: look at them, choose (`assets pick NAME take-3`, free), say why, and show the user the picture.** Then open `motion.jpg`. Give the user the links of the 4 takes of the song: you cannot hear. Make the song first, then cut the film to it. Simple shapes, glass, exact sizes: model them in Python instead.
 Before the first use: [references/assets.md](references/assets.md), [references/songs.md](references/songs.md).
 
 ## Golden rules

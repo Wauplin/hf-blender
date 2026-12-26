@@ -16,7 +16,7 @@ const counted = (projects) => join(kinds(projects).map(([name, number]) => count
 const SAME = "The same as Tidy up: assets and songs have no frames.";
 const LEVELS = [
   ["tidy", "Tidy up", "Stills, animatics, measurements, and the copies of our own code that each run carried.", (what) => (what === ONLY_MADE ? "Their other takes stay too, unless you tick them below." : what === "pictures" ? "A picture can still be finished again, in another format, without a new render." : "A film can still be changed: only the shots that change are rendered.")],
-  ["takes", (what) => `Keep the current ${what}`, (what) => (what === ONLY_MADE ? SAME : "Also the frames of versions that were replaced."), (what) => what !== ONLY_MADE && `The current ${what} can still be changed cheaply.`],
+  ["versions", (what) => `Keep the current ${what}`, (what) => (what === ONLY_MADE ? SAME : "Also the frames of versions that were replaced."), (what) => what !== ONLY_MADE && `The current ${what} can still be changed cheaply.`],
   ["films", (what) => `Keep only the ${what}`, (what) => (what === ONLY_MADE ? SAME : `Also the frames of the ${what}, and simulations.`), (what) => what !== ONLY_MADE && `${what === "films" ? "Videos" : what === "pictures" ? "The finished files" : "Videos, finished files"}, source, assets, songs, prices and notes stay. To change anything later, the frames are rendered again.`],
 ];
 const EXTRA_TEXT = {
@@ -25,7 +25,7 @@ const EXTRA_TEXT = {
   recent_tests: ["Recent stills and animatics", "Made after the last film or pictures of the project, or before any."],
   takes_unused: ["Other takes of assets and songs", "The chosen take stays, with all its files. Choosing another one is then no longer possible: it would have to be made again."],
 };
-const state = { picked: new Set(), level: "takes", extras: new Set(), spare: new Set(), bucket: null };
+const state = { picked: new Set(), level: "versions", extras: new Set(), spare: new Set(), bucket: null };
 
 export function cleanView({ library }, query) {
   const { source } = library, bucket = source.bucket;
@@ -70,7 +70,7 @@ export function cleanView({ library }, query) {
       const [name, goes, stays] = texts.map(say);
       const picked = projects.map((project) => planOf(project, id));
       const again = add(picked.map((plan) => plan.again.usd)), older = add(picked.map((plan) => plan.older.usd));
-      const loses = !projects.length ? "" : id === "tidy" || what === ONLY_MADE ? "Costs nothing later" : id === "takes" ? (older === 0 ? "Costs nothing later" : `Going back to an older version: about ${usd(older)}`) : `Changing the ${what} later: about ${usd(again)}`;
+      const loses = !projects.length ? "" : id === "tidy" || what === ONLY_MADE ? "Costs nothing later" : id === "versions" ? (older === 0 ? "Costs nothing later" : `Going back to an older version: about ${usd(older)}`) : `Changing the ${what} later: about ${usd(again)}`;
       const input = h("input", { type: "radio", name: "level", value: id, checked: state.level === id, onchange: () => { state.level = id; draw(); } });
       return h("label.level", {}, input, h("span.level-name", {}, name), h("span.level-size", {}, projects.length ? bytes(add(picked.map((plan) => plan.bytes))) : "–"), h("span", {}, goes), stays && h("span.stays", {}, stays), loses && h("span.loses", {}, loses));
     }));

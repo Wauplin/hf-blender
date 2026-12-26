@@ -21,7 +21,7 @@ from .command import assemble, run_command
 from .estimate import DEFAULT_FLAVORS, AllRendered, Goal, default_flavor, estimate, prepare, rough_fleet
 from .film.cli import ON_FILM, add_draft_arguments, add_film_commands, film_parser, is_film
 from .film.cli import create as create_film
-from .generate.cli import add_generate_commands
+from .generate.cli import add_generate_commands, in_full
 from .images.cli import add_image_command
 from .layout import project_name, studio_url
 from .planner import DEFAULT_TIME_VALUE, Option, duration
@@ -47,7 +47,7 @@ FAST_TIME_VALUE = 2.0  # dollars per minute of waiting, for --fast
 
 
 def main(argv: list[str] | None = None) -> int:
-    argv = sys.argv[1:] if argv is None else argv
+    argv = in_full(sys.argv[1:] if argv is None else argv)
     parser = film_parser(add_goal_arguments, add_frames_arguments) if is_film(argv) else build_parser()
     cut = argv.index("--") if argv[:1] == ["run"] and "--" in argv else len(argv)
     args = parser.parse_args(argv[:cut])
@@ -861,7 +861,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--out", help="local folder (default: hf-blender-out)")
 
     add_image_command(command)
-    add_generate_commands(commands, command)
+    add_generate_commands(commands)
 
     sub = command("draft", cmd_draft, "The whole video or film early: small and raw, in a minute, for a few cents")
     add_scene_arguments(sub, quality=False)
@@ -1002,7 +1002,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--level",
         choices=list(cleanup.LEVELS),
         default="tidy",
-        help="tidy: tests and copies of our code; takes: also the frames of older versions; films: also the frames of the "
+        help="tidy: tests and copies of our code; versions: also the frames of older versions of the shots; films: also the frames of the "
         "films, which a later change would render again (default: tidy)",
     )
     sub.add_argument(

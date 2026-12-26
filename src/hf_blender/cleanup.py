@@ -31,7 +31,7 @@ BATCH = 1000  # files per request, about a second each
 TIDY = ("engine", "test_out", "frames_tests")
 LEVELS = {
     "tidy": TIDY,
-    "takes": (*TIDY, "frames_old"),
+    "versions": (*TIDY, "frames_old"),
     "films": (*TIDY, "frames_old", "frames_current", "bake"),
 }
 EXTRAS = ("film_old", "frames_unfinished", "recent_tests", "takes_unused")  # only by a separate explicit choice
@@ -39,7 +39,7 @@ WORDS = {
     "engine": "copies of the hf-blender code",
     "test_out": "stills and animatics",
     "frames_tests": "frames of tests",
-    "frames_old": "frames of older takes",
+    "frames_old": "frames of older versions",
     "frames_current": "frames of the current films and pictures",
     "bake": "simulations",
     "film_old": "EARLIER VERSIONS OF THE FILMS AND PICTURES",

@@ -22,7 +22,7 @@ hf buckets sync hf://buckets/<user>/blender-projects/my-film/runs/<run>/out ./ou
 - **Come back to a project**: the folder on disk is the master copy. If it is gone, `runs/<run>/source/` has the exact files of that run.
 - **Reuse is by content**: put a shot back as it was and its frames are found again, free.
 - **Every frame is kept in the bucket**, those of drafts too. Never delete the frames of a film that is not finished: they are what makes the next change cheap.
-- **Clean up** only when the user asks, it cannot be undone. `hf blender clean my-film --level takes --dry-run` says what goes and what it costs to render it again. Repeat that, wait for the yes, then `--yes` instead of `--dry-run`.
+- **Clean up** only when the user asks, it cannot be undone. `hf blender clean my-film --level versions --dry-run` says what goes and what it costs to render it again. Repeat that, wait for the yes, then `--yes` instead of `--dry-run`.
   `tidy`: tests only. `takes`: also the frames that a later version replaced. `films`: all frames, so any later change renders again. Films, source and prices always stay.
 - **Show the user** their projects: <https://wauplin-hf-blender-studio.static.hf.space>. They sign in, watch, compare, see prices, clean up.
 - **Private by default.** A bucket that is already public is only warned about (`init`, `doctor`), not refused: stop and tell the user. To publish, copy only `out/` to a public bucket or repo that the user names.

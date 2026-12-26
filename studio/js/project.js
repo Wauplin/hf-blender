@@ -222,7 +222,7 @@ export function projectView({ library }, name) {
   const prefix = () => (bucket.endsWith("/blender-projects") && bucket.split("/")[0] === library.source.session?.user.name ? "" : `HF_BLENDER_BUCKET=${bucket} `);
 
   /** Said beside a take that is not the chosen one */
-  const commands = { use: (make, take) => `${prefix()}hf blender ${make.kind === "asset" ? "asset make" : "song"} --name ${quote(make.name)} --use take-${take.number} --project ${quote(name)}` };
+  const commands = { use: (make, take) => `${prefix()}hf blender assets pick ${quote(make.name)} take-${take.number} --project ${quote(name)}${project.makes.some((other) => other.kind !== make.kind && other.name === make.name) ? ` --kind ${make.kind}` : ""}` };
 
   function commandsSection(project) {
     const run = project.lead, main = run?.videos[0];
@@ -232,7 +232,7 @@ export function projectView({ library }, name) {
       [["asset", "assets"], ["song", "audio"]].filter(([kind]) => project.makes.some((make) => make.kind === kind)).map(([kind, folder]) => command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/${folder}`)} ${quote(`./${name}/${folder}`)} --exclude '*/takes/*'`, `Get the ${kind}s, without the other takes`)),
       main && command(`hf buckets cp ${quote(`hf://buckets/${bucket}/${main.path}`)} ${quote(`${name}${run.draft ? "-draft" : ""}.mp4`)}`, run.draft ? "Get the draft" : "Get the film"),
       run && command(`hf buckets sync ${quote(`hf://buckets/${bucket}/${name}/runs/${run.id}/${folder}`)} ${quote(`./${name}`)}`, "Get its source, to go on"),
-      run && command(folder === "film" ? `${prefix()}hf blender film render ${quote(`./${name}`)} --project ${quote(name)}` : run.command ?? `${prefix()}hf blender status ${quote(name)}`, folder === "film" ? "Render again: only what changed" : "As it was made"),
+      run && command(folder === "film" ? `${prefix()}hf blender render ${quote(`./${name}`)} --project ${quote(name)}` : run.command ?? `${prefix()}hf blender status ${quote(name)}`, folder === "film" ? "Render again: only what changed" : "As it was made"),
       command(`${prefix()}hf blender clean ${quote(name)} --level films --dry-run`, "The same cleanup, in the terminal"));
   }
 

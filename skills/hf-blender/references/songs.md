@@ -1,6 +1,6 @@
 # A song on given words, or music made by a model
 
-It makes 4 takes. You cannot hear them, and no measure judges a voice: **give the user the links of all 4, say which one is suggested and why, and let them choose** (`--use`). Under a voice-over: `--instrumental`, or the free `mood` of [audio.md](audio.md).
+It makes 4 takes. You cannot hear them, and no measure judges a voice: **give the user the links of all 4, say which one is suggested and why, and let them choose** (`assets pick`). Under a voice-over: `--instrumental`, or the free `mood` of [audio.md](audio.md).
 
 ```bash
 hf blender song --lyrics monday.txt --style "bouncy indie pop, warm female voice, ukulele" --bpm 120

@@ -22,7 +22,7 @@ real engine and has the frames of one call rendered by several GPUs. Nearly blac
 **The draft** has the true timing, cameras, transitions, text and sound, in 480p with every picture of the film (24 per second at most; `--resolution`, `--fps`). Light and materials are raw:
 `cycles` with 4 samples and direct light, or `eevee` for a film made for it and for shots with so much geometry that Cycles would spend seconds
 preparing each frame ([draft.md](draft.md) has the measures). When no GPU comes within a minute, CPUs draw it (not with `--detach` or `--flavor`): for light scenes
-`--flavor cpu-upgrade` is as fast and several times cheaper, interiors need a GPU. `--max-usd` is $1 by default. `film preview` is a smaller draft: 360p, 6 pictures per second.
+`--flavor cpu-upgrade` is as fast and several times cheaper, interiors need a GPU. `--max-usd` is $1 by default. A smaller one, for timing and framing only: `--resolution 360p --fps 6`.
 Next to the video, `contact.jpg` has one picture per moment, and `motion-01.jpg`, `motion-02.jpg`... follow each shot closely: read them to check a movement without playing the video.
 
 **What you can share**: each `draft`, `still` and `render` prints a link that opens in a browser for whoever may read the bucket. `<project>/latest/draft.mp4`, `latest/film.mp4` and

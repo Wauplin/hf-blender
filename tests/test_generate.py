@@ -12,6 +12,7 @@ from hf_blender import cli
 from hf_blender.assets import made_assets
 from hf_blender.film.shots import used_assets
 from hf_blender.generate import animate, asset, place, presets, song, takes, work
+from hf_blender.generate.cli import in_full
 from hf_blender.recipes.shared import sheet
 from hf_blender.recipes.shared.takes import spread
 from hf_blender.spec import Settings, Shot, UserError
@@ -131,12 +132,12 @@ def test_an_asset_and_its_takes(film):
     assert sorted(p.name for p in folder.iterdir()) == ["asset.json", "desk-lamp.glb", "input.png", "preview.jpg"]
     assert lamp.chosen["cost_usd"] == 0.045 and lamp.chosen["from"] == "Desk Lamp.jpg"
 
-    asset.use("desk-lamp", "take-2")
+    asset.pick("desk-lamp", "take-2")
     assert (folder / "desk-lamp.glb").read_bytes() == b"model.glb seed 1" == film.store.read("my-film/assets/desk-lamp/desk-lamp.glb")
     [again] = asset.make(["Desk Lamp.jpg"], count=1, settings={"seed": 40}, **film.options)
     assert again.takes == [3] and film.asked[-1]["settings"]["seed"] == 40 and len(again.record["takes"]) == 3
     with pytest.raises(UserError, match="no take-9. It has take-1, take-2, take-3"):
-        asset.use("desk-lamp", "9")
+        asset.pick("desk-lamp", "9")
 
 
 def test_a_take_that_failed_is_told_and_the_best_one_is_chosen(film):
@@ -154,7 +155,7 @@ def test_a_take_that_failed_is_told_and_the_best_one_is_chosen(film):
 
 def test_a_take_is_not_lost_when_the_computer_was_closed(film):
     an_asset({"settings": {"seed": 0}}, film.store.root / "my-film/assets/lamp/takes/1")
-    assert asset.use("lamp", "take-1").record["take"] == 1
+    assert asset.pick("lamp", "take-1").record["take"] == 1
     [lamp] = asset.make(["a desk lamp"], name="lamp", count=1, **film.options)
     assert lamp.takes == [2]
 
@@ -208,7 +209,7 @@ def test_what_is_wrong_is_said_before_it_costs(film):
     assert "--name is for one" in problem(asset.make, ["a.jpg", "b.jpg"], name="x")
     assert "above --max-usd 0.05" in problem(asset.make, ["a red toy robot"], max_usd=0.05)
     assert "use one of best, fast" in problem(asset.make, ["a red toy robot"], preset="huge")
-    assert "Give --lyrics FILE" in problem(song.make)
+    assert "Give a text file with the lyrics" in problem(song.make)
     assert "--instrumental has no lyrics" in problem(song.make, "words.txt", "pop", instrumental=True)
     assert "Describe the music" in problem(song.make, "words.txt")
     assert "no asset ghost. It has: none yet" in problem(animate.animate, ["ghost"], "waves")
@@ -227,7 +228,7 @@ def test_a_song_and_its_lines_for_the_film(film):
     assert made.takes == [1, 2, 3] and made.record["take"] == 2 and made.chosen["facts"]["seconds"] == 21.0
     assert (film.here / "audio/monday/song.flac").read_text() == "song.flac 2" and (film.here / "audio/monday/lyrics.txt").is_file()
     assert 'file = "audio/monday/captions.json"' in song.film_lines(made) and made.link("song.flac").startswith("https://")
-    assert asset.use("monday", "take-3", kind="song").record["take"] == 3
+    assert asset.pick("monday", "take-3", kind="song").record["take"] == 3
 
 
 def test_the_language_of_the_lyrics():
@@ -254,7 +255,7 @@ def test_an_asset_that_moves(film):
     film.job = an_asset
     asset.make(["a red toy robot"], name="robot", **film.options)  # a new take stands still: no picture of the motion of the other one
     assert not (film.here / "assets/robot/motion.jpg").exists() and "motion" not in takes.read(place.find(None), "asset", "robot")
-    assert asset.use("robot", "take-1").record["motion"]["route"] == "clips"
+    assert asset.pick("robot", "take-1").record["motion"]["route"] == "clips"
     assert (film.here / "assets/robot/robot.glb").read_bytes() == b"with bones"
 
 
@@ -308,19 +309,41 @@ def test_the_command_line(film, capsys):
         folder.parent.parent.joinpath("takes.jpg").write_bytes(b"sheet")
 
     film.job = job
-    cli.main(["asset", "make", "a red toy robot"])
+    cli.main(["assets", "make", "a red toy robot"])
     out = capsys.readouterr()
     said = out.out
     assert len(film.asked) == 4 and "4 takes in one GPU Job, about" in out.err  # the price before
     assert "assets/toy-robot/takes.jpg  LOOK AT IT" in said and 'ctx.asset("toy-robot")' in said
     assert "take-1  1,000 faces; in use; suggested\n" in said and "Suggested: take-1, the measures do not tell them apart. " in said
-    assert "Choose another, free: hf blender asset make --name toy-robot --use take-2" in said
-    cli.main(["asset", "make", "--name", "toy-robot", "--use", "take-2", "--json"])
+    assert "Choose another, free: hf blender assets pick toy-robot take-2" in said
+    cli.main(["assets", "pick", "toy-robot", "2", "--json"])
     answer = json.loads(capsys.readouterr().out)
     assert answer["take"] == 2 and answer["chosen"]["take"] == 2 and [row["take"] for row in answer["takes"]] == [1, 2, 3, 4]
     assert answer["suggested"]["take"] == 1 and answer["takes"][2]["faces"] == 1000 and answer["sheet"].endswith("assets/toy-robot/takes.jpg") and len(film.asked) == 4
     with pytest.raises(UserError, match="Fewer: --takes 1"):
         asset.make(["a red ball", "a blue ball"], max_usd=0.1, **film.options)
+
+
+def test_pick_finds_objects_and_songs(film, capsys):
+    rows = [{"take": n, "made": "2026-12-25T10:00:00Z", "facts": {"warnings": []}, "place": "job", "cost_usd": 0.1, "gpu_seconds": 1, "hardware": "l4x1"} for n in (1, 2)]
+    for kind, folder, record, file, own in (("asset", "assets/lamp", "asset.json", "lamp.glb", "model.glb"), ("song", "audio/lamp", "song.json", "song.flac", "song.flac"), ("song", "audio/monday", "song.json", "song.flac", "song.flac")):
+        root, name = f"my-film/{folder}", folder.partition("/")[2]
+        film.store.upload({f"{root}/{record}": json.dumps({"kind": kind, "name": name, "file": file, "take": 1, "takes": rows}).encode(), f"{root}/{file}": b"1"} | {f"{root}/takes/{n}/{own}": str(n).encode() for n in (1, 2)})
+    for take, now in (("2", 2), ("take-1", 1)):
+        assert asset.pick("monday", take).record["take"] == now  # nobody said that it is a song
+    assert asset.pick("monday").record["take"] == 1  # only looks
+    assert cli.main(["assets", "pick", "lamp", "take-2"]) == 1 and "--kind song" in capsys.readouterr().err
+    assert asset.pick("lamp", "take-2", kind="asset").kind == "asset" and asset.pick("lamp", kind="song").record["take"] == 1
+    assert cli.main(["assets", "pick", "lamp", "last", "--kind", "asset"]) == 1 and "write take-2, or 2" in capsys.readouterr().err
+    assert cli.main(["assets", "pick", "nothing"]) == 1 and "no asset or song nothing" in capsys.readouterr().err
+
+
+def test_a_file_alone_means_make(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "chair.jpg").write_bytes(b"")
+    assert in_full(["assets", "chair.jpg", "--takes", "1"]) == ["assets", "make", "chair.jpg", "--takes", "1"]
+    assert in_full(["assets", "chiar.jpg"]) == ["assets", "chiar.jpg"]  # an error, and not an object drawn from this word
+    assert in_full(["assets", "song"]) == ["assets", "song"] and in_full(["render", "chair.jpg"])[0] == "render" and in_full([]) == []
 
 
 def test_the_steps_of_a_job(monkeypatch):
@@ -336,13 +359,13 @@ def test_one_bad_input_does_not_lose_the_others(film, capsys):
         an_asset(request, folder, **({"error": "Nothing in the picture."} if "ball" in request["inputs"]["text"] else {}))
 
     film.job = job
-    assert cli.main(["asset", "make", "a red ball", "a blue chair", "--json"]) == 1
+    assert cli.main(["assets", "make", "a red ball", "a blue chair", "--json"]) == 1
     said = capsys.readouterr()
     assert json.loads(said.out)["name"] == "blue-chair" and "No take of red-ball worked: Nothing in the picture." in said.err
     assert takes.read(place.find(None), "asset", "blue-chair")["take"] == 1
 
 
-@pytest.mark.parametrize("command", [["asset", "make", "a red ball"], ["asset", "animate", "ball", "--motion", "hops"], ["song", "--instrumental", "--style", "piano"]])
+@pytest.mark.parametrize("command", [["assets", "make", "a red ball"], ["assets", "animate", "ball", "--motion", "hops"], ["assets", "song", "--instrumental", "--style", "piano"]])
 def test_there_is_one_place_to_run(film, capsys, command):
     for where in ("space", "job"):
         with pytest.raises(SystemExit):
@@ -357,7 +380,7 @@ def test_what_was_made_on_a_space_still_loads(film, capsys):
     old = {"kind": "asset", "name": "lamp", "file": "lamp.glb", "take": 1, "takes": [row, {**row, "take": 2}]}
     root = "my-film/assets/lamp"
     film.store.upload({f"{root}/asset.json": json.dumps(old).encode(), f"{root}/lamp.glb": b"1"} | {f"{root}/takes/{n}/model.glb": str(n).encode() for n in (1, 2)})
-    cli.main(["asset", "make", "--name", "lamp", "--use", "take-2"])
+    cli.main(["assets", "pick", "lamp", "take-2"])
     assert (film.here / "assets/lamp/lamp.glb").read_bytes() == b"2" and "take-1" in capsys.readouterr().out
     [lamp] = asset.make(["a desk lamp"], name="lamp", count=1, **film.options)
     assert [(one["take"], one["place"], one["cost_usd"]) for one in lamp.record["takes"]] == [(1, "space", 0.0), (2, "space", 0.0), (3, "job", 0.09)]

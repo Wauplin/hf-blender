@@ -20,7 +20,7 @@ export const CATEGORIES = {
   film_old: ["Earlier versions", "Films and pictures that a later version replaced"],
   result: ["Results", "What a render without a video gave"],
   frames_current: ["Frames of the films and pictures", "What your current films and pictures were made from. They save you from rendering again"],
-  frames_old: ["Frames of older takes", "Shots as they were in earlier versions"],
+  frames_old: ["Frames of older versions", "Shots as they were in earlier versions"],
   frames_tests: ["Frames of tests", "Full-size pictures behind stills, animatics and measurements"],
   frames_unfinished: ["Frames of unfinished work", "Not in a finished film or picture yet"],
   frames_only: ["Frames you asked for", "A render without a video: these pictures are the result"],
@@ -38,7 +38,7 @@ export const CATEGORIES = {
 };
 export const LEVELS = {
   tidy: ["engine", "test_out", "frames_tests"],
-  takes: ["engine", "test_out", "frames_tests", "frames_old"],
+  versions: ["engine", "test_out", "frames_tests", "frames_old"],
   films: ["engine", "test_out", "frames_tests", "frames_old", "frames_current", "bake"],
 };
 export const EXTRAS = ["film_old", "frames_unfinished", "recent_tests", "takes_unused"]; // only by a separate explicit choice

@@ -48,9 +48,9 @@ for (const one of cases) {
 
 test("a group can be spared", () => {
   const analysis = analysisOf(cases[0]);
-  const all = select(analysis, "takes");
+  const all = select(analysis, "versions");
   const keep = new Set([groupOf(all.find((item) => item.category === "frames_old"))]);
-  assert.equal(select(analysis, "takes", [], keep).length, select(analysis, "tidy").length);
+  assert.equal(select(analysis, "versions", [], keep).length, select(analysis, "tidy").length);
 });
 
 test("an extra that is not one is ignored", () => {

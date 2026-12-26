@@ -11,7 +11,7 @@ from ..render import _encode, _package_files
 from ..spec import UserError
 from . import place as places
 from . import takes, work
-from .asset import Asset, SomeFailed, each, use
+from .asset import Asset, SomeFailed, each
 from .place import Place
 from .presets import Preset
 
@@ -187,4 +187,4 @@ def adopt(place: Place, name: str, number: int, said: dict) -> Asset:
     return Asset(place, "asset", name, takes.choose(place, "asset", name, record, number))
 
 
-__all__ = ["animate", "use"]
+__all__ = ["animate"]

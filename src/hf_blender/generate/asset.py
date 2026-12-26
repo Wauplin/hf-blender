@@ -250,12 +250,18 @@ def glb_facts(path: Path) -> dict:
     return {"faces": faces, "bytes": path.stat().st_size, "clips_inside": clips, "warnings": []}
 
 
-def use(name: str, take: str, project: str | None = None, place: Place | None = None, kind: str = "asset") -> Asset:
-    """Another take becomes the asset, or the song. Free."""
+def pick(name: str, take: str | int | None = None, project: str | None = None, kind: str | None = None, place: Place | None = None) -> Asset:
+    """Another take becomes the asset, or the song. Free. Without `take`, only what there is. `kind`: "asset" or "song", when both have this name."""
     place, name = place or places.find(project), places.check_name(name)
-    known = takes.adopt(place, kind, name, takes.read(place, kind, name) or {"takes": []})
-    if not known["takes"]:
-        raise UserError(f"Project {place.project} has no {kind} {name}. Its folder: {place.store.url(place.folder(kind, ''))}")
-    record = takes.choose(place, kind, name, known, takes.number_of(take))
+    known = {one: takes.adopt(place, one, name, takes.read(place, one, name) or {"takes": []}) for one in ([kind] if kind else places.FOLDERS)}
+    known = {one: record for one, record in known.items() if record["takes"]}
+    if not known:
+        raise UserError(f"Project {place.project} has no {kind or 'asset or song'} {name}. Its folders: {', '.join(place.store.url(place.folder(one, '')) for one in places.FOLDERS)}")
+    if len(known) > 1:
+        raise UserError(f"{name} is an asset and a song: add --kind asset or --kind song.")
+    kind, record = known.popitem()
+    if take is None:
+        return Asset(place, kind, name, record)
+    record = takes.choose(place, kind, name, record, takes.number_of(str(take)))
     update_project_page(place.store, place.project)
     return Asset(place, kind, name, record)

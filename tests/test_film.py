@@ -420,7 +420,7 @@ def test_a_film_may_name_its_narration_before_it_is_spoken(tmp_path):
     (tmp_path / "shots" / "a.py").write_text("def build(ctx): pass\n")
     toml = '[film]\ntitle = "x"\n[captions]\n[[shot]]\nid = "a"\nduration = 2\n[[sound]]\nfile = "audio/narration.flac"\nat = 0\n'
     (tmp_path / "film.toml").write_text(toml)
-    with pytest.raises(spec.FilmError, match="film narrate` makes it"):
+    with pytest.raises(spec.FilmError, match="narrate` makes it"):
         spec.load(tmp_path)
     assert spec.load(tmp_path, narrating=True).title == "x"
 

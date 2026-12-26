@@ -106,7 +106,7 @@ class FakeStore:
 def test_clean_asks_then_deletes_what_was_shown():
     store = FakeStore(CASES[0])
     before = set(store.tree)
-    arguments = (store, "film", "takes", (), lambda: set())
+    arguments = (store, "film", "versions", (), lambda: set())
     cleanup.clean(*arguments, lambda report: False, print)
     assert set(store.tree) == before
 
@@ -115,7 +115,7 @@ def test_clean_asks_then_deletes_what_was_shown():
         return True
 
     report = cleanup.clean(*arguments, confirm, print)
-    assert before - set(store.tree) == set(CASES[0]["expect"]["levels"]["takes"])
+    assert before - set(store.tree) == set(CASES[0]["expect"]["levels"]["versions"])
     assert "film/shots/a-11111111/frames/0009.png" in store.tree
     assert report["deleted"] == {"files": len(report["paths"]), "bytes": report["bytes"], "left": 0}
 

@@ -56,7 +56,7 @@ The [studio](../studio) shows each asset in 3D, with its takes, moves and price.
 
 In a GPU Job on your account, always. The command says the price before it starts. The Job gets no token of yours, and all the models are open.
 
-- Ctrl-C does not stop a Job: it prints the `hf blender stop` to type. The takes of a Job that goes on are found later with `--name lamp --use take-1`; those of `animate` are not.
+- Ctrl-C does not stop a Job: it prints the `hf blender stop` to type. The takes of a Job that goes on are found later with `hf blender assets pick lamp take-1`; those of `animate` are not.
 
 | Measured on 25 December 2026, from Enter to the files | Time | Price |
 |---|---|---|

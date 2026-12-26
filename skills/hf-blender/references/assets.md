@@ -9,7 +9,7 @@ hf blender asset make lamp.jpg chair.jpg plant.jpg    # several at once: one Job
 hf blender asset make --name lamp --use take-2        # another take, free, no Job
 ```
 
-1. **Open `takes.jpg`**: the takes side by side, front above, back below. The backs are invented, and no warning tells you that one is bad: look for smears, torn patches, colours of the front that leak behind. Choose (`--use`), tell the user which one and why, and give them the link of `takes.jpg` so that they can choose another. The suggested take only measures best. All backs bad: keep the camera in front, or the same command again for 4 more. Wrong object from a sentence: change the words.
+1. **Open `takes.jpg`**: the takes side by side, front above, back below. The backs are invented, and no warning tells you that one is bad: look for smears, torn patches, colours of the front that leak behind. Choose (`assets pick`), tell the user which one and why, and give them the link of `takes.jpg` so that they can choose another. The suggested take only measures best. All backs bad: keep the camera in front, or the same command again for 4 more. Wrong object from a sentence: change the words.
 2. Photo (JPG or PNG, not HEIC): three quarters, whole, alone, soft light, 300 pixels or more. A sentence: object, material, colours, pose; no light, no camera.
 3. **A character that will move: arms away from the body, legs apart, hands empty.** Arms that hang down in the picture are drawn again by itself; heed the warning when that fails. Say what it is made of: "robot", "tin" or "wooden" give a body that stays stiff, "plush" one that bends.
 4. About 3 minutes and $0.16 for 4 takes; `--takes 1` saves 45 s and $0.05. Tell the user the wait, work on the scene meanwhile with a simple stand-in.

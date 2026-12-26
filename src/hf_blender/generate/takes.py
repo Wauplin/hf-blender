@@ -146,5 +146,5 @@ def write_here(place: Place, kind: str, name: str, record: dict) -> Path:
 def number_of(text: str) -> int:
     """`take-3` or `3`."""
     if not (found := re.fullmatch(r"(?:take-)?(\d+)", text)):
-        raise UserError(f"--use {text}: write a take, like --use take-2.")
+        raise UserError(f"{text} is not a take: write take-2, or 2.")
     return int(found[1])

@@ -11,7 +11,7 @@ Real measured numbers only: each number states measured / extrapolated, with dat
 1. **runtime**: public Docker image `cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1`: Blender LTS + ffmpeg + python libs (numpy, pillow, opencv-headless) + warm kernels if useful.
 2. **render**: any `.blend` or Python scene -> frames, on a fleet (`hf blender render`).
 3. **plan**: `hf blender estimate` renders sampled frames as a probe job, fits a cost/time model, prints a table of flavor x jobs with Pareto front, recommends one (`--deadline`, `--budget`, default balanced).
-4. **film**: `film.toml` + one Python file per shot + post (transitions, text overlays, audio, encode) (`hf blender film ...`).
+4. **film**: `film.toml` + one Python file per shot + post (transitions, text overlays, audio, encode) (`hf blender init --film`; `draft`, `still`, `estimate`, `render` take a scene or the folder of a film).
 5. **draft**: the same film, whole, small and raw, with its real cuts, text and sound (`hf blender film draft`, `hf blender draft`). It is what the user judges before any full-price render. `remote/raw.py` strips what is expensive.
 6. **generate**: a photo or a sentence -> a GLB, a sentence -> its motion, lyrics -> a song with beats and word times (`hf blender asset make|animate`, `hf blender song`). One recipe per kind (`load, prepare, generate, finish`), run in one GPU Job. Four takes by default, since they cost little more than one and nobody but the user can judge them. The user never chooses a model or a GPU; results are plain files in the film folder and the bucket, so a film does not depend on any of it.
 7. **skills**: `skills/hf-blender/SKILL.md` + reference files read on demand.

@@ -1,7 +1,8 @@
-"""`hf blender asset make`, `asset animate` and `song`: a thin layer over the functions of this package."""
+"""`hf blender assets make`, `animate`, `song` and `pick`: a thin layer over the functions of this package."""
 
 import argparse
 import json
+from pathlib import Path
 
 from ..recipes.motion.route import ROUTES
 from ..spec import UserError
@@ -9,40 +10,47 @@ from . import animate, asset, presets, song
 
 TAKES = 4  # for one asset, 45 s and $0.05 more than a single one: benchmarks/data/take_runs.json
 ASSET = """examples:
-  hf blender asset make lamp.jpg                        4 takes; takes.jpg shows them side by side, front and back
-  hf blender asset make --name lamp --use take-2        another take, free
-  hf blender asset make "a red toy robot"               draws a picture first, another one for each take
-  hf blender asset make lamp.jpg chair.jpg plant.jpg    a set in one Job. With --takes 1 it costs less
-  hf blender asset make model.glb --name lamp           a GLB made elsewhere
+  hf blender assets make lamp.jpg                        4 takes; takes.jpg shows them side by side, front and back
+  hf blender assets make "a red toy robot"               draws a picture first, another one for each take
+  hf blender assets make lamp.jpg chair.jpg plant.jpg    a set in one Job. With --takes 1 it costs less
+  hf blender assets make model.glb --name lamp           a GLB made elsewhere
 
 A model sees one side of the object and invents the others, differently in each take: look at the backs in takes.jpg.
 Good: toys, animals, plants, tools, furniture, characters. Bad: glass, small text, logos, exact sizes, parts that open."""
 MOVE = """examples:
-  hf blender asset animate robot --motion "walks in and waves"
-  hf blender asset animate lamp --motion "dances"
-  hf blender asset animate rex --motion "trots" --subject "a small dog"
+  hf blender assets animate robot --motion "walks in and waves"
+  hf blender assets animate lamp --motion "dances"
+  hf blender assets animate rex --motion "trots" --subject "a small dog"
 
 It prints the lines to paste in build(ctx), and motion.jpg shows what they do.
 A person or a robot that moves needs a picture with the arms away from the body and the legs apart: say so in the sentence."""
 SONG = """examples:
-  hf blender song --lyrics monday.txt --style "bouncy indie pop, female voice, handclaps"
-  hf blender song --instrumental --style "calm piano, warm strings" --duration 30 --name calm
-  hf blender song --name monday --use take-3            another take, free
-  hf blender song --audio demo.mp3 --lyrics demo.txt    a song made elsewhere: its beats and the times of its words
+  hf blender assets song monday.txt --style "bouncy indie pop, female voice, handclaps"
+  hf blender assets song --instrumental --style "calm piano, warm strings" --duration 30 --name calm
+  hf blender assets song demo.txt --audio demo.mp3    a song made elsewhere: its beats and the times of its words
 
 monday.txt has one line per sung line, with [verse] and [chorus] on lines of their own.
 Few words: 3 lines for 20 s, 7 for 45 s. With too many, lines go missing; the answer says how many words were sung."""
 
+PICK = """examples:
+  hf blender assets pick lamp take-3       the third take is now the lamp; the others stay
+  hf blender assets pick lamp              what there is to choose from"""
+HELP = "Props for a scene. assets make PHOTO: a 3D object; assets animate NAME: makes it move; assets song: a song from your lyrics; assets pick NAME: another take"
+PARTS = ("make", "animate", "song", "pick")
 
-def add_generate_commands(commands, command) -> None:
-    """`command(name, function, help)` adds a subcommand, see cli.build_parser."""
-    group = commands.add_parser("asset", help="3D assets from a photo or a sentence, and their motion", description="3D assets from a photo or a sentence, and their motion")
+
+def in_full(argv: list[str]) -> list[str]:
+    """`assets chair.jpg` means `assets make chair.jpg`. A file only: a mistyped word must not become an object that is paid for."""
+    return ["assets", "make", *argv[1:]] if argv[:1] == ["assets"] and argv[1:] and argv[1] not in PARTS and Path(argv[1]).is_file() else argv
+
+
+def add_generate_commands(commands) -> None:
+    group = commands.add_parser("assets", help=HELP, description="Props for a scene: 3D objects, their motion, and songs. Each is made in several takes, to choose from")
     parts = group.add_subparsers(dest="part", required=True, metavar="COMMAND")
     add_make(part(parts, "make", cmd_make, "A photo or a sentence -> a textured GLB in assets/<name>/", ASSET))
     add_animate(part(parts, "animate", cmd_animate, "Makes an asset move: says how, shows it, prints the lines for the scene", MOVE))
-    sub = command("song", cmd_song, "Lyrics and a style -> a song, with its beats and the times of its words")
-    sub.formatter_class, sub.epilog = argparse.RawDescriptionHelpFormatter, SONG
-    add_song(sub)
+    add_song(part(parts, "song", cmd_song, "Lyrics and a style -> a song in audio/<name>/, with its beats and the times of its words", SONG))
+    add_pick(part(parts, "pick", cmd_pick, "Another take becomes the asset, or the song. Free, no Job", PICK))
 
 
 def part(parts, name: str, function, help: str, epilog: str):
@@ -55,7 +63,6 @@ def add_common(sub, kind: str) -> None:
     """The same words for assets and songs."""
     sub.add_argument("--name", help="default: from the file or the sentence")
     sub.add_argument("--takes", type=int, default=TAKES, help=f"how many to make, to choose from (default {TAKES})")
-    sub.add_argument("--use", metavar="take-N", help="take another one that was made before. Free, no Job")
     how = sub.add_argument_group("how")
     table = "; ".join(f"{name}: {presets.find(kind, name).about}" for name in presets.names(kind))
     how.add_argument("--preset", help=f"{table}. Or FILE.py, a recipe of yours".replace("%", "%%"))
@@ -92,7 +99,7 @@ def add_animate(sub) -> None:
 
 
 def add_song(sub) -> None:
-    sub.add_argument("--lyrics", metavar="FILE", help="text file, one line per sung line")
+    sub.add_argument("lyrics", nargs="?", metavar="LYRICS", help="text file, one line per sung line")
     sub.add_argument("--style", default="", help="genre, mood, voice, instruments")
     sub.add_argument("--instrumental", action="store_true", help="music without a voice")
     sub.add_argument("--audio", metavar="FILE", help="a song made elsewhere: only its beats and words are found")
@@ -101,6 +108,14 @@ def add_song(sub) -> None:
     sub.add_argument("--key", help='like "A minor"')
     sub.add_argument("--language", help="of the lyrics, like fr (default: found from the words)")
     add_common(sub, "song")
+
+
+def add_pick(sub) -> None:
+    sub.add_argument("name", metavar="NAME", help="an asset or a song of this project")
+    sub.add_argument("take", nargs="?", help="take-3, or 3. Without it: what there is to choose from")
+    sub.add_argument("--kind", choices=("asset", "song"), help="when an asset and a song have the same name")
+    sub.add_argument("--project", help="folder here, and in your bucket (default: the folder where you are)")
+    sub.add_argument("--json", action="store_true", help="machine-readable output")
 
 
 def settings_of(pairs: list[str]) -> dict:
@@ -127,13 +142,9 @@ def with_the_good(make):
 
 
 def cmd_make(args) -> int:
-    wrong = None
-    if args.use:
-        done = [chosen(args, "asset")]
-    else:
-        if args.draft and args.preset:
-            raise UserError("--draft is --preset fast: give one of the two.")
-        done, wrong = with_the_good(lambda: asset.make(args.sources, preset="fast" if args.draft else args.preset, **common(args)))
+    if args.draft and args.preset:
+        raise UserError("--draft is --preset fast: give one of the two.")
+    done, wrong = with_the_good(lambda: asset.make(args.sources, preset="fast" if args.draft else args.preset, **common(args)))
     show(args, done, asset_text)
     return told(wrong)
 
@@ -157,18 +168,14 @@ def cmd_animate(args) -> int:
 
 
 def cmd_song(args) -> None:
-    if args.use:
-        done = chosen(args, "song")
-    else:
-        same = ("audio", "instrumental", "duration", "bpm", "key", "language", "preset")
-        done = song.make(args.lyrics, args.style, **{name: getattr(args, name) for name in same}, **common(args))
+    same = ("audio", "instrumental", "duration", "bpm", "key", "language", "preset")
+    done = song.make(args.lyrics, args.style, **{name: getattr(args, name) for name in same}, **common(args))
     show(args, [done], song_text)
 
 
-def chosen(args, kind: str):
-    if not args.name:
-        raise UserError(f"--use needs --name: hf blender {'asset make' if kind == 'asset' else 'song'} --name NAME --use {args.use}")
-    return asset.use(args.name, args.use, args.project, kind=kind)
+def cmd_pick(args) -> None:
+    done = asset.pick(args.name, args.take, args.project, args.kind)
+    show(args, [done], song_text if done.kind == "song" else asset_text)
 
 
 def common(args) -> dict:
@@ -195,7 +202,7 @@ def file_line(made, name: str, about: str) -> str:
     return f"{asset.shown(made.folder / name)}  {about}"
 
 
-def all_takes(made, command: str, judge: str) -> list[str]:
+def all_takes(made, judge: str) -> list[str]:
     """How to choose: one line for each take, the suggested one and why, the command. `judge`: what no machine measured."""
     rows, now = made.record["takes"], made.record["take"]
     if len(rows) < 2:
@@ -209,7 +216,7 @@ def all_takes(made, command: str, judge: str) -> list[str]:
     if suggested:
         lines.append(f"Suggested: take-{suggested['take']}, {suggested['why']}. {judge}")
     other = next(row["take"] for row in rows if row["take"] != now)
-    return [*lines, f"Choose another, free: hf blender {command} --name {made.name} --use take-{other}"]
+    return [*lines, f"Choose another, free: hf blender assets pick {made.name} take-{other}"]
 
 
 def measures(facts: dict) -> list[str]:
@@ -248,10 +255,10 @@ def asset_text(made) -> str:
     if (made.folder / asset.SHEET).is_file() and len(made.record["takes"]) > 1:
         lines.append(file_line(made, asset.SHEET, "LOOK AT IT, then choose: each take from the front, and from the back below"))
         lines.append(f"Link for the user: {made.link(asset.SHEET)}")
-    lines += all_takes(made, "asset make", "Nobody judged the backs: the model invents them, look.")
+    lines += all_takes(made, "Nobody judged the backs: the model invents them, look.")
     lines += cost_line(made)
     lines.append(f'In a scene: {made.name.replace("-", "_")} = kit.asset.load(ctx.asset("{made.name}"), height=0.4)  # metres')
-    lines.append(f'Move it:    hf blender asset animate {made.name} --motion "dances"')
+    lines.append(f'Move it:    hf blender assets animate {made.name} --motion "dances"')
     return "\n".join(lines)
 
 
@@ -270,6 +277,6 @@ def song_text(made) -> str:
     about += f", {facts['sung']:.0%} of the words sung" if facts.get("sung") is not None else ""
     lines = [file_line(made, "song.flac", about), f"Link for the user: {made.link('song.flac')}"]
     lines += [f"WARNING: {warning}" for warning in facts.get("warnings", [])]
-    lines += all_takes(made, "song", "Nobody listened: give the user these links.")
+    lines += all_takes(made, "Nobody listened: give the user these links.")
     lines += cost_line(made)
     return "\n".join([*lines, "In film.toml:", *(f"    {line}" if line else "" for line in song.film_lines(made))])
