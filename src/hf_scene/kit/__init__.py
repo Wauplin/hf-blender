@@ -4,11 +4,12 @@
     kit.stage.cyclorama("#EDE6DA")
     kit.light.studio()
 
-Each module but `asset` stands alone: copy one file next to your scene and import it, it needs nothing else from here. Colours are
+Each module but `asset` and `record` stands alone: copy one file next to your scene and import it, it needs nothing else from here. Colours are
 "#RRGGBB" strings (as you see them on screen) or linear RGB tuples. Frames are scene frames.
 """
 
-from . import asset, bake, camera, easing, light, material, render, reveal, scatter, stage, text
+from . import asset, bake, camera, easing, light, material, measure, record, render, reveal, scatter, solid, stage, sunlight, text
 from .material import _rgb as rgb
 
-__all__ = ["asset", "bake", "camera", "easing", "light", "material", "render", "reveal", "scatter", "stage", "text", "rgb"]
+__all__ = ["asset", "bake", "camera", "easing", "light", "material", "measure", "record", "render", "reveal", "scatter", "solid", "stage", "sunlight",
+           "text", "rgb"]

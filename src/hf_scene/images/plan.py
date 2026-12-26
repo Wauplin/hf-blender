@@ -16,6 +16,8 @@ from ..spec import RenderJob, UserError, as_before
 from ..store import Store
 
 MOST_GPUS = 50
+SMALL = 30  # seconds of work that make a GPU worth its first minute, which is paid whole: small pictures share one...
+AT_LEAST = 4  # ... but a few of them do not wait for each other
 DRAFT_TIME_VALUE = 0.05  # dollars per minute of waiting: a draft costs a cent or two, and comes in half a minute anyway
 LAST_RUNS = 12  # of the project, where to look for the times of a scene
 SAVING = 0.25  # seconds for each megapixel, on any GPU: denoise, read back, write the file
@@ -58,11 +60,8 @@ def records(store: Store, project: str, sources: set[str]) -> list[dict]:
     found = []
     for meta in reversed(list_runs(store, project, LAST_RUNS)):
         rows = ((meta.get("actual") or {}).get("result") or {}).get("images")
-        found += (
-            [row for row in rows if row.get("source") in sources and row.get("seconds")]
-            if isinstance(rows, list)
-            else []
-        )
+        rows = [row for row in rows or [] if isinstance(row, dict)]  # the images of `hf scene still` are only names
+        found += [row for row in rows if row.get("source") in sources and row.get("seconds")]
     return found
 
 
@@ -187,7 +186,7 @@ def price(
         option = evaluate(work, [(best, min(workers, len(work)))], finish=job.finish, second=second)
     else:
         worth = {"time_value": DRAFT_TIME_VALUE} if draft else {}
-        option = make_plan(work, machines, min(MOST_GPUS, len(work)), finish=job.finish, second=second, **worth).choice
+        option = make_plan(work, machines, most_gpus(work), finish=job.finish, second=second, **worth).choice
     job.fleet = option.fleet
     measured = [shot for shot in work if shot.measured]
     source = "from the times of its pictures so far"
@@ -197,6 +196,12 @@ def price(
     elif len(measured) < len(work):
         source += f", and a rule of thumb for {len(work) - len(measured)} of them"
     return Price(option, len(work), source)
+
+
+def most_gpus(work: list[ShotWork]) -> int:
+    """Seventy-five maps of half a second went to 50 GPUs, each paid for a minute (25 December 2026): opening the scene counts, no more."""
+    seconds = sum(shot.load + shot.first + shot.frames * min(shot.seconds.values()) for shot in work)
+    return min(MOST_GPUS, len(work), max(AT_LEAST, math.ceil(seconds / SMALL)))
 
 
 def _seconds(work: list[ShotWork], machine: hardware.Flavor) -> float:

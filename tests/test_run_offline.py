@@ -345,3 +345,21 @@ def test_a_draft_of_a_picture_never_touches_the_finished_ones(run):
     finish = {"finish": "hf_scene.remote.pictures:finish", "publish": "draft", "picture": {"finished": True}}
     _, project = run(only=[1], frames=[1, 1], finish_params=picture_params(format="jpg"), **finish)
     assert [path.name for path in (project / "latest").iterdir()] == ["draft.jpg"]
+
+
+def test_what_a_scene_is_made_of_reaches_the_file_and_the_picture(run):
+    pytest.importorskip("PIL")
+    from hf_scene import made_of
+
+    given = {"name": "bath", "unit": "m", "given": 0.7, "built": 0.7, "off": 0.0, "tolerance": 0.01, "source": "plans.json"}
+    record = {"question": "Can it turn?", "given": [given], "assumed": [], "answers": []}
+    finish = {"finish": "hf_scene.remote.pictures:finish", "publish": "images", "picture": {"finished": True}}
+    state, project = run("p1", only=[1], frames=[1, 1], made_of=record, finish_params=picture_params(), **finish)
+    [found] = state["finish"]["made_of"]
+    assert found["of"] == ["a.png"] and found["given"] == [given]
+    for folder in (project / "runs" / "p1" / "out", project / "latest" / "images"):
+        assert json.loads((folder / "made-of.json").read_text())["records"] == [found]
+        assert json.loads(made_of.text_of((folder / "a.png").read_bytes()))[0]["question"] == "Can it turn?"
+    # finished pictures keep theirs: nothing is opened again
+    state, _ = run("p2", only=[1], frames=[1, 1], made_of=record, finish_params=picture_params(), **finish)
+    assert state["frames"]["reused"] == 1 and state["finish"]["made_of"] == [found]

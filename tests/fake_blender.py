@@ -5,7 +5,7 @@ Behaviour comes from the params of the shot: `crash_at` (once), `fail_at` (alway
 `dies_loading` (so many loads are killed),
 `crowded` (so many processes find the memory full),
 `paces`,
-`printed` and `warnings` (what the scene says when it is opened).
+`made_of` (its record), `printed` and `warnings` (what the scene says when it is opened).
 """
 
 import json
@@ -52,6 +52,7 @@ with os.fdopen(commands_fd) as commands, os.fdopen(answers_fd, "w") as answers:
             if command["shot"].get("picture"):
                 info["picture"] = {"cameras": ["Camera"], "current": 1, "seed": 0, "noise": 0, "own": {}, "view": {}}
             info |= {"warnings": params.get("warnings", []), "printed": params.get("printed", [])}
+            info |= {"made_of": params["made_of"]} if "made_of" in params else {}
             answer = {"ok": True, "seconds": 0.0, "info": info}
             full = [folder / f"full-{n}" for n in range(params.get("crowded", 0))]
             if place := next((path for path in full if take(path)), None):

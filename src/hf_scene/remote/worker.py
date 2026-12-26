@@ -302,6 +302,7 @@ class Worker:
             return log("nothing left to do")
         self.options, self.shots = job["options"], {shot["name"]: shot for shot in job["shots"]}
         self.following = job["finish"]["params"].get("follow", {})  # see probe.py
+        self.known = set(job.get("known", []))  # scenes that somebody opened before
         threading.Thread(target=self._heartbeat, daemon=True).start()
         try:
             while not self.surplus and (order := self.coordinator.call("next"))["do"] != "exit":
@@ -336,7 +337,8 @@ class Worker:
         copied = time.monotonic() - started
         self.loaded = None
         try:
-            answer = self.blender.ask(cmd="load", shot=shot, folder=str(folder), allow_cpu=self.options["allow_cpu"])
+            known = name in self.known  # its record is measured already
+            answer = self.blender.ask(cmd="load", shot=shot, folder=str(folder), allow_cpu=self.options["allow_cpu"], measured=known)
         except BlenderDied as error:
             answer = {"ok": False, "kind": "crash", "error": str(error)}  # maybe this machine: others will try
             self.cool_down()
@@ -449,7 +451,7 @@ class Worker:
             try:
                 if index:
                     options = {"folder": str(self.scenes / shot["key"]), "allow_cpu": self.options["allow_cpu"]}
-                    blender.ask(cmd="load", shot=shot, **options)
+                    blender.ask(cmd="load", shot=shot, measured=True, **options)
                     blender.ask(cmd="render", frame=frames[0], path=path)  # warm-up
                 together.wait(120)
                 order = frames[turn:] + frames[:turn]

@@ -9,6 +9,7 @@ import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from . import sheet
 from .finish import FinishContext, dark
 
 PREVIEW = 1280  # longest side, for a page
@@ -35,7 +36,9 @@ def finish(context: FinishContext) -> dict:
     warnings = [text for row in rows for text in warnings_of(context, row)]
     sizes = len({row.get("size") for row in rows})  # one row for each variant or camera
     shown = [(row["name"], context.out / row["preview"]) for row in rows]
-    contact_sheet(shown, context.out / "contact.jpg", sizes if 1 < sizes < 6 else None)
+    records = {shot: record for shot in context.shots if (record := context.info(shot).get("made_of"))}
+    if not sheet.of_pictures(rows, records, context.out, context.out / "contact.jpg"):
+        contact_sheet(shown, context.out / "contact.jpg", sizes if 1 < sizes < 6 else None)
     warnings += dark({row["name"]: context.out / row["preview"] for row in rows})
     (context.out / "images.json").write_text(json.dumps({"run": context.job["run"], "images": rows}, indent=1))
     return {"images": rows, "contact": "contact.jpg", "warnings": warnings}
@@ -76,6 +79,7 @@ def one(context: FinishContext, shot: str, picture: dict) -> dict:
         "own": said["own"],
         "cutout": said.get("cutout"),
         "view": said["view"],
+        "rescaled": said.get("rescaled"),
         "subject": context.params["subjects"][shot],
     }
     row["camera"] = info["camera"]
@@ -100,6 +104,10 @@ def times(context: FinishContext, shot: str, number: int, path: Path) -> dict:
 
 
 def warnings_of(context: FinishContext, row: dict) -> list[str]:
+    if row.get("rescaled"):
+        before, after = row["rescaled"]
+        told = f"{row['name']}: the camera {row['camera']} is orthographic, and this shape of picture changed its scale from {before:g} to {after:g} across, to show the same in the middle"
+        return [f"{told}. For a map or a plan, set ortho_scale in a .py, which is then left alone", *warnings_of(context, {**row, "rescaled": None})]
     if not row["transparent"] or row["format"] == "exr":
         return []
     corners = corner_opacity(context.out / row["preview"])

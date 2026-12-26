@@ -519,3 +519,35 @@ def test_a_picture_of_a_film_belongs_to_its_project(tmp_path):
     assert project_of(tmp_path / "Toy Film" / "poster.py") == "poster"
     (tmp_path / "Toy Film" / "film.toml").touch()
     assert {project_of(tmp_path / "Toy Film" / name) for name in ("poster.py", "shots/a.py")} == {"toy-film"}
+
+
+def test_a_script_with_an_orthographic_camera_keeps_its_scale(tmp_path):
+    from hf_scene.images.pictures import to_shots
+
+    plan, view = tmp_path / "plan.py", tmp_path / "view.py"
+    plan.write_text("def build(ctx):\n    camera.type = 'ORTHO'\n")
+    view.write_text("def build(ctx):\n    camera.lens = 50  # not 'ORTHO'\n")
+    request = Request([plan, view], size="square")
+    assert [shot.picture["keep"] for shot in to_shots(expand(request), request)] == ["perspective", True]
+    assert all("keep" not in shot.picture for shot in to_shots(expand(Request([plan])), Request([plan])))
+
+
+def test_small_pictures_share_gpus():
+    from hf_scene.images.plan import MOST_GPUS, most_gpus
+    from hf_scene.planner import ShotWork
+
+    def work(load, seconds):
+        return ShotWork("a", 1, "CYCLES", 0.4, {"l4x1": seconds, "rtx-pro-6000": seconds / 3}, load, 1.0, 0.1)
+
+    assert most_gpus([work(6, 1.5)] * 75) == 19  # 75 maps: 7.5 s each
+    assert most_gpus([work(6, 1.5)] * 6) == 4 and most_gpus([work(6, 1.5)]) == 1
+    assert most_gpus([work(20, 180)] * 12) == 12 and most_gpus([work(20, 180)] * 90) == MOST_GPUS
+
+
+def test_stills_of_the_same_project_are_no_records(monkeypatch):
+    from hf_scene.images import plan
+
+    row = {"source": "can.py", "seconds": 3}
+    runs = [{"actual": {"result": {"images": images}}} for images in ([row, {"source": "other.py", "seconds": 1}], ["can-0001.jpg"], None)]
+    monkeypatch.setattr(plan, "list_runs", lambda *rest: [*runs, {"actual": None}])
+    assert plan.records(None, "can", {"can.py"}) == [row]

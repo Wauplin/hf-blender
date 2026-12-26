@@ -52,7 +52,7 @@ def prepare(scene, look: dict, before: tuple[int, int], frame: int) -> dict:
     if frame != scene.frame_current:
         scene.frame_set(frame)
     if look.get("keep") and scene.camera:
-        keep_middle(scene.camera.data, before, size_of(scene))
+        report |= reframe(scene.camera, look["keep"], before, size_of(scene))
     if look.get("transparent"):
         report["cutout"] = cut_out(scene, look["transparent"])
     elif not scene.render.film_transparent and scene.render.image_settings.color_mode == "RGBA":
@@ -69,6 +69,19 @@ def size_of(scene) -> tuple[int, int]:
 
 
 # ---- another shape
+
+
+def reframe(camera, keep: bool | str, before: tuple[int, int], now: tuple[int, int]) -> dict:
+    """An orthographic camera has a scale, so many metres across: a script that makes one keeps it (`keep` is "perspective"). Else it is
+    changed like the others, and the picture says so."""
+    if camera.data.type != "ORTHO":
+        keep_middle(camera.data, before, now)
+        return {}
+    width = camera.data.ortho_scale
+    if keep != "perspective":
+        keep_middle(camera.data, before, now)
+    after = camera.data.ortho_scale
+    return {} if abs(after - width) < 1e-6 * width else {"rescaled": [round(width, 4), round(after, 4)]}
 
 
 def keep_middle(camera, before: tuple[int, int], now: tuple[int, int]) -> None:

@@ -90,7 +90,10 @@ class Context:
 # ---- loading
 
 
-def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
+def load(shot: dict, folder: Path, allow_cpu: bool, measured: bool = False) -> dict:
+    """`measured`: somebody opened this scene before and has its record (kit.record), which can take seconds."""
+    if record := sys.modules.get("hf_scene.kit.record"):
+        record.clear()
     printed, own_range, script, wish = [], None, shot["source"].endswith(".py"), shot.get("picture")
     if blend := shot.get("base") or (None if script else shot["source"]):
         bpy.ops.wm.open_mainfile(filepath=str(folder / blend), load_ui=False)
@@ -122,6 +125,7 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
     if wish:
         picture.find_camera(scene, wish)
     check_scene(scene, shot)
+    made_of = None if measured else read_record(shot, scene)
     draft = make_draft(scene, shot["look"]) if shot.get("look") else None
     device = select_device(scene, allow_cpu)
     asked = picture.prepare(scene, wish, framed, (shot["only"] or [scene.frame_current])[0]) if wish else None
@@ -140,9 +144,20 @@ def load(shot: dict, folder: Path, allow_cpu: bool) -> dict:
         "look": draft and draft["look"],
         "camera": scene.camera.name if scene.camera else "chosen by markers",
         "own_range": own_range,  # what a .blend says, whatever --frames asks
-        "warnings": physics.unbaked(scene) + meshes.remeshed(scene, visible) + view.hidden(scene, visible),
+        "warnings": physics.unbaked(scene) + meshes.remeshed(scene, visible) + view.hidden(scene, visible) + view.bent(scene),
         "printed": printed + [f"draft: {note}" for note in (draft or {}).get("notes", [])],
-    } | ({"picture": {**asked, "own": own}} if asked else {})
+    } | ({"picture": {**asked, "own": own}} if asked else {}) | ({"made_of": made_of} if made_of else {})
+
+
+def read_record(shot: dict, scene) -> dict | None:
+    """What the script wrote down with kit.record, measured on the finished scene. A scene that is not what was given is not rendered."""
+    record = sys.modules.get("hf_scene.kit.record")
+    if not record or (shot.get("picture") or {}).get("lookup"):
+        return None
+    try:
+        return record.read(shot["only"] or range(scene.frame_start, scene.frame_end + 1, shot.get("step", 1)))
+    except record.Mismatch as error:
+        raise SceneError(str(error)) from None
 
 
 def own_size(scene, shot: dict) -> tuple[int, int] | None:
@@ -397,7 +412,7 @@ def answer(command: dict) -> dict:
     try:
         if command["cmd"] == "load":
             started = time.monotonic()
-            info = load(command["shot"], Path(command["folder"]), command["allow_cpu"])
+            info = load(command["shot"], Path(command["folder"]), command["allow_cpu"], command.get("measured", False))
             return {"ok": True, "seconds": round(time.monotonic() - started, 3), "info": info}
         done = render(**{key: value for key, value in command.items() if key != "cmd"})
         return {"ok": True, **done, **picture.watch.read()}

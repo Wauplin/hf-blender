@@ -6,6 +6,7 @@ import re
 import shlex
 import sys
 from collections import defaultdict
+from dataclasses import replace
 from functools import partial
 from importlib.resources import files
 from pathlib import Path
@@ -13,7 +14,7 @@ from pathlib import Path
 from huggingface_hub.errors import HfHubHTTPError
 from huggingface_hub.utils import get_session, hf_raise_for_status
 
-from . import __version__, cleanup, draft, hardware
+from . import __version__, cleanup, draft, hardware, made_of
 from . import jobs as jobs_api
 from .assets import recall_assets
 from .bake import bake
@@ -23,6 +24,7 @@ from .film.cli import ON_FILM, add_draft_arguments, add_film_commands, film_pars
 from .film.cli import create as create_film
 from .generate.cli import add_generate_commands, in_full
 from .images.cli import add_image_command
+from .images.pictures import Request, versions_of
 from .layout import project_name, studio_url
 from .planner import DEFAULT_TIME_VALUE, Option, duration
 from .projects import list_runs, update_project_page
@@ -99,6 +101,14 @@ def add_scene_arguments(parser, quality: bool = True) -> None:
     parser.add_argument("--camera", help="name of the camera to use")
     parser.add_argument("--scene", help="scene name in the .blend")
     parser.add_argument("--params", default="{}", help="JSON object, available as ctx.params")
+    parser.add_argument(
+        "--vary",
+        nargs="+",
+        action="extend",
+        default=[],
+        metavar="NAME=A,B",
+        help="versions of one scene, each value in ctx.params: a video shows them side by side, with what kit.record measured",
+    )
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     if not quality:
         parser.set_defaults(size=None, engine=None, samples=None, noise_threshold=None, denoiser=None, format=None)
@@ -204,7 +214,20 @@ def make_job(args, **options) -> RenderJob:
         shot.validate()
         if message := recall_assets(shot, args.assets, job.project, store):
             say(message)
+    if vary := getattr(args, "vary", None):
+        if len(shots) > 1:
+            raise UserError("--vary shows the versions of one scene: give one, or `hf scene image` for several.")
+        [shot] = shots
+        versions = versions_of(shot.source, Request([shot.source], vary=vary, assets=shot.assets))
+        job.shots = [replace(shot, name=name, params={**params, **own}) for name, own in versions]
     return job
+
+
+def side_by_side(finish: Finish, args) -> Finish:
+    """The versions of --vary at the same moment, instead of one after the other."""
+    if args.vary and finish.function == Finish.function:
+        finish.function = "hf_scene.remote.sheet:film"
+    return finish
 
 
 def make_finish(text: str) -> tuple[Finish, dict]:
@@ -344,6 +367,8 @@ def cmd_still(args) -> None:
     images = [str(path) for path in run.download(target)]
     actual = run.meta["actual"]
     warnings = [f"WARNING: {warning}" for warning in actual["result"].get("warnings", [])]
+    if found := actual["result"].get("made_of"):
+        warnings += [f"Made of ({made_of.FILE}, and inside of the pictures):", *made_of.table(found)]
     text = "\n".join([*images, *warnings, *run.links()]) + f"\n{duration(actual['time_s'])}, ${actual['cost_usd']:.3f}"
     emit(args, {"images": images, "run": run.id, **actual}, text)
 
@@ -355,7 +380,7 @@ def cmd_draft(args) -> None:
     step = draft.step_of(args.source_fps, drawn)
     for shot in job.shots:
         shot.look, shot.step = draft.look(args.look, args.resolution, args.flavor), step
-    job.finish, files = with_audio(Finish(params={"step": step, "crf": 26}), args.audio)
+    job.finish, files = with_audio(side_by_side(Finish(params={"step": step, "crf": 26}), args), args.audio)
     job.files |= files
     launch_draft(args, job, Path(args.out or Path(args.scenes[0]).parent / "out" / "draft"))
 
@@ -543,7 +568,7 @@ def cmd_render(args) -> None:
     finish, files = make_finish(args.finish)
     if args.audio and args.finish not in ("video", "loop"):
         raise UserError("--audio is for the built-in video: your own finish step adds its sound itself.")
-    finish, sound = with_audio(finish, args.audio)
+    finish, sound = with_audio(side_by_side(finish, args), args.audio)
     if args.workers and not args.flavor:
         args.flavor = default_flavor(store)
     explicit = args.flavor and (args.workers or ":" in args.flavor)
@@ -610,6 +635,8 @@ def summary(run: Run, links: bool = True) -> str:
             else f"Delivery check: LOOK AT IT: {'; '.join(check['problems'])}"
         )
     lines += [f"WARNING: {warning}" for warning in result.get("warnings", [])]
+    if found := result.get("made_of"):
+        lines += [f"Made of ({made_of.FILE}, and inside of the video):", *made_of.table(found)]
     if seam := result.get("seam"):
         lines.append(f"Loop: the step from the last frame to the first is {seam['ratio']} x its neighbours")
     if planned := run.meta.get("estimate"):

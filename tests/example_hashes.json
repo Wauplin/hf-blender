@@ -68,5 +68,7 @@
 "loops/daylight.py": "daylight-e3bcd94b",
 "loops/islet.py": "islet-77da4ac5",
 "loops/marbles.py": "marbles-3c87a451",
-"loops/twirl.py": "twirl-99100d1c"
+"loops/twirl.py": "twirl-99100d1c",
+"places/bathroom/bathroom.py": "bathroom-7b89e6b4",
+"places/yard/yard.py": "yard-21b46b7a"
 }

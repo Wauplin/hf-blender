@@ -57,6 +57,8 @@ comes back to your terminal, and a still costs a cent.
 | `scatter` | `grid disc shell spaced copies instances` |
 | `easing` | `animate(target, path, keys, ease)`, `bake(target, path, frames, values)` for your own motion |
 | `text` | 3D words, letters |
+| `solid` | `box slab`: walls, floors, mirrors by the numbers of a plan, sharp and flat |
+| `record`, `measure`, `sunlight` | for a picture that must be right: what was given, measured again in the scene; distances, free circle, what is seen, shade; the sun of a place and an hour. [Read this](https://github.com/Wauplin/hf-scene/blob/main/docs/measure.md) |
 | `render` | `quality eevee_quality color motion_blur` |
 
 It has no liquid, condensation, plants or characters. [`examples/films/social-ad/shots`](https://github.com/Wauplin/hf-scene/tree/main/examples/films/social-ad/shots) has a can, a liquid, fruit and painted softboxes to borrow.

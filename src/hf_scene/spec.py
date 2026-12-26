@@ -24,9 +24,9 @@ JUST_WRITTEN_NS = 2_000_000_000
 # offered for --keep-frames or --new-frames.
 ENVIRONMENT = "blender-5.2.6"
 UNNAMED = "blender-5.2.6"  # the one of all frames made before it had a name: they are still good
-# Kit modules added since the first release. Code that hides its modules counts for these only when it has their name: a new
+# Kit modules added since the first release. Code that hides its modules counts for these only when it names them: a new
 # module must not change the hash of a scene that was finished before it existed.
-NEW_KIT_MODULES = ("asset",)
+NEW_KIT_MODULES = ("asset", "measure", "record", "solid", "sunlight")
 
 
 class UserError(Exception):
@@ -330,7 +330,7 @@ def kit_modules(code: str) -> set[str]:
 
     A module of NEW_KIT_MODULES counts only where its name appears: scripts from before it must keep their frames."""
     known = {path.stem for path in (PACKAGE / "kit").glob("[a-z]*.py")}
-    known -= {name for name in NEW_KIT_MODULES if not re.search(rf"\.{name}\.\w|[\"']{name}[\"']|\bimport\b.*\b{name}\b", code)}
+    known -= {name for name in known & set(NEW_KIT_MODULES) if not _names_module(code, name)}
     if not re.search(r"\bkit\b", code):
         return set()
     names = set(re.findall(r"\bkit\.(\w+)", code))
@@ -341,6 +341,14 @@ def kit_modules(code: str) -> set[str]:
     aliases = re.findall(r"(\w+)\s*=\s*(?:\w+\.)*kit\b(?!\s*\.)", code) + re.findall(r"\bkit\s+as\s+(\w+)", code)
     hidden = set(aliases) - {"kit"} or re.search(r"getattr\([^)]*\bkit\b", code)
     return known if hidden or not names & known else names & known
+
+
+def _names_module(code: str, name: str) -> bool:
+    """Whether code that hides the kit can mean this module. "record" or "solid" are common words: they need one of its functions."""
+    if name == "asset":
+        return bool(re.search(rf"\.{name}\.\w|[\"']{name}[\"']|\bimport\b.*\b{name}\b", code))
+    functions = "|".join(re.findall(r"^def ([a-z]\w*)", (PACKAGE / "kit" / f"{name}.py").read_text(), re.M))
+    return bool(re.search(rf"\.{name}\.({functions})\b|getattr\([^)]*[\"']{name}[\"']|\bimport\b.*\b{name}\b", code))
 
 
 def with_parts(modules: set[str]) -> set[str]:

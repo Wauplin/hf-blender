@@ -8,7 +8,8 @@ uv sync && uv run pytest && uv run ruff check
 uv run hf-scene --help              # the same program as `hf scene`, from your clone
 ```
 
-The tests need neither Blender nor network nor money. A change that touches Blender must also be run on a small real scene.
+The tests need neither Blender nor network nor money. A change that touches Blender must also be run on a small real scene. Tests that need Blender are skipped at home;
+[tests/in_blender.py](tests/in_blender.py) runs them inside of the image of the jobs (25 s on `cpu-upgrade`).
 
 **Rules**
 

@@ -34,7 +34,8 @@ def floor(color="#EDE6DA", size=80.0, roughness=0.8, z=0.0):
 
 
 def box(location=(0, 0, 0), size=(1, 1, 1), bevel=0.03, name="Box"):
-    """Rounded edges catch the light: a perfect edge never looks real."""
+    """Rounded edges catch the light: a perfect edge never looks real. For walls and mirrors: solid.box. This one stays smooth
+    without a bevel, which bends what they reflect."""
     mesh = bmesh.new()
     bmesh.ops.create_cube(mesh, size=1.0)
     bmesh.ops.scale(mesh, vec=size, verts=mesh.verts)

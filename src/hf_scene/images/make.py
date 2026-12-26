@@ -7,6 +7,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from .. import jobs as jobs_api
+from .. import made_of
 from ..assets import recall_assets
 from ..layout import new_run_id, run_dir, slugify
 from ..render import Run, ShotFiles, _encode, _package_files, inspect_shots, render
@@ -32,6 +33,7 @@ class Result:
     price: plan.Price | None = None  # what was said before
     finished: plan.Price | None = None  # of a draft: what the finished pictures would cost
     link: str = ""  # to show them to somebody
+    made_of: list[dict] = field(default_factory=list)  # what the scenes wrote down with kit.record, as in made-of.json
     wait_s: float | None = None  # from the call to the files on the disk
 
     @property
@@ -53,6 +55,7 @@ class Result:
             "contact": self.contact and str(self.contact),
             "link": self.link,
             "warnings": self.warnings,
+            "made_of": self.made_of,
             "status": actual.get("status", "running"),
             "wait_s": self.wait_s,
             "time_s": self.time_s,
@@ -297,6 +300,9 @@ def collect(
     for row in made["images"]:
         address = f"{run.folder}/out/{row['file']}" if request.draft else f"{run.project}/latest/{kind}/{row['file']}"
         result.images.append({**row, "path": str(out / row["file"]), "link": store.link(address)})
+    if found := made.get("made_of"):
+        result.made_of = found
+        made_of.keep(out / made_of.FILE, found)
     replaced = keep_record(out / "images.json", made["images"], run.id)
     result.warnings = made.get("warnings", []) + ([] if request.draft else replaced)
     if request.draft:

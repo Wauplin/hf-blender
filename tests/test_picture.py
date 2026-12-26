@@ -67,3 +67,14 @@ def test_prepare_says_what_the_price_needs(scene):
     assert said["cameras"] == ["Camera"] and scene.frame_current == 5
     assert picture.size_of(scene) == (1280, 720) and scene.cycles.samples == 64
     assert scene.render.image_settings.color_mode == "RGB"
+
+
+def test_a_scale_that_a_script_chose_is_kept_and_another_one_is_said(scene):
+    camera = scene.camera
+    camera.data.type, camera.data.ortho_scale = "ORTHO", 3.6
+    assert picture.reframe(camera, "perspective", (3840, 2160), (1000, 1000)) == {} and camera.data.ortho_scale == pytest.approx(3.6)
+    assert picture.reframe(camera, True, (3840, 2160), (1000, 1000)) == {"rescaled": [3.6, 2.025]}
+    camera.data.type, camera.data.lens = "PERSP", 50
+    before = camera.data.sensor_width
+    assert picture.reframe(camera, "perspective", (1920, 1080), (1080, 1080)) == {}
+    assert camera.data.sensor_width == pytest.approx(before * 9 / 16)

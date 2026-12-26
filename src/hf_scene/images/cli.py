@@ -2,6 +2,7 @@
 
 import argparse
 
+from .. import made_of
 from ..planner import duration
 from ..spec import Settings, UserError, parse_params
 from .make import MAX_USD, Result, render_images
@@ -106,6 +107,8 @@ def text_of(result: Result, args) -> str:
     if result.contact:
         lines.append(f"{result.contact}  all of them on one page")
     lines += cut_outs(result.images)
+    if result.made_of:
+        lines += [f"Made of ({made_of.FILE}, and in each PNG):", *made_of.table(result.made_of)]
     lines += [f"WARNING: {warning}" for warning in result.warnings]
     lines.append(f"Link: {result.link}")
     if result.time_s is not None:

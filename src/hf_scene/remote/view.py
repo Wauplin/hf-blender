@@ -1,4 +1,4 @@
-"""Finds cameras that are inside of an object, where they see its back faces or nothing. Runs inside Blender."""
+"""Finds what looks wrong without an error: a camera inside of an object, a box whose sides look bent. Runs inside Blender."""
 
 import time
 
@@ -45,6 +45,21 @@ def around(scene) -> str | None:
     if not thing or thing.hide_render or thing.display_type in ("WIRE", "BOUNDS") or is_room(thing, scene):
         return None
     return thing.name
+
+
+def bent(scene) -> list[str]:
+    """At most one warning. A box with smooth shading and no bevel: light turns around its corners, so a mirror bends and a wall has gradients."""
+    names = []
+    for thing in scene.objects:
+        if thing.type != "MESH" or thing.hide_render or thing.modifiers or len(thing.data.vertices) != 8 or len(thing.data.polygons) != 6:
+            continue
+        smooth = all(face.use_smooth for face in thing.data.polygons) and not any(edge.use_edge_sharp for edge in thing.data.edges)
+        if smooth:
+            names.append(thing.name)
+    if not names:
+        return []
+    more = f" and {len(names) - 4} more" if len(names) > 4 else ""
+    return [f"{', '.join(names[:4])}{more}: smooth shading on a box without a bevel, so its flat sides look bent. For a wall or a mirror use kit.solid.box, or obj.data.shade_flat()"]
 
 
 def is_room(thing, scene) -> bool:

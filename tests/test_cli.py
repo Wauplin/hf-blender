@@ -155,3 +155,30 @@ def test_params_are_a_json_object_for_every_command(text):
     with pytest.raises(UserError, match="--params"):
         parse_params(text)
     assert parse_params('{"cap": "red"}') == {"cap": "red"}
+
+
+def test_versions_of_a_video_side_by_side(tmp_path, monkeypatch):
+    from hf_scene import cli
+    from hf_scene.spec import Finish, UserError
+
+    scene = tmp_path / "wall.py"
+    scene.write_text("def build(ctx):\n    ctx.params['height']\n")
+    monkeypatch.setattr(cli, "Store", lambda: None)
+    monkeypatch.setattr(cli, "recall_assets", lambda *rest: "the same assets")
+    said = []
+    monkeypatch.setattr(cli, "say", said.append)
+
+    def parse(*words):
+        return cli.build_parser().parse_args(["render", *words])
+
+    args = parse(str(scene), "--vary", "height=1,2.5", "--params", '{"day": 3}')
+    job = cli.make_job(args)
+    assert [(shot.name, shot.params) for shot in job.shots] == [("wall-height-1", {"day": 3, "height": 1}), ("wall-height-2-5", {"day": 3, "height": 2.5})]
+    assert job.project == "wall" and said == ["the same assets"]
+    assert cli.side_by_side(Finish(), args).function == "hf_scene.remote.sheet:film"
+    assert cli.side_by_side(Finish("own:step"), args).function == "own:step"
+    assert cli.side_by_side(Finish(), parse(str(scene))).function == Finish.function
+    with pytest.raises(UserError, match="never reads"):
+        cli.make_job(parse(str(scene), "--vary", "width=1,2"))
+    with pytest.raises(UserError, match="one scene"):
+        cli.make_job(parse(str(scene), str(scene), "--vary", "height=1,2"))

@@ -22,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
+from .. import made_of
 from . import probe
 from .budget import Budget
 from .dispatch import Dispatcher
@@ -208,7 +209,7 @@ class Coordinator:
             self.dispatcher.worker_left(worker, "came after the last frame")
             self.workers[worker]["ended"] = now
             return {"do": "exit"}
-        return self.job
+        return self.job | {"known": list(self.info)}
 
     def _loaded(self, worker: str, shot: str, report: dict) -> None:
         info = report["info"]
@@ -359,6 +360,7 @@ class Coordinator:
             context = FinishContext(self, self.job["finish"]["params"], out)
             result = getattr(importlib.import_module(module), function)(context) or {}
             self.wait(lambda: self.dispatcher.finished)
+            self._add_records(out, result)
             if any(out.iterdir()):
                 shutil.copytree(out, self.run_folder / "out", copy_function=shutil.copyfile, dirs_exist_ok=True)
                 self._publish(out, result)
@@ -377,6 +379,15 @@ class Coordinator:
                 if self.error:
                     self.dispatcher.fail(self.error)
 
+    def _add_records(self, out: Path, result: dict) -> None:
+        """What the scenes wrote down (kit.record): made-of.json, and the same in the pictures and the videos."""
+        if records := made_of.records(self.shots, self.info, result.get("images")):
+            result["made_of"] = records
+            try:
+                made_of.deliver(out, records)
+            except Exception:  # the pictures are good, and result has the records
+                self.log(traceback.format_exc())
+
     def _publish(self, out: Path, result: dict) -> None:
         """What people look at, always at the same place of the project: latest/film.mp4, latest/draft.mp4, latest/stills/,
         latest/images/. Each finished picture stays there until another one of its name comes."""
@@ -393,6 +404,9 @@ class Coordinator:
             elif name and result.get("video"):
                 stem = Path(result["video"]).stem.split("-")[0]  # film.mp4, and film-9x16.mp4 for another format
                 published = [(file.name, name + file.name[len(stem) :]) for file in sorted(out.glob(f"{stem}*.mp4"))]
+            if (out / made_of.FILE).is_file() and name in ("images", "film"):
+                (latest / name if name == "images" else latest).mkdir(parents=True, exist_ok=True)
+                made_of.keep(latest / (f"images/{made_of.FILE}" if name == "images" else f"film-{made_of.FILE}"), result["made_of"], anew=name == "film")
             for source, target in published:
                 (latest / target).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(out / source, latest / target)

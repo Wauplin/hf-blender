@@ -18,6 +18,7 @@ LONGEST = 40  # letters of the name of a shot
 # What a script starts from. 256 samples: more makes no difference that one sees at 100%, but for caustics (docs/images.md#samples).
 DEFAULTS = {"width": 3840, "height": 2160, "samples": 256, "noise_threshold": 0}
 DRAFT = {"short_side": 720, "samples": 64}
+SCALED = re.compile(r"[\"']ORTHO[\"']")  # a script that makes such a camera itself: a map or a plan, whose width means something
 SHAPE_AWARE = re.compile(r"\bctx\s*\.\s*(width|height)\b|\bdistance_for\b|\bresolution_[xy]\b")
 
 
@@ -111,13 +112,15 @@ def expand(request: Request, known: dict[Path, dict] | None = None) -> list[Pict
 
 def to_shots(pictures: list[Picture], request: Request) -> list[Shot]:
     aware = {picture.source: shape_aware(picture.source, request.assets_of(picture.source)) for picture in pictures}
+    scaled = {source: _says(SCALED, source, request.assets_of(source)) for source in aware}
     master = "exr" if request.format == "exr" else "png"
     shots = []
     for picture in pictures:
         python = picture.source.suffix == ".py"
         size = {"width": picture.size.width, "height": picture.size.height} if picture.size else {}
+        keep = bool(size) and not aware[picture.source]
         look = {
-            "keep": bool(size) and not aware[picture.source],
+            "keep": "perspective" if keep and scaled[picture.source] else keep,
             "transparent": request.transparent,
             "defaults": DEFAULTS if python and not request.base else None,
             "draft": DRAFT if request.draft else None,
@@ -177,6 +180,16 @@ def check_params(scene: Path, request: Request) -> None:
             )
 
 
+def versions_of(scene: Path, request: Request) -> list[tuple[str, dict]]:
+    """`--vary` for a video: the name and the values of each version of one scene."""
+    check_params(scene, request)
+    variants = parse_variants(request.vary)
+    names = [_name(title_of(scene), [_word(key, value) for key, value in one.items()]) for one in variants]
+    if len(set(names)) < len(names):
+        raise UserError("--vary: two versions would have the same name. Give shorter values, and look for them in the scene.")
+    return list(zip(names, variants))
+
+
 def title_of(scene: str | Path) -> str:
     """The name of a scene, for its project and its files. `my-picture/scene.py`, as `hf scene init` writes it: my-picture."""
     scene = Path(scene).expanduser()
@@ -185,9 +198,13 @@ def title_of(scene: str | Path) -> str:
 
 def shape_aware(scene: Path, assets: list) -> bool:
     """Whether a script looks at the size of the picture: it then frames each shape itself."""
+    return _says(SHAPE_AWARE, scene, assets)
+
+
+def _says(words: re.Pattern, scene: Path, assets: list) -> bool:
     if scene.suffix != ".py" or not scene.is_file():
         return False
-    return any(SHAPE_AWARE.search(python_code(file)) for file in _scripts(scene, assets))
+    return any(words.search(python_code(file)) for file in _scripts(scene, assets))
 
 
 def _scripts(scene: Path, assets: list) -> list[Path]:
