@@ -10,7 +10,7 @@ HERE = Path(__file__).parent
 DATA = HERE.parent / "data"
 sys.path[:0] = [str(HERE.parents[1] / "src"), str(HERE.parent / "hardware")]
 from collect import PRICES  # noqa: E402
-from hf_blender.billing import STATUS_LAG_SECONDS, billed_minutes  # noqa: E402
+from hf_scene.billing import STATUS_LAG_SECONDS, billed_minutes  # noqa: E402
 
 
 def write(name, rows):

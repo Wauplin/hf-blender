@@ -1,4 +1,4 @@
-"""Simulation of marbles.py, run once: `hf blender bake examples/loops/marbles_sim.py --fps 30`.
+"""Simulation of marbles.py, run once: `hf scene bake examples/loops/marbles_sim.py --fps 30`.
 
 Two streams of steel marbles fall through xylophone bars, and every marble hits a bar exactly on the beat. Nothing is
 keyframed by hand: the simulator designs the machine. For each beat, drop a marble, see where it is and how fast on that
@@ -81,7 +81,7 @@ def add_bar(place, normal):
 
 
 def simulate(scene, bars, marbles, last):
-    from hf_blender.kit import bake
+    from hf_scene.kit import bake
 
     world(scene, last)
     for place, normal in bars:

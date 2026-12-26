@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-FONTS = Path(__file__).resolve().parents[4] / "src/hf_blender/film/fonts"
+FONTS = Path(__file__).resolve().parents[4] / "src/hf_scene/film/fonts"
 PAPER, INK, MUTED = "#FFF6E4", "#10222E", "#5B6B74"
 MOMENTS = (0.7, 2.1, 3.9, 6.2, 10.4, 13.2)
 DETAILS = ((0.9, (130, 1020)), (2.1, (330, 560)), (3.9, (220, 760)), (6.2, (290, 60)), (10.4, (200, 820)))  # second, corner

@@ -6,21 +6,21 @@ from types import SimpleNamespace
 
 import pytest
 
-from hf_blender import cli
-from hf_blender.film import cli as film_cli
-from hf_blender.layout import STUDIO, studio_url
+from hf_scene import cli
+from hf_scene.film import cli as film_cli
+from hf_scene.layout import STUDIO, studio_url
 
-HERE = f"{STUDIO}/#/me/blender-projects"
+HERE = f"{STUDIO}/#/me/scene-projects"
 
 
 @pytest.fixture
 def bucket(monkeypatch):
-    store = SimpleNamespace(bucket="me/blender-projects", api=None, projects=lambda: ["film"], private=True)
+    store = SimpleNamespace(bucket="me/scene-projects", api=None, projects=lambda: ["film"], private=True)
     store.create = lambda: None
     store.read_json = lambda _: None
     store.url = lambda path="": f"hf://buckets/{store.bucket}/{path}"
     monkeypatch.setattr(cli, "Store", lambda: store)
-    monkeypatch.setattr("hf_blender.store.Store", lambda: store)
+    monkeypatch.setattr("hf_scene.store.Store", lambda: store)
     monkeypatch.setattr(cli, "list_runs", lambda *_: [{"run": "r", "kind": "render"}])
     monkeypatch.setattr(cli.jobs_api, "prices", lambda _: {})
     monkeypatch.setattr(cli.jobs_api, "billed", lambda _: {})
@@ -55,11 +55,11 @@ def test_programs_do_not(command, bucket, monkeypatch, capsys):
 def test_a_finished_render_gives_the_address_to_agents_too(kind, extra, bucket, monkeypatch, capsys, tmp_path):
     run = SimpleNamespace(project="film", id="r", url="hf://r", store=bucket, meta={"run": "r"}, download=lambda _: [])
     run.outputs = run.frame_folders = dict
-    for target in ("hf_blender.cli", "hf_blender.estimate"):
+    for target in ("hf_scene.cli", "hf_scene.estimate"):
         monkeypatch.setattr(f"{target}.prepare", lambda *_, **__: ([], None, 1))
-    for target in ("hf_blender.cli", "hf_blender.render"):
+    for target in ("hf_scene.cli", "hf_scene.render"):
         monkeypatch.setattr(f"{target}.render", lambda *_, **__: run)
-    for target in ("hf_blender.cli", "hf_blender.sizes"):
+    for target in ("hf_scene.cli", "hf_scene.sizes"):
         monkeypatch.setattr(f"{target}.after_render", lambda *_: [])
     monkeypatch.setattr(cli, "summary", lambda _: "done")
     if kind == "film":
@@ -75,7 +75,7 @@ def test_a_finished_render_gives_the_address_to_agents_too(kind, extra, bucket, 
 
 
 def test_the_address_is_the_page_itself():
-    assert studio_url("org/box", "film") == "https://wauplin-hf-blender-studio.static.hf.space/#/org/box/film"
+    assert studio_url("org/box", "film") == "https://wauplin-hf-scene-studio.static.hf.space/#/org/box/film"
 
 
 def test_the_costs_of_a_project_that_does_not_exist_are_not_zero(bucket, monkeypatch, capsys, tmp_path):

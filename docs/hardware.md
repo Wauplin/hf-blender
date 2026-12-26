@@ -1,7 +1,7 @@
 # Which GPU, and how many
 
 Everything here was **measured on 2026-12-23** with Blender 5.2.6 LTS, unless marked *(extrapolated)*. 1920x1080. Seven [benchmark scenes](../benchmarks/scenes/README.md) in Cycles (OptiX,
-noise threshold 0.02, denoiser on the GPU) and five in EEVEE (64 samples, raytracing on). Prices are those of `hf jobs hardware` on that day. `hf blender estimate` applies all of this to
+noise threshold 0.02, denoiser on the GPU) and five in EEVEE (64 samples, raytracing on). Prices are those of `hf jobs hardware` on that day. `hf scene estimate` applies all of this to
 your scene: prefer it to these tables.
 This page is about finals. For a first draft in 480p, other machines win, CPUs included: [draft.md](draft.md).
 
@@ -58,7 +58,7 @@ Median of 4 to 24 frames spread over the shot, the same frames on every GPU, one
 - **CPUs** cost 13 to 40 times less per hour than a T4, and a frame there costs about the same or more: [below](#rendering-on-cpus).
 
 **From one GPU to another.** One speed factor per GPU predicts the time on another GPU with 30% error (rms, Cycles; 27% EEVEE) on scenes it was not fitted on, up to 2.9 times wrong. The planner instead splits a frame
-in overhead (0.24 to 0.39 s at 1080p) + scene update (CPU) + GPU work: 20% and 17%. The numbers are in [`hardware.json`](../src/hf_blender/data/hardware.json). To do better, probe the GPU that you will use: `--probe rtx-pro-6000`.
+in overhead (0.24 to 0.39 s at 1080p) + scene update (CPU) + GPU work: 20% and 17%. The numbers are in [`hardware.json`](../src/hf_scene/data/hardware.json). To do better, probe the GPU that you will use: `--probe rtx-pro-6000`.
 
 ## Scaling laws
 
@@ -79,7 +79,7 @@ Three frames each on `rtx-pro-6000` and `l4x1`. Exponents of `time ~ pixels^a` f
 - Vertical 1080x1920 costs the same as 1920x1080 within 14%, except when it crops the expensive part (glass: 0.74).
 - On these scenes, with their high sample counts, the **noise threshold** is the stronger lever (with our presets, set the samples instead: [optimization.md](optimization.md#samples-and-noise)): 0.05 instead of 0.02 takes 0.30 to 0.65 of the time, 0.1 takes 0.18 to 0.63 (motion and forest: 0.83 to 0.9). 0.01 costs up to 1.3 times. Look at a still before you raise it.
 - **4K was slower than it should be.** Above 4.2 megapixels Blender renders in tiles through the disk, whatever `use_auto_tile` says. `cycles.tile_size = 4096` avoids it, for 0.1 to 0.2 GB more VRAM: 3.0 to 1.3 s (motion, rtx-pro-6000),
-  6.8 to 4.7 s (room, rtx-pro-6000), 8.0 to 3.8 s and 38 to 33 s (same scenes, T4). `hf blender` now sets it; our 4K run took 4.5 s per frame for the room.
+  6.8 to 4.7 s (room, rtx-pro-6000), 8.0 to 3.8 s and 38 to 33 s (same scenes, T4). `hf scene` now sets it; our 4K run took 4.5 s per frame for the room.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="img/hardware-scaling-dark.png"><img alt="Time of a frame against picture size and samples" src="img/hardware-scaling-light.png"></picture>
 
@@ -157,7 +157,7 @@ Price of a frame on the best CPU, best GPU = 1:
 - **Same picture** as on a GPU: 51 to 59 dB, invisible, where two GPU types give 51 to 64 dB. One exception: where two surfaces touch exactly, the CPU showed the other one, a thin line in `motion_graphics` (37 dB). Do not mix CPUs and GPUs in one shot.
 - **EEVEE** on a CPU: 12 to 26 s per frame of motion graphics in 1080p, $0.21 per 1000 frames at best against $0.09 on a T4.
 
-**The whole bill.** The same 240 frames (10 s) with `hf blender render`, preset `social`, from launch to video, dollars billed by the Hub:
+**The whole bill.** The same 240 frames (10 s) with `hf scene render`, preset `social`, from launch to video, dollars billed by the Hub:
 
 | | Cheapest GPU fleet | Usual GPU fleet | 99 x `cpu-basic` | 99 x `cpu-upgrade` |
 |---|---|---|---|---|
@@ -186,7 +186,7 @@ Frames per second of the whole GPU against one process:
 
 - Worth it **when one process keeps the GPU under about 50% busy**: 2 processes on small GPUs, 4 on `l40sx1` and `rtx-pro-6000` (6 and 8 add little, [also in small sizes](#from-480p-to-4k)). Useless when the GPU is busy. VRAM and RAM add up: up to 25 GB for four `forest_or_city`.
 - With four processes, an `rtx-pro-6000` renders EEVEE motion graphics for about $0.07 per 1000 frames, a T4 with two for $0.05: simple scenes become cheap on every GPU.
-- `hf blender estimate` tries it on the probed GPU when a frame takes less than 2 s, predicts it for the others from their overhead, CPU and memory (17% rms error on this table), and `hf blender render` applies it:
+- `hf scene estimate` tries it on the probed GPU when a frame takes less than 2 s, predicts it for the others from their overhead, CPU and memory (17% rms error on this table), and `hf scene render` applies it:
   `--procs auto` by default, `--procs N` to decide yourself. A process that runs out of memory leaves its frames to the others.
   Without an estimate, each GPU starts with one process and adds others while the frames per second rise by 5% or more.
 
@@ -199,7 +199,7 @@ Frames per second of the whole GPU against one process:
 - **Price per GPU and hour**: `a10g-largex2` $1.50, `a10g-largex4` $1.25, against $1.00 for `a10g-small`. `l40sx4` $2.08 against $1.80. `rtx-pro-6000x2` $2.75, the same.
 - **Minutes**: all GPUs of a job share one rounding but it is paid for each of them, so nothing is saved. An `rtx-pro-6000x2` only saves a place in the network group (limit: 99 workers).
 - **Supply**: `a10g-largex4` waited 6 min, `l40sx4` never started in 20 min, `rtx-pro-6000x2` waited 5 to 115 s. Use single GPUs.
-- EEVEE ignores `CUDA_VISIBLE_DEVICES`: without a Vulkan device chosen in the preferences, every process uses GPU 0 (83% and 0% busy on an `rtx-pro-6000x2`). `hf blender` chooses it, one per process (checked on `a10g-largex2`).
+- EEVEE ignores `CUDA_VISIBLE_DEVICES`: without a Vulkan device chosen in the preferences, every process uses GPU 0 (83% and 0% busy on an `rtx-pro-6000x2`). `hf scene` chooses it, one per process (checked on `a10g-largex2`).
 
 ## Jobs against minutes
 
@@ -211,7 +211,7 @@ Frames per second of the whole GPU against one process:
 | time | 16m27s | 8m35s | 4m33s | 2m31s | 1m31s | 1m04s |
 | cost | $0.78 | $0.83 | $0.92 | $1.10 | $1.47 | $2.66 |
 
-**Ten real runs** of `hf blender render`, 120 frames of which 5 came from the probe (`product`, `room` and `forest` were probed on a T4 only):
+**Ten real runs** of `hf scene render`, 120 frames of which 5 came from the probe (`product`, `room` and `forest` were probed on a T4 only):
 
 | Scene | Fleet | Speed | Predicted (p90) | Actual | Predicted (p90) | Actual |
 |---|---|---|---|---|---|---|

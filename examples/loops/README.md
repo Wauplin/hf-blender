@@ -1,14 +1,14 @@
 # Loops
 
-Five seamless loops of 5 to 6 seconds. Each is one Python file with a `build(ctx)`, rendered with `hf blender still`, `estimate` and `render`: no `film.toml`.
+Five seamless loops of 5 to 6 seconds. Each is one Python file with a `build(ctx)`, rendered with `hf scene still`, `estimate` and `render`: no `film.toml`.
 Click a picture for the full-size MP4.
 
 | | |
 |---|---|
-| <a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/marbles-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/marbles-1.webp" width="480" alt="Two streams of steel marbles cross on coloured bars"></a><br>**[marbles](marbles.py)**: rigid bodies, every hit on the beat | <a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/twirl-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/twirl-1.webp" width="480" alt="A red silk skirt rises and falls around a porcelain figure"></a><br>**[twirl](twirl.py)**: cloth |
-| <a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/bloom-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/bloom-1.webp" width="480" alt="A flower that never stops opening"></a><br>**[bloom](bloom.py)**: geometry nodes, 24,000 petals | <a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/islet-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/islet-1.webp" width="480" alt="A tiny island through one day and one night"></a><br>**[islet](islet.py)**: a day on a diorama |
+| <a href="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/marbles-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/marbles-1.webp" width="480" alt="Two streams of steel marbles cross on coloured bars"></a><br>**[marbles](marbles.py)**: rigid bodies, every hit on the beat | <a href="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/twirl-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/twirl-1.webp" width="480" alt="A red silk skirt rises and falls around a porcelain figure"></a><br>**[twirl](twirl.py)**: cloth |
+| <a href="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/bloom-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/bloom-1.webp" width="480" alt="A flower that never stops opening"></a><br>**[bloom](bloom.py)**: geometry nodes, 24,000 petals | <a href="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/islet-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/islet-1.webp" width="480" alt="A tiny island through one day and one night"></a><br>**[islet](islet.py)**: a day on a diorama |
 
-<a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/daylight-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/daylight-1.webp" width="960" alt="Glass tubes filled with light: hours of daylight in nine cities over a year"></a>
+<a href="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/daylight-1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/daylight-1.webp" width="960" alt="Glass tubes filled with light: hours of daylight in nine cities over a year"></a>
 
 **[daylight](daylight.py)**: hours of daylight in nine places over one year, in glass, walnut and brass. The values are calculated from the latitude (Spencer, 1971), not measured.
 
@@ -61,9 +61,9 @@ The bakes that are used cost $0.001 (marbles, 19 s) and $0.006 (twirl, 11 min), 
 ## Make them again
 
 ```bash
-hf blender bake   examples/loops/marbles_sim.py --fps 30     # once, writes examples/loops/bakes/marbles-sim
-hf blender still  examples/loops/marbles.py --assets examples/loops/bakes/marbles-sim --frames 1-144 --fps 30 --at 40 --size 1080x1080
-hf blender render examples/loops/marbles.py --assets examples/loops/bakes/marbles-sim \
+hf scene bake     examples/loops/marbles_sim.py --fps 30     # once, writes examples/loops/bakes/marbles-sim
+hf scene still  examples/loops/marbles.py --assets examples/loops/bakes/marbles-sim --frames 1-144 --fps 30 --at 40 --size 1080x1080
+hf scene render examples/loops/marbles.py --assets examples/loops/bakes/marbles-sim \
     --frames 1-144 --fps 30 --size 1080x1080 --samples 160 --finish loop
 ```
 

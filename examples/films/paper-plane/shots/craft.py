@@ -6,8 +6,8 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from hf_blender.kit.camera import _bake
-from hf_blender.kit.material import _rgb as rgb
+from hf_scene.kit.camera import _bake
+from hf_scene.kit.material import _rgb as rgb
 
 # --- meshes
 
@@ -231,7 +231,7 @@ class Rail:
 
 
 def principled(name, color="#808080", **inputs):
-    from hf_blender.kit.material import _new
+    from hf_scene.kit.material import _new
 
     return _new(name, color, **inputs)
 

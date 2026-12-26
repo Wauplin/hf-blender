@@ -3,7 +3,7 @@
 import pytest
 
 bpy = pytest.importorskip("bpy")
-from hf_blender.remote import meshes  # noqa: E402
+from hf_scene.remote import meshes  # noqa: E402
 
 FRAMES = list(range(1, 21))
 

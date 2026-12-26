@@ -30,7 +30,7 @@ def _points(model, frame):
 
 
 def test_a_hop_leaves_the_floor_and_lands_where_asked(bar):
-    from hf_blender.kit import asset
+    from hf_scene.kit import asset
 
     model = asset.load(bar, height=1.0)
     asset.hop(model, [(101, (0, 0)), (125, (1, 0)), (149, (2, 0))])
@@ -42,7 +42,7 @@ def test_a_hop_leaves_the_floor_and_lands_where_asked(bar):
 
 
 def test_a_model_without_a_skeleton_swims_the_same_way_twice(bar):
-    from hf_blender.kit import asset
+    from hf_scene.kit import asset
 
     seen = []
     for _ in range(2):
@@ -59,7 +59,7 @@ def test_a_model_without_a_skeleton_swims_the_same_way_twice(bar):
 
 def test_a_thing_sings_with_its_whole_body(bar):
     """The words of a film, (text, first frame, last frame), and those of captions, in seconds."""
-    from hf_blender.kit import asset
+    from hf_scene.kit import asset
 
     model = asset.load(bar, height=1.0)
     assert asset.sing(model, [("hello", 110, 116), ("wooorld", 125, 150)]) == 150
@@ -72,7 +72,7 @@ def test_a_thing_sings_with_its_whole_body(bar):
 
 
 def test_the_mouth_is_a_wish_and_lies_on_the_face(bar):
-    from hf_blender.kit import asset
+    from hf_scene.kit import asset
 
     model = asset.load(bar, height=1.0, at=(-0.7, 0.9, 0))
     count = len(bpy.data.objects)
@@ -91,7 +91,7 @@ def _scale(obj, frame):
 
 
 def test_a_file_without_a_skeleton_stands_on_the_floor_at_the_size_asked(bar):
-    from hf_blender.kit import asset
+    from hf_scene.kit import asset
 
     model = asset.load(bar, height=0.4, at=(1, 2))
     points = _points(model, 120)
@@ -101,8 +101,8 @@ def test_a_file_without_a_skeleton_stands_on_the_floor_at_the_size_asked(bar):
 
 
 def test_the_file_says_where_its_front_is(bar, tmp_path):
-    from hf_blender.kit import asset
-    from hf_blender.recipes.motion.glbfile import Glb
+    from hf_scene.kit import asset
+    from hf_scene.recipes.motion.glbfile import Glb
 
     glb = Glb(bar)
     glb.json["nodes"][0]["extras"] = {"front": 90}
@@ -113,7 +113,7 @@ def test_the_file_says_where_its_front_is(bar, tmp_path):
 
 def test_a_clip_whose_joints_travel_is_played(bar, tmp_path):
     """The files made from a video: joints without a hierarchy, which move by their place."""
-    from hf_blender.kit import asset
+    from hf_scene.kit import asset
 
     model = asset.load(bar, height=1.0)
     bpy.ops.object.armature_add(location=(0, 0, 0))

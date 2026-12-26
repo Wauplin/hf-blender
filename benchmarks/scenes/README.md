@@ -5,10 +5,10 @@ All are 120 frames at 24 fps by default, with a camera move and object animation
 
 | | |
 |---|---|
-| ![](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/motion_graphics.webp) `motion_graphics` | ![](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/product.webp) `product` |
-| ![](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/isometric_room.webp) `isometric_room` | ![](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/interior.webp) `interior` |
-| ![](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/glass_caustics.webp) `glass_caustics` | ![](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/forest_or_city.webp) `forest_or_city` |
-| ![](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/scenes/volumetrics.webp) `volumetrics` | |
+| ![](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/scenes/motion_graphics.webp) `motion_graphics` | ![](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/scenes/product.webp) `product` |
+| ![](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/scenes/isometric_room.webp) `isometric_room` | ![](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/scenes/interior.webp) `interior` |
+| ![](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/scenes/glass_caustics.webp) `glass_caustics` | ![](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/scenes/forest_or_city.webp) `forest_or_city` |
+| ![](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/scenes/volumetrics.webp) `volumetrics` | |
 
 The stills above use more samples than the defaults below (motion 64, product and room 800, interior 1500, glass 5000, forest 500, volumetrics 2000).
 
@@ -41,7 +41,7 @@ blender -b -P benchmarks/scenes/run.py -- --scene product --frames 1,60 --res 12
 
 `--frames` accepts `1,60`, `1-120`, `1-120:15`, `all`. Without `--samples`, the scene's own `SAMPLES` is used. `--save-blend FILE` keeps the built scene.
 Other options: `--threshold`, `--denoise auto|optix|oidn|none`, `--device auto|OPTIX|CUDA|CPU`, `--no-persistent`, `--length`, `--fps`, `--seed`.
-Output: one `HFB {json}` line for the scene (build time, triangles), then one per frame: `total_s`, `sync_s`, `bvh_s`, `render_s` (samples and denoising), `save_s`, `last_sample`, `peak_ram_mb`, `peak_vram_mb`.
+Output: one `HFS {json}` line for the scene (build time, triangles), then one per frame: `total_s`, `sync_s`, `bvh_s`, `render_s` (samples and denoising), `save_s`, `last_sample`, `peak_ram_mb`, `peak_vram_mb`.
 The phases come from Cycles' status messages. For EEVEE, `sync_s` includes shader compilation, so ignore the first frame.
 
 Each scene follows the film shot contract: `build(ctx)` in an empty file, with `ctx.fps, frames, width, height, seed`. Helpers are in `_common.py`.

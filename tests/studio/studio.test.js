@@ -15,7 +15,7 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 test("the sample data says what the published records say", async () => {
   const data = readFileSync(new URL("./data.json", import.meta.url), "utf8");
   globalThis.fetch = async () => new Response(data);
-  const library = new Library(new Hub(null, "you/blender-projects"));
+  const library = new Library(new Hub(null, "you/scene-projects"));
   await library.load();
   const cost = (name) => library.projects.get(name).filmCost;
   near(cost("space-museum"), 0.92);

@@ -6,7 +6,7 @@ import pytest
 
 np, image = pytest.importorskip("numpy"), pytest.importorskip("PIL.Image")
 
-from hf_blender.remote import pictures  # noqa: E402
+from hf_scene.remote import pictures  # noqa: E402
 
 
 @pytest.fixture

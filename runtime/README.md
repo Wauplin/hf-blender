@@ -1,11 +1,11 @@
 # runtime: the Blender image
 
-`cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1` is a public image on the [Hugging Face container registry](https://huggingface.co/containers/Wauplin/hf-blender-runtime).
+`cr.hf.co/wauplin/hf-scene-runtime:5.2.6-1` is a public image on the [Hugging Face container registry](https://huggingface.co/containers/Wauplin/hf-scene-runtime).
 Anyone's jobs can use it, without a token. Source: `runtime/image/`.
 
 ```bash
-hf jobs run --flavor t4-small --timeout 10m -l hf-blender=1 \
-  cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1 \
+hf jobs run --flavor t4-small --timeout 10m -l hf-scene=1 \
+  cr.hf.co/wauplin/hf-scene-runtime:5.2.6-1 \
   blender -b --factory-startup --gpu-backend vulkan -P my_scene.py
 ```
 
@@ -83,10 +83,10 @@ The same image in a Docker Space started 1 to 4 s sooner, warm or cold; EEVEE fr
 l40sx1 4.2 / 4.4, rtx-pro-6000 3.3 / 3.0. Between 6% faster and 8% slower: speed is no reason to choose. EEVEE frames take the same time, but the first one
 took 21 to 33 s in 4.5 (OpenGL, no cache). `download.blender.org` returned something else than the archive to 2 of 3 jobs: use a mirror and check the sha256.
 
-## Which image `hf blender` uses
+## Which image `hf scene` uses
 
-`DEFAULT_IMAGE` in `src/hf_blender/jobs.py`: a version tag **and its digest**, so a push to the registry never changes a render.
-`HF_BLENDER_IMAGE=<any image> hf blender ...` takes another one. Its frames are kept apart: finished frames are found by `spec.ENVIRONMENT`
+`DEFAULT_IMAGE` in `src/hf_scene/jobs.py`: a version tag **and its digest**, so a push to the registry never changes a render.
+`HF_SCENE_IMAGE=<any image> hf scene ...` takes another one. Its frames are kept apart: finished frames are found by `spec.ENVIRONMENT`
 (`blender-5.2.6`) for the default image, wherever it is stored, and by the address for any other.
 
 Tags are `<Blender version>-<build>` and are never replaced; `latest` moves. Never remove a tag that a release pins: the registry deletes images without a tag.
@@ -95,20 +95,20 @@ Tags are `<Blender version>-<build>` and are never replaced; `latest` moves. Nev
 
 1. Change `runtime/image/Dockerfile` and raise `runtime/image/VERSION` (`5.2.6-1` to `5.2.6-2`).
 2. Push to `main`: the [image workflow](../.github/workflows/image.yml) builds it, and publishes a version that does not exist yet. The run's summary gives the digest.
-3. Render a few stills with `HF_BLENDER_IMAGE=<tag@digest>` and compare. Then write tag and digest in `DEFAULT_IMAGE`; if finished frames would look different, also change `spec.ENVIRONMENT`.
+3. Render a few stills with `HF_SCENE_IMAGE=<tag@digest>` and compare. Then write tag and digest in `DEFAULT_IMAGE`; if finished frames would look different, also change `spec.ENVIRONMENT`.
 
 Once per registry repository, its owner lets the workflow push, without any stored secret: in the
-[repository's settings](https://huggingface.co/containers/Wauplin/hf-blender-runtime/settings), **Trusted Publishers**, add GitHub Actions with
-`repository` = `Wauplin/hf-blender`, `branch` = `main`, `workflow` = `image.yml`.
+[repository's settings](https://huggingface.co/containers/Wauplin/hf-scene-runtime/settings), **Trusted Publishers**, add GitHub Actions with
+`repository` = `Wauplin/hf-scene`, `branch` = `main`, `workflow` = `image.yml`.
 
 Without GitHub, and without Docker, build it in a job (2 min 30 s on cpu-upgrade):
 
 ```bash
 hf extensions install hf-containers
 hf buckets sync runtime/image hf://buckets/<user>/<bucket>/image
-hf containers build --job --flavor cpu-upgrade --timeout 30m -t cr.hf.co/wauplin/hf-blender-runtime:5.2.6-2 hf://buckets/<user>/<bucket>/image
+hf containers build --job --flavor cpu-upgrade --timeout 30m -t cr.hf.co/wauplin/hf-scene-runtime:5.2.6-2 hf://buckets/<user>/<bucket>/image
 ```
 
-The caches (`warm-cache-*.tar.gz`) are in the public bucket `Wauplin/hf-blender-media`. To re-make them: `runtime/bench/make_kernels.sh` in a job (only for a new Blender),
+The caches (`warm-cache-*.tar.gz`) are in the public bucket `Wauplin/hf-scene-media`. To re-make them: `runtime/bench/make_kernels.sh` in a job (only for a new Blender),
 `python3 plans.py cache_make`, download the `cache-*.tar`, `python3 merge_cache.py <folder>`, upload the file under a new name, and give its address and sha256 to the Dockerfile.
 With a new Blender version also change the paths in `merge_cache.py`.

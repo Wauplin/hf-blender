@@ -1,4 +1,4 @@
-# hf-blender runtime: Blender LTS + ffmpeg + python libs, for Hugging Face Jobs (NVIDIA GPU or CPU).
+# hf-scene runtime: Blender LTS + ffmpeg + python libs, for Hugging Face Jobs (NVIDIA GPU or CPU).
 FROM debian:trixie-slim AS blender
 ARG BLENDER_VERSION=5.2.6
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils
@@ -32,7 +32,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     # of Mesa's Vulkan drivers keep only the software one (lavapipe)
     && find /usr/share/vulkan/icd.d -name '*.json' ! -name 'lvp*' -delete \
     && find /usr/lib/x86_64-linux-gnu -maxdepth 1 -name 'libvulkan_*.so' ! -name 'libvulkan_lvp.so' -delete
-COPY --from=blender /opt/fonts /usr/share/fonts/truetype/hf-blender
+COPY --from=blender /opt/fonts /usr/share/fonts/truetype/hf-scene
 COPY --from=blender /opt/blender /opt/blender
 RUN ln -s /opt/blender/blender /usr/local/bin/blender \
     && for n in python python3; do ln -s "$(ls /opt/blender/current/python/bin/python3.* | head -1)" /usr/local/bin/$n; done \
@@ -40,7 +40,7 @@ RUN ln -s /opt/blender/blender /usr/local/bin/blender \
     && ffmpeg -hide_banner -encoders | grep -E 'libx264|libx265'
 # Shader and kernel caches of every HF GPU (EEVEE first frame 21 s -> 4 s on T4) and Cycles CUDA kernels for A100/H200
 # (first frame 4+ min -> seconds). Made by runtime/bench/merge_cache.py.
-ARG WARM_CACHE=https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/runtime/warm-cache-5.2.6-1.tar.gz
+ARG WARM_CACHE=https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/runtime/warm-cache-5.2.6-1.tar.gz
 ARG WARM_CACHE_SHA256=351e891eea6780875f9fb8c223b1bca948a732dde4188328f0c4f87b0d79297d
 RUN curl -fsSL --retry 3 -o /tmp/c.tar.gz "$WARM_CACHE" && echo "$WARM_CACHE_SHA256  /tmp/c.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/c.tar.gz -C / --no-same-owner && rm /tmp/c.tar.gz

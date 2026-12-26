@@ -100,7 +100,7 @@ def split() -> None:
 def runs() -> None:
     rows = raw("runs")
     about = (
-        "`hf blender image` as people type it: 4K, 256 samples, defaults. wall_s: from the command to the files on disk, "
+        "`hf scene image` as people type it: 4K, 256 samples, defaults. wall_s: from the command to the files on disk, "
         "on a busy machine; job_s: from the launch of the jobs to the last file in the bucket."
     )
     save("runs", about, runs=rows)

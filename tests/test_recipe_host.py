@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-SHARED = Path(__file__).parents[1] / "src" / "hf_blender" / "recipes" / "shared"
+SHARED = Path(__file__).parents[1] / "src" / "hf_scene" / "recipes" / "shared"
 
 
 @pytest.fixture

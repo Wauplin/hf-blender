@@ -1,4 +1,4 @@
-"""Local side: uploads the code once, starts jobs in parallel, waits, prints their `OPT` lines. Labels: hf-blender=1, agent=optimize."""
+"""Local side: uploads the code once, starts jobs in parallel, waits, prints their `OPT` lines. Labels: hf-scene=1, agent=optimize."""
 
 import hashlib
 import json
@@ -13,15 +13,15 @@ from huggingface_hub.utils import disable_progress_bars
 HERE = pathlib.Path(__file__).resolve().parent
 disable_progress_bars()
 api = HfApi()
-RUNTIME = "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
+RUNTIME = "cr.hf.co/wauplin/hf-scene-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
 AGENT = os.environ.get("BENCH_AGENT", "optimize")
-BUCKET, ROOT = "Wauplin/blender-projects", f"_bench/{AGENT}"
+BUCKET, ROOT = "Wauplin/scene-projects", f"_bench/{AGENT}"
 DONE = {"COMPLETED", "ERROR", "CANCELED", "DELETED"}
 
 
 def push_code():
     files = [p for d in ("scenes", "optimize") for p in sorted((HERE.parent / d).glob("*.py"))]
-    files.append(HERE.parents[1] / "src/hf_blender/kit/render.py")
+    files.append(HERE.parents[1] / "src/hf_scene/kit/render.py")
     digest = hashlib.sha256(b"".join(p.read_bytes() for p in files)).hexdigest()[:10]
     api.batch_bucket_files(BUCKET, add=[(str(p), f"{ROOT}/code/{digest}/{p.parent.name}/{p.name}") for p in files])
     return f"/b/code/{digest}"
@@ -29,7 +29,7 @@ def push_code():
 
 def start(name, command, flavor="rtx-pro-6000", timeout="20m", image=RUNTIME, env=None, volumes=()):
     return api.run_job(image=image, command=["bash", "-c", command], flavor=flavor, timeout=timeout, env={"OMP_NUM_THREADS": "8", "PIP_BREAK_SYSTEM_PACKAGES": "1", **(env or {})},
-                       labels={"hf-blender": "1", "group": f"bench-{AGENT}", "agent": AGENT, "name": f"opt-{name}"[:90]},
+                       labels={"hf-scene": "1", "group": f"bench-{AGENT}", "agent": AGENT, "name": f"opt-{name}"[:90]},
                        volumes=[Volume(type="bucket", source=BUCKET, path=ROOT, mount_path="/b"), *volumes])  # fmt: skip
 
 

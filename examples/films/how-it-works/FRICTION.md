@@ -17,7 +17,7 @@ Ranked by the time, money or quality each one cost. Made on 2026-12-24.
 2. **Shots do not know when they start in the film.** A camera that runs through the cuts needs a clock, so `timing.py` repeats the durations of `film.toml` and `tools/check.py` compares them.
    `ctx.film_start` (sent only to the scripts that use it, like `ctx.beats`) would do.
 3. **Post on `cpu-performance` for a change of one word: $0.063 for 56 s**, a third of the price of the film. The trade of time against money (`--time-value`) is right for a render, too rich for a text.
-4. **The narration goes around by hand**: upload the lines, run a job with a long command, download, convert to flac, mix with a script. `hf blender film narrate` could take `[[line]]` of `film.toml` and do all of it.
+4. **The narration goes around by hand**: upload the lines, run a job with a long command, download, convert to flac, mix with a script. `hf scene narrate` could take `[[line]]` of `film.toml` and do all of it.
 5. **Lines are placed by hand.** `narrate.py` warns when a line overlaps the next one, but nothing tells that a line runs over its shot.
 6. The animatic took 1m46s because one of three T4 never came: motion is what one waits for most often.
 7. The estimate in Cycles warned about motion blur on meshes that a Boolean modifier cuts in each frame. Right and useful; the kit could offer such a paper cut-out without a modifier.

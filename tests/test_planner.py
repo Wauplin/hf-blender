@@ -2,9 +2,9 @@ from dataclasses import replace
 
 import pytest
 
-from hf_blender.billing import billed_minutes
-from hf_blender.hardware import Coordinator, Flavor, data
-from hf_blender.planner import (
+from hf_scene.billing import billed_minutes
+from hf_scene.hardware import Coordinator, Flavor, data
+from hf_scene.planner import (
     ShotWork,
     _fill,
     best_procs,
@@ -22,7 +22,7 @@ from hf_blender.planner import (
     throughput_gain,
     worst_gap,
 )
-from hf_blender.spec import Finish
+from hf_scene.spec import Finish
 
 L4 = Flavor("l4x1", 0.8 / 60, "L4", 24, "available", {"cycles": 1.0, "eevee": 1.0}, "measured", 0.05, supply=50)
 T4 = Flavor("t4-small", 0.4 / 60, "T4", 16, "available", {"cycles": 0.35, "eevee": 0.35}, "measured", 0.05)

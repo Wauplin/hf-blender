@@ -17,7 +17,7 @@ Ranked by the time or money each one cost. "Fixed" means a commit in this reposi
 
 ## Missing
 
-6. **The probe always started on a T4**, where one frame of volumetric clouds takes minutes. *Fixed* by another agent: `film estimate --probe rtx-pro-6000`.
+6. **The probe always started on a T4**, where one frame of volumetric clouds takes minutes. *Fixed* by another agent: `estimate --probe rtx-pro-6000`.
 7. **A shot does not know its place in the film.** This film is one function of film time, so each shot needs its start in beats. `ctx` gives neither
    the start nor the id, so the shot list is repeated in `flight.py` and passed again as `params = { world = "..." }`. Moving a shot in `film.toml` alone
    breaks every match cut without a word. Wish: `ctx.shot` and `ctx.film_beat(frame)`.
@@ -34,5 +34,5 @@ Ranked by the time or money each one cost. "Fixed" means a commit in this reposi
 14. How to judge motion before the final: `film preview --engine cycles --fps 12` is the answer ($0.92 for this film), but the docs call preview an
     animatic "for about a cent".
 15. `subtitle` puts a box behind the words when the picture is busy. For a film, `title` with a small `size` is right. The docs do not say which styles have a plate.
-16. `film still` did not exist when this film started, and two agents wrote it at the same time. It is there now, and is the best command of the CLI.
+16. `still` did not exist when this film started, and two agents wrote it at the same time. It is there now, and is the best command of the CLI.
 17. Several runs started together meet HTTP 429 from the bucket. The CLI retries by itself: 5 to 12 seconds lost, nothing broken.

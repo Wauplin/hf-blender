@@ -1,8 +1,8 @@
 // Stands for studio/js/hub.js in serve.mjs and in the tests: the same methods, on data.json. It never calls the API of the Hub.
-// Only the videos are read, from the public bucket hf-blender-media. This folder is not deployed.
+// Only the videos are read, from the public bucket hf-scene-media. This folder is not deployed.
 
-const MEDIA = "https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/";
-const BUCKET = "you/blender-projects";
+const MEDIA = "https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/";
+const BUCKET = "you/scene-projects";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const CYCLE = 540; // seconds after which the run in progress starts again
 
@@ -78,7 +78,7 @@ export class Hub {
     const pace = ((spec.seconds - spec.stage_s) * 8) / spec.frames;
     return {
       id,
-      meta: { run: id, project: name, kind: "render", launched, fleet: spec.fleet, shots: spec.shots, estimate: spec.estimate, max_usd: 4, actual: null, command: `hf blender film render ${name} --resolution 4k --max-usd 4` },
+      meta: { run: id, project: name, kind: "render", launched, fleet: spec.fleet, shots: spec.shots, estimate: spec.estimate, max_usd: 4, actual: null, command: `hf scene render ${name} --resolution 4k --max-usd 4` },
       state: {
         run: id, status: "running", stage, spend_usd: Math.min(1, elapsed / spec.seconds) * spec.usd,
         frames: { done, total: spec.frames, known: true, reused: 0 }, times: { started: launched + 9, updated: Date.now() / 1000 },
@@ -131,13 +131,13 @@ export class Hub {
 
   async jobs() {
     await this.load();
-    // a job of `hf blender run`, and one of an older version without the label `group`
-    const alone = [{ id: "sample-own", labels: { "hf-blender": "1", group: "paper-plane", role: "run" } }, { id: "sample-old", labels: { "hf-blender": "1", project: "loops", run: "20261224-0400-still-0ld1", role: "worker" } }].map((job) => ({ ...job, namespace: "you", flavor: "t4-small", status: { stage: "RUNNING" }, startedAt: new Date().toISOString() }));
+    // a job of `hf scene run`, and one of an older version without the label `group`
+    const alone = [{ id: "sample-own", labels: { "hf-scene": "1", group: "paper-plane", role: "run" } }, { id: "sample-old", labels: { "hf-scene": "1", project: "loops", run: "20261224-0400-still-0ld1", role: "worker" } }].map((job) => ({ ...job, namespace: "you", flavor: "t4-small", status: { stage: "RUNNING" }, startedAt: new Date().toISOString() }));
     return [...this.stopped ? [] : alone, ...[...this.projects.keys()].flatMap((name) => {
       const live = this.live(name);
       if (!live) return [];
       const started = new Date((live.meta.launched + 8) * 1000).toISOString();
-      const labels = { "hf-blender": "1", group: name, project: name, run: live.id };
+      const labels = { "hf-scene": "1", group: name, project: name, run: live.id };
       return [{ id: "sample-coordinator", namespace: "you", flavor: "cpu-upgrade", status: { stage: "RUNNING" }, startedAt: started, labels: { ...labels, role: "coordinator" } },
         ...live.state.workers.map((worker) => ({ id: worker.job, namespace: "you", flavor: worker.flavor, status: { stage: "RUNNING" }, startedAt: started, labels: { ...labels, role: "worker" } }))];
     })];

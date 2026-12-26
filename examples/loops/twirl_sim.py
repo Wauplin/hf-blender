@@ -1,4 +1,4 @@
-"""Simulation of twirl.py, run once: `hf blender bake examples/loops/twirl_sim.py --fps 30`.
+"""Simulation of twirl.py, run once: `hf scene bake examples/loops/twirl_sim.py --fps 30`.
 
 A circular skirt on a waist that turns faster, then slower: it rises, and falls back. The folds
 never repeat exactly, whatever the drag. So seven periods are played, and the loop is closed where two of them, one after the
@@ -79,7 +79,7 @@ def lathe(name, profile, segments=96):
 
 
 def bake(ctx):
-    from hf_blender.kit import bake
+    from hf_scene.kit import bake
 
     scene, p = ctx.scene, ctx.params
     turns, swing, periods = p.get("turns", TURNS), p.get("swing", SWING), p.get("periods", 7)

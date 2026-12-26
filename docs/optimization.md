@@ -17,7 +17,7 @@ The reference uses the same denoiser, which favours OIDN slightly. Two reference
 | 3 | **Fixed seed** (`use_animated_seed = False`) with a denoiser | flicker -11 to -19% with a moving camera (forest -1%), -19 to -56% with a still one; free | none seen |
 | 4 | **Keep the bounces**, lower the samples | 2 diffuse bounces save 17% in the interior | visibly darker: FLIP 0.21 instead of 0.04 |
 | 5 | **Render at full size with fewer samples**, not smaller with more | product: 32 samples at 1080p (0.64 s) FLIP 0.021; 256 at 540p (0.83 s) 0.036 | |
-| 6 | **Persistent data on** (`hf blender` does it) | 0.7 to 1.2 s per frame | RAM |
+| 6 | **Persistent data on** (`hf scene` does it) | 0.7 to 1.2 s per frame | RAM |
 | 7 | **Instances, not copies** (`bpy.data.objects.new(name, same_mesh)`) | 400 objects of 250k triangles: 0.78 s instead of 2.94 s, half the VRAM | |
 | 8 | **Render 12 fps and interpolate with RIFE**, only for slow camera moves | about 2x | breaks on fast or switching content, see below |
 
@@ -52,9 +52,9 @@ Seconds per frame, FLIP, flicker:
 
 ## Samples and noise
 
-![Four sample counts](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/optimize/samples-1.webp)
+![Four sample counts](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/optimize/samples-1.webp)
 
-![The same crop in motion](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/optimize/flicker-1.webp)
+![The same crop in motion](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/optimize/flicker-1.webp)
 
 Look at the lighthouse wall: with 8 and 32 samples the denoiser invents a stone texture that is not in the scene, and it moves.
 
@@ -93,11 +93,11 @@ No effect at all here: path guiding (ignored on the GPU), static BVH, spatial sp
 **Glass**: sharp caustics do not converge. 128 samples show rainbow blotches, 4096 still flicker (3.1). Use `quality(name, caustics=True)`: it keeps `blur_glossy = 1`, which gives soft, stable caustics at 128 samples (flicker 3.0 instead of 5.1).
 You lose the sharp light rays. With caustics off, glass shadows turn dark.
 
-![Glass](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/optimize/glass-1.webp)
+![Glass](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/optimize/glass-1.webp)
 
 ## EEVEE or Cycles
 
-![EEVEE against Cycles](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/optimize/eevee-1.webp)
+![EEVEE against Cycles](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/optimize/eevee-1.webp)
 
 | Scene | EEVEE 64 | Cycles 32 | Verdict |
 |---|---|---|---|
@@ -116,7 +116,7 @@ You lose the sharp light rays. With caustics off, glass shadows turn dark.
 
 ## Fewer pixels, fewer frames
 
-![Upscaling to 4K](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/optimize/upscale-1.webp)
+![Upscaling to 4K](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/optimize/upscale-1.webp)
 
 - **To 1080p: do not upscale.** From 67%, 128 samples: product 0.80 s, FLIP 0.030; 32 samples at full size: 0.64 s, 0.021. Fine lines and text blur first.
 - **To 4K: 1080p at 64 samples + Lanczos is the cheap way**: 1.0 s instead of 3.5 s (product, FLIP 0.031 against 0.023 for 16 samples in 4K), 4.0 s instead of 7.6 s (fog, 0.041 against 0.044: no loss),
@@ -124,7 +124,7 @@ You lose the sharp light rays. With caustics off, glass shadows turn dark.
 - **Real-ESRGAN (x2plus, general-x4v3) is worse than Lanczos** in every test: FLIP 0.08 to 0.11 against 0.03 to 0.08. It shifts colours and turns leaves into painted blobs. It is fast (0.05 s at 1080p, 0.27 s at 4K). SwinIR (product only) is faithful, but takes 2.5 s
   per frame, more than rendering at full size. Video super-resolution models (SeedVR2, FlashVSR) were not tested.
 
-![Interpolation](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/optimize/interpolation-1.webp)
+![Interpolation](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/optimize/interpolation-1.webp)
 
 - **RIFE 4.25** (MIT, `benchmarks/optimize/neural.py`): 0.008 s of GPU per new frame. 12 to 24 fps with slow cameras: FLIP of the new frames 0.021 (room), 0.032 (fog), 0.045 (forest), 0.049 (interior), against 0.014 to 0.038 when rendered.
   Clean to the eye, except thin things that move over detail: the needle of the radio garbles the "100" behind it.
@@ -158,7 +158,7 @@ Saving one frame from Blender (seconds, MB), mean of 3 scenes at 1080p; 4K takes
 
 | | time | size | |
 |---|---|---|---|
-| PNG 8 bit, compression 15 | 0.16 s | 2.7 | what `hf blender` uses |
+| PNG 8 bit, compression 15 | 0.16 s | 2.7 | what `hf scene` uses |
 | PNG 8 bit, compression 0 / 90 | 0.08 / 5.1 s | 6.2 / 2.3 | never above 50 |
 | PNG 16 bit, 15 | 0.41 s | 8.8 | |
 | EXR half ZIP or PIZ | 0.01 s | 5.2 / 4.1 | lossless, best speed; scene-linear, so apply the view transform later |
@@ -181,7 +181,7 @@ Encoding 48 frames at 1080p, 24 fps, on the 23 vCPU of `rtx-pro-6000`: frames pe
 | NVENC H.264 p4 CQ 19 | 210 / 211 / 203 | 11.2 / 13.5 / 17.5 | 0.996 / 0.996 / 0.975 |
 | NVENC AV1 p4 CQ 26, 10 bit | 192 / 196 / 181 | 4.2 / 6.8 / 9.1 | 0.998 / 0.997 / 0.973 |
 
-![Banding, contrast x5](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/optimize/banding-1.webp)
+![Banding, contrast x5](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/optimize/banding-1.webp)
 
 - **8 bit bands in dark gradients, 10 bit does not** (contrast raised 5 times above). More bitrate or `aq-mode=3` did not remove it in H.264; light noise (`noise=alls=2`) breaks the edges of the bands. AV1 dropped some of the smallest stars.
 - **YouTube**: H.264 `medium` CRF 18 (`slow` gives the same size and SSIM, up to 2.3x slower), or 10-bit AV1 or HEVC for skies and fog. **Social**: H.264 CRF 20, 8 bit, plays everywhere. **Web**: SVT-AV1 preset 6, CRF 32, 10 bit

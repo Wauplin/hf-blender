@@ -18,9 +18,9 @@ export function liveView({ library }) {
     fill(root, h("h1", {}, "Live"),
       h("p.lead", {}, library.state === "loading" ? "Reading your projects…" : live.length ? "From the reports that the runs write in your bucket every few seconds." : "Nothing is running. A run appears here as soon as your agent starts it."),
       live.map(({ project, run }) => card(project, run)),
-      lonely.length > 0 && h("section.jobs", {}, h("h2", {}, "Other hf-blender jobs"), h("ul.job-list", {}, lonely.map((job) => h("li", {}, h("b", {}, job.labels?.project ?? job.labels?.group ?? "no project"), h("span", {}, [job.labels?.role === "run" && "own command", job.labels?.run ?? job.id, job.flavor].filter(Boolean).join(", ")), h("button.button.quiet", { type: "button", onclick: () => stop([job]) }, icon("stop"), "Stop"))))),
+      lonely.length > 0 && h("section.jobs", {}, h("h2", {}, "Other hf-scene jobs"), h("ul.job-list", {}, lonely.map((job) => h("li", {}, h("b", {}, job.labels?.project ?? job.labels?.group ?? "no project"), h("span", {}, [job.labels?.role === "run" && "own command", job.labels?.run ?? job.id, job.flavor].filter(Boolean).join(", ")), h("button.button.quiet", { type: "button", onclick: () => stop([job]) }, icon("stop"), "Stop"))))),
       jobsBox);
-    if (!live.length && !library.jobs.length && library.state === "ready") root.append(command("hf blender status", "In the terminal"));
+    if (!live.length && !library.jobs.length && library.state === "ready") root.append(command("hf scene status", "In the terminal"));
     drawJobs(live.length);
   }
 
@@ -42,7 +42,7 @@ export function liveView({ library }) {
       !own && h("div.meter.big", { role: "progressbar", "aria-label": `${run.ofPictures ? "Pictures" : "Frames"} of ${project.name}`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": Math.floor(100 * share) }, h("i", { style: { width: `${100 * share}%` } })),
       run.ofPictures ? picturesOnAir(run) : arrivals.get(run.id)(run),
       silent && h("p.problem", {}, icon("warn"), `Its last report is ${duration(Date.now() / 1000 - progress.updated)} old. Look at its jobs.`),
-      h("div.row", {}, jobs.length > 0 ? h("button.button", { type: "button", onclick: () => stop(jobs) }, icon("stop"), `Stop its ${count(jobs.length, "job")}`) : command(`hf blender stop ${run.id}`, "Stop it"),
+      h("div.row", {}, jobs.length > 0 ? h("button.button", { type: "button", onclick: () => stop(jobs) }, icon("stop"), `Stop its ${count(jobs.length, "job")}`) : command(`hf scene stop ${run.id}`, "Stop it"),
         h("p.fine", {}, `Finished ${run.ofPictures ? "pictures" : "frames"} are kept: the same command goes on from there.`)));
   }
 
@@ -69,9 +69,9 @@ export function liveView({ library }) {
     if (!token) return toast("The access to Jobs has ended. Allow it again.", true);
     if (!confirm(`Stop ${count(jobs.length, "job")}? Finished frames are kept.`)) return;
     // workers last: without its coordinator a worker leaves by itself
-    const results = await Promise.allSettled(jobs.map((job) => (job.labels?.["hf-blender"] === "1" ? source.cancel(job, token) : null)));
+    const results = await Promise.allSettled(jobs.map((job) => (job.labels?.["hf-scene"] === "1" ? source.cancel(job, token) : null)));
     const failed = results.filter((result) => result.status === "rejected").length;
-    toast(failed ? `${count(failed, "job")} could not be stopped. In the terminal: hf blender stop` : "Stopped. Nothing more is billed after this minute.", failed > 0);
+    toast(failed ? `${count(failed, "job")} could not be stopped. In the terminal: hf scene stop` : "Stopped. Nothing more is billed after this minute.", failed > 0);
     await library.readJobs(token);
     await library.refreshLive();
   }

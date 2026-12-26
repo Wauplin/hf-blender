@@ -1,8 +1,8 @@
 # Songs and generated music
 
 ```bash
-hf blender song --lyrics monday.txt --style "bouncy indie pop, warm female voice, ukulele"          # audio/monday/song.flac
-hf blender song --instrumental --style "calm felt piano, warm strings" --duration 30 --name calm    # music without a voice
+hf scene assets song monday.txt --style "bouncy indie pop, warm female voice, ukulele"              # audio/monday/song.flac
+hf scene assets song --instrumental --style "calm felt piano, warm strings" --duration 30 --name calm  # music without a voice
 ```
 
 Type them in the folder of your film (or add `--project my-film`). The command ends with the lines for `film.toml`:
@@ -16,7 +16,7 @@ beats = "audio/monday/beats.json"        # ctx.beats in the shots, durations lik
 file = "audio/monday/captions.json"      # each line on screen while it is sung; ctx.words and ctx.word("lamp") in the shots
 ```
 
-[![A brass lamp on a desk dances and sings, with the lyrics as captions](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.mp4)
+[![A brass lamp on a desk dances and sings, with the lyrics as captions](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/generate/monday-lamp-v1.webp)](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/generate/monday-lamp-v1.mp4)
 
 *Lyrics, a sentence for the lamp, 27 lines of Python. The lamp moves with `kit.asset.groove(lamp, ctx.beats)` and `kit.asset.sing(lamp, ctx.words)`, see [assets.md](assets.md).*
 
@@ -26,7 +26,7 @@ file = "audio/monday/captions.json"      # each line on screen while it is sung;
 
 `audio/<name>/`: `song.flac` (48 kHz stereo, -14 LUFS), `beats.json`, `captions.json` (the time of every word), `lyrics.txt`, `song.json` (models, settings, seeds, price, every take).
 
-**Nobody listened.** Four takes are made in one Job, the most for one command. The suggested one measures best: words sung, then tempo, ending, silences. No machine can judge a voice. Open the links of the takes, or send them to who decides, then choose: `hf blender song --name monday --use take-3`, free.
+**Nobody listened.** Four takes are made in one Job, the most for one command. The suggested one measures best: words sung, then tempo, ending, silences. No machine can judge a voice. Open the links of the takes, or send them to who decides, then choose: `hf scene assets pick monday take-3`, free.
 It says which words are missing, and `song.json` lists the words whose time is not sure (`unsure`): do not cut on those.
 
 | Measured on 25 December 2026, from Enter to the files | Time | Price |
@@ -57,14 +57,14 @@ A line is still missing: more seconds (30 % more gave 6 points), then other take
 - 10 to 240 s, lyrics of at most 6,000 letters. `--duration 30` is exact to the sample: whole bars without a voice are taken out, never a word. One take in five then ends over 2 s early, in silence (a warning says so). **Better: make the song first, then cut the film to it.**
 - A bar with a round length is easier: 120 bpm = 2 s, 96 = 2.5 s, 80 = 3 s. `--bpm` was right within 2 % in 183 of 184 takes. Cut on the beats of `beats.json`, not on the tempo you asked.
 - **The first beat of the bar is right in 78 % of the cases**, else one beat off: check it against the picture. "No clear beat" is common in slow music.
-- **The song is longer than the film?** `film check` says the length that the last shot needs for both to end together.
+- **The song is longer than the film?** `check` says the length that the last shot needs for both to end together.
 - Word times: median error 16 ms in English and 18 ms in French, on synthetic songs with known times; 97 % and 94.5 % within 100 ms. Enough for captions and gestures.
 - English and French were tested most, Spanish and German on one song each. **Japanese: do not use the word times.**
 - `sung` in `song.json` is not a proof: the words are looked for, not written down by a listener. For a name or a joke that must be there, listen.
 
 ## A song made elsewhere
 
-`hf blender song --audio demo.mp3 --lyrics demo.txt` finds its beats and the times of its words (without lyrics: the beats) and gives the same files. The sound is not changed.
+`hf scene assets song demo.txt --audio demo.mp3` finds its beats and the times of its words (without lyrics: the beats) and gives the same files. The sound is not changed.
 
 ## The models
 

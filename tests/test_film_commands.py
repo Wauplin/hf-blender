@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from hf_blender import cli
-from hf_blender.film import cli as film_cli
-from hf_blender.film.cli import is_film
+from hf_scene import cli
+from hf_scene.film import cli as film_cli
+from hf_scene.film.cli import is_film
 
 
 @pytest.fixture
@@ -62,7 +62,7 @@ def test_the_command_of_a_scene_stays(here, monkeypatch):
     assert got[0].scenes == ["scene.py"] and got[0].format == "jpg"
 
 
-@pytest.mark.parametrize("words, said", [("draft empty", "without a film.toml"), ("render my-film my-film", "give it alone"), ("image my-film", "hf blender still my-film --at")])
+@pytest.mark.parametrize("words, said", [("draft empty", "without a film.toml"), ("render my-film my-film", "give it alone"), ("image my-film", "hf scene still my-film --at")])
 def test_what_is_not_a_film_or_a_scene_is_said(here, capsys, words, said):
     assert cli.main(words.split()) == 1
     assert said in capsys.readouterr().err

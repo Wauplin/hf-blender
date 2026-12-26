@@ -4,7 +4,7 @@ import heapq
 
 import pytest
 
-from hf_blender.remote.dispatch import Dispatcher
+from hf_scene.remote.dispatch import Dispatcher
 
 
 class SimulatedWorker:

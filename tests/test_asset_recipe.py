@@ -13,7 +13,7 @@ torch = pytest.importorskip("torch")
 pytest.importorskip("scipy")
 Image = pytest.importorskip("PIL.Image")
 
-RECIPES = Path(__file__).parents[1] / "src" / "hf_blender" / "recipes"
+RECIPES = Path(__file__).parents[1] / "src" / "hf_scene" / "recipes"
 MODULES = ("recipe", "shape", "picture", "engine", "weights", "warm_up", "glb", "bake", "preview", "host")
 
 

@@ -18,7 +18,7 @@ jobs:
       contents: read
       id-token: write # to get a one-hour token for the image repository
     env:
-      IMAGE: cr.hf.co/wauplin/hf-blender-runtime
+      IMAGE: cr.hf.co/wauplin/hf-scene-runtime
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -40,7 +40,7 @@ jobs:
       - name: Log in to cr.hf.co
         if: steps.version.outputs.publish == 'true' && github.ref == 'refs/heads/main'
         env:
-          HF_OIDC_RESOURCE: containers/Wauplin/hf-blender-runtime
+          HF_OIDC_RESOURCE: containers/Wauplin/hf-scene-runtime
         run: |
           pipx install huggingface_hub
           hf auth token | docker login cr.hf.co -u oauth2 --password-stdin
@@ -51,4 +51,4 @@ jobs:
           docker buildx build --provenance=false --metadata-file /tmp/meta.json \
             --output "type=image,\"name=$IMAGE:$tag,$IMAGE:latest\",push=true,compression=zstd,oci-mediatypes=true" runtime/image
           digest=$(python3 -c "import json; print(json.load(open('/tmp/meta.json'))['containerimage.digest'])")
-          echo "Pin it in src/hf_blender/jobs.py: \`$IMAGE:$tag@$digest\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Pin it in src/hf_scene/jobs.py: \`$IMAGE:$tag@$digest\`" | tee -a "$GITHUB_STEP_SUMMARY"

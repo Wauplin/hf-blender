@@ -5,10 +5,10 @@ from datetime import datetime
 
 import pytest
 
-from hf_blender import jobs, spec
-from hf_blender.layout import frame_name, new_run_id, parse_frame_name, slugify
-from hf_blender.render import trim_fleet
-from hf_blender.spec import RenderJob, Settings, Shot, UserError, kit_modules, parse_duration, parse_fleet, parse_frames
+from hf_scene import jobs, spec
+from hf_scene.layout import frame_name, new_run_id, parse_frame_name, slugify
+from hf_scene.render import trim_fleet
+from hf_scene.spec import RenderJob, Settings, Shot, UserError, kit_modules, parse_duration, parse_fleet, parse_frames
 
 SCENE = "def build(ctx):\n    pass\n"
 
@@ -135,7 +135,7 @@ def test_layout():
 def test_kit_modules_in_use():
     assert kit_modules("rig.bake()  # no light here") == set()
     assert kit_modules("kit = ctx.kit\nkit.light.studio()\nrig.bake()") == {"light"}
-    assert kit_modules("from hf_blender.kit import (camera,\n  light as l)") == {"camera", "light"}
+    assert kit_modules("from hf_scene.kit import (camera,\n  light as l)") == {"camera", "light"}
     assert kit_modules("color = ctx.kit.rgb('#fff')") == {"material"}
     hidden = kit_modules(
         "k = ctx.kit\nk.light.studio()"
@@ -187,5 +187,5 @@ def test_another_environment_makes_other_frames(folder, monkeypatch):
     after = shot.remote(Settings())
     assert before["key"] != after["key"] and after["environment"] == "blender-5.3.0"
     monkeypatch.undo()
-    monkeypatch.setattr("hf_blender.jobs.IMAGE", "me/blender:latest")
+    monkeypatch.setattr("hf_scene.jobs.IMAGE", "me/blender:latest")
     assert shot.remote(Settings())["key"] not in (before["key"], after["key"])

@@ -1,6 +1,6 @@
 """A pocket radio in the morning sun, in three colourways: the set always wears the colour of the radio.
 
-hf blender image examples/images/product/radio.py --vary colour=tomato,moss,cobalt --size 16:9,square,story
+hf scene image examples/images/product/radio.py --vary colour=tomato,moss,cobalt --size 16:9,square,story
 """
 
 import math
@@ -8,7 +8,7 @@ import math
 import bpy
 from mathutils import Vector
 
-from hf_blender import kit
+from hf_scene import kit
 
 COLOURS = {  # the radio, the wall and the steps behind it, the cup
     "tomato": {"shell": "#B31F10", "wall": "#F0AC8C", "steps": "#DB7453", "accent": "#F2B233"},

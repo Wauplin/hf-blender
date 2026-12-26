@@ -90,7 +90,7 @@ def clouds(ctx, points, level):
     n.put(volume.inputs["Emission Strength"], n.math("MULTIPLY", density, n.range(z, level - 9, level + 10, 0.006, 0.075)))
     output = next(q for q in material.node_tree.nodes if q.type == "OUTPUT_MATERIAL")
     material.node_tree.links.new(volume.outputs[0], output.inputs["Volume"])
-    from hf_blender.kit import stage
+    from hf_scene.kit import stage
 
     box = stage.box((middle[0], middle[1], level - 2), (1400, 1400, 44), 0, "Clouds")
     box.data.materials.append(material)

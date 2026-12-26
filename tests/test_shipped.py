@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from hf_blender.remote.shipped import equivalent, in_datafiles
+from hf_scene.remote.shipped import equivalent, in_datafiles
 
 ESSENTIALS = "assets/nodes/geometry_nodes_essentials.blend"
 INSTALLATIONS = [
@@ -42,7 +42,7 @@ OTHERS += ["/usr/share/blender/4.5/datafiles/assets/geometry_nodes/smooth_by_ang
 @pytest.mark.parametrize("path", OTHERS)
 def test_a_scene_saved_elsewhere_opens(path, tmp_path):
     bpy = pytest.importorskip("bpy")
-    from hf_blender.remote import blender_host, shipped
+    from hf_scene.remote import blender_host, shipped
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     datafiles = Path(bpy.utils.system_resource("DATAFILES"))
@@ -68,7 +68,7 @@ def test_a_scene_saved_elsewhere_opens(path, tmp_path):
 
 def test_shade_auto_smooth_is_not_a_missing_file(tmp_path):
     bpy = pytest.importorskip("bpy")
-    from hf_blender.remote import blender_host, shipped
+    from hf_scene.remote import blender_host, shipped
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.mesh.primitive_cube_add()
@@ -85,7 +85,7 @@ def test_shade_auto_smooth_is_not_a_missing_file(tmp_path):
 
 def test_a_library_of_yours_that_is_missing_is_told(tmp_path):
     bpy = pytest.importorskip("bpy")
-    from hf_blender.remote import blender_host, shipped
+    from hf_scene.remote import blender_host, shipped
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.mesh.primitive_cube_add()
@@ -104,7 +104,7 @@ def test_a_library_of_yours_that_is_missing_is_told(tmp_path):
 def test_a_text_keeps_the_font_of_blender(place, tmp_path):
     """It was drawn as empty boxes: the path of the font led into the installation of somebody else."""
     bpy = pytest.importorskip("bpy")
-    from hf_blender.remote import blender_host, shipped
+    from hf_scene.remote import blender_host, shipped
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     datafiles = Path(bpy.utils.system_resource("DATAFILES"))
@@ -128,7 +128,7 @@ def test_a_text_keeps_the_font_of_blender(place, tmp_path):
 
 def test_a_font_of_yours_that_is_missing_is_told(tmp_path):
     bpy = pytest.importorskip("bpy")
-    from hf_blender.remote import blender_host, shipped
+    from hf_scene.remote import blender_host, shipped
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.object.text_add()

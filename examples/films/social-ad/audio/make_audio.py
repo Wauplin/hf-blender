@@ -1,4 +1,4 @@
-"""The soundtrack: music composed by hf_blender.audio on the cuts of film.toml, plus the sounds of a can and of its juice.
+"""The soundtrack: music composed by hf_scene.audio on the cuts of film.toml, plus the sounds of a can and of its juice.
 
     uv run --with numpy --with scipy --with soundfile python examples/films/social-ad/audio/make_audio.py
 """
@@ -8,10 +8,10 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-from hf_blender.audio import make_soundtrack, master
-from hf_blender.audio.dsp import SR, bandpass, db, highpass, n_samples, pan, reverb, sine, sweep_lowpass
-from hf_blender.audio.sfx import impact, shimmer, whoosh
-from hf_blender.film import spec, timeline
+from hf_scene.audio import make_soundtrack, master
+from hf_scene.audio.dsp import SR, bandpass, db, highpass, n_samples, pan, reverb, sine, sweep_lowpass
+from hf_scene.audio.sfx import impact, shimmer, whoosh
+from hf_scene.film import spec, timeline
 
 HERE = Path(__file__).resolve().parent
 FILM = timeline.build(spec.load(HERE.parent))

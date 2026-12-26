@@ -1,4 +1,4 @@
-"""The labels of every job, drafts, and the runs that render nothing: `hf blender run` and `hf blender assemble`."""
+"""The labels of every job, drafts, and the runs that render nothing: `hf scene run` and `hf scene assemble`."""
 
 import ast
 import json
@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hf_blender import command, draft, estimate, hardware, jobs, render
-from hf_blender.spec import RenderJob, Settings, Shot, UserError
-from hf_blender.store import Store
+from hf_scene import command, draft, estimate, hardware, jobs, render
+from hf_scene.spec import RenderJob, Settings, Shot, UserError
+from hf_scene.store import Store
 
 ROOT = Path(__file__).parent.parent
 PRICES = {"cpu-upgrade": 0.0005, "cpu-basic": 0.0002, "t4-small": 0.0067}
@@ -19,7 +19,7 @@ PRICES = {"cpu-upgrade": 0.0005, "cpu-basic": 0.0002, "t4-small": 0.0067}
 
 
 def test_every_job_is_created_by_launch_start():
-    """A job without `hf-blender` and `group` is invisible for `stop`, `costs` and the studio. In the package only
+    """A job without `hf-scene` and `group` is invisible for `stop`, `costs` and the studio. In the package only
     Launch.start creates jobs, and it adds them."""
     creates = {"run_job", "run_uv_job", "create_scheduled_job", "create_scheduled_uv_job"}
     for path in (ROOT / "src").rglob("*.py"):
@@ -39,21 +39,21 @@ def test_scripts_that_create_jobs_name_both_labels():
     for path in [*(ROOT / "runtime").rglob("*.py"), *(ROOT / "benchmarks").rglob("*.py")]:
         source = path.read_text()
         if (".run_job(" in source or ".run_uv_job(" in source) and "**LABELS" not in source:
-            assert "hf-blender" in source and "group" in source, path
+            assert "hf-scene" in source and "group" in source, path
 
 
 def test_labels_cannot_be_replaced(monkeypatch):
-    monkeypatch.setenv("HF_BLENDER_LABELS", "agent=me,group=mine,hf-blender=0,project=x,run=y,role=z")
+    monkeypatch.setenv("HF_SCENE_LABELS", "agent=me,group=mine,hf-scene=0,project=x,run=y,role=z")
     labels = jobs.job_labels("film", run="r", role="worker")
     assert labels == {
         "agent": "me",
-        "hf-blender": "1",
+        "hf-scene": "1",
         "group": "film",
         "project": "film",
         "run": "r",
         "role": "worker",
     }
-    assert jobs.job_labels(role="doctor") == {"agent": "me", "hf-blender": "1", "group": "hf-blender", "role": "doctor"}
+    assert jobs.job_labels(role="doctor") == {"agent": "me", "hf-scene": "1", "group": "hf-scene", "role": "doctor"}
 
 
 # ---- a store and a Jobs API that only take notes
@@ -85,7 +85,7 @@ def test_run_starts_a_command_in_labelled_jobs(hub, tmp_path):
     assert [job["env"]["WORKER"] for job in hub.sent] == ["0", "1"] and hub.sent[0]["env"]["WORKERS"] == "2"
     first = hub.sent[0]
     assert first["command"][-3:] == ["python3", "tools/farm.py", "a b"] and first["timeout"] == 600
-    assert first["labels"].items() >= {"hf-blender": "1", "group": "my-film", "run": run.id, "role": "run"}.items()
+    assert first["labels"].items() >= {"hf-scene": "1", "group": "my-film", "run": run.id, "role": "run"}.items()
     assert f"my-film/runs/{run.id}/source/tools/farm.py" in hub.files
     meta = hub.files[f"my-film/runs/{run.id}/run.json"]
     assert meta["kind"] == "run" and meta["jobs"] == ["job-1", "job-2"]

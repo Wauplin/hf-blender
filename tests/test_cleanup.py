@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hf_blender import cleanup
+from hf_scene import cleanup
 
 CASES = json.loads((Path(__file__).parent / "cleanup_cases.json").read_text())["cases"]
 
@@ -78,7 +78,7 @@ def test_guard_refuses():
 
 
 class FakeStore:
-    bucket = "me/blender-projects"
+    bucket = "me/scene-projects"
 
     def __init__(self, case):
         self.case, self.content = case, {}

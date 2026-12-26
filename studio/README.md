@@ -1,5 +1,5 @@
 ---
-title: hf-blender studio
+title: hf-scene studio
 emoji: 🎬
 colorFrom: yellow
 colorTo: gray
@@ -15,9 +15,9 @@ hf_oauth_scopes:
   - jobs
 ---
 
-# hf-blender studio
+# hf-scene studio
 
-**[Open the studio](https://wauplin-hf-blender-studio.static.hf.space)**: every project of your [hf-blender](https://github.com/Wauplin/hf-blender) bucket on one page. Watch the draft while the film renders and its shots as they arrive, look at your finished pictures at full size, compare versions, see the price and the time of each run and shot, follow live renders, and delete what a finished film no longer needs. Sign in with Hugging Face: it finds your bucket by itself.
+**[Open the studio](https://wauplin-hf-scene-studio.static.hf.space)**: every project of your [hf-scene](https://github.com/Wauplin/hf-scene) bucket on one page. Watch the draft while the film renders and its shots as they arrive, look at your finished pictures at full size, compare versions, see the price and the time of each run and shot, follow live renders, and delete what a finished film no longer needs. Sign in with Hugging Face: it finds your bucket by itself.
 
 ## Two prices
 
@@ -37,14 +37,14 @@ Hugging Face has no permission for one bucket only. The reading token stays in t
 
 ## Work on it
 
-No build and no dependency: the files here are the page. The source is [`studio/`](https://github.com/Wauplin/hf-blender/tree/main/studio) in the repository; this Space is a copy that [a workflow](https://github.com/Wauplin/hf-blender/blob/main/.github/workflows/studio.yml) replaces after each change on main. Change it there, not here.
+No build and no dependency: the files here are the page. The source is [`studio/`](https://github.com/Wauplin/hf-scene/tree/main/studio) in the repository; this Space is a copy that [a workflow](https://github.com/Wauplin/hf-scene/blob/main/.github/workflows/studio.yml) replaces after each change on main. Change it there, not here.
 
 ```bash
 node tests/studio/serve.mjs                             # the page on your machine, signed in with sample data
 node --test studio/test/*.js tests/studio/*.test.js     # the rules of deletion, the listing, the cleanup, what is deployed
-hf upload Wauplin/hf-blender-studio ./studio . --type space --delete "*"   # by hand, when the workflow cannot
+hf upload Wauplin/hf-scene-studio ./studio . --type space --delete "*"     # by hand, when the workflow cannot
 ```
 
 All of `studio/` is public. Sample data live in `tests/studio/`, which is never uploaded.
 
-What may be deleted is decided twice, in `js/plan.js` and in `src/hf_blender/cleanup.py` (`hf blender clean`), with the same cases: `tests/cleanup_cases.json`.
+What may be deleted is decided twice, in `js/plan.js` and in `src/hf_scene/cleanup.py` (`hf scene clean`), with the same cases: `tests/cleanup_cases.json`.

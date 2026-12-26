@@ -1,6 +1,6 @@
-"""What somebody waits and pays for 1, 4, 12 or 50 finished pictures: `hf blender image`, from the command to the files on disk.
+"""What somebody waits and pays for 1, 4, 12 or 50 finished pictures: `hf scene image`, from the command to the files on disk.
 
-uv run benchmarks/images/end_to_end.py product:1,4,12,50 interior:1,4,12 --command "hf blender" --out runs.jsonl
+uv run benchmarks/images/end_to_end.py product:1,4,12,50 interior:1,4,12 --command "hf scene" --out runs.jsonl
 
 Each line is one command, on scenes of benchmarks/scenes, 4K with 256 samples (the defaults), after one draft: the draft
 gives the planner its times, like it does for everybody. Each scene and number has a project of its own, so nothing is reused.
@@ -46,9 +46,9 @@ def row_of(scene: str, count: int, kind: str, said: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("wanted", nargs="+", help="scene:numbers, like product:1,4")
-    parser.add_argument("--command", default="hf blender")
+    parser.add_argument("--command", default="hf scene")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--options", default="", help="more options of `hf blender image`")
+    parser.add_argument("--options", default="", help="more options of `hf scene image`")
     args = parser.parse_args()
     command = shlex.split(args.command)
     for one in args.wanted:

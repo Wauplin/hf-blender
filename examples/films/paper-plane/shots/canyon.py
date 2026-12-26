@@ -180,7 +180,7 @@ def river(rail, floor):
 
 def trees(ctx, rail, floor):
     """Junipers on the ledges and along the rim: they give the size of everything else."""
-    from hf_blender.kit import scatter
+    from hf_scene.kit import scatter
 
     rng = np.random.default_rng(11)
     spots = []

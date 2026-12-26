@@ -1,20 +1,20 @@
 # Paper Plane
 
-[![A paper plane crosses a neon city, a canyon, a clockwork, a reef and a sea of clouds](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1-highlight.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1.mp4)
+[![A paper plane crosses a neon city, a canyon, a clockwork, a reef and a sea of clouds](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/paper-plane/paper-plane-v1-highlight.webp)](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/paper-plane/paper-plane-v1.mp4)
 
 One letter folds itself, crosses seven worlds without a break and unfolds on the desk where it started. 40 s, 1080p, 24 fps, a perfect loop.
 Everything is made by the Python files of this folder: no downloaded model, texture or sound.
 
-[Film](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1.mp4) (58 MB) ·
-[small](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1-small.mp4) (480p, 5.5 MB) ·
-[poster](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1-poster.jpg) ·
-[contact sheet](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1-contact.jpg) ·
-[GIF](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/paper-plane/paper-plane-v1-highlight.gif) ·
+[Film](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/paper-plane/paper-plane-v1.mp4) (58 MB) ·
+[small](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/paper-plane/paper-plane-v1-small.mp4) (480p, 5.5 MB) ·
+[poster](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/paper-plane/paper-plane-v1-poster.jpg) ·
+[contact sheet](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/paper-plane/paper-plane-v1-contact.jpg) ·
+[GIF](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/paper-plane/paper-plane-v1-highlight.gif) ·
 [what went wrong on the way](FRICTION.md)
 
 ```bash
-hf blender film check examples/films/paper-plane
-hf blender film render examples/films/paper-plane --flavor rtx-pro-6000:12 --max-usd 9
+hf scene check examples/films/paper-plane
+hf scene render examples/films/paper-plane --flavor rtx-pro-6000:12 --max-usd 9
 ```
 
 ## The idea that holds it together
@@ -42,7 +42,7 @@ around the resulting path. So the plane has the same place, size and attitude on
 
 `flight.py` the flight and the camera · `sheet.py` the folds · `plane.py` mesh, printed paper, lights that touch only the plane · `craft.py` geometry, shader
 and haze helpers · one file per world · `tools/wire.py` a wire animatic without Blender, in seconds · `tools/sound.py` the soundtrack: the music of
-`hf_blender.audio` on the beat grid, plus rain, ticking, bubbles, paper and wind; under water the music loses its high notes.
+`hf_scene.audio` on the beat grid, plus rain, ticking, bubbles, paper and wind; under water the music loses its high notes.
 
 ## Real numbers
 

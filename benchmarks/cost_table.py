@@ -5,7 +5,7 @@
 
 Measured: seconds per frame on five GPUs at every size (motion graphics, product, interior: data/lowres_sizes.json), at 1080p on
 one or two GPUs (social ad, fog). Extrapolated: the other sizes of these two (planner.resize_times) and their other GPUs
-(planner.scaled_seconds), and for all the fleet, time and price (planner.make_plan, the code behind `hf blender estimate`, with its
+(planner.scaled_seconds), and for all the fleet, time and price (planner.make_plan, the code behind `hf scene estimate`, with its
 default balance). `check()` predicts finished runs in the same way, without what their own probe measured.
 """
 
@@ -15,10 +15,10 @@ import sys
 from pathlib import Path
 from statistics import mean
 
-from hf_blender import hardware
-from hf_blender.film.shots import ENCODE_CPU, LAST_SECONDS, LOOK_CPU
-from hf_blender.planner import ShotWork, duration, evaluate, make_plan, resize_times
-from hf_blender.spec import Finish
+from hf_scene import hardware
+from hf_scene.film.shots import ENCODE_CPU, LAST_SECONDS, LOOK_CPU
+from hf_scene.planner import ShotWork, duration, evaluate, make_plan, resize_times
+from hf_scene.spec import Finish
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "benchmarks/data"

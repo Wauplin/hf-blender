@@ -49,7 +49,7 @@ function open(bucket, view) {
   drawBar();
   const { node, stop, title } = view();
   leave = stop ?? leave;
-  document.title = title ? `${title} · hf-blender studio` : "hf-blender studio";
+  document.title = title ? `${title} · hf-scene studio` : "hf-scene studio";
   fill(main, node);
   main.classList.remove("enter");
   void main.offsetWidth;
@@ -62,7 +62,7 @@ function open(bucket, view) {
 async function findBuckets() {
   const { name, orgs } = app.session.user;
   app.buckets ??= await Hub.buckets(app.session, [name, ...orgs]);
-  const score = (one) => (one.id === `${name}/blender-projects` ? 0 : one.id.endsWith("/blender-projects") ? 1 : one.id.split("/")[1].includes("blender") ? 2 : 3);
+  const score = (one) => (one.id === `${name}/scene-projects` ? 0 : one.id.endsWith("/scene-projects") ? 1 : one.id.split("/")[1].includes("blender") ? 2 : 3);
   return app.buckets.filter((one) => NAME.test(one.id ?? "")).map((one) => ({ ...one, score: score(one) })).sort((a, b) => a.score - b.score || b.size - a.size);
 }
 
@@ -101,7 +101,7 @@ function landing() {
   if (location.hash && !NAME.test(bucket ?? "")) history.replaceState(null, "", location.pathname);
   app.library = null;
   drawBar();
-  document.title = "hf-blender studio";
+  document.title = "hf-scene studio";
   fill(main, landingView({ problem, place: NAME.test(bucket ?? "") && (page && !page.startsWith("~") ? page : bucket) }));
   scrollTo(0, 0);
 }
@@ -147,7 +147,7 @@ function drawBar() {
   } }, icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon"));
   fill(bar,
     h("header.bar", { class: open ? "" : "plain" },
-      h("a.brand", { href: open ? path(open) : "#/", "aria-label": "hf-blender studio, home" }, h("svg", { viewBox: "0 0 32 24", "aria-hidden": "true" }, h("path.screen", { d: "M1 1h30v22H1z" }), h("path.hole", { d: "M12 6.5v11l9-5.500z" })), h("span", {}, "hf-blender ", h("b", {}, "studio"))),
+      h("a.brand", { href: open ? path(open) : "#/", "aria-label": "hf-scene studio, home" }, h("svg", { viewBox: "0 0 32 24", "aria-hidden": "true" }, h("path.screen", { d: "M1 1h30v22H1z" }), h("path.hole", { d: "M12 6.5v11l9-5.500z" })), h("span", {}, "hf-scene ", h("b", {}, "studio"))),
       open && h("button.where", { type: "button", onclick: pickBucket, title: "Change bucket" }, h("span", {}, open), icon("chevron")),
       open && h("nav", { "aria-label": "Views" }, link("", "Projects", "grid"), link("~clean", "Clean up", "broom"), link("~live", "Live", "play", numbers)),
       h("div.end", {}, theme, app.session && h("button.avatar", { type: "button", onclick: account, "aria-label": "Account and permissions" }, app.session.user.name.slice(0, 1).toUpperCase()))));
@@ -163,7 +163,7 @@ function account() {
       row("write", "Delete files", auth.held("write") ? "Held in memory until you close or reload the page." : "Asked when you clean. Never before."),
       row("jobs", "See and stop jobs", auth.held("jobs") ? "Held in memory until you close or reload the page." : "Optional. Asked from the Live page.")),
     h("p.fine", {}, "No server and no analytics: your browser talks to huggingface.co, and nobody else. Records of runs are kept in this browser to open faster, and erased when you sign out."),
-    h("p.row", {}, h("button.button", { type: "button", onclick: signOut }, "Sign out"), h("a.button.quiet", { href: "https://huggingface.co/settings/connected-applications" }, "Permissions on Hugging Face"), h("a.button.quiet", { href: "https://github.com/Wauplin/hf-blender/tree/main/studio" }, "Source")));
+    h("p.row", {}, h("button.button", { type: "button", onclick: signOut }, "Sign out"), h("a.button.quiet", { href: "https://huggingface.co/settings/connected-applications" }, "Permissions on Hugging Face"), h("a.button.quiet", { href: "https://github.com/Wauplin/hf-scene/tree/main/studio" }, "Source")));
 }
 
 // ---- start

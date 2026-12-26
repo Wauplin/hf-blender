@@ -8,10 +8,10 @@ import sys
 from functools import cache
 from pathlib import Path
 
-from hf_blender import spec
-from hf_blender.film import shots
-from hf_blender.film.spec import load
-from hf_blender.spec import Settings, Shot
+from hf_scene import spec
+from hf_scene.film import shots
+from hf_scene.film.spec import load
+from hf_scene.spec import Settings, Shot
 
 ROOT = Path(__file__).resolve().parents[1]
 KEPT = Path(__file__).with_name("example_hashes.json")

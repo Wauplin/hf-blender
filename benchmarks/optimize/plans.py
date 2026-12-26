@@ -199,7 +199,7 @@ spec.loader.exec_module(kit)
 
 
 def presets(scene):
-    """The presets of hf_blender.kit.render, exactly as films use them."""
+    """The presets of hf_scene.kit.render, exactly as films use them."""
     glass = ", caustics=True" if scene == "glass_caustics" else ""
     yield [cy(f"kit_{q}", 1, _pre=KIT + f'kit.quality("{q}"{glass})') for q in ("draft", "social", "standard", "high")] + [
         ee(f"kit_eevee_{q}", _pre=KIT + f'kit.eevee_quality("{q}")') for q in ("draft", "social", "standard", "high")]  # fmt: skip

@@ -7,7 +7,7 @@ Measured on 2026-12-24 with Blender 5.2.6 LTS and the seven [benchmark scenes](.
 
 ## Whole films
 
-Real runs of `hf blender film draft` in 480p, one each, from launch to the video in the bucket, dollars billed. 12 shots from six of the scenes (not the forest), titles, captions, crossfades, composed music.
+Real runs of `hf scene draft` in 480p, one each, from launch to the video in the bucket, dollars billed. 12 shots from six of the scenes (not the forest), titles, captions, crossfades, composed music.
 Frames go to the bucket and a `cpu-upgrade` job assembles them: it is in every time and every price.
 
 | Fleet | 10 s film | 30 s film | 90 s film |
@@ -58,7 +58,7 @@ Two on a T4, 3 or 4 on an L4, 4 on the larger ones. On `cpu-upgrade`, two Blende
 
 ## Which look
 
-![Seven scenes, five raw looks and the final](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/drafts/looks.jpg)
+![Seven scenes, five raw looks and the final](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/drafts/looks.jpg)
 
 Judged on these pictures against a normal final (Cycles, preset `social`) of the same size: can somebody approve the framing, the movement, the objects, the colours, the text?
 
@@ -73,12 +73,12 @@ Judged on these pictures against a normal final (Cycles, preset `social`) of the
 
 - Cycles costs no more than EEVEE on a GPU at this size, and starts faster: 0.5 to 1.4 s for its first frame against 1.4 to 3.9 s on an L4, the forest apart. So nothing speaks for a cheaper look.
 - The number supports the eye: SSIM of the edges says if things are in the same place, whatever the light. The fog scene is left out of it: its final hides the edges.
-- **What a draft never shows**: fog, smoke, beams of light, caustics, light that bounces, depth of field, motion blur. If one of these is the subject, send a few `film still` too.
-- **What `film draft` does with this**: look `auto`, that is `cycles`, or `eevee` for a film made in EEVEE and for shots with heavy geometry, where preparing each frame for Cycles took up to 15 times longer
+- **What a draft never shows**: fog, smoke, beams of light, caustics, light that bounces, depth of field, motion blur. If one of these is the subject, send a few `still` too.
+- **What `draft` does with this**: look `auto`, that is `cycles`, or `eevee` for a film made in EEVEE and for shots with heavy geometry, where preparing each frame for Cycles took up to 15 times longer
   (a canyon of `examples/films/paper-plane`: 6.8 s against 0.41 s). It plans `l4x1` and `t4-small` together, and turns to CPUs when no GPU comes within a minute: [film.md](film.md).
 - A toon material (Shader to RGB) does not exist in Cycles: such a scene is drawn in EEVEE by itself.
 
-**360p or 480p.** 360p takes 0.6 to 1 times the time of a frame, a gain that disappears in the fixed 34 to 48 s. [Side by side](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/drafts/360p.jpg), the small print of a product is lost in 360p. Take 480p.
+**360p or 480p.** 360p takes 0.6 to 1 times the time of a frame, a gain that disappears in the fixed 34 to 48 s. [Side by side](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/drafts/360p.jpg), the small print of a product is lost in 360p. Take 480p.
 
 **Pictures per second.** Half the pictures means half the frames, not half the bill, because of the fixed part: the 90 s film cost $0.108 with 24 and $0.121 with 12 (two different fleets, one minute more or less decides).
 
@@ -100,5 +100,5 @@ The last column is a judgement from motion sheets of these scenes, whose cameras
 ## Reproduce
 
 [`benchmarks/draft/`](../benchmarks/draft): `python3 launch.py <plan>` runs a plan of `plans.py`, `collect.py` makes the tables, `quality.py` the SSIM, `sheet.py` the sheets, `assemble.py` the assembly,
-`film.py` and `fleet.sh` the real films, `fleets.py` reads them back, `check.sh` tries [`raw.py`](../src/hf_blender/remote/raw.py) on odd scenes.
+`film.py` and `fleet.sh` the real films, `fleets.py` reads them back, `check.sh` tries [`raw.py`](../src/hf_scene/remote/raw.py) on odd scenes.
 Data: `benchmarks/data/draft_{frames,blocks,jobs}.csv`, `draft_{summary,quality,fleets,assembly,choice,spend}.json`. The fleet rule for the planner is `draft_choice.json`.

@@ -1,4 +1,4 @@
-"""Real fleets with `hf blender render`, predicted against actual. The scenes must have been probed (`hf blender estimate`) in project
+"""Real fleets with `hf scene render`, predicted against actual. The scenes must have been probed (`hf scene estimate`) in project
 bench-hw-<name>. `python3 fleets.py run <folder of the .blend files>`, then `python3 fleets.py collect`."""
 
 import json
@@ -25,7 +25,7 @@ RUNS = [  # (project, scene, fleet, options)
 
 
 def store():
-    from hf_blender.store import Store
+    from hf_scene.store import Store
 
     return Store()
 
@@ -43,8 +43,8 @@ def copy_probe(project):
 def run(blends, project, scene, fleet, options):
     if project[-2:] in ("-b", "-c"):
         copy_probe(project)
-    command = ["hf-blender", "render", f"{blends}/{scene}.blend", "--project", f"bench-hw-{project}", "--size", "1920x1080", "--flavor", fleet, "--timeout", "25m", "--name", "fleet", "--json", *options]
-    done = subprocess.run(command, capture_output=True, text=True, env={**os.environ, "HF_BLENDER_LABELS": "agent=hardware"})
+    command = ["hf-scene", "render", f"{blends}/{scene}.blend", "--project", f"bench-hw-{project}", "--size", "1920x1080", "--flavor", fleet, "--timeout", "25m", "--name", "fleet", "--json", *options]
+    done = subprocess.run(command, capture_output=True, text=True, env={**os.environ, "HF_SCENE_LABELS": "agent=hardware"})
     print(project, done.returncode, done.stderr[-300:], flush=True)
 
 

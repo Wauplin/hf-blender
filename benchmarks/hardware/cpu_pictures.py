@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from hf_blender.store import Store
+from hf_scene.store import Store
 from PIL import Image
 
 OUT = Path(__file__).parent.parent / "data" / "cpu_pictures.json"

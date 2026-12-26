@@ -190,7 +190,7 @@ def dome(rng):
 
 
 def garden(rail, ground, glass, rng):
-    from hf_blender.kit import scatter
+    from hf_scene.kit import scatter
 
     kinds = {
         "Staghorn": (staghorn, 4, 230, (1.0, 3.4), ("rose", "coral", "violet", "amber")),
@@ -283,7 +283,7 @@ def fish(ctx, flight, rng):
 
 
 def bubbles(ctx, points, floor, rng):
-    from hf_blender.kit import stage
+    from hf_scene.kit import stage
 
     material = craft.principled("Bubble", "#FFFFFF", roughness=0.0, transmission_weight=1.0, ior=1.15)[0]
     ball = stage.sphere((0, 0, 0), 1, 3, "Bubble")

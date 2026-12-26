@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 np = pytest.importorskip("numpy")
-from hf_blender.recipes.motion import run  # noqa: E402
-from hf_blender.recipes.motion.glbfile import Glb  # noqa: E402
+from hf_scene.recipes.motion import run  # noqa: E402
+from hf_scene.recipes.motion.glbfile import Glb  # noqa: E402
 
 
 @pytest.fixture

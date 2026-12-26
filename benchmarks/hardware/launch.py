@@ -21,8 +21,8 @@ import plans
 
 HERE = Path(__file__).parent
 RAW = HERE / "raw"
-LABELS = {"hf-blender": "1", "agent": os.environ.get("BENCH_AGENT", "hardware")}
-IMAGE = "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
+LABELS = {"hf-scene": "1", "agent": os.environ.get("BENCH_AGENT", "hardware")}
+IMAGE = "cr.hf.co/wauplin/hf-scene-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
 ENDED = ("COMPLETED", "ERROR", "CANCELED", "DELETED")
 api = HfApi()
 
@@ -32,7 +32,7 @@ def payload():
     with tarfile.open(fileobj=b, mode="w") as t:
         for f in ("cell.py", "job.py"):
             t.add(HERE / f, f)
-        t.add(HERE.parents[1] / "src/hf_blender/kit/render.py", "render.py")
+        t.add(HERE.parents[1] / "src/hf_scene/kit/render.py", "render.py")
     return base64.b64encode(gzip.compress(b.getvalue())).decode()
 
 
@@ -42,7 +42,7 @@ def start(plan, job):
         image=IMAGE, command=["bash", "-c", command], flavor=job["flavor"], timeout=job.get("timeout", "15m"),
         scheduling_timeout=job.get("queue", "15m"), env={"PAYLOAD": payload(), "BLOCKS": json.dumps(job["blocks"])},
         labels={**LABELS, "plan": plan, "cell": re.sub("[^a-zA-Z0-9_-]", "-", job["name"])[:90]},
-        volumes=[Volume(type="bucket", source="Wauplin/blender-projects", path="_bench/scenes/blend", mount_path="/blend", read_only=True)],
+        volumes=[Volume(type="bucket", source="Wauplin/scene-projects", path="_bench/scenes/blend", mount_path="/blend", read_only=True)],
     )  # fmt: skip
 
 
@@ -60,11 +60,11 @@ def record(job, info):
         if info.status.stage != "COMPLETED" or any('"event": "end"' in x for x in lines):
             break
         time.sleep(5)
-    rows = [json.loads(x[4:]) for x in lines if x.startswith("HFB ")]
+    rows = [json.loads(x[4:]) for x in lines if x.startswith("HFS ")]
     out = dict(name=job["name"], flavor=job["flavor"], job=info.id, stage=info.status.stage, message=info.status.message,
                created=stamp(info.created_at), started=stamp(info.started_at), finished=stamp(info.finished_at), blocks=job["blocks"], rows=rows)  # fmt: skip
     if info.status.stage != "COMPLETED" or not rows or "vulkan_config" in "".join(lines):
-        out["log"] = [x[:1500] for x in lines if not x.startswith("HFB ")][-30:]
+        out["log"] = [x[:1500] for x in lines if not x.startswith("HFS ")][-30:]
     return out
 
 

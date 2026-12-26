@@ -1,6 +1,6 @@
 """Runs inside Blender, started by ../hardware/job.py: opens a .blend, makes it raw (or `final`), renders frames at one or more sizes.
 
-Prints one `HFB {json}` line per event. The first frame of the process is a real one: it is timed apart, as the cost of a start.
+Prints one `HFS {json}` line per event. The first frame of the process is a real one: it is timed apart, as the cost of a start.
 """
 
 import json
@@ -21,7 +21,7 @@ RES = {"360p": (640, 360), "480p": (854, 480)}
 
 
 def say(event, **k):
-    print("HFB " + json.dumps({"event": event, "block": A["block"], "proc": A.get("proc", 0), **k}), flush=True)
+    print("HFS " + json.dumps({"event": event, "block": A["block"], "proc": A.get("proc", 0), **k}), flush=True)
 
 
 def device(cpu):

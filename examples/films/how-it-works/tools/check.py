@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from hf_blender.film import spec, timeline
+from hf_scene.film import spec, timeline
 
 FILM = Path(__file__).resolve().parent.parent
 DATA = FILM.parents[2] / "benchmarks/data"

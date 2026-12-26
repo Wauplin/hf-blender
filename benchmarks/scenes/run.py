@@ -2,7 +2,7 @@
 
 blender -b -P benchmarks/scenes/run.py -- --scene product --frames 1,60 --res 1280x720 --samples 64 --engine cycles --out DIR
 
-Prints one JSON line per frame (prefix `HFB `) with sync / BVH / render / save seconds, peak memory, triangles, samples.
+Prints one JSON line per frame (prefix `HFS `) with sync / BVH / render / save seconds, peak memory, triangles, samples.
 Frames: `1,60`, `1-120`, `1-120:15` or `all`. `--save-blend FILE` writes the built scene, `--no-render` stops there.
 """
 
@@ -43,7 +43,7 @@ def parse():
     p.add_argument("--no-render", action="store_true")
     p.add_argument("--save-blend")
     p.add_argument("--format", default="png", choices=["png", "exr", "jpg"])
-    p.add_argument("--out", default="/tmp/hfb")
+    p.add_argument("--out", default="/tmp/hfs")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
 
 
@@ -197,7 +197,7 @@ def main():
     tri = (None, None, None) if a.no_stats else triangles()
     head = dict(scene=a.scene, engine=a.engine, device=dev, gpus=names, res=a.res, samples=samples, build_s=round(build, 2),
                 triangles=tri[0], unique_triangles=tri[1], instances=tri[2], blender=bpy.app.version_string)  # fmt: skip
-    print("HFB " + json.dumps({"event": "scene", **head}), flush=True)
+    print("HFS " + json.dumps({"event": "scene", **head}), flush=True)
     if a.no_render:
         return
     os.makedirs(a.out, exist_ok=True)
@@ -212,7 +212,7 @@ def main():
                    total_s=round(done - ph.t0, 3), sync_s=round(ph.sec["sync"], 3), bvh_s=round(ph.sec["bvh"], 3),
                    render_s=round(ph.sec["render"], 3), save_s=round(done - (ph.end or done), 3), last_sample=ph.sample,
                    peak_ram_mb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), peak_vram_mb=ph.vram, triangles=tri[0])  # fmt: skip
-        print("HFB " + json.dumps(row), flush=True)
+        print("HFS " + json.dumps(row), flush=True)
 
 
 main()

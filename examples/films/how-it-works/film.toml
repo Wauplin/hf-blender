@@ -1,4 +1,4 @@
-# How hf-blender works, in 39 s. 100 bpm at 30 fps: one beat is exactly 18 frames.
+# How hf-scene works, in 39 s. 100 bpm at 30 fps: one beat is exactly 18 frames.
 # The camera never cuts: each shot starts where the last one stops (shots/timing.py), so there is no transition here.
 
 [film]

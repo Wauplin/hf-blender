@@ -1,6 +1,6 @@
 """A poster made of cut paper: a small boat, a low sun, and a whale under them. The sky is left free for the title.
 
-hf blender image examples/images/poster/tide.py --size a3 --text examples/images/poster/poster.toml
+hf scene image examples/images/poster/tide.py --size a3 --text examples/images/poster/poster.toml
 """
 
 import math
@@ -9,7 +9,7 @@ import random
 import bpy
 from mathutils import Vector, noise
 
-from hf_blender import kit
+from hf_scene import kit
 
 WIDE, TALL = 6.0, 8.5  # of the sheet, and a little more on each side for the bleed
 SEA = -0.2  # height of the water line

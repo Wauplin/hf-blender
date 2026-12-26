@@ -9,8 +9,8 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = "hf://buckets/Wauplin/blender-projects/_bench/optimize/frames"
-FONT = pathlib.Path(__file__).resolve().parents[2] / "src/hf_blender/film/fonts/Inter.ttf"
+ROOT = "hf://buckets/Wauplin/scene-projects/_bench/optimize/frames"
+FONT = pathlib.Path(__file__).resolve().parents[2] / "src/hf_scene/film/fonts/Inter.ttf"
 
 
 def frame(scene, variant, n):

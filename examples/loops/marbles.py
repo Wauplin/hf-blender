@@ -1,7 +1,7 @@
 """Two streams of marbles cross in the gaps of each other. The motion comes from marbles_sim.py (baked rigid bodies).
 
-hf blender bake   examples/loops/marbles_sim.py --fps 30
-hf blender render examples/loops/marbles.py --assets examples/loops/bakes/marbles-sim --frames 1-144 --fps 30 --size 1080x1080
+hf scene bake     examples/loops/marbles_sim.py --fps 30
+hf scene render examples/loops/marbles.py --assets examples/loops/bakes/marbles-sim --frames 1-144 --fps 30 --size 1080x1080
 """
 
 import math
@@ -10,7 +10,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from hf_blender import kit
+from hf_scene import kit
 
 WALL = 0.36
 LOOK = {  # one enamel per row of bars, from top to bottom

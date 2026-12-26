@@ -1,4 +1,4 @@
-"""How many GPUs of a type start at once, and how long the others wait: from every hf-blender job of the account.
+"""How many GPUs of a type start at once, and how long the others wait: from every hf-scene job of the account.
 
     python3 benchmarks/queue_times.py     # writes benchmarks/data/queue_times.json, to copy in hardware.json
 
@@ -43,7 +43,7 @@ def quantile(values: list[float], q: float) -> float | None:
 
 
 def main() -> None:
-    jobs = list(HfApi().list_jobs(labels={"hf-blender": "1"}))
+    jobs = list(HfApi().list_jobs(labels={"hf-scene": "1"}))
     groups = defaultdict(list)
     for job in jobs:
         if job.labels.get("run") and job.labels.get("role") in ("worker", "solo"):

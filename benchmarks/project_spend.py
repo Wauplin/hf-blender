@@ -1,6 +1,6 @@
 """What this project cost on Hugging Face Jobs, read back from the Jobs API and the billing records.
 
-Only jobs with the label `hf-blender` are counted: nothing about the other jobs of the account is written or printed.
+Only jobs with the label `hf-scene` are counted: nothing about the other jobs of the account is written or printed.
 Needs a token that can read the jobs and the billing of the account that ran them. Starts no job.
 
     PYTHONPATH=src uv run --no-project --with huggingface_hub python benchmarks/project_spend.py
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from huggingface_hub import HfApi
 
-from hf_blender import jobs
+from hf_scene import jobs
 
 DATA = Path(__file__).parent / "data"
 # files with one line per run, for the bills quoted in the documents
@@ -54,7 +54,7 @@ def main() -> None:
     rows = []
     for job in api.list_jobs():
         labels = job.labels or {}
-        if "hf-blender" not in labels:
+        if "hf-scene" not in labels:
             continue
         # A cancelled job has no end time in the Jobs API: only the billing records know its price.
         endless = bool(job.started_at) and not job.finished_at
@@ -78,7 +78,7 @@ def main() -> None:
     from_bills = [r for r in rows if r["billed"]]
     both = [r for r in from_bills if r["computed"] is not None]
     about = {
-        "about": "Dollars of the jobs labelled hf-blender: billing records, or start and end times and the billing rule for jobs that the records lack",
+        "about": "Dollars of the jobs labelled hf-scene: billing records, or start and end times and the billing rule for jobs that the records lack",
         "read_at": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "script": "benchmarks/project_spend.py",
     }

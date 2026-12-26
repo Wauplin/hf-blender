@@ -197,7 +197,7 @@ export class Hub {
     const owner = this.bucket.split("/")[0];
     const found = new Map();
     for (const name of new Set([this.session.user.name, owner])) {
-      const query = "label=hf-blender%3D1&stage=RUNNING&stage=SCHEDULING";
+      const query = "label=hf-scene%3D1&stage=RUNNING&stage=SCHEDULING";
       try {
         for (const job of await (await this.request(`/api/jobs/${name}?${query}`, { token })).json()) found.set(job.id, { ...job, namespace: name });
       } catch (error) {

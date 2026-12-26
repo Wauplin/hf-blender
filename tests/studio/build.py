@@ -1,4 +1,4 @@
-"""Sample data to work on the studio (serve.mjs), from public data only: benchmarks/data, docs, examples, and the public bucket hf-blender-media.
+"""Sample data to work on the studio (serve.mjs), from public data only: benchmarks/data, docs, examples, and the public bucket hf-scene-media.
 
     python tests/studio/build.py            # writes tests/studio/data.json
     python tests/studio/build.py --shots DIR   # also the thumbnails of the shots, from the public videos in DIR (needs ffmpeg)
@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
 DATA = ROOT / "benchmarks" / "data"
-MEDIA = "https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/"
+MEDIA = "https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/"
 MADE = json.loads((HERE / "made.json").read_text())
 PNG = {"1080p": 2_600_000, "480p": 420_000, "4k": 8_900_000}
 
@@ -105,7 +105,7 @@ class Project:
             for shot in shots}}  # fmt: skip
         self.row(f"{prefix}/run.json", 1, 3000, at)
         self.row(f"{prefix}/state.json", 1, 60_000, at)
-        self.row(f"{prefix}/code/hf_blender/part{{n}}.py", 86, 34_000, at)
+        self.row(f"{prefix}/code/hf_scene/part{{n}}.py", 86, 34_000, at)
         self.row(f"{prefix}/source/scene.py", 1, source, at)
         for file, bytes_, url in out:
             self.row(f"{prefix}/out/{file}", 1, bytes_, at)
@@ -113,7 +113,7 @@ class Project:
                 self.media[f"{prefix}/out/{file}"] = url if url.startswith("./") else MEDIA + url
 
     def draft(self, name, shots, usd, time, seconds, video, poster):
-        """`hf blender film draft`: the whole film, small and rough. Its price and time are invented."""
+        """`hf scene draft`: the whole film, small and rough. Its price and time are invented."""
         out = [("film.mp4", 2_900_000, video), ("poster.jpg", 60_000, poster)]
         self.run(name, "draft", {shot: f"{shot}-{0xDA:08x}" for shot in shots}, usd, time, [("rtx-pro-6000", 4)], out, "film.mp4", rendered=sum(shots.values()), seconds=seconds, size=(854, 480), engine="BLENDER_EEVEE")  # fmt: skip
         self.row("latest/draft.mp4", 1, 2_900_000, epoch(name))
@@ -123,7 +123,7 @@ class Project:
             self.frames(f"{shot}-{0xDA:08x}", count, epoch(name), "480p")
 
     def images(self, name, scene, rows, usd, time, fleet, kind="image", version=1, samples=512, command=None):
-        """`hf blender image`. rows: (name, size, width, height, thumbnail, what else is not as usual)."""
+        """`hf scene image`. rows: (name, size, width, height, thumbnail, what else is not as usual)."""
         ext, dpi = "jpg" if kind == "draft" else "png", {"a3": 300}
         shots = {row[0]: f"{row[0]}-{version:08x}" for row in rows}
         pace = {row[0]: round(5 + 2.0e-6 * row[2] * row[3] * samples / 512, 1) for row in rows}
@@ -150,7 +150,7 @@ class Project:
             for row in rows
         }  # fmt: skip
 
-    # ---- assets and songs, as `hf blender asset` and `hf blender song` leave them
+    # ---- assets and songs, as `hf scene assets` and `hf scene assets song` leave them
 
     def make(self, kind, name, chosen, takes, files, **more):
         """takes: {number: (what of its record, epoch)}. files(number): {name in the take: (bytes, sample or None, name when chosen or None, record or None)}."""
@@ -273,7 +273,7 @@ def paper_plane():
             "944f": [("rtx-pro-6000", 10)],
         }[name[-4:]]
         p.run(name, "render", dict(kept), row["actual"]["usd"], row["actual"]["s"], fleet, out, "film.mp4", row["frames"], 984 - row["frames"] if final else 0,
-              guess(row["estimate"]), timings, 40, command="hf blender film render paper-plane --max-usd 9")  # fmt: skip
+              guess(row["estimate"]), timings, 40, command="hf scene render paper-plane --max-usd 9")  # fmt: skip
         p.text(f"runs/{name}/film/film.toml", "examples/films/paper-plane/film.toml")
         p.text(f"runs/{name}/film/shots/aurora.py", "examples/films/paper-plane/shots/aurora.py")
     return p
@@ -284,7 +284,7 @@ def how_it_works():
     p = Project(
         "how-it-works",
         "How it works",
-        "A paper boat explains hf-blender in 39 seconds, with a voice.",
+        "A paper boat explains hf-scene in 39 seconds, with a voice.",
         "BLENDER_EEVEE",
         fps=30,
         samples=32,
@@ -395,7 +395,7 @@ def social_ad():
                    ("film-16x9.mp4", 10_433_741, last and f"films/social-ad/solzu-{look}-16x9-v2.mp4"), ("poster.jpg", 200_624, "films/social-ad/solzu-cycles-poster-v2.jpg" if cycles else "films/social-ad/solzu-eevee-poster-v2.jpg"),
                    ("contact.jpg", 489_948, f"films/social-ad/solzu-{look}-contact-v2.jpg"), ("preview.webp", 1_832_346, "films/social-ad/solzu-highlight-v2.webp")]  # fmt: skip
             p.run(name, "render", keys, row["usd"], time, fleet, out, "film.mp4", rendered, 840 - rendered, estimate and dict(zip(("time_p50", "time_p90", "cost_p50", "cost_p90"), estimate)),
-                  {shot: [count, pace["-16x9" if shot.endswith("16x9") else ""]] for shot, count in shots.items()}, 14.0, engine=engine, command=f"hf blender film render social-ad --engine {look}")  # fmt: skip
+                  {shot: [count, pace["-16x9" if shot.endswith("16x9") else ""]] for shot, count in shots.items()}, 14.0, engine=engine, command=f"hf scene render social-ad --engine {look}")  # fmt: skip
             for shot, count in shots.items():
                 p.frames(keys[shot], count, epoch(name) + 200, thumb=f"social-ad-{shot}")
             continue
@@ -532,7 +532,7 @@ def table_lamp():
         "draft",
         1,
         64,
-        "hf blender image lamp.py --vary glaze=coral,moss,ink --draft",
+        "hf scene image lamp.py --vary glaze=coral,moss,ink --draft",
     )
     first = [
         (*row[:4], f"{row[4]}-before" if row[0] in ("lamp-coral-16x9", "lamp-coral-a3") else row[4], row[5])
@@ -546,10 +546,10 @@ def table_lamp():
         118,
         (gpu, 4),
         version=2,
-        command="hf blender image lamp.py --vary glaze=coral,moss,ink --size 16:9,square,a3,story",
+        command="hf scene image lamp.py --vary glaze=coral,moss,ink --size 16:9,square,a3,story",
     )
     p.images("20261224-2121-lamp-b3d4", "lamp.py", [("lamp-coral-cutout", None, 3000, 3000, "table-lamp-cutout", {"params": {"glaze": "coral"}, "transparent": True}),
-             ("lamp-detail-coral", None, 3240, 2160, "table-lamp-detail", {"params": {"glaze": "coral"}, "camera": "Detail"})], 0.064, 61, (gpu, 1), version=3, command="hf blender image lamp.py --transparent")  # fmt: skip
+             ("lamp-detail-coral", None, 3240, 2160, "table-lamp-detail", {"params": {"glaze": "coral"}, "camera": "Detail"})], 0.064, 61, (gpu, 1), version=3, command="hf scene image lamp.py --transparent")  # fmt: skip
     p.images(
         "20261224-2136-lamp-19fe",
         "lamp.py",
@@ -558,7 +558,7 @@ def table_lamp():
         64,
         (gpu, 1),
         version=4,
-        command="hf blender image lamp.py --vary glaze=coral --size 16:9,a3",
+        command="hf scene image lamp.py --vary glaze=coral --size 16:9,a3",
     )
     new = [
         (name, size, 960, 540, thumb, more)
@@ -574,7 +574,7 @@ def table_lamp():
         "draft",
         5,
         64,
-        "hf blender image lamp.py --vary glaze=butter,plum,bone --draft",
+        "hf scene image lamp.py --vary glaze=butter,plum,bone --draft",
     )
     return p
 
@@ -583,9 +583,9 @@ def little_parade():
     """Only assets, and a tune without words."""
     p = Project("little-parade", "Little parade", "A boy, a fox and a train, ready for a scene, and the tune they walk to.")
     make, move, tune = "20261225-0510-boy-41c2", "20261225-0522-boy-7be0", "20261225-0531-march-c203"
-    p.run(make, "asset", {}, 0.05, 118, [("rtx-pro-6000", 1)], command="hf blender asset make boy.jpg --takes 3 --project little-parade")
-    p.run(move, "motion", {}, 0.04, 164, [("l4x1", 1)], command="hf blender asset animate boy --motion 'kicks a ball and then sings' --project little-parade")
-    p.run(tune, "song", {}, 0.02, 71, [("a10g-large", 1)], command="hf blender song --style 'toy march' --takes 2 --project little-parade")
+    p.run(make, "asset", {}, 0.05, 118, [("rtx-pro-6000", 1)], command="hf scene assets make boy.jpg --takes 3 --project little-parade")
+    p.run(move, "motion", {}, 0.04, 164, [("l4x1", 1)], command="hf scene assets animate boy --motion 'kicks a ball and then sings' --project little-parade")
+    p.run(tune, "song", {}, 0.02, 71, [("a10g-large", 1)], command="hf scene assets song --style 'toy march' --takes 2 --project little-parade")
     at = epoch(make)
     motion = MADE["boy.motion"]
     motion = motion | {"scene": [line.replace("hero", "boy") for line in motion["scene"]]}
@@ -602,7 +602,7 @@ def toaster_jingle():
     """Only a song, sung, in two takes: one word of the second is not heard."""
     p = Project("toaster-jingle", "Toaster jingle", "Twenty seconds about breakfast.")
     run, result = "20261225-0540-toaster-9e0d", MADE["toaster.result"]
-    p.run(run, "song", {}, 0.04, 141, [("rtx-pro-6000", 1)], command="hf blender song --lyrics toaster.txt --style 'funny kids jingle' --takes 2 --project toaster-jingle")  # fmt: skip
+    p.run(run, "song", {}, 0.04, 141, [("rtx-pro-6000", 1)], command="hf scene assets song toaster.txt --style 'funny kids jingle' --takes 2 --project toaster-jingle")  # fmt: skip
     keep = ("seconds", "bpm", "asked_bpm", "bpm_confidence", "words", "sung", "missing", "score", "warnings")
     takes = {take["take"]: {key: take[key] for key in keep} for take in result["takes"]}
     p.song("toaster", takes, 1, "funny kids jingle, bouncy ukulele, toy piano, hand claps, playful female voice", run, 0.02, epoch(run), result)  # fmt: skip
@@ -658,9 +658,9 @@ def main():
     museum = small("space-museum", "Space museum", "A museum of space at night. Made by an agent that had read only the README.", ("films/space-museum/space-museum-v1.mp4", 10_851_193, "./sample/shots/space-museum-poster.webp", "films/space-museum/space-museum-v1.webp"),
                    {"arrival": 120, "hall": 110, "helmet": 105, "orrery": 115}, 0.92, 192, {"time_p50": 172, "time_p90": 220, "cost_p50": 0.93, "cost_p90": 1.1}, 1.10, True, 30, 15.0, [("rtx-pro-6000", 6)])  # fmt: skip
     museum.images("20261224-0342-posters-c5d1", "museum.blend", [(f"museum-{camera.lower()}", None, 3840, 2160, f"space-museum-{thumb}", {"camera": camera}) for camera, thumb in (("Hall", "poster"), ("Helmet", "helmet"))],
-                  0.052, 57, ("rtx-pro-6000", 1), version=6, command="hf blender image museum.blend --camera Hall,Helmet")  # fmt: skip
+                  0.052, 57, ("rtx-pro-6000", 1), version=6, command="hf scene image museum.blend --camera Hall,Helmet")  # fmt: skip
     museum.asset("guide", "robot", {1: ("robot", None, 0.0, epoch("20261224-0246-x")), 2: ("robot", None, 0.0, epoch("20261224-0246-x"))})  # fmt: skip
-    first = small("first-film", "The film of film init", "What `hf blender film init` gives: a small totem builds itself, then a garden of them.", ("readme/first-film-1.mp4", 8_748_228, "./sample/shots/first-film-poster.webp", "readme/first-film-1.webp"),
+    first = small("first-film", "The film of film init", "What `hf scene init --film` gives: a small totem builds itself, then a garden of them.", ("readme/first-film-1.mp4", 8_748_228, "./sample/shots/first-film-poster.webp", "readme/first-film-1.webp"),
                   {"stack": 95, "detail": 92, "garden": 138}, 0.37, 110, None, 0.39, True, 30, 10.2, [("rtx-pro-6000", 4)], at="20261224-0220")  # fmt: skip
     first.draft("20261224-0310-draft-9c1e", {"stack": 95, "detail": 92, "garden": 138}, 0.05, 60, 10.2, "readme/first-film-1.mp4", "./sample/shots/first-film-poster.webp")  # fmt: skip
     moves = small("transitions", "Every transition", "Twelve ways to go from one shot to the next.", ("film/v2/transitions.mp4", 18_871_762, "film/v2/transitions-poster.jpg", "film/v2/transitions-preview.webp"),

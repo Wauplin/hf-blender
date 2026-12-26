@@ -33,7 +33,7 @@ def cycles(): return [dict(flavor=f, tag="cycles", steps=[
     dict(name="cuda_cold", cfg={**CY, "device": "CUDA"}), dict(name="cuda_again", cfg={**CY, "device": "CUDA"}),
     dict(name="caches", sh="du -sh ~/.cache/* ~/.nv /var/tmp/* 2>/dev/null")]) for f in GPUS]
 
-BUCKET = "hf://buckets/Wauplin/blender-projects/_bench/runtime:/cache"
+BUCKET = "hf://buckets/Wauplin/scene-projects/_bench/runtime:/cache"
 KERNELS = dict(name="kernels", sh="cp /cache/kernel_sm_*.zst /opt/blender/current/scripts/addons_core/cycles/lib/")
 
 def cache_make(): return [dict(flavor=f, tag="cache-make", volumes=BUCKET, steps=[KERNELS,
@@ -68,7 +68,7 @@ def baked():
 def start_cold(): return start("start-cold")
 
 # Two addresses to compare. On 2026-12-24 SPACE was a Docker Space with the same image.
-SPACE, REGISTRY = os.environ.get("OTHER_IMAGE", IMAGE), "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
+SPACE, REGISTRY = os.environ.get("OTHER_IMAGE", IMAGE), "cr.hf.co/wauplin/hf-scene-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
 # Two builds of the same Dockerfile that no machine has seen, so both are cold (deleted since)
 COLD = dict(space=os.environ.get("COLD_A", ""), registry=os.environ.get("COLD_B", ""))
 EMPTY = [dict(name="blender_empty_scene", sh="blender -b --factory-startup --python-expr 'print(1)' >/dev/null")]

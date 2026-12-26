@@ -4,19 +4,19 @@ A film is a folder: `film.toml` says what happens when, one Python file per shot
 grade and sound are added after the render, so changing them never renders a shot again.
 
 ```bash
-hf blender film init my-film        # a small film that works as it is
-hf blender film check my-film       # free: validates, prints the timeline
-hf blender film draft my-film       # the whole film in about a minute, raw, for a few cents: show this first
-hf blender film still my-film --at 0.5,detail:1.2   # finished pictures at full quality, to judge the look. A text that is entering looks broken in a still: take a moment 1 s later
-hf blender film estimate my-film    # price and duration of every fleet; heavy shots: --probe rtx-pro-6000
-hf blender film render my-film      # only renders what changed
-hf blender film render my-film --resolution 720p             # the same film, smaller, in out/720p/, then the price in 1080p and 4K
-hf blender film render my-film --shot detail --format 9:16   # one shot in one format, with its sound, in out/detail/
-hf blender film narrate my-film     # speaks audio/narration.txt, see Narration
-hf blender film push my-film        # keeps film.toml, the shots and assets in the bucket, in <project>/source/
+hf scene init my-film --film        # a small film that works as it is
+hf scene check my-film              # free: validates, prints the timeline
+hf scene draft my-film              # the whole film in about a minute, raw, for a few cents: show this first
+hf scene still my-film --at 0.5,detail:1.2          # finished pictures at full quality, to judge the look. A text that is entering looks broken in a still: take a moment 1 s later
+hf scene estimate my-film           # price and duration of every fleet; heavy shots: --probe rtx-pro-6000
+hf scene render my-film             # only renders what changed
+hf scene render my-film --resolution 720p                    # the same film, smaller, in out/720p/, then the price in 1080p and 4K
+hf scene render my-film --shot detail --format 9:16          # one shot in one format, with its sound, in out/detail/
+hf scene narrate my-film            # speaks audio/narration.txt, see Narration
+hf scene push my-film               # keeps film.toml, the shots and assets in the bucket, in <project>/source/
 ```
 
-The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/draft/contact.jpg` before paying for the render. Judge materials and light on `film still`, which uses the
+The film of `init`, rendered: [16:9](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/film/v2/balance.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/film/v2/balance-9x16.mp4). Work in that order, and look at `out/draft/contact.jpg` before paying for the render. Judge materials and light on `still`, which uses the
 real engine and has the frames of one call rendered by several GPUs. Nearly black frames and cameras inside of an object are reported.
 
 **The draft** has the true timing, cameras, transitions, text and sound, in 480p with every picture of the film (24 per second at most; `--resolution`, `--fps`). Light and materials are raw:
@@ -119,7 +119,7 @@ Write `transition = "whip"` or `transition = { type = "whip", duration = 0.4, di
 the cut and does not shorten the film. "Extra frames": both shots are visible at once, so each renders *handle* frames
 outside of its visible part. A longer transition later adds only those frames.
 
-Use one or two kinds in a film, and plain cuts for the rest. `examples/transitions` shows them all ([video](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/transitions.mp4)).
+Use one or two kinds in a film, and plain cuts for the rest. `examples/transitions` shows them all ([video](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/film/v2/transitions.mp4)).
 
 ## Text
 
@@ -127,13 +127,13 @@ Use one or two kinds in a film, and plain cuts for the rest. `examples/transitio
 `max_words`, `highlight`), `counter` (`from`, `to`, `decimals`, `prefix`, `suffix`, `count` seconds), `callout` (`anchor` or
 `point = [x, y]`, `detail`, `side`, `reach`), `end_card` (`detail`; it darkens the
 whole picture behind it: `shade = 0` leaves the picture as it is, 0.88 is the default). `examples/text-styles` shows them all
-([16:9](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/text-styles.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/text-styles-9x16.mp4), [1:1](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/film/v2/text-styles-1x1.mp4)).
+([16:9](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/film/v2/text-styles.mp4), [9:16](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/film/v2/text-styles-9x16.mp4), [1:1](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/film/v2/text-styles-1x1.mp4)).
 
 Common keys: `position` (`top-left` ... `center` ... `bottom-right`), `offset`, `size` (thousandths of the short side), `width`
 (widest line, 0..1), `font`, `weight`, `color`, `align`, `shade` (soft halo that keeps words readable), `plate` (0..1, a frosted panel behind them), `only = ["9:16"]`,
 `leave` (seconds of the exit, 0.35; 0 keeps the words until a hard cut, for fast films),
 `portrait = { position = "top", width = 0.8 }` (other values for vertical formats).
-**Captions of a narration**: `[captions]` (`file = "audio/captions.json"` by default, which `film narrate` writes) makes one caption
+**Captions of a narration**: `[captions]` (`file = "audio/captions.json"` by default, which `narrate` writes) makes one caption
 per spoken line, word by word. Its other keys are the look, as in `[[text]]`: `size`, `color`, `highlight`, `plate`, `max_words`... For a song, each caption is a whole line; `max_words = 4` cuts it into groups of four words. There is never more than one
 on screen, all have the same box, and a highlight that cannot be read on it is replaced by one that can. A new recording changes the file, not `film.toml`.
 Over a busy picture use `plate = 0.9` and a light `color`: the plate follows the words on screen.
@@ -148,7 +148,7 @@ written into each rendered PNG, so it is exact and needs no extra step.
 
 ## Sound
 
-**The music must be as long as the film**: `film check`, `estimate` and `render` refuse a difference of more than 0.25 s, before any GPU
+**The music must be as long as the film**: `check`, `estimate` and `render` refuse a difference of more than 0.25 s, before any GPU
 works. Make a track of the right length, or choose `fit = "bars"` (whole bars are cut or repeated on the beat, the real ending is kept;
 give `bpm` or `beats`, or the tempo is guessed) or `fit = "cut"` (fades out at the end of the film, or leaves silence).
 A `mood` is always composed at the right length.
@@ -165,7 +165,7 @@ stack:0.5: Everything starts with one stone.
 detail:0.2: Then the light arrives.
 ```
 
-`hf blender film narrate` places each line on its shot (`shot:seconds:`, or seconds of the film), speaks them on a CPU job (about a tenth of a cent), and writes
+`hf scene narrate` places each line on its shot (`shot:seconds:`, or seconds of the film), speaks them on a CPU job (about a tenth of a cent), and writes
 `audio/narration.flac`, `captions.json` and `captions.srt`. It prints when each line is spoken, and which ones run over their shot or the next line.
 The voice: `[narration]` with `voice = "am_michael"`, `speed = 1.1`, `file`. Then `[captions]` shows the words, `[[sound]]` with `file = "audio/narration.flac"`
 plays them, and `ctx.word("light")` starts an animation on one. Under a music, mix them first with ducking: [audio.md](audio.md#narration-and-word-by-word-captions).
@@ -209,14 +209,14 @@ Text is laid out again for each format, never cropped. Pictures are cut out of a
 invented: 1:1 and 4:5 come free with 16:9 at the same resolution, and 9:16 at 1080p comes free with 16:9 in **4k**. Otherwise the
 format is rendered: use `ctx.portrait` and `rig.distance_for(width, height)` to frame both. `render_formats = ["1:1"]` forces a render.
 When two formats could give the crop, `crop = { "1:1" = "16:9" }` chooses one (by default the first of `formats` that can).
-`film check` prints what is cut and what is rendered.
+`check` prints what is cut and what is rendered.
 
 ## When something changed
 
 - **You changed a shot.** `render` renders that shot only. `--max-usd` still works at once: the shot takes the times of its last version
   (same engine and samples, corrected for the size, with a larger error), and the cap stops the run if that was wrong. A shot
   with no such version, new or with other samples, is measured first, alone; `--force` skips that. `estimate` measures only what changed.
-- **An update of hf-blender changed a shot**, for example a kit module that it uses. Finished frames are never thrown away silently: `render` stops
+- **An update of hf-scene changed a shot**, for example a kit module that it uses. Finished frames are never thrown away silently: `render` stops
   and says which shots, which file, and the price of rendering them again. Then choose:
   `--keep-frames` goes on with the finished ones, `--new-frames` renders them again. A shot kept with some frames missing gets
   those from the new version: look at it. When they are few (stills, frames of an estimate), it says so and goes on. `estimate` prints the same message, and takes `--keep-frames` too.
@@ -246,8 +246,8 @@ finds every frame in the bucket and runs this step alone, in one CPU job.
 - **The kit without films**: `kit/` is plain `bpy`. Copy one file next to any Blender script; each module works alone.
 - **Post without Blender**: put pictures in `<frames>/<shot>/16x9/0101.png` (0101 is the first visible frame), then:
   ```python
-  from hf_blender.film.post.compose import Folder
-  from hf_blender.film.post.finisher import Finisher
+  from hf_scene.film.post.compose import Folder
+  from hf_scene.film.post.finisher import Finisher
 
   if __name__ == "__main__":
       print(Finisher("my-film", Folder("frames"), "out").close())
@@ -255,5 +255,5 @@ finds every frame in the bucket and runs this step alone, in one CPU job.
   It needs numpy, opencv-python-headless, pillow and ffmpeg (all in the runtime image). Shots still need a script or a .blend to exist.
 - **Your own scenes**: `blend = "assets/x.blend"` shots mix freely with scripts. With `script` too, the .blend is opened first, then `build(ctx)` changes it:
   `ctx.frame_start` and `ctx.frame_end` are the frames of the shot, `blend_start` the frame of it that is the first visible one, `assets = ["assets/hdri"]` what it needs next to it.
-- **Pictures that you rendered yourself**, in the bucket or on this machine: `hf blender assemble FOLDER... --fps 24 --audio mix.wav` makes one video of them, in a CPU job.
+- **Pictures that you rendered yourself**, in the bucket or on this machine: `hf scene assemble FOLDER... --fps 24 --audio mix.wav` makes one video of them, in a CPU job.
 - **One picture**: `Compositor(film, film.formats[0], Folder("frames")).picture(42)` is film frame 42, finished, as an array.

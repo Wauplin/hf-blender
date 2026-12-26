@@ -1,5 +1,5 @@
 // What a cleanup may delete. Pure functions, no network, no DOM.
-// The same rules in Python: src/hf_blender/cleanup.py. Both are tested with tests/cleanup_cases.json: change them together.
+// The same rules in Python: src/hf_scene/cleanup.py. Both are tested with tests/cleanup_cases.json: change them together.
 
 const RUN = /^(\d{8}-\d{4})-([a-z0-9-]+)$/;
 const KEY = /^([a-z0-9-]+)-[0-9a-f]{8}$/;
@@ -28,13 +28,13 @@ export const CATEGORIES = {
   test_out: ["Stills, animatics and drafts", "Made on the way to the finished work"],
   recent_tests: ["Recent stills, animatics and drafts", "Made after your last film or pictures, or before any"],
   bake: ["Simulations", "Results of baked physics"],
-  engine: ["Engine copies", "The hf-blender code that each run carried"],
+  engine: ["Engine copies", "The hf-scene code that each run carried"],
   latest: ["Latest copies", "The last draft, film and stills, always at the same address"],
   source: ["Source", "Scenes, scripts, films as they were at each run"],
   shared: ["Audio and assets", "Shared files of the project"],
   takes_unused: ["Takes of assets and songs", "The chosen one has its own copy, which stays"],
   record: ["Records and logs", "PROJECT.md, prices, times, logs"],
-  other: ["Not managed", "Files that hf-blender did not write"],
+  other: ["Not managed", "Files that hf-scene did not write"],
 };
 export const LEVELS = {
   tidy: ["engine", "test_out", "frames_tests"],
@@ -56,12 +56,12 @@ export function locate(path) {
   const made = path.match(MADE);
   if (made) return ["take", "made", made[1]];
   if ((top === "audio" || top === "assets") && parts.length > 1) return ["shared"];
-  if ((top === "source" || top === "latest") && parts.length > 1) return [top]; // `film push`, and copies that each run replaces
+  if ((top === "source" || top === "latest") && parts.length > 1) return [top]; // `push`, and copies that each run replaces
   if (top === "runs" && RUN.test(id ?? "") && area) {
     if (!rest.length) return ["run.json", "job.json", "state.json"].includes(area) ? ["record"] : ["other"];
     if (area === "logs") return ["record"];
     if (area === "source" || area === "film") return ["source"];
-    if (area === "code") return rest[0] === "hf_blender" && rest.length > 1 ? ["engine", "run", id] : ["other"];
+    if (area === "code") return rest[0] === "hf_scene" && rest.length > 1 ? ["engine", "run", id] : ["other"];
     if (area === "out") return ["out", "run", id];
   }
   if (top === "shots" && KEY.test(id ?? "") && area) {
@@ -73,7 +73,7 @@ export function locate(path) {
     if (!rest.length) return area === "bake.json" ? ["bake", "bake", id] : area === "shot.json" || area === "log.txt" ? ["record"] : ["other"];
     if (area === "src") return ["source"];
     if (area === "out") return ["bake", "bake", id];
-    if (area === "code" && rest[0] === "hf_blender" && rest.length > 1) return ["engine", "bake", id];
+    if (area === "code" && rest[0] === "hf_scene" && rest.length > 1) return ["engine", "bake", id];
   }
   return ["other"];
 }
@@ -121,7 +121,7 @@ export function readRun(id, meta, state) {
 export function analyse({ project, files, runs = {}, states = {}, bakes = {}, active = null, now }) {
   const prefix = `${project}/`;
   const refusals = [], notes = [];
-  if (!PROJECT.test(project)) refusals.push({ code: "name", text: "This folder does not have the name of an hf-blender project." });
+  if (!PROJECT.test(project)) refusals.push({ code: "name", text: "This folder does not have the name of an hf-scene project." });
   const items = [];
   for (const file of files) {
     if (!file.path.startsWith(prefix)) continue; // the Hub also lists `film-2/` when asked for `film`

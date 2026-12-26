@@ -1,5 +1,5 @@
 """Runs in the job: executes blocks one after the other (one block = one or several Blender processes on this machine) and samples
-the hardware twice a second. Prints `HFB {json}` lines, which are all that leaves the job."""
+the hardware twice a second. Prints `HFS {json}` lines, which are all that leaves the job."""
 
 import json
 import os
@@ -15,7 +15,7 @@ CORES = int(os.environ.get("CPU_CORES", "0"))
 
 
 def say(event, **k):
-    print("HFB " + json.dumps({"event": event, **k}), flush=True)
+    print("HFS " + json.dumps({"event": event, **k}), flush=True)
 
 
 def smi(fields):
@@ -56,7 +56,7 @@ def run_block(block):
 
     def reader(p, tail):
         for line in p.stdout:
-            if line.startswith("HFB "):
+            if line.startswith("HFS "):
                 print(line, end="", flush=True)
                 d = json.loads(line[4:])
                 if d["event"] == "frame" and not d["first"]:

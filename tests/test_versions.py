@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hf_blender import estimate, measure, sizes, spec, versions
-from hf_blender.estimate import AllRendered, Goal, prepare
-from hf_blender.render import inspect_shots
-from hf_blender.spec import RenderJob, Settings, Shot, UserError
-from hf_blender.store import Store
+from hf_scene import estimate, measure, sizes, spec, versions
+from hf_scene.estimate import AllRendered, Goal, prepare
+from hf_scene.render import inspect_shots
+from hf_scene.spec import RenderJob, Settings, Shot, UserError
+from hf_scene.store import Store
 
 
 class Folder(Store):
@@ -76,7 +76,7 @@ def world(tmp_path, monkeypatch):
             files |= {"probe.json": json.dumps({"flavors": {"t4-small": MEASURED}}).encode()} if probe else {}
             store.upload({f"{shot.folder}/{path}": content for path, content in files.items()})
 
-    (scenes / "hero.py").write_text("from hf_blender import kit\nkit.light.studio()\n")
+    (scenes / "hero.py").write_text("from hf_scene import kit\nkit.light.studio()\n")
     (scenes / "logo.py").write_text("X = 1\n")
     said = []
     go = SimpleNamespace(
@@ -99,7 +99,7 @@ def test_an_update_never_makes_frames_obsolete_silently(world, forget):
     world.kit.write_text("POWER = 2\n")
     with pytest.raises(UserError) as error:
         world.prepare(world.job())
-    reason = "hf-blender" if forget else "kit/light.py"
+    reason = "hf-scene" if forget else "kit/light.py"
     assert f"hero: 10 frames ({reason} changed)" in str(error.value) and "logo" not in str(error.value)
     assert "about $0.0" in str(error.value) and "--keep-frames" in str(error.value)
     shots, *_ = world.prepare(world.job(), keep_frames=True)
@@ -131,7 +131,7 @@ def test_a_few_obsolete_stills_are_told_but_stop_nothing(world):
 def test_your_own_changes_need_no_question_and_keep_a_price(world):
     world.render()
     world.kit.write_text("POWER = 2\n")
-    (world.scenes / "hero.py").write_text("from hf_blender import kit\nkit.light.studio(2)\n")
+    (world.scenes / "hero.py").write_text("from hf_scene import kit\nkit.light.studio(2)\n")
     shots, option, _ = world.prepare(world.job(), max_usd=1)
     assert option and [len(shot.missing) for shot in shots] == [10, 0]
     assert shots[0].info is None and not shots[0].probe  # the scene is still checked before any GPU starts
@@ -186,7 +186,7 @@ def test_a_larger_size_is_no_other_scene(world):
     shots = inspect_shots(job, world.store)
     found = versions.find(shots, "p", world.store)
     assert versions.borrowed(shots[0], found["hero"]).probe["flavors"]["t4-small"]["error"] < 0.15
-    (world.scenes / "hero.py").write_text("from hf_blender import kit\nkit.light.studio(2)\n")
+    (world.scenes / "hero.py").write_text("from hf_scene import kit\nkit.light.studio(2)\n")
     shots = inspect_shots(job, world.store)
     found = versions.find(shots, "p", world.store)
     assert versions.borrowed(shots[0], found["hero"]).probe["flavors"]["t4-small"]["error"] > 0.3

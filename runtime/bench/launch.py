@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from huggingface_hub import HfApi
 
 HERE = pathlib.Path(__file__).parent; DATA = HERE.parents[1] / "benchmarks/data"; api = HfApi()
-IMAGE = "cr.hf.co/wauplin/hf-blender-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
+IMAGE = "cr.hf.co/wauplin/hf-scene-runtime:5.2.6-1@sha256:80d88e0068f87ed431c2b1bb119cf2c5cd916fdbb923144e88d973a410481433"
 
 
 def payload():
@@ -25,7 +25,7 @@ def run(flavor, steps, tag, timeout="10m", env=None, image=IMAGE, volumes=None, 
     cmd = "export T_SHELL=$(date +%s.%N); mkdir -p /tmp/b && cd /tmp/b && echo $PAYLOAD | base64 -d | tar xz && python3 bench.py \"$STEPS\""
     j = api.run_job(image=image, command=["bash", "-c", cmd], flavor=flavor, timeout=timeout,
                     env={"PAYLOAD": payload(), "STEPS": json.dumps(steps), "BENCH_FLAVOR": flavor, **(env or {})},
-                    labels={"hf-blender": "1", "group": "bench-runtime", "agent": "runtime", "role": tag, "name": f"rt-{tag}-{flavor}"}, **kw)
+                    labels={"hf-scene": "1", "group": "bench-runtime", "agent": "runtime", "role": tag, "name": f"rt-{tag}-{flavor}"}, **kw)
     submitted = time.time(); seen = {}
     while True:
         i = api.inspect_job(job_id=j.id); s = str(i.status.stage).split(".")[-1]

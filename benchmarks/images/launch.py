@@ -18,10 +18,10 @@ import plans
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
-from hf_blender.jobs import IMAGE, cost, prices  # noqa: E402
+from hf_scene.jobs import IMAGE, cost, prices  # noqa: E402
 
-BUCKET, FOLDER = "Wauplin/blender-projects", "_bench/images"
-LABELS = {"hf-blender": "1", "group": "images", "agent": "images"}
+BUCKET, FOLDER = "Wauplin/scene-projects", "_bench/images"
+LABELS = {"hf-scene": "1", "group": "images", "agent": "images"}
 api = HfApi()
 
 

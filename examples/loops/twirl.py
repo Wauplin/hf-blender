@@ -2,8 +2,8 @@ r"""A silk skirt that rises when the waist spins fast, and falls when it slows d
 
 The cloth comes from twirl_sim.py (baked, 6,840 quads).
 
-hf blender bake   examples/loops/twirl_sim.py --fps 30
-hf blender render examples/loops/twirl.py --assets examples/loops/bakes/twirl-sim examples/loops/twirl_sim.py \
+hf scene bake     examples/loops/twirl_sim.py --fps 30
+hf scene render examples/loops/twirl.py --assets examples/loops/bakes/twirl-sim examples/loops/twirl_sim.py \
     --frames 1-150 --fps 30 --size 1080x1080
 """
 
@@ -14,7 +14,7 @@ import numpy as np
 from mathutils import Vector
 from twirl_sim import HEIGHT, PERIOD, SWING, TURNS, body_profile, lathe, skirt_mesh, turn
 
-from hf_blender import kit
+from hf_scene import kit
 
 
 def silk(outside, inside):

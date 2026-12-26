@@ -10,8 +10,8 @@ import numpy as np
 import soundfile
 from scipy import ndimage
 
-from hf_blender.audio import check, make_soundtrack, master
-from hf_blender.audio.dsp import (
+from hf_scene.audio import check, make_soundtrack, master
+from hf_scene.audio.dsp import (
     SR,
     add_at,
     bandpass,

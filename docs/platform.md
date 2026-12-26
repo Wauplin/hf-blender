@@ -1,4 +1,4 @@
-# HF platform facts for hf-blender
+# HF platform facts for hf-scene
 
 **[M]** = measured by us on 2026-12-23 between 22:10 and 22:50 UTC, one PRO account, `huggingface_hub` 2.7.0, one sample unless a count is given.
 **[D]** = documented, read the same day. **[S]** = read in the `huggingface_hub` 2.7.0 source. Raw data: `benchmarks/data/platform_*.json`.
@@ -12,7 +12,7 @@
 | Static split | Only as a fallback | Safe, but the slowest or never-scheduled job decides the end |
 | Start order | All jobs at once; a worker looks up the coordinator only when its `state.json` is in the bucket | A name that is looked up too early stays unknown for 30 s; waiting for `RUNNING` before starting the workers cost 15 s |
 | Workers to ask for | As many as still get 2 min of work each ([hardware.md](hardware.md#decide)); 5-10 min each when the price matters more than the wait | Each started worker costs about 1 extra minute |
-| Retries | None by the platform: `hf blender` does not set `attempts` | The dispatcher re-issues the frames of a dead worker; each attempt would be billed separately |
+| Retries | None by the platform: `hf scene` does not set `attempts` | The dispatcher re-issues the frames of a dead worker; each attempt would be billed separately |
 | Tokens in jobs | None | Mounts are authorized at creation; workers exit by themselves |
 | README media | GIF or animated WebP under 5 MB, plus a poster linked to the MP4 | GitHub removes `<video>` and refuses larger images |
 
@@ -58,7 +58,7 @@ Peak jobs really running at once **[M]** (GPU fleets of the same size ran togeth
   `available` for a10g-small and `low` for l4x1 and l40sx1: treat it as a hint, never as a count.
 - Jobs beyond capacity wait, then start as others end. With `--scheduling-timeout` they end as `ERROR`, "no ... machine became available within N s", unbilled.
 - So: pass `--scheduling-timeout` (2-5 min), start with the first worker, never wait for the full fleet, and mix flavors for more than about 5 GPUs.
-  A worker that starts after the end of the run still costs a minute: only the scheduling timeout (or `hf blender stop`) prevents it.
+  A worker that starts after the end of the run still costs a minute: only the scheduling timeout (or `hf scene stop`) prevents it.
 
 ## Jobs: lifecycle
 
@@ -76,16 +76,16 @@ Peak jobs really running at once **[M]** (GPU fleets of the same size ran togeth
 - Logs API: an endless stream. Use `fetch_job_logs(follow=False)`, or write logs to the bucket.
 - Metrics API **[M]**: about one sample per second, only while running, no history: CPU %, memory, network, GPU use and memory. Sample it from inside the job if you need a record.
 
-## Jobs: how `hf blender` uses them
+## Jobs: how `hf scene` uses them
 
-- One function creates every job (`Launch.start` in `jobs.py`) and labels it `hf-blender=1`, `group` (the project), `project`, `run` and `role`: `stop`, `costs` and the studio find jobs by them.
-  `HF_BLENDER_LABELS="agent=me"` adds more, and cannot replace these.
+- One function creates every job (`Launch.start` in `jobs.py`) and labels it `hf-scene=1`, `group` (the project), `project`, `run` and `role`: `stop`, `costs` and the studio find jobs by them.
+  `HF_SCENE_LABELS="agent=me"` adds more, and cannot replace these.
 - **A GPU never assembles a video**: a `cpu-upgrade` job shares out the frames, saves each in the bucket and encodes. 1200 pictures in 1080p with sound **[M, one run each]**:
   `cpu-basic` 2m22s for $0.0005, `cpu-upgrade` 1m42s for $0.0010, `cpu-xl` 42 s for $0.0167. Against one GPU doing everything, 60 frames took 4m24s and $0.036 instead of 4m10s and $0.033.
 - **Every frame stays**: a run stopped by hand had 65 of its 65 rendered frames in the bucket, one stopped by `--max-usd` 81 of 81.
 - From the command to the first worker: 36 to 94 s when the files, the coordinator, the check of the scenes and the workers came one after the other, 12 to 13 s since they overlap **[M, drafts]**.
   A final whose scenes were never opened still waits for their check on the CPU (10 to 45 s): an error there costs no GPU.
-- `hf blender run PROJECT --flavor t4-small --files tools -- python3 tools/farm.py` runs your own command with these labels, the project mounted at `/project` and `$OUT` saved. The data is in
+- `hf scene run PROJECT --flavor t4-small --files tools -- python3 tools/farm.py` runs your own command with these labels, the project mounted at `/project` and `$OUT` saved. The data is in
   `benchmarks/data/draft_films.json`.
 
 ## Network groups
@@ -130,7 +130,7 @@ Mounted bucket (`hf-mount`, FUSE):
 
 ## Public media and GitHub
 
-URL: `https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/<path>` (302 to a signed CDN URL). Content type from the extension
+URL: `https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/<path>` (302 to a signed CDN URL). Content type from the extension
 (mp4, webm, gif, webp, jpg), `inline`, `Accept-Ranges: bytes`, 206 on ranges, no `Cache-Control` **[M]**. It plays in a browser tab and in `<video>` outside GitHub.
 
 GitHub README **[M]**, through its rendering API and image proxy:
@@ -143,30 +143,30 @@ GitHub README **[M]**, through its rendering API and image proxy:
 
 ## `hf` extension
 
-`hf extensions install Wauplin/hf-blender` needs **[S, M]**:
+`hf extensions install Wauplin/hf-scene` needs **[S, M]**:
 
 1. A public GitHub repo named `hf-<name>`.
-2. `pyproject.toml` with the console script `hf-blender` in `[project.scripts]`, installable from GitHub's source archive.
-3. **No file named `hf-blender` at the root of the repo**: it would be installed alone, as a shell extension.
+2. `pyproject.toml` with the console script `hf-scene` in `[project.scripts]`, installable from GitHub's source archive.
+3. **No file named `hf-scene` at the root of the repo**: it would be installed alone, as a shell extension.
 
-- Loader: a venv in `~/.local/share/hf/extensions/hf-blender/venv`, with `uv` if present, else pip. 3.6 s with a warm cache. Works on Windows, unlike shell extensions.
+- Loader: a venv in `~/.local/share/hf/extensions/hf-scene/venv`, with `uv` if present, else pip. 3.6 s with a warm cache. Works on Windows, unlike shell extensions.
 - It installs the **HEAD of the default branch**: no tag, version or branch can be chosen. Keep `main` working at all times.
 - `hf extensions update blender` compares commit SHAs and reinstalls; the package version is ignored. Users get a hint at most once a day.
 - Arguments, `--help`, `--json`, `--`, stdin, stderr and exit code pass through unchanged. Overhead 0.25 s. `hf --format json blender` fails: `--json` goes after the command.
 - Get the token with `huggingface_hub.get_token()`: the docs promise `HF_TOKEN`, the loader does not set it.
-- `hf blender` is not a reserved name. The topic `hf-extension` lists the repo in `hf extensions search`.
+- `hf scene` is not a reserved name. The topic `hf-extension` lists the repo in `hf extensions search`.
 
 Tested on branch `proto-extension` with the real loader, only the git ref changed; the package on `main` also installs and runs.
 
 ## Skills
 
-One folder, `skills/hf-blender/SKILL.md` (front matter `name` = folder name, `description` up to 1,024 characters; body under 500 lines; details in `references/`) **[D]**.
+One folder, `skills/hf-scene/SKILL.md` (front matter `name` = folder name, `description` up to 1,024 characters; body under 500 lines; details in `references/`) **[D]**.
 
 | Agent | Command | Needs |
 |---|---|---|
-| Any (Codex, Cursor, Gemini CLI, Claude Code) | `npx skills add Wauplin/hf-blender` | the folder above **[M]** |
-| Claude Code | `claude plugin marketplace add Wauplin/hf-blender`, `claude plugin install hf-blender@hf-blender` | `.claude-plugin/plugin.json` and `marketplace.json` with `"source": "./"` **[M]** |
-| Codex | `codex plugin marketplace add Wauplin/hf-blender` | `.agents/plugins/marketplace.json`, plugin manifest **[D]**, not tested |
+| Any (Codex, Cursor, Gemini CLI, Claude Code) | `npx skills add Wauplin/hf-scene` | the folder above **[M]** |
+| Claude Code | `claude plugin marketplace add Wauplin/hf-scene`, `claude plugin install hf-scene@hf-scene` | `.claude-plugin/plugin.json` and `marketplace.json` with `"source": "./"` **[M]** |
+| Codex | `codex plugin marketplace add Wauplin/hf-scene` | `.agents/plugins/marketplace.json`, plugin manifest **[D]**, not tested |
 | Cursor | plugin from the repo URL | `.cursor-plugin/plugin.json` **[D]**, not tested |
 | `hf skills add` | only skills of the `huggingface/skills` marketplace **[S]** | a PR there; third-party repos are refused |
 
@@ -178,7 +178,7 @@ One folder, `skills/hf-blender/SKILL.md` (front matter `name` = folder name, `de
 - To list or cancel jobs, a job needs a token secret. Fine-grained permissions `job.read` and `job.write` exist but cover the whole account:
   we found no scope per job, label or group. `job.write` also allows starting paid jobs. Not tested from inside a job: the token of our machine only works there.
 - Least privilege, no token at all:
-  1. The local CLI creates all jobs and does all cancels (`hf blender stop`).
+  1. The local CLI creates all jobs and does all cancels (`hf scene stop`).
   2. The coordinator mounts only the project folder, read-write; workers mount it read-only and send frames over the group.
   3. Workers exit when the coordinator says "done", or when it is unreachable for 90 s.
   4. `--timeout` close to the estimate and `--scheduling-timeout` bound what an absent laptop can cost.

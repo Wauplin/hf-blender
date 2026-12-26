@@ -9,12 +9,12 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
-RECIPE = Path(__file__).parents[1] / "src" / "hf_blender" / "recipes" / "songs"
+RECIPE = Path(__file__).parents[1] / "src" / "hf_scene" / "recipes" / "songs"
 MODULES = ("cut", "fit", "report", "timing")
 
 
 def load(name: str):
-    if name in ("cut", "report"):  # they need hf_blender.audio, which needs scipy
+    if name in ("cut", "report"):  # they need hf_scene.audio, which needs scipy
         pytest.importorskip("scipy")
     return __import__(name)
 
@@ -36,7 +36,7 @@ LYRICS = "[Verse 1]\nMon chat a deux tapis ?\nIl dort (il dort)\n\n[Chorus]\nLa 
 
 
 def test_the_command_line_can_import_fit():
-    from hf_blender.recipes.songs import fit
+    from hf_scene.recipes.songs import fit
 
     assert fit.suggest("") == fit.INSTRUMENTAL
 
@@ -105,7 +105,7 @@ SR = 48000
 def song(seconds: float, bpm=120.0, first=0.5):
     """A click on each beat (louder on the first of four) over a hum, then half a second of silence."""
     pytest.importorskip("scipy")
-    from hf_blender.audio.beats import BeatGrid
+    from hf_scene.audio.beats import BeatGrid
 
     t = np.arange(int(seconds * SR)) / SR
     x = 0.05 * np.sin(2 * np.pi * 110 * t)
@@ -255,7 +255,7 @@ def test_the_tempo_at_half_or_double_is_the_same(songs):
 
 def test_sections_of_the_captions_are_put_on_beats(songs):
     report = songs("report")
-    from hf_blender.audio.beats import BeatGrid
+    from hf_scene.audio.beats import BeatGrid
 
     timed = {
         "sections": [

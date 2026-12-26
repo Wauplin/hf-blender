@@ -12,7 +12,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE.parent / "data" / "optimize_sweep.json"
 CACHE = pathlib.Path("/tmp/opt_cache")
-ROOT = "hf://buckets/Wauplin/blender-projects/_bench/optimize"
+ROOT = "hf://buckets/Wauplin/scene-projects/_bench/optimize"
 
 
 def gather():

@@ -4,5 +4,5 @@ __pycache__/
 dist/
 .pytest_cache/
 .ruff_cache/
-hf-blender-out/
+hf-scene-out/
 uv.lock

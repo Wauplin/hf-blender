@@ -16,9 +16,9 @@ from unittest import mock
 
 from queue_times import QUICK, fit, quantile
 
-from hf_blender import hardware
-from hf_blender.planner import ShotWork, evaluate
-from hf_blender.spec import Finish
+from hf_scene import hardware
+from hf_scene.planner import ShotWork, evaluate
+from hf_scene.spec import Finish
 
 DATA = json.loads((Path(__file__).parent / "data" / "estimates.json").read_text())
 KNOWN = hardware.data()

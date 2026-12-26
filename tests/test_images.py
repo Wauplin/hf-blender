@@ -1,4 +1,4 @@
-"""`hf blender image`: sizes, names, which GPUs, the price, the files. No network, no Blender."""
+"""`hf scene image`: sizes, names, which GPUs, the price, the files. No network, no Blender."""
 
 import argparse
 import json
@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hf_blender.images import cli, make, plan, poster
-from hf_blender.images.pictures import (
+from hf_scene.images import cli, make, plan, poster
+from hf_scene.images.pictures import (
     DEFAULTS,
     Request,
     check_params,
@@ -19,10 +19,10 @@ from hf_blender.images.pictures import (
     title_of,
     to_shots,
 )
-from hf_blender.images.sizes import LARGEST, parse_size, parse_sizes
-from hf_blender.render import inspect_shots
-from hf_blender.spec import RenderJob, Settings, Shot, UserError
-from hf_blender.store import Store
+from hf_scene.images.sizes import LARGEST, parse_size, parse_sizes
+from hf_scene.render import inspect_shots
+from hf_scene.spec import RenderJob, Settings, Shot, UserError
+from hf_scene.store import Store
 
 # ---- sizes
 
@@ -467,7 +467,7 @@ def options(*typed) -> argparse.Namespace:
 
     cli.add_image_command(command)
     args = parser.parse_args(["image", *typed])
-    args.typed = " ".join(["hf blender image", *typed])
+    args.typed = " ".join(["hf scene image", *typed])
     return args
 
 
@@ -504,7 +504,7 @@ def test_what_is_said_after(scene, store):
     result = make.Result(images, run, price=before, finished=before, link="https://link")
     said = cli.text_of(result, options("can.py", "--draft"))
     assert "out/images/can.png  1280x720 (300 dpi), 2.5 MB\n" in said and "only the shadow stays: Floor" in said
-    assert "34s, $0.046 (said before: about $" in said and said.endswith("\n  hf blender image can.py")
+    assert "34s, $0.046 (said before: about $" in said and said.endswith("\n  hf scene image can.py")
     result.wait_s = 51.2
     assert "51s, $0.046" in cli.text_of(result, options("can.py"))
     detached = cli.text_of(result, options("can.py", "--draft", "--detach"))
@@ -513,7 +513,7 @@ def test_what_is_said_after(scene, store):
 
 
 def test_a_picture_of_a_film_belongs_to_its_project(tmp_path):
-    from hf_blender.images.make import project_of
+    from hf_scene.images.make import project_of
 
     (tmp_path / "Toy Film" / "shots").mkdir(parents=True)
     assert project_of(tmp_path / "Toy Film" / "poster.py") == "poster"

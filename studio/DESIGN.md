@@ -1,4 +1,4 @@
-# hf-blender studio: design note
+# hf-scene studio: design note
 
 **For whom.** Someone whose agent made videos or pictures overnight. Three questions, in this order: *what did I get? what did it cost? what can I throw away?*
 
@@ -11,16 +11,16 @@ bar is on the card, in the project and in the cleanup, so "what would go" always
 
 | | Answers | Shows |
 |---|---|---|
-| Landing, signed out | what is this, can I trust it | the official sign-in button, what you get, what it asks for, how to install hf-blender. No sample data: the interface is for your own films |
+| Landing, signed out | what is this, can I trust it | the official sign-in button, what you get, what it asks for, how to install hf-scene. No sample data: the interface is for your own films |
 | Home | what do I have | films, pictures, assets and songs (each counted apart), spend, storage, what can be freed; what runs now; posters that play on hover, up to three takes side by side for a project of pictures, up to three assets, or the first words of a song; search, sort, filters |
 | Project | is it good, what did it take | player with formats, versions, side by side; cost split; runs with estimate against actual; shots with s/frame and price; stills; storage; source; commands. A draft has its own side of the player, a mark on the picture and a dashed edge: it is never a version, never counted as a film. The shots of a run at work, one by one as they arrive |
 | Pictures of a project | is it good, which one do I take | the page opens on them when there is no film, else they come after it. Previews, never the full files. **A take is one line**: the same variant, camera and moment, in all its sizes, at one height; takes with one size share a line. A name says only what differs. A newer draft has its own side and a dashed edge, and is never counted. One picture alone: arrows, swipe, full size (one pixel for one pixel), download, settings, earlier versions behind a sliding edge. Transparent: on a checkerboard |
 | Assets of a project | is it good, can it move, how do I use it | one tile per asset: its front, cut from the preview sheet only when the real size of the picture says it is a sheet of 3 by 2, else the whole picture. Warnings are counted on the tile. Open one: its sides, its moves, the file itself in 3D, the picture it was made from; its takes, with the command that chooses another; the lines to write in a scene |
 | Songs of a project | which take do I keep | all takes on one time scale: words, sections, beats. One player: change takes while it plays and the next one goes on from the same second. The words light up as they are sung, and a word nobody heard is struck out. Style, tempo, price, and the lines for `film.toml` |
 | Clean up | what goes, what do I lose | three levels in plain words, exact files, GB freed, price to render it again, held confirmation, progress, report |
-| Live | what is burning money | active runs, progress, spend, finished shots to watch; stop, once Jobs access is given. Jobs are found by the label `hf-blender=1`, and named by `project`, else `group` |
+| Live | what is burning money | active runs, progress, spend, finished shots to watch; stop, once Jobs access is given. Jobs are found by the label `hf-scene=1`, and named by `project`, else `group` |
 
-**Rules for deletion** (`src/hf_blender/cleanup.py` and `js/plan.js`, the same cases test both)
+**Rules for deletion** (`src/hf_scene/cleanup.py` and `js/plan.js`, the same cases test both)
 
 1. Allow list: only frames, engine copies, `out/` of tests, simulation results. A file we do not recognise is shown as "not managed" and stays.
 2. Never proposed by a level: films, finished pictures, `run.json`, source, `PROJECT.md`, audio, assets, `latest/`, `source/`. Earlier versions are a separate choice.

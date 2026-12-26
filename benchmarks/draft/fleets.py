@@ -9,13 +9,13 @@ from huggingface_hub import HfApi
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE.parents[1] / "src"), str(HERE.parent / "hardware")]
 from collect import PRICES  # noqa: E402
-from hf_blender.billing import STATUS_LAG_SECONDS, billed_minutes  # noqa: E402
+from hf_scene.billing import STATUS_LAG_SECONDS, billed_minutes  # noqa: E402
 
-BUCKET = "Wauplin/blender-projects"
+BUCKET = "Wauplin/scene-projects"
 api = HfApi()
 rows = []
 jobs = {}
-for job in api.list_jobs(labels={"hf-blender": "1", "agent": "bench"}):
+for job in api.list_jobs(labels={"hf-scene": "1", "agent": "bench"}):
     if job.labels.get("project", "").startswith("draft-bench-"):
         jobs.setdefault(job.labels["run"], []).append(job)
 for run, members in sorted(jobs.items()):

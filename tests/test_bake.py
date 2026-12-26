@@ -1,4 +1,4 @@
-"""`hf blender bake`: the job in a real Blender (`pip install bpy`), the launcher against a bucket made of a folder."""
+"""`hf scene bake`: the job in a real Blender (`pip install bpy`), the launcher against a bucket made of a folder."""
 
 import importlib.util
 import json
@@ -7,15 +7,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hf_blender import bake as launcher
-from hf_blender.render import RenderError
-from hf_blender.spec import Shot, UserError
+from hf_scene import bake as launcher
+from hf_scene.render import RenderError
+from hf_scene.spec import Shot, UserError
 
 FALLING = """
 import bpy
 
 def bake(ctx):
-    from hf_blender.kit import bake
+    from hf_scene.kit import bake
     bpy.ops.rigidbody.world_add()
     ctx.scene.rigidbody_world.point_cache.frame_end = ctx.frame_end
     bpy.ops.mesh.primitive_cube_add(location=(0, 0, 5))
@@ -29,7 +29,7 @@ def bake(ctx):
 @pytest.fixture
 def blender(tmp_path, monkeypatch):
     pytest.importorskip("bpy")
-    from hf_blender.remote import bake_host
+    from hf_scene.remote import bake_host
 
     monkeypatch.setattr(bake_host, "LOCAL", tmp_path / "local")
     return bake_host
@@ -53,7 +53,7 @@ class Bucket:
 
     def run_job(self, command, volumes, labels, **options):
         self.started += 1
-        assert labels["hf-blender"] == "1" and options["timeout"]
+        assert labels["hf-scene"] == "1" and options["timeout"]
         self.job(self.root / volumes[0].path / command[-1].split(" -- ")[1].removeprefix("/project/"))
         return SimpleNamespace(id="1", url="https://job")
 
@@ -158,7 +158,7 @@ def test_play_back_in_any_order(tmp_path):
     import bpy
     import numpy as np
 
-    from hf_blender import kit
+    from hf_scene import kit
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ball = kit.stage.sphere(detail=2)
@@ -192,7 +192,7 @@ def test_objects_do_not_spin_the_long_way(tmp_path):
     import bpy
     import numpy as np
 
-    from hf_blender import kit
+    from hf_scene import kit
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cube = kit.stage.box()

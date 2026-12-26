@@ -1,6 +1,6 @@
 """An echeveria in a stoneware pot, cut out of its background: only the plant, the pot and their shadow.
 
-hf blender image examples/images/cutout/echeveria.py --transparent --size square
+hf scene image examples/images/cutout/echeveria.py --transparent --size square
 """
 
 import math
@@ -9,7 +9,7 @@ import random
 import bpy
 from mathutils import Euler, Matrix, Vector, noise
 
-from hf_blender import kit
+from hf_scene import kit
 
 GOLDEN = math.pi * (3 - math.sqrt(5))
 

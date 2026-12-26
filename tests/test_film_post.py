@@ -12,14 +12,14 @@ np = pytest.importorskip("numpy")
 cv2 = pytest.importorskip("cv2")
 pytest.importorskip("PIL")
 
-from hf_blender.film import catalog, soundtrack, spec, timeline  # noqa: E402
-from hf_blender.film.post import anchors, encode  # noqa: E402
-from hf_blender.film.post.compose import Compositor, Folder  # noqa: E402
-from hf_blender.film.post.finisher import Finisher  # noqa: E402
-from hf_blender.film.post.grade import Grade  # noqa: E402
-from hf_blender.film.post.text import STYLES  # noqa: E402
-from hf_blender.film.post.transitions import TRANSITIONS, Context  # noqa: E402
-from hf_blender.film.post.typeset import Face, wrap  # noqa: E402
+from hf_scene.film import catalog, soundtrack, spec, timeline  # noqa: E402
+from hf_scene.film.post import anchors, encode  # noqa: E402
+from hf_scene.film.post.compose import Compositor, Folder  # noqa: E402
+from hf_scene.film.post.finisher import Finisher  # noqa: E402
+from hf_scene.film.post.grade import Grade  # noqa: E402
+from hf_scene.film.post.text import STYLES  # noqa: E402
+from hf_scene.film.post.transitions import TRANSITIONS, Context  # noqa: E402
+from hf_scene.film.post.typeset import Face, wrap  # noqa: E402
 
 A, B = np.full((90, 160, 3), 40, np.uint8), np.full((90, 160, 3), 200, np.uint8)
 
@@ -27,7 +27,7 @@ A, B = np.full((90, 160, 3), 40, np.uint8), np.full((90, 160, 3), 200, np.uint8)
 def test_moods_are_the_ones_of_the_audio_layer():
     pytest.importorskip("scipy")
     pytest.importorskip("soundfile")
-    from hf_blender.audio import MOODS, SFX
+    from hf_scene.audio import MOODS, SFX
 
     assert catalog.MOODS == {name: mood.bpm for name, mood in MOODS.items()}
     assert set(catalog.TRANSITION_SOUNDS.values()) <= set(catalog.SOUNDS) == set(SFX)
@@ -84,7 +84,7 @@ def test_neutral_grade_changes_nothing_and_exposure_keeps_black():
 
 
 def test_captions_break_at_phrases_and_leave_no_word_alone():
-    from hf_blender.film.post.text import _group
+    from hf_scene.film.post.text import _group
 
     line = "Each frame lands in a bucket, and the bucket becomes a film. On Hugging Face Jobs."
     groups = _group([(word, i) for i, word in enumerate(line.split())], 5)
@@ -94,13 +94,13 @@ def test_captions_break_at_phrases_and_leave_no_word_alone():
 
 
 def test_a_sung_line_stays_whole():
-    from hf_blender.film.post.text import _group
+    from hf_scene.film.post.text import _group
 
     assert _group([("I", 0), ("mend,", 1), ("wait", 2)], 0) == [[("I", 0.0), ("mend,", 1.0), ("wait", 2.0)]]
 
 
 def test_the_plate_of_a_caption_fits_the_words_on_screen(small_film):
-    from hf_blender.film.post.text import Caption
+    from hf_scene.film.post.text import Caption
 
     words = [["Seven", 0.1], ["landed", 0.3], ["within", 0.5], ["eight", 0.7], ["percent.", 0.9], ["Yes.", 1.5]]
     film = spec.load(small_film[0])
@@ -116,7 +116,7 @@ def test_the_plate_of_a_caption_fits_the_words_on_screen(small_film):
 
 
 def test_an_entry_of_a_caption_may_hold_several_words(small_film):
-    from hf_blender.film.post.text import Caption
+    from hf_scene.film.post.text import Caption
 
     film = spec.load(small_film[0])
     text = next(t for t in film.texts if t.style == "caption")
@@ -199,7 +199,7 @@ def test_finisher_streams_and_delivers_every_format(small_film, tmp_path):
 
 
 def test_a_callout_keeps_its_side_when_its_point_crosses_the_middle(small_film):
-    from hf_blender.film.post.text import Callout
+    from hf_scene.film.post.text import Callout
 
     film = spec.load(small_film[0])
     text = next(t for t in film.texts if t.style == "callout")
@@ -215,8 +215,8 @@ def test_a_callout_keeps_its_side_when_its_point_crosses_the_middle(small_film):
 
 
 def test_text_adapts_to_what_is_behind_it(small_film):
-    from hf_blender.film.post import legibility
-    from hf_blender.film.post.legibility import Background
+    from hf_scene.film.post import legibility
+    from hf_scene.film.post.legibility import Background
 
     film = spec.load(small_film[0])
     text = {t.style: t for t in film.texts}

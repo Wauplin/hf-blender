@@ -165,7 +165,7 @@ class Shop:
         return obj
 
     def pin(self, at, axis, radius, thick):
-        from hf_blender.kit import stage
+        from hf_scene.kit import stage
 
         r = min(0.05 * radius + 0.05, 0.4)
         turn = craft.Vector(axis).to_track_quat("Z", "Y")

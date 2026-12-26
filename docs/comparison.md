@@ -1,13 +1,13 @@
-# How hf-blender compares
+# How hf-scene compares
 
 Checked on **2026-12-23**; every price below was read that day and links to its source. Prices are list prices in USD unless noted, and they change. Raw values: [`market_prices.json`](../benchmarks/data/market_prices.json).
-"n/c" means we could not confirm it from public pages. The hf-blender row says what the tool does today; its measured prices are in [costs.md](costs.md). We tested none of the other products: this is a reading of their docs, and hourly rates are not speed benchmarks.
+"n/c" means we could not confirm it from public pages. The hf-scene row says what the tool does today; its measured prices are in [costs.md](costs.md). We tested none of the other products: this is a reading of their docs, and hourly rates are not speed benchmarks.
 
 ## Comparison
 
 | Product | Type | Input | Engine | Renders on | Agent support | Cost before render? | Parallel | Storage / versions | Pricing | Licence |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **hf-blender** | Toolkit | `film.toml` + Python shots, `.blend` | Blender | Your HF Jobs | CLI with JSON, skill | Yes, from probe frames | Up to 99 GPU jobs per run | Your bucket, content-addressed shots | [HF Jobs](https://huggingface.co/docs/hub/jobs-pricing): L4 $0.80/h, L40S $1.80/h, RTX PRO 6000 $2.75/h, by the clock minute | Apache-2.0 |
+| **hf-scene** | Toolkit | `film.toml` + Python shots, `.blend` | Blender | Your HF Jobs | CLI with JSON, skill | Yes, from probe frames | Up to 99 GPU jobs per run | Your bucket, content-addressed shots | [HF Jobs](https://huggingface.co/docs/hub/jobs-pricing): L4 $0.80/h, L40S $1.80/h, RTX PRO 6000 $2.75/h, by the clock minute | Apache-2.0 |
 | [JANCTION Render](https://github.com/JasmyLab-JANCTION/janction-render) | Hosted agent farm | `.blend`, bpy, GLB, FBX, USD | Cycles, EEVEE | Their RTX PRO 6000s | MCP, API, CLI, 14 skills | Yes, with a cap | 240-frame parts; concurrency n/c | Deleted after 24 h (7 days for paid keys) | [¥0.1/GPU-s](https://render.janction.jp/pricing) (≈$2.23/h) | MIT client, hosted service |
 | [BlendSwap](https://blendswap.com/render-farm) | Hosted agent farm | `.blend`, zip | Cycles; others n/c | Their L40S | MCP, API | Yes, hard maximum | 10 workers | n/c | [$4.30/server-h](https://blendswap.com/render-farm), 4 min minimum per worker | Hosted |
 | [Sceneplane](https://sceneplane.online/pricing) | Hosted Blender | Scene operations | Blender | Their workers | MCP | n/c | 1–4 workers | Saved versions, 2–250 GB | [Free 30 min; $19–119/month](https://sceneplane.online/pricing) | MIT connector, hosted service |

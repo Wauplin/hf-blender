@@ -1,25 +1,25 @@
 # Pictures
 
-Four scenes for `hf blender image`. Each is one Python file with a `build(ctx)`: no downloaded model, no texture file. Copy one, change it, and look at it with `--draft`
+Four scenes for `hf scene image`. Each is one Python file with a `build(ctx)`: no downloaded model, no texture file. Copy one, change it, and look at it with `--draft`
 (about a cent, half a minute).
 
 | | |
 |---|---|
-| <img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/radio-tomato-16x9.webp" width="480" alt="A red pocket radio on red steps, with shadows of palm leaves"><br>**[product](product/radio.py)**: three colourways in three formats | <img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/book-nook.webp" width="480" alt="A lamplit alley in a wooden box between old books"><br>**[miniature](miniature/book_nook.py)**: a street in a box, in 8K ([detail](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/book-nook-detail.webp)) |
-| <img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/tide.webp" width="360" alt="A poster of cut paper: a boat, a low sun, a whale"><br>**[poster](poster/tide.py)**: cut paper, A3 with its words ([detail](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/tide-detail.webp)) | <img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/echeveria.webp" width="360" alt="A succulent in a stoneware pot, without background"><br>**[cutout](cutout/echeveria.py)**: no background, its shadow stays |
+| <img src="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/radio-tomato-16x9.webp" width="480" alt="A red pocket radio on red steps, with shadows of palm leaves"><br>**[product](product/radio.py)**: three colourways in three formats | <img src="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/book-nook.webp" width="480" alt="A lamplit alley in a wooden box between old books"><br>**[miniature](miniature/book_nook.py)**: a street in a box, in 8K ([detail](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/book-nook-detail.webp)) |
+| <img src="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/tide.webp" width="360" alt="A poster of cut paper: a boat, a low sun, a whale"><br>**[poster](poster/tide.py)**: cut paper, A3 with its words ([detail](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/tide-detail.webp)) | <img src="https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/echeveria.webp" width="360" alt="A succulent in a stoneware pot, without background"><br>**[cutout](cutout/echeveria.py)**: no background, its shadow stays |
 
-The other radios: [moss](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/radio-moss-16x9.webp),
-[cobalt](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/radio-cobalt-16x9.webp),
-[square](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/radio-cobalt-square.webp),
-[story](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/radio-tomato-story.webp).
+The other radios: [moss](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/radio-moss-16x9.webp),
+[cobalt](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/radio-cobalt-16x9.webp),
+[square](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/radio-cobalt-square.webp),
+[story](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/radio-tomato-story.webp).
 
 ## Commands
 
 ```bash
-hf blender image examples/images/product/radio.py --vary colour=tomato,moss,cobalt --size 16:9,square,story
-hf blender image examples/images/poster/tide.py --size a3 --text examples/images/poster/poster.toml
-hf blender image examples/images/cutout/echeveria.py --transparent --size square
-hf blender image examples/images/miniature/book_nook.py --size 8k
+hf scene image examples/images/product/radio.py --vary colour=tomato,moss,cobalt --size 16:9,square,story
+hf scene image examples/images/poster/tide.py --size a3 --text examples/images/poster/poster.toml
+hf scene image examples/images/cutout/echeveria.py --transparent --size square
+hf scene image examples/images/miniature/book_nook.py --size 8k
 ```
 
 ## Time and price

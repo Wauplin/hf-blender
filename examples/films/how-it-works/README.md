@@ -1,14 +1,14 @@
-# How hf-blender works, in 39 s
+# How hf-scene works, in 39 s
 
-[![Highlight](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/how-it-works/how-it-works-highlight-v1.webp)](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/how-it-works/how-it-works-v1.mp4)
+[![Highlight](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/how-it-works/how-it-works-highlight-v1.webp)](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/how-it-works/how-it-works-v1.mp4)
 
 An explainer with a voice, word-timed captions and measured numbers. 1080p, 30 fps, 16:9. **Rendering it whole cost $0.18 and took 2m52s on one GPU.**
 
-[Film](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/how-it-works/how-it-works-v1.mp4) (28 MB),
-[lighter copy](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/how-it-works/how-it-works-social-v1.mp4),
-[poster](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/how-it-works/how-it-works-poster-v1.jpg),
-[contact sheet](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/how-it-works/how-it-works-contact-v1.jpg),
-[highlight as GIF](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/how-it-works/how-it-works-highlight-v1.gif)
+[Film](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/how-it-works/how-it-works-v1.mp4) (28 MB),
+[lighter copy](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/how-it-works/how-it-works-social-v1.mp4),
+[poster](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/how-it-works/how-it-works-poster-v1.jpg),
+[contact sheet](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/how-it-works/how-it-works-contact-v1.jpg),
+[highlight as GIF](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/how-it-works/how-it-works-highlight-v1.gif)
 
 ## Storyboard
 
@@ -71,17 +71,17 @@ Everything is built by the code of this folder: no texture, no model.
 ## Make it
 
 ```bash
-hf blender film check .
-hf blender film estimate . --probe rtx-pro-6000
-hf blender film render . --max-usd 0.45
+hf scene check .
+hf scene estimate . --probe rtx-pro-6000
+hf scene render . --max-usd 0.45
 ```
 
-After a change of the words (see the header of `src/hf_blender/audio/narrate.py`; [docs/audio.md](../../../docs/audio.md#narration-and-word-by-word-captions)):
+After a change of the words (see the header of `src/hf_scene/audio/narrate.py`; [docs/audio.md](../../../docs/audio.md#narration-and-word-by-word-captions)):
 
 ```bash
-hf buckets cp audio/narration.txt hf://buckets/<user>/blender-projects/how-it-works/audio/narration.txt
-hf jobs uv run --flavor cpu-upgrade --timeout 15m -l hf-blender=1 -v hf://buckets/<user>/blender-projects/how-it-works/audio:/out \
-  ../../../src/hf_blender/audio/narrate.py --out /out --duration 39 --lines-file /out/narration.txt
+hf buckets cp audio/narration.txt hf://buckets/<user>/scene-projects/how-it-works/audio/narration.txt
+hf jobs uv run --flavor cpu-upgrade --timeout 15m -l hf-scene=1 -v hf://buckets/<user>/scene-projects/how-it-works/audio:/out \
+  ../../../src/hf_scene/audio/narrate.py --out /out --duration 39 --lines-file /out/narration.txt
 # bring captions.json and narration.wav (as narration.flac) back to audio/, then
 uv run --with numpy --with scipy --with soundfile python audio/make_audio.py
 python tools/check.py

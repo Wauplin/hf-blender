@@ -15,12 +15,12 @@ from types import SimpleNamespace
 import pytest
 from huggingface_hub.errors import HfHubHTTPError
 
-from hf_blender import bake, cli, estimate, measure, render, spec, store
-from hf_blender import jobs as jobs_api
-from hf_blender.film import narrate
-from hf_blender.remote import coordinator as lead
-from hf_blender.remote import worker as work
-from hf_blender.remote.dispatch import Dispatcher
+from hf_scene import bake, cli, estimate, measure, render, spec, store
+from hf_scene import jobs as jobs_api
+from hf_scene.film import narrate
+from hf_scene.remote import coordinator as lead
+from hf_scene.remote import worker as work
+from hf_scene.remote.dispatch import Dispatcher
 
 IMAGE = b"\x89PNG....IEND\xaeB`\x82"
 MINUTE = 60.0
@@ -45,7 +45,7 @@ def coordinator(tmp_path, monkeypatch):
         options = {"start_timeout": 300, "coordinator_flavor": "cpu", "prices": {"gpu": 0.05, "cpu": 0.0}} | options
         folder = tmp_path / "project" / "runs" / "r"
         folder.mkdir(parents=True, exist_ok=True)
-        finish = {"function": "hf_blender.remote.finish:none", "params": {}}
+        finish = {"function": "hf_scene.remote.finish:none", "params": {}}
         (folder / "job.json").write_text(
             json.dumps({"run": "r", "shots": [shot], "options": options, "finish": finish})
         )
@@ -95,7 +95,7 @@ def test_a_run_survives_a_network_that_loses_replies(coordinator, tmp_path, monk
     blender.parent.mkdir()
     shutil.copy(Path(__file__).with_name("fake_blender.py"), blender)
     monkeypatch.setenv("PATH", f"{blender.parent}:{os.environ['PATH']}")
-    monkeypatch.setenv("HFB_WORK", str(tmp_path / "worker"))
+    monkeypatch.setenv("HFS_WORK", str(tmp_path / "worker"))
     run = coordinator(frames=(1, 8), allow_cpu=True)
     source = tmp_path / "project" / "shots" / "a-00000000" / "src" / "a.py"
     source.parent.mkdir(parents=True)
@@ -171,7 +171,7 @@ def test_a_worker_whose_coordinator_was_stopped_leaves(tmp_path):
 
 def test_only_the_frame_that_is_late_is_stopped(tmp_path, monkeypatch):
     """The order to restart may arrive when the worker already opens the next shot: that one must not be killed."""
-    monkeypatch.setenv("HFB_WORK", str(tmp_path))
+    monkeypatch.setenv("HFS_WORK", str(tmp_path))
     monkeypatch.setattr(work, "HEARTBEAT_SECONDS", 0)
     worker = work.Worker("http://127.0.0.1:9", tmp_path, "r", "w", work.Gpu())
     orders = iter(
@@ -194,9 +194,9 @@ def test_only_the_frame_that_is_late_is_stopped(tmp_path, monkeypatch):
 
 def test_a_failure_says_how_to_finish():
     state = {"frames": {"done": 2588, "total": 2592}, "missing": {"a": [4, 5, 6], "b": [9]}}
-    text = render.how_to_finish(state, "hf blender film render x")
+    text = render.how_to_finish(state, "hf scene render x")
     assert "2588 of 2592 frames are finished and saved. Missing: a 4-6, b 9 (4)." in text
-    assert text.endswith("run this again:\n  hf blender film render x")
+    assert text.endswith("run this again:\n  hf scene render x")
     assert render.how_to_finish({"frames": {"done": 0, "total": 9}}, "x") == ""
 
 
@@ -385,7 +385,7 @@ def start_workers(hub):
 
 def test_a_job_whose_creation_got_no_reply_is_cancelled(no_waiting):
     hub = Hub(timeouts=(3,), late=2)
-    other = hub.run_job(labels={"hf-blender": "1", "project": "p", "run": "r", "launch": "somebody else"})
+    other = hub.run_job(labels={"hf-scene": "1", "project": "p", "run": "r", "launch": "somebody else"})
     with pytest.raises(TimeoutError):
         start_workers(hub)
     assert "job-3" in hub.jobs and hub.running == [other.id]
@@ -418,7 +418,7 @@ def test_when_nobody_can_say_what_runs_it_is_told(no_waiting, monkeypatch):
     monkeypatch.setattr(hub, "list_jobs", down)
     with pytest.raises(spec.UserError, match="hf jobs ps --label launch="):
         with jobs_api.Launch(hub) as launch:
-            launch.start(hub.run_job, labels={"hf-blender": "1"})
+            launch.start(hub.run_job, labels={"hf-scene": "1"})
 
 
 @pytest.fixture
@@ -471,7 +471,7 @@ def test_every_command_that_creates_jobs_cleans_up(command, stubborn, bucket, no
 
 def test_stop_needs_one_run(monkeypatch, capsys):
     def job(run):
-        labels = {"hf-blender": "1", "run": run, "project": "p"}
+        labels = {"hf-scene": "1", "run": run, "project": "p"}
         status = SimpleNamespace(stage="RUNNING")
         moment = datetime.now(timezone.utc)
         return SimpleNamespace(
@@ -517,7 +517,7 @@ def test_durations(text, seconds):
 def test_the_check_of_the_scenes_has_an_end(no_waiting, monkeypatch):
     """The launcher used to wait forever when the coordinator died after its first report."""
     hub = Hub()
-    lead = hub.run_job(labels={"hf-blender": "1", "run": "r", "role": "coordinator"})
+    lead = hub.run_job(labels={"hf-scene": "1", "run": "r", "role": "coordinator"})
     state = {"checked": False, "error": None, "status": "running", "shots": {}}
     fake = SimpleNamespace(api=hub, read_json=lambda _: state, url=str)
     hub.fetch_job_logs = lambda **_: ["out of memory"]
@@ -543,7 +543,7 @@ def test_an_existing_public_bucket_is_not_called_private(monkeypatch, capsys):
 
 
 def test_notes_written_during_the_update_of_a_page_are_kept(monkeypatch):
-    from hf_blender import projects
+    from hf_scene import projects
 
     pages = {"p/PROJECT.md": b"# p\n\nintro\n\n## Notes\nold\n"}
 
@@ -560,7 +560,7 @@ def test_notes_written_during_the_update_of_a_page_are_kept(monkeypatch):
 def test_a_run_without_any_gpu_is_given_up(no_waiting, monkeypatch):
     hub = Hub()
     for role in ("coordinator", "worker"):
-        hub.run_job(labels={"hf-blender": "1", "run": "r", "role": role})
+        hub.run_job(labels={"hf-scene": "1", "run": "r", "role": role})
     state = {
         "status": "running",
         "stage": "waiting for workers",
@@ -600,7 +600,7 @@ def test_the_coordinator_waits_for_its_files(tmp_path, late):
     command = [part.replace(jobs_api.PROJECT_MOUNT, f"{tmp_path}/project").replace(jobs_api.RUN_MOUNT, f"{tmp_path}/run")
                for part in sent["command"]]  # fmt: skip
     command[command.index("python3") :] = ["echo", "started"]
-    code = tmp_path / "project/runs/r/code/hf_blender/remote/coordinator.py"
+    code = tmp_path / "project/runs/r/code/hf_scene/remote/coordinator.py"
     for file in (code, tmp_path / "run/job.json"):
         file.parent.mkdir(parents=True)
     code.write_text("x")

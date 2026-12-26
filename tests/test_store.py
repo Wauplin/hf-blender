@@ -7,8 +7,8 @@ import pytest
 from huggingface_hub import HfApi
 from huggingface_hub.errors import HfHubHTTPError
 
-from hf_blender import store
-from hf_blender.store import Store
+from hf_scene import store
+from hf_scene.store import Store
 
 
 @pytest.fixture
@@ -131,7 +131,7 @@ class NewUser:
         return {"name": "me"}
 
     def create_bucket(self, name, **options):
-        assert name == "me/blender-projects" and options["private"] is True
+        assert name == "me/scene-projects" and options["private"] is True
         self.files = {}
 
     def _open(self):

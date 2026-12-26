@@ -1,4 +1,4 @@
-"""The same 10 s shots (240 frames, 1080p unless the name says 720p, preset `social`) on CPU fleets and on GPU fleets, with `hf blender render`: real time and bill.
+"""The same 10 s shots (240 frames, 1080p unless the name says 720p, preset `social`) on CPU fleets and on GPU fleets, with `hf scene render`: real time and bill.
 
     python3 cpu_fleets.py run <name>...     names of RUNS; each has its own project bench-cpu-<name>, so no frame is shared
     python3 cpu_fleets.py collect           -> ../data/cpu_fleets.json
@@ -15,7 +15,7 @@ from statistics import median
 
 HERE = Path(__file__).parent
 OUT = HERE.parent / "data" / "cpu_fleets.json"
-LABELS = {"HF_BLENDER_LABELS": "agent=cpu"}
+LABELS = {"HF_SCENE_LABELS": "agent=cpu"}
 SCENES = {"light": "motion_graphics", "medium": "product", "forest": "forest_or_city"}
 RUNS = {  # name: (scene, fleet, Blenders per machine). GPU fleets: what `estimate` calls balanced, and the cheapest one
     "light-gpu-balanced": ("light", "rtx-pro-6000:1", 4),
@@ -42,15 +42,15 @@ def size_of(name):
 def run(name):
     kind, fleet, procs = RUNS[name]
     params = json.dumps({"scene": SCENES[kind], "quality": "social"})
-    command = ["hf-blender", "render", "preset.py", "--assets", f"{SCENES[kind]}.py", "_common.py", "--params", params, "--frames", "1-240", "--size", size_of(name),
+    command = ["hf-scene", "render", "preset.py", "--assets", f"{SCENES[kind]}.py", "_common.py", "--params", params, "--frames", "1-240", "--size", size_of(name),
                "--project", f"bench-cpu-{name}", "--flavor", fleet, "--procs", str(procs), "--timeout", "90m", "--max-usd", "2.5", "--name", "fleet"]  # fmt: skip
     done = subprocess.run(command, capture_output=True, text=True, cwd=HERE.parent / "scenes", env={**os.environ, **LABELS})
     print(name, done.returncode, done.stdout[-700:], done.stderr[-500:], sep="\n", flush=True)
 
 
 def collect():
-    from hf_blender import jobs
-    from hf_blender.store import Store
+    from hf_scene import jobs
+    from hf_scene.store import Store
 
     s, rows = Store(), []
     billed, listed = jobs.billed(s.api), jobs.list_jobs(s.api, agent="cpu")

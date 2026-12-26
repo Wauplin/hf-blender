@@ -1,4 +1,4 @@
-// Assets and songs, from the records and files that `hf blender asset` and `hf blender song` leave.
+// Assets and songs, from the records and files that `hf scene assets` and `hf scene assets song` leave.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";

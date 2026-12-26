@@ -7,7 +7,7 @@ import pytest
 np = pytest.importorskip("numpy")
 pytest.importorskip("scipy")
 
-from hf_blender.audio import (  # noqa: E402
+from hf_scene.audio import (  # noqa: E402
     MOODS,
     SFX,
     BeatGrid,
@@ -19,10 +19,10 @@ from hf_blender.audio import (  # noqa: E402
     suggest_bpm,
     true_peak_db,
 )
-from hf_blender.audio.compose import SCALES, resolve_sections  # noqa: E402
-from hf_blender.audio.dsp import SR, saw, sine  # noqa: E402
-from hf_blender.audio.fit import fit_to_duration  # noqa: E402
-from hf_blender.audio.narrate import group_words, parse_line, to_srt  # noqa: E402
+from hf_scene.audio.compose import SCALES, resolve_sections  # noqa: E402
+from hf_scene.audio.dsp import SR, saw, sine  # noqa: E402
+from hf_scene.audio.fit import fit_to_duration  # noqa: E402
+from hf_scene.audio.narrate import group_words, parse_line, to_srt  # noqa: E402
 
 FILM = [
     {"name": "intro", "beats": 8},

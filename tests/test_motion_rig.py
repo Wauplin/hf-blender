@@ -6,7 +6,7 @@ import pytest
 
 np = pytest.importorskip("numpy")
 pytest.importorskip("scipy")
-from hf_blender.recipes import motion  # noqa: E402
+from hf_scene.recipes import motion  # noqa: E402
 
 FOLDER = Path(motion.__path__[0])
 
@@ -88,7 +88,7 @@ def test_a_body_of_tin_keeps_its_shape(scripts):
 
 
 def test_who_is_stiff():
-    from hf_blender.recipes.motion.route import is_stiff
+    from hf_scene.recipes.motion.route import is_stiff
 
     assert all(map(is_stiff, ("a red toy robot", "two robots", "a wooden soldier", "a tin knight with a feather")))
     assert not any(map(is_stiff, ("a boy with a wooden sword", "a plush robot", "a small dog", "a knitted robot")))

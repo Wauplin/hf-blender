@@ -1,4 +1,4 @@
-"""`hf blender asset` and `song` with a folder as the bucket, and recipes that only write files."""
+"""`hf scene assets` and `song` with a folder as the bucket, and recipes that only write files."""
 
 import json
 import struct
@@ -8,15 +8,15 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from hf_blender import cli
-from hf_blender.assets import made_assets
-from hf_blender.film.shots import used_assets
-from hf_blender.generate import animate, asset, place, presets, song, takes, work
-from hf_blender.generate.cli import in_full
-from hf_blender.recipes.shared import sheet
-from hf_blender.recipes.shared.takes import spread
-from hf_blender.spec import Settings, Shot, UserError
-from hf_blender.store import Store
+from hf_scene import cli
+from hf_scene.assets import made_assets
+from hf_scene.film.shots import used_assets
+from hf_scene.generate import animate, asset, place, presets, song, takes, work
+from hf_scene.generate.cli import in_full
+from hf_scene.recipes.shared import sheet
+from hf_scene.recipes.shared.takes import spread
+from hf_scene.spec import Settings, Shot, UserError
+from hf_scene.store import Store
 
 PRICES = {"rtx-pro-6000": 0.0458, "l40sx1": 0.03, "t4-small": 0.0067, "l4x1": 0.0133, "a10g-large": 0.025}
 PHOTO = b"\xff\xd8\xff a photo"
@@ -274,12 +274,12 @@ def test_presets(tmp_path):
     own = presets.find("asset", str(path))
     assert own.flavors == ("a10g-large",) and own.requirements().startswith("torch\n")
     code = work.code_of(own)
-    assert code["code/hf_blender/recipes/own/recipe.py"] == path and "code/hf_blender/recipes/shared/job.py" in code
+    assert code["code/hf_scene/recipes/own/recipe.py"] == path and "code/hf_scene/recipes/shared/job.py" in code
 
 
 def test_the_code_of_a_job_is_small():
     code = work.code_of(presets.find("song"))
-    assert "code/hf_blender/recipes/songs/recipe.py" in code and not any("/assets/" in path or "/kit/" in path for path in code)
+    assert "code/hf_scene/recipes/songs/recipe.py" in code and not any("/assets/" in path or "/kit/" in path for path in code)
 
 
 def test_a_scene_finds_what_was_made(tmp_path):
@@ -290,7 +290,7 @@ def test_a_scene_finds_what_was_made(tmp_path):
     code = 'lamp = kit.asset.load(ctx.asset("lamp"))'
     assert made_assets(tmp_path, code) == [folder / "lamp.glb"] and used_assets(tmp_path, code) == ["assets/lamp/lamp.glb"]
     assert used_assets(tmp_path, "kit.asset.load(ctx.asset(name))") == ["assets/lamp/lamp.glb"]  # never its pictures
-    with pytest.raises(UserError, match="Make it: hf blender asset make photo.jpg --name chair"):
+    with pytest.raises(UserError, match="Make it: hf scene assets make photo.jpg --name chair"):
         made_assets(tmp_path, 'ctx.asset("chair")')
     (tmp_path / "shots").mkdir()
     (tmp_path / "shots" / "desk.py").write_text(f"def build(ctx):\n    {code}\n")
@@ -315,7 +315,7 @@ def test_the_command_line(film, capsys):
     assert len(film.asked) == 4 and "4 takes in one GPU Job, about" in out.err  # the price before
     assert "assets/toy-robot/takes.jpg  LOOK AT IT" in said and 'ctx.asset("toy-robot")' in said
     assert "take-1  1,000 faces; in use; suggested\n" in said and "Suggested: take-1, the measures do not tell them apart. " in said
-    assert "Choose another, free: hf blender assets pick toy-robot take-2" in said
+    assert "Choose another, free: hf scene assets pick toy-robot take-2" in said
     cli.main(["assets", "pick", "toy-robot", "2", "--json"])
     answer = json.loads(capsys.readouterr().out)
     assert answer["take"] == 2 and answer["chosen"]["take"] == 2 and [row["take"] for row in answer["takes"]] == [1, 2, 3, 4]

@@ -5,10 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from hf_blender import cli
-from hf_blender.assets import recall_assets
-from hf_blender.render import Run, describe, seconds_left
-from hf_blender.spec import Shot, UserError, parse_params
+from hf_scene import cli
+from hf_scene.assets import recall_assets
+from hf_scene.render import Run, describe, seconds_left
+from hf_scene.spec import Shot, UserError, parse_params
 
 
 class Memory:
@@ -107,7 +107,7 @@ def test_prints_and_warnings_are_told_once():
     opened = {"a": {**known["a"], "printed": ["12 petals"]}, "b": {"info": {}, "printed": []}}
     run.tell(opened, told.append)
     run.tell(opened, told.append)
-    assert len(told) == 2 and "a has cloth without a bake: skirt" in told[0] and "hf blender bake" in told[0]
+    assert len(told) == 2 and "a has cloth without a bake: skirt" in told[0] and "hf scene bake" in told[0]
     assert told[1] == "a | 12 petals"
 
 

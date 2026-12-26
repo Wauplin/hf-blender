@@ -1,6 +1,6 @@
 """A flower that never stops opening: 24,000 petals placed by geometry nodes, each one born in the middle.
 
-hf blender render examples/loops/bloom.py --frames 1-150 --fps 30 --size 1080x1080
+hf scene render examples/loops/bloom.py --frames 1-150 --fps 30 --size 1080x1080
 
 Petal number i sits at the angle i x 137.5 degrees and at a distance that grows with i, like the seeds of a sunflower.
 Growth is i -> i + SHIFT over the loop. The picture then repeats if the whole flower turns by SHIFT x 137.5 degrees,
@@ -11,7 +11,7 @@ import math
 
 import bpy
 
-from hf_blender import kit
+from hf_scene import kit
 
 COUNT = 24000
 ARMS = 21  # divides SHIFT, so that the arms of the spiral also find themselves again

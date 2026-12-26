@@ -8,8 +8,8 @@ import numpy as np
 from craft import Heap, Nodes, fbm, place
 from plane import Hero
 
-from hf_blender.kit import material as looks
-from hf_blender.kit import stage
+from hf_scene.kit import material as looks
+from hf_scene.kit import stage
 
 UP = np.array([0, 0, 1.0])
 WALL_Y, LEFT_X = 15.5, -13.0

@@ -22,7 +22,7 @@ function make(runs, extra = {}) {
     const images = rows.map((one) => ({ ...one, shot: shots[one.name] }));
     for (const file of ["run.json", "state.json", ...(status === "done" ? images.flatMap((one) => [`out/${one.file}`, `out/${one.preview}`]) : [])]) add(`runs/${id}/${file}`);
     for (const key of Object.values(shots)) add(`shots/${key}/frames/0001.png`);
-    project.metas[id] = { run: id, kind, launched: NOW - 30000 + index, shots, fleet: [], command: "hf blender image can.py", actual: status && { status, cost_usd: usd, frames_rendered: rows.length - old.length, frames_reused: old.length, result: { images } } };
+    project.metas[id] = { run: id, kind, launched: NOW - 30000 + index, shots, fleet: [], command: "hf scene image can.py", actual: status && { status, cost_usd: usd, frames_rendered: rows.length - old.length, frames_reused: old.length, result: { images } } };
     project.states[id] = { status, stage: "rendering", frames: { done: 1, total: rows.length, known: true }, times: { updated: NOW }, shots: Object.fromEntries(rows.map(({ name }, place) => [name, { info: { engine: "CYCLES" }, timings: old.includes(name) || (!status && place) ? {} : { 1: { seconds: 10 } } }])) };
   });
   Object.assign(project.metas, extra.metas);

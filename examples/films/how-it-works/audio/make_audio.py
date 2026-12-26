@@ -1,4 +1,4 @@
-"""The soundtrack: quiet music composed by hf_blender.audio, small sounds of paper and plastic on what moves, and the narration on top.
+"""The soundtrack: quiet music composed by hf_scene.audio, small sounds of paper and plastic on what moves, and the narration on top.
 
     uv run --with numpy --with scipy --with soundfile python examples/films/how-it-works/audio/make_audio.py
 """
@@ -9,10 +9,10 @@ from pathlib import Path
 import numpy as np
 import soundfile
 
-from hf_blender.audio import make_soundtrack, mix
-from hf_blender.audio.dsp import SR, bandpass, db, highpass, n_samples, pan, sine
-from hf_blender.audio.master import loudness
-from hf_blender.audio.sfx import shimmer, whoosh
+from hf_scene.audio import make_soundtrack, mix
+from hf_scene.audio.dsp import SR, bandpass, db, highpass, n_samples, pan, sine
+from hf_scene.audio.master import loudness
+from hf_scene.audio.sfx import shimmer, whoosh
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "shots"))

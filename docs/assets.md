@@ -1,9 +1,9 @@
 # 3D assets from a photo or a sentence
 
 ```bash
-hf blender asset make lamp.jpg                                # assets/lamp/lamp.glb, and takes.jpg to choose among 4
-hf blender asset make "a red tin toy robot, arms stretched out to the sides, legs apart" --name robot
-hf blender asset animate robot --motion "walks in and waves"  # prints the lines for the scene, and motion.jpg to look at
+hf scene assets make lamp.jpg                                 # assets/lamp/lamp.glb, and takes.jpg to choose among 4
+hf scene assets make "a red tin toy robot, arms stretched out to the sides, legs apart" --name robot
+hf scene assets animate robot --motion "walks in and waves"  # prints the lines for the scene, and motion.jpg to look at
 ```
 
 Type them in the folder of your film (or add `--project my-film`). In a scene:
@@ -13,12 +13,12 @@ lamp = kit.asset.load(ctx.asset("lamp"), height=0.4)   # on the floor, 40 cm hig
 kit.asset.groove(lamp, ctx.beats)                      # dances to the music of the film
 ```
 
-![A red toy robot, a fox and a kettle made by hf blender asset make, in one Blender scene](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/toys-v1.webp)
+![A red toy robot, a fox and a kettle made by hf scene assets make, in one Blender scene](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/generate/toys-v1.webp)
 
 *A sentence, a picture of a fox, a picture of a kettle. Rendered in Blender with Cycles.*
 
 **When not to**: a shape that you can say in ten lines of Python (a box, a bottle, a phone, a logo) is better modelled: exact, light, and free. So is everything that light goes through, that must open or turn, or that must have
-an exact size or a readable small text. Take `asset make` for what is long to model: toys, animals, plants, tools, furniture, vehicles, characters.
+an exact size or a readable small text. Take `assets make` for what is long to model: toys, animals, plants, tools, furniture, vehicles, characters.
 
 ## What you get
 
@@ -42,21 +42,21 @@ The model sees one side and invents the others, and no machine judges what it in
 - All the backs are bad? Keep the camera in front, or make other takes: the same command again adds four.
 
 ```bash
-hf blender asset make --name lamp --use take-2        # another choice, free, without a Job
-hf blender asset make lamp.jpg --takes 1              # a single one
-hf blender asset make lamp.jpg chair.jpg plant.jpg    # a set in one Job, four takes of each
-hf blender asset make model.glb --name lamp           # a GLB made elsewhere: same folder, same record
+hf scene assets pick lamp take-2                      # another choice, free, without a Job
+hf scene assets make lamp.jpg --takes 1               # a single one
+hf scene assets make lamp.jpg chair.jpg plant.jpg     # a set in one Job, four takes of each
+hf scene assets make model.glb --name lamp            # a GLB made elsewhere: same folder, same record
 ```
 
 `--json` gives the same: the takes with their measures and links, and `suggested`.
-A shot is rendered again when its asset changes, and only then. The takes that you did not choose stay in the bucket until `hf blender clean my-film --also takes_unused`; the chosen one is never deleted by `clean`.
+A shot is rendered again when its asset changes, and only then. The takes that you did not choose stay in the bucket until `hf scene clean my-film --also takes_unused`; the chosen one is never deleted by `clean`.
 The [studio](../studio) shows each asset in 3D, with its takes, moves and price.
 
 ## Where it runs, how long, how much
 
 In a GPU Job on your account, always. The command says the price before it starts. The Job gets no token of yours, and all the models are open.
 
-- Ctrl-C does not stop a Job: it prints the `hf blender stop` to type. The takes of a Job that goes on are found later with `hf blender assets pick lamp take-1`; those of `animate` are not.
+- Ctrl-C does not stop a Job: it prints the `hf scene stop` to type. The takes of a Job that goes on are found later with `hf scene assets pick lamp take-1`; those of `animate` are not.
 
 | Measured on 25 December 2026, from Enter to the files | Time | Price |
 |---|---|---|
@@ -114,10 +114,10 @@ A warning is printed for a cut object, a small one, thin parts that got lost, a 
   A take that has its skeleton keeps it: make another take to change that.
 - A hand that waves is kept out of the face. With very short arms and a very large head it may still touch it: look at `motion.jpg`.
 - A second `animate` on the same asset replaces the lines of the first. The ready clips are all in the GLB: `kit.asset.play(robot, "dance")` needs no other Job. After a video, the file holds that clip only: for another motion, first copy it,
-  `hf blender asset make assets/dog/dog.glb --name dog-sits`.
+  `hf scene assets make assets/dog/dog.glb --name dog-sits`.
 - "Sings" means nods, bobs and gestures on the words, not a mouth: these meshes have none inside. `kit.asset.mouth` draws a simple one, on request.
 
-`kit.asset` in one table; more in the head of [kit/asset.py](../src/hf_blender/kit/asset.py):
+`kit.asset` in one table; more in the head of [kit/asset.py](../src/hf_scene/kit/asset.py):
 
 | Any model | `load`, `hop`, `groove`, `sing`, `spin`, `look`, `sway`, `squash`, `breathe`, `glide`, `walk`, `crowd` |
 |---|---|
@@ -136,11 +136,11 @@ Check the licence of each one for your use.
 - Video that drives a mesh: [MiniMax-H3](https://huggingface.co/multimodalart/MiniMax-H3-Pruned) with a [LoRA](https://huggingface.co/InstantX/MiniMax-H3-Turbo-Lora-Diffusers) makes the video,
   [ActionMesh V2](https://huggingface.co/facebook/ActionMeshV2) the motion, with [DINOv2](https://huggingface.co/facebook/dinov2-large), [TripoSG](https://huggingface.co/VAST-AI/TripoSG) and [RMBG-1.4](https://huggingface.co/briaai/RMBG-1.4).
 
-Which one is behind `best` and `fast` is written in one table, [presets.toml](../src/hf_blender/recipes/presets.toml). `asset.json` says which ones made yours.
+Which one is behind `best` and `fast` is written in one table, [presets.toml](../src/hf_scene/recipes/presets.toml). `asset.json` says which ones made yours.
 
 ## Another model
 
-**A recipe of yours**, one Python file that runs on a Job: `hf blender asset make lamp.jpg --preset mine.py --set height=2`. It gives the same files, so everything after works the same.
+**A recipe of yours**, one Python file that runs on a Job: `hf scene assets make lamp.jpg --preset mine.py --set height=2`. It gives the same files, so everything after works the same.
 
 ```python
 # /// script
@@ -166,4 +166,4 @@ def finish(result, settings, folder):                 # writes model.glb, previe
     return {"model.glb": folder / "model.glb"}, {"faces": len(result.faces), "warnings": []}
 ```
 
-**Any other tool**: bring its GLB, `hf blender asset make model.glb --name lamp`.
+**Any other tool**: bring its GLB, `hf scene assets make model.glb --name lamp`.

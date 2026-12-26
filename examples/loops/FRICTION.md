@@ -5,7 +5,7 @@ Five loops made with the low layer only (`bake`, `still`, `estimate`, `render` o
 ## Fixed on the way
 
 1. **Simulations could not be rendered on a fleet.** A worker jumps to its frame, so physics has not happened yet, and nothing warns: see
-   [frame 45 without and with a bake](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/unbaked-baked-1.jpg). Now `hf blender bake`, `kit.bake` and [docs/simulation.md](../../docs/simulation.md).
+   [frame 45 without and with a bake](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/unbaked-baked-1.jpg). Now `hf scene bake`, `kit.bake` and [docs/simulation.md](../../docs/simulation.md).
 2. **`estimate` paid for a probe, then said "was never measured".** 4 of 8 estimates. Several runs wrote to the bucket at the same time and its listing was a
    few seconds late; the `render` that followed missed the probe too and took a default fleet of 4 T4. The files are now read directly.
 3. **Loops had no finish step.** `--finish loop` adds a WebP under 3 MB that keeps its rhythm at the seam, and compares the seam with the steps around it. The check
@@ -25,7 +25,7 @@ Five loops made with the low layer only (`bake`, `still`, `estimate`, `render` o
 3. **Any edit of a scene file renders everything again**, comments and formatting included, and voids its probe. Hashing the syntax tree without docstrings would fix it.
 4. **`--assets` must be repeated in every command** and forgetting it only fails on the job. A scene could declare it: `ASSETS = ["bakes/marbles-sim"]`.
 5. **`--finish module:function` accepts your own module, but the CLI has no way to send it.** `RenderJob.files` exists in Python only.
-6. **What `build(ctx)` prints is lost**, except in the job log. `hf blender bake` returns it; `still` should as well.
+6. **What `build(ctx)` prints is lost**, except in the job log. `hf scene bake` returns it; `still` should as well.
 7. **A long bake is silent locally.** `kit.bake.record` prints its pace, visible in `hf jobs logs <id>` only.
 8. **Nothing tells that a scene has unbaked physics.** A check at load time (rigid body world, cloth, soft body or simulation zone without a baked cache) would catch item 1 above.
 9. **The first frame of the MP4 is coded better than the last one**, so a player shows a faint pulse of sharpness at the seam of very detailed loops (`bloom`). The frames themselves are fine

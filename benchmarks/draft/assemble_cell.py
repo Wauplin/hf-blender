@@ -10,8 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, "/keep/code/src")
-from hf_blender.film.post.compose import Folder  # noqa: E402
-from hf_blender.film.post.finisher import Finisher  # noqa: E402
+from hf_scene.film.post.compose import Folder  # noqa: E402
+from hf_scene.film.post.finisher import Finisher  # noqa: E402
 
 SECONDS, SIZE, FPS, STEP = int(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 CORES = int(os.environ.get("CPU_CORES", "2"))
@@ -60,7 +60,7 @@ def main():
     report = finisher.close()
     out = Path("/tmp/out") / report["files"][0]
     shutil.copy(out, f"/keep/assembled-{SECONDS}-{SIZE}.mp4")
-    print("HFB " + json.dumps({"flavor": os.environ.get("HF_JOB_FLAVOR"), "cores": CORES, "seconds": SECONDS, "size": SIZE, "fps": FPS, "step": STEP,
+    print("HFS " + json.dumps({"flavor": os.environ.get("HF_JOB_FLAVOR"), "cores": CORES, "seconds": SECONDS, "size": SIZE, "fps": FPS, "step": STEP,
                                "source": source, "wall_s": round(time.time() - began, 1), "mb": round(out.stat().st_size / 1e6, 2), **io, **report["post"], "frames": report["frames"]}), flush=True)  # fmt: skip
 
 

@@ -5,19 +5,19 @@ Three ways to give a film its sound, from the simplest:
 | | Where it runs | Time and price | Cuts on the beat |
 | --- | --- | --- | --- |
 | **Procedural** `make_soundtrack` | locally or in the coordinator, CPU | 6 to 16 s for 60 s of music, no job | exact: you give the sections and events |
-| **Generated** `hf blender song`, with or without a voice: [songs.md](songs.md) | a GPU job | about 2 minutes and $0.11 for four takes | on its detected beats |
+| **Generated** `hf scene assets song`, with or without a voice: [songs.md](songs.md) | a GPU job | about 2 minutes and $0.11 for four takes | on its detected beats |
 | **Your own track** `fit`, `beats` | locally | seconds | on its detected beats |
 
 Start with the procedural one: it follows the film, and a new version is free. Take the generated one for words that are sung, or for a fuller sound. **Nobody has listened to any of this yet**: see [What was checked](#what-was-checked), and do listen.
 
 Needs `numpy scipy soundfile` (`uv run --with numpy --with scipy --with soundfile python ...`). Everything is 48 kHz stereo.
 
-Demos: https://huggingface.co/buckets/Wauplin/hf-blender-media/tree/audio
+Demos: https://huggingface.co/buckets/Wauplin/hf-scene-media/tree/audio
 
 ## Make a soundtrack
 
 ```python
-from hf_blender.audio import make_soundtrack
+from hf_scene.audio import make_soundtrack
 
 make_soundtrack(
     mood="upbeat",
@@ -47,7 +47,7 @@ id = "opening"
 duration = "8b"
 ```
 
-The same from a shell: `python -m hf_blender.audio make audio/soundtrack.wav --mood upbeat --bpm 120 --duration 20 --section intro=8 --section
+The same from a shell: `python -m hf_scene.audio make audio/soundtrack.wav --mood upbeat --bpm 120 --duration 20 --section intro=8 --section
 build=8 --section climax=16 --section logo=8 --event whoosh@20b --event click@5.25:-3`.
 
 **Moods**: `ambient` (72 bpm), `upbeat` (122), `cinematic` (90), `lofi` (80), `playful` (112), `corporate` (110). `bpm` may be anything
@@ -67,7 +67,7 @@ The last bars make a cadence, and a tonic chord falls on `info.final_hit` and ri
 ### Tempo and frames
 
 Choose a tempo with a whole number of frames per beat, or cuts drift by up to half a frame: at 30 fps, 90, 100, 120 bpm (20, 18, 15 frames); at 24 fps,
-80, 90, 96, 120 bpm (18, 16, 15, 12). If the cuts exist already, `suggest_bpm([2.0, 4.5, 7.0], fps=30)` (or `python -m hf_blender.audio tempo 2 4.5 7 --fps 30`)
+80, 90, 96, 120 bpm (18, 16, 15, 12). If the cuts exist already, `suggest_bpm([2.0, 4.5, 7.0], fps=30)` (or `python -m hf_scene.audio tempo 2 4.5 7 --fps 30`)
 finds the tempos whose beats fall on them.
 
 ### beats.json
@@ -77,32 +77,32 @@ finds the tempos whose beats fall on them.
 
 ## Narration and word-by-word captions
 
-For a film, `hf blender film narrate` runs this and stores the files: [film.md](film.md#narration). By hand:
+For a film, `hf scene narrate` runs this and stores the files: [film.md](film.md#narration). By hand:
 
 ```bash
-hf jobs uv run --flavor cpu-upgrade --timeout 15m -l hf-blender=1 -v hf://buckets/<user>/blender-projects/<project>/audio:/out \
-  src/hf_blender/audio/narrate.py --out /out --duration 20 --line "0.5: Every frame starts as an idea." --line "6: Then the light arrives."
+hf jobs uv run --flavor cpu-upgrade --timeout 15m -l hf-scene=1 -v hf://buckets/<user>/scene-projects/<project>/audio:/out \
+  src/hf_scene/audio/narrate.py --out /out --duration 20 --line "0.5: Every frame starts as an idea." --line "6: Then the light arrives."
 ```
 
 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (check its licence for your use): 17 s of speech in 4.4 s on a CPU, $0.001 for the job. It writes `narration.wav`,
 `captions.json` (each word with start and end, and groups of up to 4 words), `captions.srt`, and `captions.toml`: `[[text]]` captions that light up word by
 word, to paste in `film.toml` (or leave them in their file: `[captions]` with `file = "audio/captions.json"`). Word times exist for the English voices only (`af_*`, `am_*`, `bf_*`, `bm_*`).
 
-A word that the voice gets wrong takes its sounds between slashes and keeps its spelling on screen: `[hf-blender](/ˌAʧˈɛf blˈɛndəɹ/)`.
+A word that the voice gets wrong takes its sounds between slashes and keeps its spelling on screen: `[hf-scene](/ˌAʧˈɛf blˈɛndəɹ/)`.
 First record without times to learn how long each line lasts, place the shots, then give each line its time (`--lines-file`, one per row).
 
 Put it over the music, with ducking and one final master:
 
 ```bash
-python -m hf_blender.audio mix audio/soundtrack.wav audio/narration.wav audio/final.wav --duck 10
+python -m hf_scene.audio mix audio/soundtrack.wav audio/narration.wav audio/final.wav --duck 10
 ```
 
 ## Your own track
 
 ```bash
-python -m hf_blender.audio beats song.mp3 audio/beats.json            # detect; --bpm 124 when you know the tempo
-python -m hf_blender.audio fit song.mp3 audio/song.wav --duration 30  # trim or loop on downbeats to exactly 30 s, writes song.beats.json
-python -m hf_blender.audio check audio/song.wav                       # loudness, true peak, clipping, silence, tempo, key
+python -m hf_scene.audio beats song.mp3 audio/beats.json              # detect; --bpm 124 when you know the tempo
+python -m hf_scene.audio fit song.mp3 audio/song.wav --duration 30  # trim or loop on downbeats to exactly 30 s, writes song.beats.json
+python -m hf_scene.audio check audio/song.wav                         # loudness, true peak, clipping, silence, tempo, key
 ```
 
 Assumes a constant tempo and four beats per bar. Read `confidence`: under about 2.2 the tempo is often wrong (music without drums, rubato), so give `--bpm`.

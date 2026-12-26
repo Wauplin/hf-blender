@@ -1,25 +1,25 @@
 # SOLZU, a 14 s product ad in two versions
 
-![Highlight](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-highlight-v2.webp)
+![Highlight](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-highlight-v2.webp)
 
 A vertical ad for a sparkling citrus drink that does not exist: 14 s, 30 fps, 120 bpm, every cut on a beat. Can, labels, fruit, ice,
 liquid, music and sounds are all made by the code in this folder. The same film is rendered twice, to show what the money buys:
 
 | | 9:16 (native) | 1:1 | 16:9 |
 |---|---|---|---|
-| **EEVEE**, the cheap one | [mp4](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-eevee-9x16-v2.mp4) | [mp4](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-eevee-1x1-v2.mp4) | [mp4](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-eevee-16x9-v2.mp4) |
-| **Cycles**, the premium one | [mp4](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4) | [mp4](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-1x1-v2.mp4) | [mp4](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-16x9-v2.mp4) |
+| **EEVEE**, the cheap one | [mp4](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-eevee-9x16-v2.mp4) | [mp4](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-eevee-1x1-v2.mp4) | [mp4](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-eevee-16x9-v2.mp4) |
+| **Cycles**, the premium one | [mp4](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-cycles-9x16-v2.mp4) | [mp4](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-cycles-1x1-v2.mp4) | [mp4](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-cycles-16x9-v2.mp4) |
 
-Also: [both side by side, moving](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-side-by-side-v2.mp4), [poster](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-poster-v2.jpg),
-[contact sheet](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-cycles-contact-v2.jpg), [highlight as GIF](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-highlight-v2.gif).
+Also: [both side by side, moving](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-side-by-side-v2.mp4), [poster](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-cycles-poster-v2.jpg),
+[contact sheet](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-cycles-contact-v2.jpg), [highlight as GIF](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-highlight-v2.gif).
 
 ## What do I get for my money?
 
-![EEVEE above, Cycles below](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-compare-v2.jpg)
+![EEVEE above, Cycles below](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-compare-v2.jpg)
 
 Details, at the pixels of the video:
 
-![Details](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/films/social-ad/solzu-compare-details-v2.jpg)
+![Details](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/social-ad/solzu-compare-details-v2.jpg)
 
 - **EEVEE, $0.16 for the vertical film.** On a phone, in a feed, it is the same ad. The drops and the ice are fakes (transparent with
   reflections, no refraction), the juice takes no light from the can and the can none from the juice.
@@ -74,9 +74,9 @@ The whole project cost **$10.89**, iterations included:
 ## Make it
 
 ```bash
-hf blender film still . --at slam:0.6,layers:1.5            # judge the look, a few cents
-hf blender film render .                                   # EEVEE
-hf blender film render . --engine cycles                   # Cycles
+hf scene still . --at slam:0.6,layers:1.5                   # judge the look, a few cents
+hf scene render .                                          # EEVEE
+hf scene render . --engine cycles                          # Cycles
 ```
 
 The textures and the soundtrack are in the folder. To make them again:

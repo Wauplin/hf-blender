@@ -1,6 +1,6 @@
 """One day on a tiny island, on a turned wooden stand. The sun and the moon slide around a brass hoop.
 
-hf blender render examples/loops/islet.py --frames 1-180 --fps 30 --size 1080x1080
+hf scene render examples/loops/islet.py --frames 1-180 --fps 30 --size 1080x1080
 
 Everything is periodic: the hoop turns once, the boat sails around once, the lighthouse turns twice, waves and clouds
 come back to where they started. The colours of the sky and the lamps follow the height of the sun.
@@ -12,7 +12,7 @@ import bpy
 import numpy as np
 from mathutils import Vector, noise
 
-from hf_blender import kit
+from hf_scene import kit
 
 SEA = 1.5  # radius of the water
 HOOP = 1.98

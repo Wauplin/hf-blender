@@ -14,7 +14,7 @@ from pathlib import Path
 from statistics import median
 
 from collect import DATA, HERE, PRICES
-from hf_blender.billing import STATUS_LAG_SECONDS, billed_minutes
+from hf_scene.billing import STATUS_LAG_SECONDS, billed_minutes
 
 NEW = ["cpu_hd", "cpu_presets", "cpu_levers", "gpu_presets", "gpu_720p", "gpu_several"]
 CPUS = ["cpu-basic", "cpu-upgrade", "cpu-xl", "cpu-performance"]

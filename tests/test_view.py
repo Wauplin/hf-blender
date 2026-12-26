@@ -2,7 +2,7 @@ import pytest
 
 bpy = pytest.importorskip("bpy")
 
-from hf_blender.remote import view  # noqa: E402
+from hf_scene.remote import view  # noqa: E402
 
 
 @pytest.fixture

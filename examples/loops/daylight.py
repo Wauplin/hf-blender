@@ -1,6 +1,6 @@
 """Hours of daylight in nine places over one year: a chart made of glass, honey-coloured light, walnut and brass.
 
-hf blender render examples/loops/daylight.py --frames 1-150 --fps 30 --size 1920x1080
+hf scene render examples/loops/daylight.py --frames 1-150 --fps 30 --size 1920x1080
 
 The data is computed, not downloaded: length of the day from the latitude and the position of the sun (Spencer, 1971),
 with the usual 0.833 degrees for refraction and the size of the sun. A year ends where it began, and so does the loop.
@@ -13,7 +13,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from hf_blender import kit
+from hf_scene import kit
 
 PLACES = [  # latitude of the city, from north to south
     ("LONGYEARBYEN", 78.22),
@@ -81,9 +81,9 @@ def words(body, size, location, material, rotation=(math.pi / 2, 0, 0), align="C
 def find_font():
     from pathlib import Path
 
-    import hf_blender
+    import hf_scene
 
-    return Path(hf_blender.__file__).parent / "film/fonts/Inter.ttf"
+    return Path(hf_scene.__file__).parent / "film/fonts/Inter.ttf"
 
 
 FONT = find_font()

@@ -1,4 +1,4 @@
-"""Runs inside Blender: opens a .blend, renders a list of frames, prints one `HFB {json}` line per event.
+"""Runs inside Blender: opens a .blend, renders a list of frames, prints one `HFS {json}` line per event.
 
     blender -b [--gpu-backend vulkan] -P cell.py -- '{"blend": ..., "engine": "cycles", "steps": [...], ...}'
 
@@ -21,7 +21,7 @@ S = {"phase": "sync", "last": 0.0, "sync": 0.0, "bvh": 0.0, "render": 0.0, "samp
 
 
 def say(event, **k):
-    print("HFB " + json.dumps({"event": event, "block": A["block"], "proc": A.get("proc", 0), **k}), flush=True)
+    print("HFS " + json.dumps({"event": event, "block": A["block"], "proc": A.get("proc", 0), **k}), flush=True)
 
 
 def tick(phase):

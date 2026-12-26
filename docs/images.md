@@ -3,13 +3,13 @@
 For one good picture, or a series, instead of a video. One command, no project file:
 
 ```bash
-hf blender image robot.blend --draft          # small, half a minute, about a cent: how it looks, and the price of the finished one
-hf blender image robot.blend                  # out/images/robot.png
+hf scene image robot.blend --draft            # small, half a minute, about a cent: how it looks, and the price of the finished one
+hf scene image robot.blend                    # out/images/robot.png
 ```
 
-It takes a `.blend`, or a [`.py` with a `build(ctx)`](scenes.md) (`hf blender init my-picture` writes one). Nothing to install but the CLI, no GPU at home.
+It takes a `.blend`, or a [`.py` with a `build(ctx)`](scenes.md) (`hf scene init my-picture` writes one). Nothing to install but the CLI, no GPU at home.
 
-[![A red pocket radio on red steps, with shadows of palm leaves](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/images/radio-tomato-16x9.webp)](../examples/images/README.md)
+[![A red pocket radio on red steps, with shadows of palm leaves](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/images/radio-tomato-16x9.webp)](../examples/images/README.md)
 
 *[Four examples](../examples/images/README.md), with their code: this radio (nine pictures, 1m08s, $0.46), a poster, a cut-out, a miniature in 8K.*
 
@@ -17,7 +17,7 @@ It takes a `.blend`, or a [`.py` with a `build(ctx)`](scenes.md) (`hf blender in
 
 | | |
 |---|---|
-| One picture | `hf blender image robot.blend` |
+| One picture | `hf scene image robot.blend` |
 | Several angles | `--camera Front,Side`, or `--camera all`: one picture for each camera of the file |
 | Several moments of an animation | `--at 1,60,120` |
 | Variants: colours, labels, shapes | `--vary colour=tomato,moss,cobalt` with a `.py` that reads `ctx.params["colour"]` |
@@ -43,7 +43,7 @@ It is a little soft; small text and fine grain are not in it. It ends with the p
 ```text
 27s, $0.014 (said before: about $0.01)
 Finished: 1 picture on 1 x rtx-pro-6000: about $0.09, usually under $0.11, in about 48s (from the times of its pictures so far).
-  hf blender image echeveria.py --transparent
+  hf scene image echeveria.py --transparent
 ```
 
 Without a draft the price is a rule of thumb, which can be wrong by three times. Nothing goes above `--max-usd`, **$1 unless you say more**: what will probably cost more is not started, and a run
@@ -54,7 +54,7 @@ for less than a cent.
 
 ## What to expect
 
-Measured on 25 December 2026 with `hf blender image` and its defaults (4K, 256 samples, Cycles), on three [benchmark scenes](../benchmarks/scenes). The wait goes from the command to the files on the disk.
+Measured on 25 December 2026 with `hf scene image` and its defaults (4K, 256 samples, Cycles), on three [benchmark scenes](../benchmarks/scenes). The wait goes from the command to the files on the disk.
 
 | | Flat shapes | Product shot | Photoreal interior |
 |---|---|---|---|
@@ -141,8 +141,8 @@ out/images/                 next to the scene (--out for another folder)
 ```
 
 A change in the scene, other words or more samples **replace** the picture of the same name. To keep both, give `--out` another folder, or make them variants. (The bucket keeps the earlier ones, in `runs/`.)
-The same names are in your bucket, always at the same address: `<project>/latest/images/`. A scene of a film folder uses the project of its film. The [studio](https://wauplin-hf-blender-studio.static.hf.space) shows them side by side, with their versions and what each cost.
-`hf blender clean` never deletes a finished picture. Commands that end at the same moment on one project can leave a picture out of the list `latest/images/images.json`: the file is there, and `runs/<run>/out/images.json` says how it was made.
+The same names are in your bucket, always at the same address: `<project>/latest/images/`. A scene of a film folder uses the project of its film. The [studio](https://wauplin-hf-scene-studio.static.hf.space) shows them side by side, with their versions and what each cost.
+`hf scene clean` never deletes a finished picture. Commands that end at the same moment on one project can leave a picture out of the list `latest/images/images.json`: the file is there, and `runs/<run>/out/images.json` says how it was made.
 
 - **PNG** is the default: exactly what Blender wrote, with the dpi of a paper size. `--format webp` or `jpg` for the web.
 - **EXR** holds light, not colours (scene linear, half float, before the view transform): for a compositor or a raw converter, not for a web page. A preview in true colours stays in the bucket.
@@ -154,8 +154,8 @@ The same names are in your bucket, always at the same address: `<project>/latest
 `--detach` comes back once the jobs have started.
 
 ```python
-# uv run --with git+https://github.com/Wauplin/hf-blender my_script.py
-from hf_blender.images import render_images
+# uv run --with git+https://github.com/Wauplin/hf-scene my_script.py
+from hf_scene.images import render_images
 
 result = render_images("can.py", vary={"flavour": ["lemon", "lime"]}, size="square,story", max_usd=1)
 result.files, result.cost_usd, result.warnings
@@ -165,4 +165,4 @@ The arguments have the names of the options.
 
 ## `image` or `still`?
 
-`hf blender still` and `film still` give test pictures of a **video**: JPGs with the look and the size of its frames, to judge a shot. `image` gives the picture itself.
+`hf scene still` and `still` give test pictures of a **video**: JPGs with the look and the size of its frames, to judge a shot. `image` gives the picture itself.

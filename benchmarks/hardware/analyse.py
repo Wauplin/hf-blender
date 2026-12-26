@@ -1,4 +1,4 @@
-"""Tables of ../data/hardware_*.csv -> ../data/hardware_summary.json, and the `flavors` part of src/hf_blender/data/hardware.json.
+"""Tables of ../data/hardware_*.csv -> ../data/hardware_summary.json, and the `flavors` part of src/hf_scene/data/hardware.json.
 
     python3 analyse.py            needs numpy and scipy
 """
@@ -16,11 +16,11 @@ from scipy.optimize import least_squares
 
 HERE = Path(__file__).parent
 DATA = HERE.parent / "data"
-PLANNER = HERE.parents[1] / "src/hf_blender/data/hardware.json"
+PLANNER = HERE.parents[1] / "src/hf_scene/data/hardware.json"
 sys.path.insert(0, str(HERE.parents[1] / "src"))
 from collect import PRICES  # noqa: E402
 
-from hf_blender.planner import frame_curve, sample_frames, scaled_seconds  # noqa: E402
+from hf_scene.planner import frame_curve, sample_frames, scaled_seconds  # noqa: E402
 
 SCENES = ["motion_graphics", "isometric_room", "product", "forest_or_city", "glass_caustics", "interior", "volumetrics"]
 FLAVORS = ["t4-small", "l4x1", "a10g-small", "a10g-large", "l40sx1", "rtx-pro-6000"]
@@ -260,8 +260,8 @@ def processes():
 
 def decisions():
     """What the planner chooses for a 120-frame shot (5 s) of each scene, with the seconds per frame measured on every GPU."""
-    from hf_blender.hardware import Flavor
-    from hf_blender.planner import DEFAULT_TIME_VALUE, ShotWork, evaluate
+    from hf_scene.hardware import Flavor
+    from hf_scene.planner import DEFAULT_TIME_VALUE, ShotWork, evaluate
 
     known = json.loads(PLANNER.read_text())["flavors"]
     flavors = [Flavor(f, PRICES[f] / 60, f, 96, "", known[f]["speed"], "measured", known[f]["spread"], known[f]["supply"], {k: known[f][k] for k in ("overhead", "gpu", "cpu")}) for f in FLAVORS]

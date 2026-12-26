@@ -8,7 +8,7 @@ import pytest
 
 bpy = pytest.importorskip("bpy")
 
-KIT = Path(__file__).parent.parent / "src/hf_blender/kit"
+KIT = Path(__file__).parent.parent / "src/hf_scene/kit"
 
 
 @pytest.fixture(autouse=True)
@@ -26,7 +26,7 @@ def test_each_module_works_alone(path):
     module = importlib.util.module_from_spec(loader)
     before = set(sys.modules)
     loader.loader.exec_module(module)
-    assert not [name for name in set(sys.modules) - before if name.startswith("hf_blender")]
+    assert not [name for name in set(sys.modules) - before if name.startswith("hf_scene")]
 
 
 def _speeds(rig, step=0.5):
@@ -35,7 +35,7 @@ def _speeds(rig, step=0.5):
 
 
 def test_camera_moves_have_no_jerk_and_run_through_the_ends():
-    from hf_blender import kit
+    from hf_scene import kit
 
     moves = {
         "orbit": lambda r: r.orbit(6, -40, 50).push_in(0.3),
@@ -50,7 +50,7 @@ def test_camera_moves_have_no_jerk_and_run_through_the_ends():
 
 
 def test_animate_and_reveal_write_slotted_actions():
-    from hf_blender import kit
+    from hf_scene import kit
 
     ball = kit.stage.sphere()
     kit.easing.animate(ball, "location", {101: (0, 0, 0), 111: (0, 0, 2)})
@@ -63,7 +63,7 @@ def test_animate_and_reveal_write_slotted_actions():
 
 
 def test_letters_follow_the_spacing_of_the_word():
-    from hf_blender import kit
+    from hf_scene import kit
 
     letters = kit.text.letters("AVA")
     bpy.context.view_layer.update()
@@ -74,7 +74,7 @@ def test_letters_follow_the_spacing_of_the_word():
 def test_a_camera_from_matrices():
     from mathutils import Matrix, Vector
 
-    from hf_blender import kit
+    from hf_scene import kit
 
     def pose(frame):
         turn = Matrix.Rotation(frame / 10, 4, "Z") @ Matrix.Rotation(1.2, 4, "X")

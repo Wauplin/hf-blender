@@ -1,6 +1,6 @@
 # SOLZU: a 14 s vertical ad for a drink that does not exist. 120 bpm at 30 fps: one beat is exactly 15 frames.
-# The same film in two versions:  hf blender film render .                    (EEVEE)
-#                                 hf blender film render . --engine cycles    (Cycles)
+# The same film in two versions:  hf scene render .                           (EEVEE)
+#                                 hf scene render . --engine cycles    (Cycles)
 
 [film]
 title = "SOLZU"

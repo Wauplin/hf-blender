@@ -12,15 +12,15 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "hardware"))
 import launch  # noqa: E402
 
-LABELS = {"hf-blender": "1", "group": "draft-benchmark", "agent": "bench", "plan": "assemble"}
+LABELS = {"hf-scene": "1", "group": "draft-benchmark", "agent": "bench", "plan": "assemble"}
 CASES = [(30, "480p", 24, 1), (90, "480p", 24, 1), (90, "480p", 24, 2), (30, "360p", 24, 1)]
 
 
 def main(flavors, only=None):
     api = HfApi()
-    subprocess.run(["hf", "buckets", "sync", str(HERE.parents[1] / "src"), "hf://buckets/Wauplin/blender-projects/_bench/draft/code/src", "--exclude", "*.pyc"], check=True, capture_output=True)
-    api.batch_bucket_files("Wauplin/blender-projects", add=[(str(HERE / "assemble_cell.py"), "_bench/draft/code/assemble_cell.py")])
-    volumes = [Volume(type="bucket", source="Wauplin/blender-projects", path="_bench/draft", mount_path="/keep")]
+    subprocess.run(["hf", "buckets", "sync", str(HERE.parents[1] / "src"), "hf://buckets/Wauplin/scene-projects/_bench/draft/code/src", "--exclude", "*.pyc"], check=True, capture_output=True)
+    api.batch_bucket_files("Wauplin/scene-projects", add=[(str(HERE / "assemble_cell.py"), "_bench/draft/code/assemble_cell.py")])
+    volumes = [Volume(type="bucket", source="Wauplin/scene-projects", path="_bench/draft", mount_path="/keep")]
     jobs = {}
     for flavor in flavors:
         for case in CASES[:1] if only else CASES:
@@ -33,7 +33,7 @@ def main(flavors, only=None):
         for info in [i for i in api.list_jobs(labels=LABELS) if i.id in jobs and i.status.stage in launch.ENDED]:
             flavor, case = jobs.pop(info.id)
             lines = list(api.fetch_job_logs(job_id=info.id))
-            row = next((json.loads(x[4:]) for x in lines if x.startswith("HFB ")), None)
+            row = next((json.loads(x[4:]) for x in lines if x.startswith("HFS ")), None)
             info = api.inspect_job(job_id=info.id)
             print(flavor, case, info.status.stage, row or "\n".join(lines[-12:]), flush=True)
             if row:

@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "hf-blender"
+name = "hf-scene"
 version = "0.1.0"
 description = "Render Blender videos on Hugging Face Jobs, with the price known before you pay"
 license = "Apache-2.0"
@@ -11,16 +11,16 @@ requires-python = ">=3.10"
 dependencies = ["huggingface_hub>=2.7", "tomli; python_version < '3.11'"]
 
 [project.scripts]
-hf-blender = "hf_blender.cli:main"
+hf-scene = "hf_scene.cli:main"
 
 [project.urls]
-Repository = "https://github.com/Wauplin/hf-blender"
+Repository = "https://github.com/Wauplin/hf-scene"
 
 [dependency-groups]
 dev = ["pytest", "ruff", "pillow", "numpy"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/hf_blender"]
+packages = ["src/hf_scene"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -30,7 +30,7 @@ pythonpath = ["src"]
 # Only the Python package is first-party. The web page shares its name with a film helper (studio.py).
 src = ["src"]
 line-length = 120
-extend-exclude = ["benchmarks", "runtime", "src/hf_blender/film", "src/hf_blender/kit", "src/hf_blender/recipes/motion"]
+extend-exclude = ["benchmarks", "runtime", "src/hf_scene/film", "src/hf_scene/kit", "src/hf_scene/recipes/motion"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

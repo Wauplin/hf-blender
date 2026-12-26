@@ -28,21 +28,21 @@ def payload():
     with tarfile.open(fileobj=b, mode="w") as t:
         t.add(HERE / "cell.py", "cell.py")
         t.add(HERE.parent / "hardware/job.py", "job.py")
-        t.add(ROOT / "src/hf_blender/remote/raw.py", "raw.py")
-        t.add(ROOT / "src/hf_blender/kit/render.py", "render.py")
+        t.add(ROOT / "src/hf_scene/remote/raw.py", "raw.py")
+        t.add(ROOT / "src/hf_scene/kit/render.py", "render.py")
     return base64.b64encode(gzip.compress(b.getvalue())).decode()
 
 
 def with_pictures(create):
     def run_job(**k):
-        k["volumes"].append(Volume(type="bucket", source="Wauplin/blender-projects", path="_bench/draft", mount_path="/keep"))
+        k["volumes"].append(Volume(type="bucket", source="Wauplin/scene-projects", path="_bench/draft", mount_path="/keep"))
         return create(**k)
 
     return run_job
 
 
 launch.HERE, launch.RAW, launch.plans, launch.payload = HERE, HERE / "raw", plans, payload
-launch.LABELS = {"hf-blender": "1", "group": "draft-benchmark", "agent": os.environ.get("BENCH_AGENT", "bench")}
+launch.LABELS = {"hf-scene": "1", "group": "draft-benchmark", "agent": os.environ.get("BENCH_AGENT", "bench")}
 launch.api.run_job = with_pictures(launch.api.run_job)
 
 if __name__ == "__main__":

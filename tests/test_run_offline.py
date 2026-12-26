@@ -35,7 +35,7 @@ def run(tmp_path):
 
     def go(
         run_id="r1",
-        finish="hf_blender.remote.finish:none",
+        finish="hf_scene.remote.finish:none",
         finish_params=None,
         frames=None,
         options=None,
@@ -63,8 +63,8 @@ def run(tmp_path):
         job["finish"] = {"function": finish, "params": finish_params or {}}
         (folder / "job.json").write_text(json.dumps(job))
         env = {**os.environ, "PATH": f"{binaries}:{os.environ['PATH']}", "PYTHONPATH": str(ROOT / "src")}
-        env |= {"HFB_PORT": "0", "HFB_WORK": str(tmp_path / f"work-{run_id}"), "CPU_CORES": "8"}
-        command = [sys.executable, "-m", "hf_blender.remote.coordinator", str(project), run_id, str(folder), "--solo"]
+        env |= {"HFS_PORT": "0", "HFS_WORK": str(tmp_path / f"work-{run_id}"), "CPU_CORES": "8"}
+        command = [sys.executable, "-m", "hf_scene.remote.coordinator", str(project), run_id, str(folder), "--solo"]
         with subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
             frames_of = project / "shots" / shot["key"] / "frames"
             while stop_after and process.poll() is None and len([*frames_of.glob("*.png")]) < stop_after:
@@ -185,7 +185,7 @@ def test_spending_cap_stops_the_run(run):
 
 
 def test_finish_error_is_reported(run):
-    state, _ = run(frames=[1, 3], finish="hf_blender.remote.finish:nope")
+    state, _ = run(frames=[1, 3], finish="hf_scene.remote.finish:nope")
     assert "rendered frames are safe" in state["error"] and "nope" in state["error"]
 
 
@@ -193,7 +193,7 @@ def test_probe_stays_inside_the_frames_that_will_be_rendered(run):
     pytest.importorskip("PIL")
     # The range of a film shot has room for long handles on both sides: they must not be paid, nor bias the estimate.
     state, _ = run(
-        finish="hf_blender.remote.probe:measure",
+        finish="hf_scene.remote.probe:measure",
         finish_params={"samples": 3},
         options={"on_request": True},
         range=[1, 431],
@@ -208,7 +208,7 @@ def test_probe_measures(run):
     pytest.importorskip("PIL")
     options = {"on_request": True}
     state, _ = run(
-        finish="hf_blender.remote.probe:measure", finish_params={"samples": 3}, options=options, range=[1, 9]
+        finish="hf_scene.remote.probe:measure", finish_params={"samples": 3}, options=options, range=[1, 9]
     )
     result = state["finish"]["shots"]["a"]
     assert list(result["frames"]) == ["1", "5", "9"] and result["mean_seconds"] == 0.01
@@ -219,7 +219,7 @@ def test_probe_measures(run):
 def test_video(run):
     pytest.importorskip("PIL")
     pytest.importorskip("numpy")
-    state, project = run(frames=[1, 24], finish="hf_blender.remote.finish:video")
+    state, project = run(frames=[1, 24], finish="hf_scene.remote.finish:video")
     assert state["status"] == "done", state["error"]
     out = {path.name for path in (project / "runs" / "r1" / "out").iterdir()}
     assert out == {"video.mp4", "poster.jpg", "contact.jpg", "motion-01.jpg", "preview.gif"}
@@ -247,7 +247,7 @@ def test_a_draft_with_sound_is_published(run, tmp_path):
 
     threading.Thread(target=make_sound).start()
     params = {"step": 2, "audio": "source/tone.wav"}
-    state, project = run(frames=[1, 48], only=[*range(1, 48, 2)], finish="hf_blender.remote.finish:video",
+    state, project = run(frames=[1, 48], only=[*range(1, 48, 2)], finish="hf_scene.remote.finish:video",
                          finish_params=params, publish="draft", delay=0.02)  # fmt: skip
     assert state["status"] == "done", state["error"]
     assert state["finish"]["audio"] and state["finish"]["check"]["fps"] == 12 and state["finish"]["check"]["ok"]
@@ -267,7 +267,7 @@ def test_frames_made_elsewhere_are_assembled(run, tmp_path):
         for number in numbers:
             image.new("RGB", (64, 36), (number * 20, 90, 160)).save(tmp_path / folder / f"f{number}.png")
     params = {"frames": [str(tmp_path / "one"), str(tmp_path / "two")], "source": "one, two", "fps": 25}
-    state, _ = run(finish="hf_blender.remote.finish:assemble", finish_params=params, shots=False)
+    state, _ = run(finish="hf_scene.remote.finish:assemble", finish_params=params, shots=False)
     assert state["status"] == "done", state["error"]
     assert state["finish"]["check"]["frames"] == 18 and state["finish"]["check"]["ok"], state["finish"]
     assert state["finish"]["motion"] == ["motion-01.jpg"] and not state["workers"]
@@ -289,7 +289,7 @@ def test_probe_measures_shots_that_resemble_another_with_a_few_frames(run):
     known |= {"first_overhead": 1.5, "half_size_ratio": 0.4, "half_samples_ratio": 0.6, "trial": None, "vram_mb": 900}
     params = {"samples": 3, "follow": {"a": {"kind": "relative", "known": known}}}
     options = {"on_request": True}
-    state, project = run("r1", "hf_blender.remote.probe:measure", params, options=options, range=[1, 21])
+    state, project = run("r1", "hf_scene.remote.probe:measure", params, options=options, range=[1, 21])
     result = state["finish"]["shots"]["a"]
     assert list(result["frames"]) == ["9", "17"] and result["follows"] and result["first_overhead"] == 1.5
     assert result["mean_seconds"] == pytest.approx(0.015 * (0.01 / 0.0181 + 0.01 / 0.014) / 2, rel=0.02)
@@ -297,7 +297,7 @@ def test_probe_measures_shots_that_resemble_another_with_a_few_frames(run):
     assert saved["mean_seconds"] == result["mean_seconds"] and saved["device"] == "FAKE" and saved["run"] == "r1"
 
     known["frames"]["1"], known["frames"]["100"] = 0.001, 0.1  # another curve: the comparison means nothing
-    result = run("r2", "hf_blender.remote.probe:measure", params, options=options, range=[1, 21])[0]["finish"]["shots"][
+    result = run("r2", "hf_scene.remote.probe:measure", params, options=options, range=[1, 21])[0]["finish"]["shots"][
         "a"
     ]
     assert result["mean_seconds"] == 0.01 and result["half_size_ratio"] == 0.4 and "follows" not in result
@@ -305,7 +305,7 @@ def test_probe_measures_shots_that_resemble_another_with_a_few_frames(run):
 
 def test_nearly_black_pictures_are_told(tmp_path):
     image = pytest.importorskip("PIL.Image")
-    from hf_blender.remote.finish import dark
+    from hf_scene.remote.finish import dark
 
     image.new("RGB", (320, 180), (5, 5, 9)).save(tmp_path / "1.png")
     night = image.new("RGB", (320, 180), (5, 5, 9))
@@ -323,7 +323,7 @@ def picture_params(**changed) -> dict:
 
 def test_a_finished_picture(run):
     image = pytest.importorskip("PIL.Image")
-    finish = {"finish": "hf_blender.remote.pictures:finish", "publish": "images", "picture": {"finished": True}}
+    finish = {"finish": "hf_scene.remote.pictures:finish", "publish": "images", "picture": {"finished": True}}
     state, project = run("p1", only=[1], frames=[1, 1], finish_params=picture_params(), **finish)
     [row] = state["finish"]["images"]
     assert (row["file"], row["width"], row["samples"], row["camera"]) == ("a.png", 32, 1, "Camera")
@@ -342,6 +342,6 @@ def test_a_finished_picture(run):
 
 def test_a_draft_of_a_picture_never_touches_the_finished_ones(run):
     pytest.importorskip("PIL")
-    finish = {"finish": "hf_blender.remote.pictures:finish", "publish": "draft", "picture": {"finished": True}}
+    finish = {"finish": "hf_scene.remote.pictures:finish", "publish": "draft", "picture": {"finished": True}}
     _, project = run(only=[1], frames=[1, 1], finish_params=picture_params(format="jpg"), **finish)
     assert [path.name for path in (project / "latest").iterdir()] == ["draft.jpg"]

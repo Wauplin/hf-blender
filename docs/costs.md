@@ -1,6 +1,6 @@
 # What it costs
 
-`hf blender estimate` measures your scene: prefer it to this page, which is for the first conversation, before a scene exists.
+`hf scene estimate` measures your scene: prefer it to this page, which is for the first conversation, before a scene exists.
 
 ## One final render
 
@@ -40,7 +40,7 @@ The fleets behind the 30 s lines. `estimate` lists all the others, down to one s
 | | |
 |---|---|
 | **Measured** (2026-12-23/24) | Seconds per frame. At 480p, 720p, 1080p and 4K: product and interior on RTX PRO 6000 and L4, motion graphics on several GPUs. At 1080p only: fog on RTX PRO 6000 and L4, the social ad on a T4 (the 10 shots of [SOLZU](../examples/films/social-ad/README.md)). Price list, billing rule, start times, CPU time of post |
-| **Extrapolated** | Fog and the social ad in other sizes than 1080p: a frame is a fixed part plus a part that grows with the pixels ([error](hardware.md#from-480p-to-4k): 5 to 15%). Other GPUs: relative speeds of [hardware.md](hardware.md), about 20% error. Fleet, price and time: the planner behind `hf blender estimate`, on data of our own scenes |
+| **Extrapolated** | Fog and the social ad in other sizes than 1080p: a frame is a fixed part plus a part that grows with the pixels ([error](hardware.md#from-480p-to-4k): 5 to 15%). Other GPUs: relative speeds of [hardware.md](hardware.md), about 20% error. Fleet, price and time: the planner behind `hf scene estimate`, on data of our own scenes |
 | **Not included** | Making the scene: stills, previews, estimates, versions that you throw away. See below |
 
 "Interior" can mean 6 s or 60 s per frame. The table gives the order of magnitude; the estimate gives the price.
@@ -94,7 +94,7 @@ Whole films, 2026-12-24, real bills without the probe ([data](../benchmarks/data
 | Space museum, 15 s, Cycles `standard` | $0.28, 2m46 | $0.55, 2m49 | $0.92, 3m12 | $2.94, 8m14 | **-40%** |
 | Paper Plane, 40 s, Cycles | | $3.49, 8m55 | $6.20, 13m37 | | **-44%** |
 | SOLZU, 14 s, 3 formats, Cycles | | $0.46, 2m36 | $1.47, 5m27 | | **-69%**, part of it from several Blenders per GPU |
-| Film of `film init`, 10 s, Cycles | | $0.18, 1m44 | $0.37, 1m50 | | **-50%** |
+| Film of `init --film`, 10 s, Cycles | | $0.18, 1m44 | $0.37, 1m50 | | **-50%** |
 | How it works, 39 s, EEVEE | $0.13, 1m57 | $0.12, 2m34 | $0.18, 2m52 | | -37%, 7 cents |
 | SOLZU, 3 formats, EEVEE | | $0.36, 2m23 | $0.30, 6m44; $0.38, 3m06 | | **none** |
 
@@ -105,8 +105,8 @@ Whole films, 2026-12-24, real bills without the probe ([data](../benchmarks/data
 ### Proof, then commit
 
 ```bash
-hf blender film render my-film --resolution 720p --max-usd 1     # my-film/out/720p/film.mp4
-hf blender film render my-film --resolution 4k --max-usd 4       # my-film/out/4k/film.mp4
+hf scene render my-film --resolution 720p --max-usd 1            # my-film/out/720p/film.mp4
+hf scene render my-film --resolution 4k --max-usd 4              # my-film/out/4k/film.mp4
 ```
 
 The first command ends with the price of the larger sizes, computed from its own frames: no new measurement. On the space museum *(all measured)*:
@@ -129,9 +129,9 @@ It is the limit of **one `render` command**, not of the project:
 
 - Refused before any render: an estimate whose "usually under" is above the cap or, without an estimate, a fleet that costs more only to start.
 - Counted in it: the GPU jobs, the coordinator, the post-production, and the frames that this command measures first because the scene changed.
-- Not counted: earlier `estimate`, `still` and `preview` commands, and earlier renders. `hf blender costs <project>` adds everything up.
+- Not counted: earlier `estimate`, `still` and `preview` commands, and earlier renders. `hf scene costs <project>` adds everything up.
 - The run stops before the clock minute that could cross the cap, and keeps the price of the post-production in reserve. So it can stop well below. Finished frames are saved.
-- After a stop (by the cap or `hf blender stop`), the same command renders only the frames that are missing, **with a new full cap**: twice `--max-usd 1` can cost $2.
+- After a stop (by the cap or `hf scene stop`), the same command renders only the frames that are missing, **with a new full cap**: twice `--max-usd 1` can cost $2.
 
 Measured on 2026-12-24: 4 RTX PRO 6000 with a cap of $0.80 were billed $0.735, 10 T4 with a cap of $0.30 $0.291.
 **It is not absolute**: a GPU that arrives just before the end of a clock minute can cost one minute more than counted ($0.046 for an RTX PRO 6000).
@@ -145,7 +145,7 @@ The final render is the smaller part. Real bills, everything included:
 
 | Project | Last final render | All | What the rest was |
 |---|---|---|---|
-| [Film of `film init`](../src/hf_blender/film/templates/totem), used as it is | $0.37 | **$0.42** | preview $0.01, two stills $0.01, estimate $0.02 |
+| [Film of `init --film`](../src/hf_scene/film/templates/totem), used as it is | $0.37 | **$0.42** | preview $0.01, two stills $0.01, estimate $0.02 |
 | [Five loops](../examples/loops/README.md) | $0.96 for the five | **$2.11** | earlier renders $0.66, 27 stills $0.23, simulations $0.14, estimates $0.12 |
 | [SOLZU](../examples/films/social-ad/README.md), 14 s, 3 formats, 2 engines | $1.47 (Cycles) | **$10.89** | 6 other renders $4.24, 26 looks at stills $3.60, estimates $1.03, animatic $0.55 |
 | [How it works](../examples/films/how-it-works/README.md), 39 s with a voice, EEVEE | $0.18 | **$1.70** | 5 other renders $0.89, estimates $0.53, stills $0.07, animatic $0.03 |
@@ -166,10 +166,10 @@ So multiply a final render by 2 for a simple piece, by 4 to 10 for one that you 
 8. **EEVEE on a T4** for flat or stylised films: SOLZU cost $0.16 in EEVEE and $0.77 in Cycles for the vertical version, with faked drops and painted reflections. For metal, glass, interiors and forests it is not a saving
    but another, worse picture.
 9. **Do not render on CPUs to save money.** A `cpu-upgrade` costs $0.03/h, but 10 s of a product shot cost $0.34 on 99 of them (11 min), against $0.20 on one L4 (14 min) and $0.37 on two RTX PRO 6000 (3 min) ([measured](hardware.md#rendering-on-cpus)).
-10. **Set `--max-usd`** on every render ([what it covers](#what---max-usd-does)), and end with `hf blender status`: it must say that nothing is running.
+10. **Set `--max-usd`** on every render ([what it covers](#what---max-usd-does)), and end with `hf scene status`: it must say that nothing is running.
 
-Finished? `hf blender clean my-film --dry-run`, or the [studio](https://wauplin-hf-blender-studio.static.hf.space), says how much space the frames take and what rendering them again would cost.
-`hf blender costs` reads the real bills back, per project; `hf blender costs my-film` per run.
+Finished? `hf scene clean my-film --dry-run`, or the [studio](https://wauplin-hf-scene-studio.static.hf.space), says how much space the frames take and what rendering them again would cost.
+`hf scene costs` reads the real bills back, per project; `hf scene costs my-film` per run.
 
 ## What is billed
 

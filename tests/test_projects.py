@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-from hf_blender import projects
+from hf_scene import projects
 
 
 def test_the_page_lists_the_assets_and_songs(monkeypatch):

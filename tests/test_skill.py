@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-SKILL = Path(__file__).parents[1] / "skills/hf-blender/SKILL.md"
+SKILL = Path(__file__).parents[1] / "skills/hf-scene/SKILL.md"
 
 
 def test_front_matter_is_yaml_that_installers_read():

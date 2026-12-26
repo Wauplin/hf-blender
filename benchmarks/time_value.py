@@ -12,8 +12,8 @@ from pathlib import Path
 
 import cost_table
 
-from hf_blender.hardware import Coordinator
-from hf_blender.planner import choose, make_plan
+from hf_scene.hardware import Coordinator
+from hf_scene.planner import choose, make_plan
 
 VALUES = (0.1, 0.2, 0.3, 0.5, 1.0)  # dollars per minute
 FPS = 30

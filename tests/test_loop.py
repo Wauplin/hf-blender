@@ -5,7 +5,7 @@ import pytest
 Image = pytest.importorskip("PIL.Image")
 pytest.importorskip("numpy")
 
-from hf_blender.remote.loop import seam, webp  # noqa: E402
+from hf_scene.remote.loop import seam, webp  # noqa: E402
 
 
 @pytest.fixture

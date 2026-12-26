@@ -5,8 +5,8 @@ played frames 1 to 86, so a rigid body, a cloth or a soft body has not moved yet
 hanging in the air (`tests/test_bake.py` shows it). `still`, `estimate` and `render` warn when they open such a scene. Simulating again on each GPU would work, and cost a simulation per worker.
 
 ```bash
-hf blender bake   cloth_sim.py                                   # bake(ctx) on a CPU job, result in bakes/cloth-sim/
-hf blender render cloth.py --assets bakes/cloth-sim              # build(ctx) plays it back, on any number of workers
+hf scene bake     cloth_sim.py                                   # bake(ctx) on a CPU job, result in bakes/cloth-sim/
+hf scene render cloth.py --assets bakes/cloth-sim                # build(ctx) plays it back, on any number of workers
 ```
 
 ## Two files
@@ -14,14 +14,14 @@ hf blender render cloth.py --assets bakes/cloth-sim              # build(ctx) pl
 ```python
 # cloth_sim.py
 def bake(ctx):                                   # ctx as in build(ctx), plus ctx.out: a folder for the result
-    from hf_blender.kit import bake
+    from hf_scene.kit import bake
     cloth = ...                                  # a mesh with a cloth or soft body modifier
     points = bake.record_mesh(cloth, 1, 480)     # plays the scene once
     bake.save_mesh(ctx.out / "cloth.pc2", points)
 
 # cloth.py
 def build(ctx):
-    from hf_blender.kit import bake
+    from hf_scene.kit import bake
     cloth = ...                                  # the same mesh, without the simulation; add Subdivision after it
     bake.play_mesh(cloth, ctx.root / "bakes/cloth-sim/cloth.pc2", first=ctx.frame_start)
 ```
@@ -34,16 +34,16 @@ simulates again. Changing `cloth_sim.py` bakes again, and the new result, an ass
 with new physics. If `cloth.py` imports `cloth_sim.py` (to share a mesh), send it too: `--assets bakes/cloth-sim cloth_sim.py`.
 
 Options: `--flavor` (default `cpu-upgrade`, 8 vCPU; physics hardly uses more than one), `--params`, `--timeout`, `--force`, `--out`, `--json`.
-Try several values at once: each `hf blender bake --params ... --out ...` is its own job, for less than a cent.
+Try several values at once: each `hf scene bake --params ... --out ...` is its own job, for less than a cent.
 
 ## A .blend
 
 ```bash
-hf blender bake  scene.blend                     # bakes every physics cache and simulation zone, saves them inside the file
-hf blender still bakes/scene/scene.blend --at 80
+hf scene bake  scene.blend                       # bakes every physics cache and simulation zone, saves them inside the file
+hf scene still bakes/scene/scene.blend --at 80
 ```
 
-Tested with a rigid body, a cloth and a soft body ([frame 45 without and with a bake](https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/loops/unbaked-baked-1.jpg)).
+Tested with a rigid body, a cloth and a soft body ([frame 45 without and with a bake](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/loops/unbaked-baked-1.jpg)).
 Fluids (Mantaflow) write a cache folder instead: bake them in Blender, then send that folder with `--assets`.
 
 ## Where it lives
@@ -58,7 +58,7 @@ its own copy in `shots/<shot>-<hash8>/src/` and stays complete. The result trave
 
 ## Loops
 
-`hf blender render --finish loop` adds `preview.webp` and compares the step from the last frame to the first with its neighbours. It caught a one-pixel
+`hf scene render --finish loop` adds `preview.webp` and compares the step from the last frame to the first with its neighbours. It caught a one-pixel
 error of 32-bit geometry nodes in `examples/loops`. The last frame must not repeat the first: 150 frames, frame 151 = frame 1.
 
 Physics never repeats by itself. Ways to close it, best first:

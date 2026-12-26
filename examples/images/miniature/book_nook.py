@@ -1,6 +1,6 @@
 """A book nook: a lamplit alley in a wooden box, on a shelf between old books. Everything is made here, from nothing.
 
-hf blender image examples/images/miniature/book_nook.py --size 8k
+hf scene image examples/images/miniature/book_nook.py --size 8k
 """
 
 import math
@@ -9,7 +9,7 @@ import random
 import bpy
 from mathutils import Matrix, Vector
 
-from hf_blender import kit
+from hf_scene import kit
 
 BOX, HIGH, DEEP = 1.28, 3.3, 3.3  # half of the width of the alley, its height, its depth
 LAMP = "#FFA64D"

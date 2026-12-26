@@ -14,7 +14,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent.parent
-FONTS = HERE.parents[2] / "src/hf_blender/film/fonts"
+FONTS = HERE.parents[2] / "src/hf_scene/film/fonts"
 ANTON, MONO = FONTS / "Anton.ttf", FONTS / "JetBrainsMono.ttf"
 W, H = 6144, 4320  # the wall of the can, unrolled: 2.51 x 1.77 units
 UNIT = W / (2 * math.pi * 0.40)

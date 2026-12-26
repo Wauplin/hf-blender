@@ -8,7 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 DATA = HERE.parent / "data"
 sys.path.insert(0, str(HERE.parents[1] / "src"))
-from hf_blender.billing import STATUS_LAG_SECONDS, billed_minutes  # noqa: E402
+from hf_scene.billing import STATUS_LAG_SECONDS, billed_minutes  # noqa: E402
 
 PRICES = {  # dollars per hour, `hf jobs hardware`, 2026-12-23
     "cpu-basic": 0.01, "cpu-upgrade": 0.03, "cpu-performance": 1.9, "cpu-xl": 1.0, "t4-small": 0.4, "t4-medium": 0.6, "l4x1": 0.8, "a10g-small": 1.0, "a10g-large": 1.5,

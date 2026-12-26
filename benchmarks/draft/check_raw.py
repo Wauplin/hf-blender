@@ -6,7 +6,7 @@ import sys
 
 import bpy
 
-sys.path[:0] = ["/tmp/hw", "/keep/code/src/hf_blender/remote"]
+sys.path[:0] = ["/tmp/hw", "/keep/code/src/hf_scene/remote"]
 import raw  # noqa: E402
 
 PNG = "/tmp/odd.png"
@@ -99,12 +99,12 @@ for look in raw.LOOKS:
         s.render.filepath, s.render.image_settings.file_format = PNG, "PNG"
         bpy.ops.render.render(write_still=True)
         light = brightness()
-        print("HFB", look, case, report["look"], report["samples"], "anchors", note(), "white cube in the dark", light, report["notes"], flush=True)
+        print("HFS", look, case, report["look"], report["samples"], "anchors", note(), "white cube in the dark", light, report["notes"], flush=True)
         if not note() or s.render.engine != report["engine"] or any("skipped" in n for n in report["notes"]) or light < 0.25:
             bad.append((look, case))
         if not bpy.data.objects["fog"].hide_render or s.camera.data.dof.use_dof:
             bad.append((look, case, "not stripped"))
 
 bpy.ops.wm.open_mainfile(filepath="/blend/motion_graphics.blend", load_ui=False)
-print("HFB fonts", [(f.name, f.filepath, bool(f.packed_file)) for f in bpy.data.fonts], flush=True)
-print("HFB", "FAILED" if bad else "all good", bad, flush=True)
+print("HFS fonts", [(f.name, f.filepath, bool(f.packed_file)) for f in bpy.data.fonts], flush=True)
+print("HFS", "FAILED" if bad else "all good", bad, flush=True)

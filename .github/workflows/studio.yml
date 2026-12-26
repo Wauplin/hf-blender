@@ -1,4 +1,4 @@
-# The page https://wauplin-hf-blender-studio.static.hf.space is a copy of studio/, replaced after each change on main.
+# The page https://wauplin-hf-scene-studio.static.hf.space is a copy of studio/, replaced after each change on main.
 # No secret: the Hub trusts this workflow of this repository on main ("Trusted Publishers", in the settings of the Space).
 # https://huggingface.co/docs/hub/trusted-publishers
 name: studio
@@ -27,15 +27,15 @@ jobs:
 
   deploy:
     needs: test
-    if: github.repository == 'Wauplin/hf-blender' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.repository == 'Wauplin/hf-scene' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       id-token: write # to prove to the Hub which workflow this is
     env:
-      SPACE: Wauplin/hf-blender-studio
-      HF_OIDC_RESOURCE: spaces/Wauplin/hf-blender-studio
+      SPACE: Wauplin/hf-scene-studio
+      HF_OIDC_RESOURCE: spaces/Wauplin/hf-scene-studio
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -44,9 +44,9 @@ jobs:
       - name: Replace the Space
         shell: bash # with pipefail
         run: |
-          if ! hf upload "$SPACE" ./studio . --type space --delete "*" --commit-message "hf-blender ${GITHUB_SHA::7}" 2>&1 | tee upload.log; then
+          if ! hf upload "$SPACE" ./studio . --type space --delete "*" --commit-message "hf-scene ${GITHUB_SHA::7}" 2>&1 | tee upload.log; then
             if grep -qiE "invalid_grant|oidc|trusted|401|403" upload.log; then
-              echo "::error title=The Space does not trust this workflow yet::Add a trusted publisher in https://huggingface.co/spaces/$SPACE/settings : GitHub Actions, repository Wauplin/hf-blender, branch main, workflow studio.yml. Then run this workflow again."
+              echo "::error title=The Space does not trust this workflow yet::Add a trusted publisher in https://huggingface.co/spaces/$SPACE/settings : GitHub Actions, repository Wauplin/hf-scene, branch main, workflow studio.yml. Then run this workflow again."
             fi
             exit 1
           fi

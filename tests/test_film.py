@@ -9,15 +9,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from hf_blender import spec as render_spec
-from hf_blender.film import catalog, formats, narrate, soundtrack, spec, timeline
-from hf_blender.film.cli import _part_folder, still_frames
-from hf_blender.film.shots import helpers, render_job, render_shots, still_job
-from hf_blender.film.units import BeatGrid, Time
-from hf_blender.spec import Settings, UserError
+from hf_scene import spec as render_spec
+from hf_scene.film import catalog, formats, narrate, soundtrack, spec, timeline
+from hf_scene.film.cli import _part_folder, still_frames
+from hf_scene.film.shots import helpers, render_job, render_shots, still_job
+from hf_scene.film.units import BeatGrid, Time
+from hf_scene.spec import Settings, UserError
 
 ROOT = Path(__file__).parent.parent
-FILMS = [ROOT / "src/hf_blender/film/templates/totem", ROOT / "examples/transitions", ROOT / "examples/text-styles"]
+FILMS = [ROOT / "src/hf_scene/film/templates/totem", ROOT / "examples/transitions", ROOT / "examples/text-styles"]
 
 
 @pytest.fixture
@@ -203,7 +203,7 @@ def test_portrait_values_apply_to_vertical_formats_only(film):
 def test_catalog_is_consistent():
     for palette in catalog.PALETTES.values():
         assert set(palette) == set(catalog.PALETTE_ROLES)
-    fonts = ROOT / "src/hf_blender/film/fonts"
+    fonts = ROOT / "src/hf_scene/film/fonts"
     assert all((fonts / family["file"]).is_file() for family in catalog.FONTS.values())
 
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from hf_blender.recipes.motion import route
+from hf_scene.recipes.motion import route
 
 CLIPS = {
     "walk": {"seconds": 1.1, "loop": True, "speed": 0.9},

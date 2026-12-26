@@ -11,9 +11,9 @@ from statistics import median
 
 from collect import PRICES
 
-from hf_blender.billing import STATUS_LAG_SECONDS, billed_minutes
-from hf_blender.planner import resize_times, throughput_gain, ShotWork
-from hf_blender.hardware import Flavor, data
+from hf_scene.billing import STATUS_LAG_SECONDS, billed_minutes
+from hf_scene.planner import resize_times, throughput_gain, ShotWork
+from hf_scene.hardware import Flavor, data
 
 HERE = Path(__file__).parent
 OUT = HERE.parent / "data" / "lowres_sizes.json"
