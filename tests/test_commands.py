@@ -142,6 +142,8 @@ def test_a_draft_says_its_price_and_stays_below_its_cap(tmp_path, monkeypatch):
     job = RenderJob(project="p", shots=[])
     option, message = draft.plan_draft(job, shots, SimpleNamespace(api=None), None, None, 1.0)
     assert option.workers > 2 and option.cost_p90 <= 1 and "$" in message and job.fleet == option.fleet
+    with_its_light = [files_of(Shot(tmp_path / "s.py", step=2), 1200)]  # draft --engine cycles: no raw look
+    assert draft.plan_draft(job, with_its_light, SimpleNamespace(api=None), None, None, 1.0)[0].workers > 2
     with pytest.raises(UserError, match="higher --max-usd"):
         draft.plan_draft(job, shots, SimpleNamespace(api=None), None, 20, 0.05)
     assert "DRAFT" in draft.goodbye("https://x") and "https://x" in draft.goodbye("https://x")

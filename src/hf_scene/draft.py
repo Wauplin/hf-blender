@@ -82,15 +82,16 @@ def plan_draft(
 
 
 def _work(shot: ShotFiles, frames: int) -> ShotWork:
-    usual, (width, height) = choice(), shot.size
-    if short := (shot.remote["look"] or {}).get("short_side"):
+    usual, (width, height), look = choice(), shot.size, shot.remote["look"] or {}
+    engine = str(shot.remote["settings"].get("engine", "")).lower()  # without a raw look: `draft --engine`
+    if short := look.get("short_side"):
         width, height = width * short / min(width, height), short
     megapixels, reference = width * height / 1e6, RESOLUTIONS[usual["resolution"]] ** 2 * 16 / 9 / 1e6
     scale = 0.5 + 0.5 * megapixels / reference  # half of a light frame does not follow its size
     return ShotWork(
         name=shot.remote["name"],
         frames=frames,
-        engine="cycles" if shot.remote["look"]["name"].startswith("cycles") else "eevee",
+        engine="cycles" if look.get("name", engine).startswith("cycles") else "eevee",
         megapixels=megapixels,
         seconds={name: seconds * scale for name, seconds in usual["gpus"].items()},
         load=usual["load"],
