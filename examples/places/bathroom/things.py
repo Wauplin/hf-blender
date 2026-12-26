@@ -120,7 +120,7 @@ def person(eye):
     """Somebody in a wheelchair of 0.65 x 1.10 m, looking to +X. Plain on purpose: it shows a height and a place, nobody."""
     x, y, z = eye
     skin, black = kit.material.plastic("#A8765A", roughness=0.55, name="Skin"), kit.material.plastic("#23262A", roughness=0.6, name="Black")
-    shirt, trousers = kit.material.fabric("#2F5D73", name="Shirt"), kit.material.fabric("#4A4A52", name="Trousers")
+    shirt, trousers = kit.material.fabric("#2F5D73", scale=4, name="Shirt"), kit.material.fabric("#4A4A52", scale=4, name="Trousers")
     steel = kit.material.metal("steel", roughness=0.35, name="Chair")
     lips, smile = kit.material.plastic("#6E3B30", roughness=0.6, name="Lips"), []
     for k in range(-4, 5):  # on the skin of the head, a little higher at both ends

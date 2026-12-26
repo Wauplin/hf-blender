@@ -670,6 +670,10 @@ def cmd_frames(args) -> None:
 
 
 def cmd_status(args) -> int:
+    if args.named:  # then the first word, if any, is a run
+        if args.run_id:
+            raise UserError(f"Two projects: {args.project} and --project {args.named}. Give one.")
+        args.project, args.run_id = args.named, args.project
     store = Store()
     if not args.project:
         active, mine = jobs_api.list_jobs(store.api, active=True), jobs_api.extra_labels()
@@ -1003,6 +1007,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub.add_argument("project", nargs="?")
     sub.add_argument("run_id", nargs="?")
+    sub.add_argument("--project", dest="named", metavar="PROJECT", help="the same, as the other commands write it")
     sub.add_argument("--wait", action="store_true", help="follow it until it ends")
     sub.add_argument("--json", action="store_true")
 

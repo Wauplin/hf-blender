@@ -9,7 +9,8 @@ from pathlib import Path
 from .. import made_of
 from .finish import FinishContext, make_video
 
-INK, MUTED, PAPER, GOOD, BAD = "#1d2329", "#66707a", "#fbf9f4", "#0b6e4f", "#b3361b"
+INK, MUTED, PAPER = "#1d2329", "#66707a", "#fbf9f4"
+COLORS = {"": INK, "yes": "#0b6e4f", "close": "#9a6200", "no": "#b3361b"}  # by made_of.verdict
 ACROSS = 5  # versions in one line of a page
 WIDE = 2400  # pixels of a page
 FILM = (1920, 1080)
@@ -149,7 +150,7 @@ def _live(pen, rows: list[dict], places: list[tuple], number: int) -> None:
     x = FILM[0] - 24
     for one in [one for one in now[0] if one["name"] in together][::-1]:
         text = made_of.shown(one)
-        pen.text((x, 14), text, INK if one.get("reached", True) else BAD, _font(46, 700), anchor="ra")
+        pen.text((x, 14), text, INK if made_of.verdict(one) != "no" else COLORS["no"], _font(46, 700), anchor="ra")
         pen.text((x, 66), one["name"], MUTED, _font(20), anchor="ra")
         x -= max(pen.textlength(text, _font(46, 700)), pen.textlength(one["name"], _font(20))) + 40
     for row, own, (left, top, _, height, width) in zip(rows, now, places):
@@ -197,7 +198,7 @@ def _answers(pen, x: int, y: int, width: int, answers: list[dict], brief: bool =
     size, top = _size(width), y
     for one in answers:
         want = made_of.wanted(one)
-        color = INK if not want else GOOD if one["reached"] else BAD
+        color = COLORS[made_of.verdict(one)]
         value, large = made_of.shown(one), round((1.3 if brief else 1.8) * size)
         along = _font(large, 700).getlength(value) + 0.6 * size
         if pen:

@@ -171,3 +171,23 @@ def test_many_frames_get_many_jobs_without_an_estimate(tmp_path, monkeypatch):
         )
         assert flavor == "t4-small" and f"{counts[frames]} x t4-small" in why
     assert counts[1] == 1 < counts[12] < counts[1500] and counts[None] > 1
+
+
+# ---- status
+
+
+def test_status_takes_the_project_as_the_other_commands_write_it(monkeypatch, capsys):
+    from hf_scene import cli
+
+    asked = []
+
+    def opened(store, project, run_id):
+        asked.append((project, run_id))
+        raise UserError("no such run")
+
+    monkeypatch.setattr(cli, "Store", lambda: None)
+    monkeypatch.setattr(cli.Run, "open", opened)
+    for words in (["kitchen"], ["--project", "kitchen"], ["kitchen", "r1"], ["r1", "--project", "kitchen"], ["a", "b", "--project", "c"]):
+        assert cli.main(["status", *words]) == 1
+    assert asked == [("kitchen", None), ("kitchen", None), ("kitchen", "r1"), ("kitchen", "r1")]
+    assert "Two projects" in capsys.readouterr().err

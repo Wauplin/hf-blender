@@ -2,6 +2,7 @@
 and as a table in the terminal. Runs in the jobs and at home: standard library only."""
 
 import json
+import math
 import re
 import struct
 import subprocess
@@ -116,6 +117,11 @@ def said(value, unit: str = "") -> str:
     return f"{value}{'' if unit == '°' or not unit else ' '}{unit}"
 
 
+def guess(one: dict) -> str:
+    """What was assumed, with how far it may be: `0.45 ± 0.05 m`."""
+    return f"{said(one['value'])} ± {said(one['plus_minus'], one['unit'])}" if one.get("plus_minus") else said(one["value"], one["unit"])
+
+
 def shown(answer: dict) -> str:
     """An answer with 2 decimals, as far as one can trust it. With more when it would look like the limit that it misses."""
     value, unit = answer["value"], answer["unit"]
@@ -123,8 +129,23 @@ def shown(answer: dict) -> str:
     return said(value if unit == "%" or not isinstance(value, float) or round(value, 2) in limits else round(value, 2), unit)
 
 
+def verdict(answer: dict) -> str:
+    """"yes", "close" (reached, but by less than its uncertainty), "no", or nothing when nothing was wanted."""
+    low, high, value = answer.get("at_least"), answer.get("at_most"), answer["value"]
+    if low is None and high is None:
+        return ""
+    room = min(value - low if low is not None else math.inf, high - value if high is not None else math.inf)
+    return "no" if room < -1e-9 else "close" if room < answer.get("plus_minus", 0) - 1e-9 else "yes"
+
+
 def wanted(answer: dict) -> str:
-    """`wanted 1.50 m or more`, or nothing."""
+    """`wanted 1.50 m or more`, or nothing. It says when the wish is an assumption, and when it is reached too closely to be sure."""
+    text = _wish(answer)
+    text += ", assumed" if answer.get("wanted") == "assumed" else ""
+    return text + (f": close, ± {said(answer['plus_minus'], answer['unit'])}" if verdict(answer) == "close" else "")
+
+
+def _wish(answer: dict) -> str:
     low, high, unit = answer.get("at_least"), answer.get("at_most"), answer["unit"]
     if low is not None and high is not None:
         return f"wanted {said(low)} to {said(high, unit)}"
@@ -141,7 +162,7 @@ def table(found: list[dict]) -> list[str]:
     for record in found:
         parts = []
         for one in record["answers"]:
-            notes = [wanted(one) + ("" if one["reached"] else ": NO")] if wanted(one) else []
+            notes = [wanted(one) + (": NO" if verdict(one) == "no" else "")] if wanted(one) else []
             notes += _checks(one)
             parts.append(f"{one['name']} {along(one)}" + (f" ({'; '.join(notes)})" if notes else ""))
         lines += [f"  {label(record)}: {'; '.join(parts)}"] if parts else []
@@ -151,7 +172,7 @@ def table(found: list[dict]) -> list[str]:
         widths = [max(len(row[k]) for row in rows[: ROWS + 1]) for k in range(3)]
         lines += ["  " + "  ".join([*(cell.ljust(width) for cell, width in zip(row, widths)), row[3]]).rstrip() for row in rows[: ROWS + 1]]
         lines += [f"  ... and {len(rows) - 1 - ROWS} more in {FILE}"] if len(rows) > ROWS + 1 else []
-    lines += [f"  assumed  {name}: {value} ({why})" for name, value, why in _once(found, "assumed", lambda one: (said(one["value"], one["unit"]), one["why"]))]
+    lines += [f"  assumed  {name}: {value} ({why})" for name, value, why in _once(found, "assumed", lambda one: (guess(one), one["why"]))]
     return lines
 
 
@@ -194,5 +215,5 @@ def summary(found: list[dict]) -> str:
         text = f"{len({one['name'] for one in built})} given dimensions measured again in the scene" + (f", at most {max(1, round(worst * 1000))} mm off. " if worst else ", exact. ")
     if left := len(names - {one["name"] for one in built}):
         text += f"{left} given but not measured. "
-    assumed = dict.fromkeys(f"{one['name']} {said(one['value'], one['unit'])}" for record in found for one in record["assumed"])
+    assumed = dict.fromkeys(f"{one['name']} {guess(one)}" for record in found for one in record["assumed"])
     return text + (f"Assumed: {'; '.join(assumed)}." if assumed else "")

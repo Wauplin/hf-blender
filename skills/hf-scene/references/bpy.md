@@ -1,7 +1,7 @@
 # Writing bpy for Blender 5.2
 
 Checked in the runtime image (Blender 5.2.6 LTS, Python 3.13) on 2026-12-24. If your memory disagrees with this page, trust the page; for anything else, print and see: what `build` prints
-comes back to your terminal, and a still costs a cent.
+comes back to your terminal, and a still costs about a cent.
 
 ## What older code gets wrong
 

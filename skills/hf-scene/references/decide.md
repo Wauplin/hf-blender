@@ -9,6 +9,7 @@ Ask in one message, with your best guess for each, so that the user can answer "
 - What do you hesitate between? What would make you say no to a version?
 - The shell: length, width, height, each door and window (place, width, height of the sill). What stays where it is?
 - The things that must fit, with three dimensions. Which way do doors and drawers open?
+- For bodies, doors and appliances, a range is enough, and more honest than one number: "how far does the open oven door reach, 40 to 50 cm?" How much room do you want to pass, and who says so?
 - From where will you look: standing at the door, seated, from the street? For the sun: the address or town, and where north is.
 
 A photo or a hand-drawn plan helps to understand. It gives no dimension by itself, unless one length in it is known: say which one you used.
@@ -100,7 +101,7 @@ def build(ctx):
         sides = PLAN["island"][which]
         island = solid.box("Island", sides, wood, bevel=0.004)
         record.given("island", sides, "the user's sketch", built=island)
-        record.answer("between worktop and island", lambda: measure.distance(worktop, island), at_least=0.90,
+        record.answer("between worktop and island", lambda: measure.distance(worktop, island), at_least="room to pass",
                       check=sides[0] - PLAN["worktop"][1], tolerance=0.01)
 
     kit.light.background("#F3F6FA", 0.9)                               # no ceiling in this one: the sky lights the room
@@ -128,8 +129,9 @@ hf scene image room.py --assets plan.json --vary version=none,small,large --came
 The draft is smaller than `--size` on purpose. `contact.jpg` has all versions side by side, with their numbers: send that one. When the sun or a car moves, `hf scene draft room.py --vary ...` makes one video of all versions at the same moment.
 
 - **`record.given(name, value, source, built=...)`**: `built` is the object, or a function that measures it. More than 1 cm apart (`tolerance`), nothing is rendered: correct the scene, not the tolerance.
-- **`record.assumed(name, value, why)`**: every number that decides something and that nobody gave. A whole number alone is a count: write `3.0` for 3 metres.
-- **`record.answer(name, function, at_least=, check=, tolerance=)`**: the number that settles the question. `check` is the same found **in another way**: by hand from the plan, never by the same function.
+- **`record.assumed(name, value, why)`**: every number that decides something and that nobody gave. A whole number alone is a count: write `3.0` for 3 metres. **A body, a door, an appliance is a range**: add `plus_minus=0.05`.
+- **`record.answer(name, function, at_least=, plus_minus=, check=, tolerance=)`**: the number that settles the question. Is the wish yours, not the user's? Then `at_least` is the name of its `assumed`, as above, and the page says "assumed".
+  `plus_minus`: the ranges that the answer rests on, added up. Closer to the limit than that, the number is amber and "close": tell the user that it is not a yes, and what to measure. `check` is the same found **in another way**: by hand from the plan, never by the same function.
 - `measure`: `box size distance free_circle clearance seen shade`. The sun of a place and hour: `kit.sunlight.sun(latitude, longitude, "2026-06-21 18:00", "Europe/Paris", north=0)`.
 - A wall between the camera and the room: `wall.visible_camera = False`. It still gives light and shade.
 - A thing in several pieces (a sofa, a chair): give the list of its pieces to `built` and to `measure`. All the measures: [measure.md](https://raw.githubusercontent.com/Wauplin/hf-scene/main/docs/measure.md).
@@ -138,14 +140,14 @@ The draft is smaller than `--size` on purpose. `contact.jpg` has all versions si
 - **Light the room so that it looks like a day**: a pale background, never black, and a pale glowing pane in each window (`kit.material.glow("#EAF3FF", 3.0)`), else windows are black holes.
 - A refused draft still costs the minute of the machines that it woke, a few cents: read your numbers again before you start one.
 
-Complete ones to copy: [examples/places](https://github.com/Wauplin/hf-scene/tree/main/examples/places). `yard/yard.py` is the shortest, with the sun of a day; `bathroom/` has a person in a wheelchair and a mirror.
+Complete ones to copy: [examples/places](https://github.com/Wauplin/hf-scene/tree/main/examples/places). `yard/yard.py` is the shortest, with the sun of a day; `kitchen/` has two layouts and assumed ranges; `bathroom/` a person in a wheelchair and a mirror.
 
 ## 4. Look, then tell
 
-Read the table that the draft prints. Open every picture. From above, are all the walls in the frame? From the eye, is something close hiding the room: an open door, a head, the back of a sofa? Step aside, or leave the seated people out of that view. Is each door, window and thing where the user said, the right way round (left and right get swapped)? Then correct and draft again; most scenes need two or three rounds. Do not send a picture with a flaw that you can name: a draft costs three cents. When it is right, send:
+Read the table that the draft prints. Open every picture. From above, are all the walls in the frame? From the eye, is something close hiding the room: an open door, a head, the back of a sofa? Step aside, or leave the seated people out of that view. Is each door, window and thing where the user said, the right way round (left and right get swapped)? Then correct and draft again; most scenes need two or three rounds. Do not send a picture with a flaw that you can name: a draft costs 1 to 4 cents. When it is right, send:
 
 1. The answer in one sentence, with its number, also when it is "none of them fits".
 2. The pictures of all versions side by side, with their link.
 3. **What was assumed**, and which of these would change the answer. "The door is 83 cm wide: I took a usual one. Please measure it."
 4. What is not in the scene: pipes, sockets, a radiator, structure, rules. Not for construction. For a rule or a person's health, say who should check.
-5. The price of the finished pictures, and the question: another version, or these?
+5. The price of the finished pictures, its upper figure, and the question: another version, or these?

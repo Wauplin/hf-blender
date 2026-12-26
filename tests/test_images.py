@@ -512,6 +512,39 @@ def test_what_is_said_after(scene, store):
     assert result.to_dict()["images"] == images and result.files == [Path("out/images/can.png")]
 
 
+def test_the_command_of_the_finished_pictures_has_a_cap_that_they_fit_in(scene, store):
+    option = price(scene, store).option
+    typed = "hf scene image can.py --vary a=1,2 --draft --max-usd 0.2 --project can"
+    option.cost_p90 = 0.39
+    assert cli.finished_command(typed, 0.2, option) == "hf scene image can.py --vary a=1,2 --project can --max-usd 0.47"
+    assert cli.finished_command(typed.replace("usd 0.2", "usd=0.2"), 0.2, option).count("--max-usd") == 1
+    cap = float(cli.finished_command(typed, 0.2, option).split()[-1])
+    plan.check(plan.Price(option, 1, ""), cap, [], [])  # not refused
+    option.cost_p90 = 1.3
+    assert cli.finished_command("hf scene image can.py --draft", 1, option) == "hf scene image can.py --max-usd 2"  # above the usual cap
+    option.cost_p90 = 0.1
+    assert cli.finished_command(typed, 0.2, option) == typed.replace(" --draft", "")
+    assert cli.finished_command(typed, 0.2, None) == typed.replace(" --draft", "")
+
+
+MANY = "square,story,4k,800x600,900x600,1000x600,1100x600,1200x600,1300x600"
+
+
+@pytest.mark.parametrize("sizes, seconds", [("square", 3), ("square,story,4k", 3), (MANY, 3), (MANY, 12), (MANY, 40)])
+def test_the_cap_after_a_draft_fits_whenever_the_finished_pictures_are_launched(scene, store, monkeypatch, sizes, seconds):
+    """A clock minute is paid whole: launched at second 40, the same nine pictures cost up to twice what they cost at second 5."""
+    seen = [row(seconds=seconds, sampling_seconds=seconds * 0.8, flavor="rtx-pro-6000")]
+    job, shots = prepared(scene, store, size=sizes)
+    later = plan.price(job, shots, store, seen, None, None, later=True)
+    cap = plan.enough(later.option)
+    for second in range(0, 60, 5):
+        monkeypatch.setattr(plan.time, "time", lambda second=second: 1.8e9 + second)
+        found = plan.price(job, shots, store, seen, None, None, max_usd=cap)
+        assert found.option.cost_p90 <= cap, second
+        plan.check(found, cap, shots, seen)  # not refused
+        assert found.option.price <= later.option.cost_p90 * 1.2
+
+
 def test_a_picture_of_a_film_belongs_to_its_project(tmp_path):
     from hf_scene.images.make import project_of
 

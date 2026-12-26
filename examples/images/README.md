@@ -1,7 +1,7 @@
 # Pictures
 
 Four scenes for `hf scene image`. Each is one Python file with a `build(ctx)`: no downloaded model, no texture file. Copy one, change it, and look at it with `--draft`
-(about a cent, half a minute).
+(1 to 4 cents for all versions; a minute, or several when GPUs are busy).
 
 | | |
 |---|---|

@@ -89,8 +89,9 @@
 "loops/marbles.py": "marbles-3c87a451",
 "loops/twirl.py": "twirl-99100d1c",
 "manual/idler.py": "idler-ac9668fe",
-"places/bathroom/bathroom.py": "bathroom-92c74880",
-"places/crossing/crossing.py": "crossing-ca2bd28b",
-"places/square/square.py": "square-dc34d95c",
-"places/yard/yard.py": "yard-9f8070cb"
+"places/bathroom/bathroom.py": "bathroom-0a9fc153",
+"places/crossing/crossing.py": "crossing-bfc3f925",
+"places/kitchen/kitchen.py": "kitchen-4bb5ed2d",
+"places/square/square.py": "square-f7f000fc",
+"places/yard/yard.py": "yard-05127c73"
 }

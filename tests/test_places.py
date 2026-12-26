@@ -36,6 +36,13 @@ def test_bathroom_by_plane_geometry(layout, circle, beside, lowest):
     assert check.lowest_seen(plan) == pytest.approx(lowest, abs=0.001)
 
 
+@pytest.mark.parametrize("version, free, work, oven", [("L", 2.0, 1.55, 1.55), ("facing", 1.4, 0.95, 0.95)])
+def test_kitchen_by_squares_on_the_floor(version, free, work, oven):
+    pytest.importorskip("numpy")
+    check = module("kitchen", "check")
+    assert [check.across(version), check.behind_the_cook(version), check.across(version, oven_open=True)] == pytest.approx([free, work, oven])
+
+
 def answers(folder, frames, **params):
     """What a scene says of itself. kit.record raises when it is not what was given, or not what its check says."""
     bpy = pytest.importorskip("bpy")
@@ -92,3 +99,8 @@ def test_crossing_by_straight_lines_and_by_hand(version, half):
 @pytest.mark.parametrize("version, half", CROSSING)
 def test_crossing_in_the_scene(version, half):
     assert answers("crossing", [1], version=version)[0] == pytest.approx(half, abs=0.25)
+
+
+@pytest.mark.parametrize("version, numbers", [("L", [2.0, 1.55, 1.55]), ("facing", [1.4, 0.95, 0.95])])
+def test_kitchen_in_the_scene(version, numbers):
+    assert answers("kitchen", [1], version=version) == pytest.approx(numbers, abs=0.01)

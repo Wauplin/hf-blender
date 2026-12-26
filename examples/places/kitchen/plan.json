@@ -1,0 +1,25 @@
+{
+  "about": "An invented kitchen, in metres. x: from the wall with the oven. y: from the door. A thing is [x from, x to, y from, y to, bottom, top].",
+  "terms": "none, like the code of this repository",
+  "room": [2.60, 3.10, 2.50],
+  "door": [0.885, 1.715, 2.04],
+  "window": [0.70, 1.90, 1.05, 2.15],
+  "fridge": [0, 0.60, 0, 0.60, 0, 2.00],
+  "units": [0, 0.60, 0.60, 3.10, 0, 0.90],
+  "oven": [1.20, 1.80],
+  "versions": {
+    "L": {"name": "An L: oven wall and window wall", "other units": [0.60, 2.60, 2.50, 3.10, 0, 0.90], "sink": [1.00, 1.60, 2.60, 3.00]},
+    "facing": {"name": "Two lines that face each other", "other units": [2.00, 2.60, 0, 3.10, 0, 0.90], "sink": [2.10, 2.50, 1.30, 1.90]}
+  },
+  "assumed": {
+    "about": "Nobody gave these: [value, plus or minus, why]. Measure yours.",
+    "open oven door": [0.45, 0.05, "oven of 60 cm: see its leaflet"],
+    "somebody who bends to the oven": [0.55, 0.10, "from the open door to the back"],
+    "somebody who stands": [0.35, 0.05, "from the belly to the back"],
+    "somebody who works at the units": [0.45, 0.10, "from the edge to the back, elbows out"]
+  },
+  "wanted": {
+    "two cooks": [1.22, "48 inches, usual advice for two cooks (NKBA guideline 6)"],
+    "one person who passes": [0.60, "our choice: shoulders of about 0.50 m"]
+  }
+}

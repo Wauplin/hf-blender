@@ -68,7 +68,7 @@ def furnish(plan):
     middle = (y1 + y2) / 2
     things.rod("Tap", (x2 - 0.05, middle, z2), (x2 - 0.05, middle, z2 + 0.14), 0.013, steel)
     things.rod("Spout", (x2 - 0.05, middle, z2 + 0.135), (x2 - 0.18, middle, z2 + 0.12), 0.012, steel)
-    solid.box("Towel", (2.125, 2.155, 1.25, 1.52, 0.62, 1.11), kit.material.fabric("#9FB7C6", name="Towel"), bevel=0.012)
+    solid.box("Towel", (2.125, 2.155, 1.25, 1.52, 0.62, 1.11), kit.material.fabric("#9FB7C6", scale=3, name="Towel"), bevel=0.012)
     things.rod("Towel rail", (2.14, 1.22, 1.1), (2.14, 1.55, 1.1), 0.008, steel)
     if "door leaf" in plan:
         made["door leaf"] = solid.box("Door", plan["door leaf"], white, bevel=0.004)

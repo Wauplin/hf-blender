@@ -140,7 +140,7 @@ def render_images(
     seen = plan.records(store, project, {shot.remote["source"] for shot in shots})
     for shot in shots:
         shot.info = shot.info or info_from(seen, shot)
-    price = plan.price(job, shots, store, seen, flavor, workers)
+    price = plan.price(job, shots, store, seen, flavor, workers, max_usd=max_usd)
     plan.check(price, max_usd, shots, seen)
     on_progress(("Draft: " if draft else "") + price.text)
     run = render(
@@ -334,7 +334,7 @@ def price_of_finished(
     try:
         job, shots = prepare(request, pictures, run.project, known, run.store)
         rows = [row for row in run.meta["actual"]["result"]["images"] if row.get("seconds")]
-        return plan.price(job, shots, run.store, rows, flavor, None)
+        return plan.price(job, shots, run.store, rows, flavor, None, later=True)
     except UserError:
         return None
     finally:

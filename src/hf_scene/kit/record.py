@@ -6,6 +6,8 @@ record.given("bath", [0, 0.7, 0.7, 2.4, 0, 0.56], "plans.json", built=bath)     
 record.given("height of the door", 2.04, "tape measure", built=lambda: kit.measure.box(door)[5])
 record.assumed("eyes of a seated person", 1.15, "usual height, not that of the person")
 record.answer("free circle", lambda: 2 * kit.measure.free_circle(room).radius, at_least=1.50, check=1.08, tolerance=0.05)
+record.assumed("room to pass", 0.90, "usual for one person", plus_minus=0.10)
+record.answer("beside the table", lambda: kit.measure.distance(table, wall), at_least="room to pass", plus_minus=0.10)   # 0.95 m is "close", not "yes"
 
 `built` and the answers are functions (or objects): they are called once the scene is finished, on the meshes that are rendered. A number is refused,
 since it would be a copy. When something built differs from what was given by more than its tolerance, or an answer from its check, nothing is rendered.
@@ -49,16 +51,20 @@ def given(name, value, source, built=None, unit="m", tolerance=0.01):
     _add(GIVEN, name, {"given": value, "source": str(source), "built": built, "unit": unit, "tolerance": tolerance})
 
 
-def assumed(name, value, why, unit=None):
-    """What nobody gave and you chose. `why`: in a few words. Metres, but a whole number alone (24) or a word is a count or a name: 3.0 is 3 metres."""
+def assumed(name, value, why, unit=None, plus_minus=None):
+    """What nobody gave and you chose. `why`: in a few words. Metres, but a whole number alone (24) or a word is a count or a name: 3.0 is 3 metres.
+
+    `plus_minus`: how far the real one may be, for bodies, doors and appliances: 0.45 with 0.05 is said "0.45 ± 0.05 m"."""
     unit = unit if unit is not None else "" if isinstance(value, (int, str)) else "m"
-    _add(ASSUMED, name, {"value": value, "why": str(why), "unit": unit})
+    _add(ASSUMED, name, {"value": value, "why": str(why), "unit": unit} | ({"plus_minus": plus_minus} if plus_minus else {}))
 
 
-def answer(name, value, unit="m", at_least=None, at_most=None, check=None, tolerance=None, live=False):
+def answer(name, value, unit="m", at_least=None, at_most=None, check=None, tolerance=None, live=False, plus_minus=None):
     """What the scene says, under the picture. `value`: a function that measures.
 
-    `at_least`, `at_most`: what is wanted; the sheet then says if it is reached. `check`: the same found in another way, a number
+    `at_least`, `at_most`: what is wanted; the sheet then says if it is reached. A number, or the name of what you wrote with `assumed` or `given`:
+    the sheet then says when nobody but you wants it. `plus_minus`: how far the answer may be from reality, because of what was assumed or measured
+    by hand. Reached by less than that, it is "close", not a yes. `check`: the same found in another way, a number
     worked out by hand or a function; both must agree within `tolerance`. `live`: it changes along a film, and the film shows it.
     Its check is then {frame: number}, for the frames where you know it."""
     if not callable(value):
@@ -67,7 +73,7 @@ def answer(name, value, unit="m", at_least=None, at_most=None, check=None, toler
         raise TypeError(f"record.answer({name!r}): it changes from one frame to the next, so its check is {{frame: number}}")
     if check is not None and tolerance is None:
         raise TypeError(f"record.answer({name!r}): how far may it be from its check? Add tolerance=")
-    _add(ANSWERS, name, {"value": value, "unit": unit, "at_least": at_least, "at_most": at_most, "check": check, "tolerance": tolerance, "live": live})
+    _add(ANSWERS, name, {"value": value, "unit": unit, "at_least": at_least, "at_most": at_most, "check": check, "tolerance": tolerance, "live": live, "plus_minus": plus_minus})
 
 
 def clear():
@@ -100,8 +106,12 @@ def read(frames=None):
     for one in ANSWERS:
         row = {"name": one["name"], "unit": one["unit"], "value": _plain(one["value"]())}
         if one["at_least"] is not None or one["at_most"] is not None:
-            low, high = one["at_least"], one["at_most"]
+            low, high = _limit(one["at_least"], one), _limit(one["at_most"], one)
             row |= {"at_least": low, "at_most": high, "reached": (low is None or row["value"] >= low - 1e-9) and (high is None or row["value"] <= high + 1e-9)}
+            if any(isinstance(one[end], str) and any(other["name"] == one[end] for other in ASSUMED) for end in ("at_least", "at_most")):
+                row["wanted"] = "assumed"
+        if one["plus_minus"]:
+            row["plus_minus"] = one["plus_minus"]
         if one["check"] is not None and not one["live"]:
             row |= {"check": _plain(one["check"]), "tolerance": one["tolerance"]}
             wrong += _against(one, row["value"], row["check"])
@@ -131,6 +141,18 @@ def said(value):
     if isinstance(value, float):
         return f"{value:.2f}" if abs(value * 100 - round(value * 100)) < 0.05 or abs(value) >= 10 else f"{value:.3f}"
     return str(value)
+
+
+def _limit(end, one):
+    """A number, or the one that the record has under that name."""
+    if not isinstance(end, str):
+        return end
+    for other in GIVEN + ASSUMED:
+        if other["name"] == end:
+            value = _plain(other.get("given", other.get("value")))
+            if isinstance(value, (int, float)):
+                return value
+    raise ValueError(f"record.answer({one['name']!r}): no number is given or assumed under the name {end!r}")
 
 
 def _add(rows, name, row):

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from .. import hardware
 from ..estimate import DEFAULT_FLAVORS, starting
-from ..planner import Option, ShotWork, duration, evaluate, make_plan
+from ..planner import DEFAULT_TIME_VALUE, Option, ShotWork, burden, duration, evaluate, make_plan
 from ..projects import list_runs
 from ..render import ShotFiles
 from ..spec import RenderJob, UserError, as_before
@@ -168,9 +168,18 @@ class Price:
 
 
 def price(
-    job: RenderJob, shots: list[ShotFiles], store: Store, seen: list[dict], flavor: str | None, workers: int | None
+    job: RenderJob,
+    shots: list[ShotFiles],
+    store: Store,
+    seen: list[dict],
+    flavor: str | None,
+    workers: int | None,
+    later: bool = False,
+    max_usd: float | None = None,
 ) -> Price:
-    """Sets `job.fleet`."""
+    """Sets `job.fleet`. `later`: launched at an unknown moment. A clock minute is paid whole, so the same pictures can cost twice
+    as much when they start late in one: then the price covers every second of the minute. `max_usd`: with
+    known times, fewer GPUs rather than more than the cap."""
     work = [found for shot in shots if (found := work_of(shot, seen)).frames]
     if not work:
         job.fleet = [(flavor or DEFAULT_FLAVORS[0], 1)]
@@ -180,19 +189,23 @@ def price(
         raise UserError(f"No speed data for {flavor!r}, so no price. Known: {', '.join(known)}.")
     draft = all(shot.remote["picture"].get("draft") for shot in shots)  # any small GPU does it in seconds
     names = [flavor] if flavor else [name for name in DEFAULT_FLAVORS if name in known] if draft else list(known)
-    machines, second = [known[name] for name in names], time.time() % 60
+    machines, second = [known[name] for name in names], None if later else time.time() % 60
     if workers:
         best = min(machines, key=lambda machine: _seconds(work, machine))
         option = evaluate(work, [(best, min(workers, len(work)))], finish=job.finish, second=second)
     else:
-        worth = {"time_value": DRAFT_TIME_VALUE} if draft else {}
-        option = make_plan(work, machines, most_gpus(work), finish=job.finish, second=second, **worth).choice
+        worth = DRAFT_TIME_VALUE if draft else DEFAULT_TIME_VALUE
+        found = make_plan(work, machines, most_gpus(work), finish=job.finish, second=second, time_value=worth)
+        option = found.choice
+        if max_usd and option.cost_p90 > max_usd and all(shot.measured for shot in work):
+            fits = [one for one in found.options if one.cost_p90 <= max_usd]
+            option = min(fits, key=lambda one: burden(one, worth), default=option)
     job.fleet = option.fleet
     measured = [shot for shot in work if shot.measured]
     source = "from the times of its pictures so far"
     if not measured:
         source = "a rule of thumb, can be wrong by 3 times"
-        source += "" if draft else "; --draft measures it for about a cent"
+        source += "" if draft else "; --draft measures it for 1 to 4 cents"
     elif len(measured) < len(work):
         source += f", and a rule of thumb for {len(work) - len(measured)} of them"
     return Price(option, len(work), source)
@@ -208,6 +221,12 @@ def _seconds(work: list[ShotWork], machine: hardware.Flavor) -> float:
     return evaluate(work, [(machine, 1)], draws=20).time_p50
 
 
+def enough(option: Option) -> float:
+    """A cap that lets these pictures start and finish, 9 times out of 10 with some room."""
+    cap = option.cost_p90 * 1.2
+    return math.ceil(cap) if cap > 1 else math.ceil(cap * 100) / 100
+
+
 def check(found: Price, max_usd: float, shots: list[ShotFiles], seen: list[dict]) -> None:
     """Refuse what will probably cost more than the cap. A rule of thumb is not a reason to refuse, unless it is far above: the
     run stops at the cap anyway."""
@@ -216,8 +235,7 @@ def check(found: Price, max_usd: float, shots: list[ShotFiles], seen: list[dict]
         return
     looks = [look_of(shot, seen) for shot in shots if shot.missing]
     heavy = max(looks, key=lambda look: look.megapixels * look.samples)
-    enough = option.cost_p90 * 1.2
-    advice = [f"--max-usd {math.ceil(enough) if enough > 1 else math.ceil(enough * 100) / 100:g}"]
+    advice = [f"--max-usd {enough(option):g}"]
     if heavy.samples > 512:
         advice.insert(0, f"--samples 512 instead of {heavy.samples} (rarely visible)")
     elif heavy.megapixels > 9:

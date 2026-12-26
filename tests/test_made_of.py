@@ -83,6 +83,23 @@ def test_an_answer_never_looks_like_the_limit_that_it_misses():
     assert [made_of.shown({**one, "value": value}) for value in (1.1171, 1.4963, 1.692)] == ["1.12 m", "1.496 m", "1.69 m"]
 
 
+def test_a_number_that_is_too_close_to_its_limit_is_not_a_yes():
+    one = {"unit": "m", "value": 0.95, "at_least": 0.9, "at_most": None, "reached": True}
+    assert made_of.verdict(one) == "yes" and made_of.wanted(one) == "wanted 0.90 m or more"  # as before
+    doubt = {**one, "plus_minus": 0.2, "wanted": "assumed"}
+    assert made_of.verdict(doubt) == "close" and made_of.wanted(doubt) == "wanted 0.90 m or more, assumed: close, ± 0.20 m"
+    assert [made_of.verdict({**doubt, "value": value}) for value in (0.89, 0.9, 1.09, 1.1, 1.55)] == ["no", "close", "close", "yes", "yes"]
+    assert [made_of.verdict({**doubt, "at_least": low, "at_most": 1.2}) for low in (None, 0.5)] == ["yes", "yes"]
+    assert made_of.verdict({**doubt, "at_least": 0.5, "at_most": 1.0}) == "close"
+    assert made_of.verdict({"unit": "m", "value": 1.0, "plus_minus": 0.2}) == ""  # nothing was wanted
+    assert made_of.wanted({**doubt, "value": 0.8}) == "wanted 0.90 m or more, assumed"
+    asked = record() | {"answers": [{**doubt, "name": "behind the door"}], "assumed": [{"name": "oven door", "value": 0.45, "why": "usual", "unit": "m", "plus_minus": 0.05}]}
+    text = "\n".join(made_of.table([{"of": ["a.png"], "params": {}, **asked}]))
+    assert "behind the door 0.95 m (wanted 0.90 m or more, assumed: close, ± 0.20 m)" in text
+    assert "assumed  oven door: 0.45 ± 0.05 m (usual)" in text and "oven door 0.45 ± 0.05 m." in made_of.summary([asked])
+    assert len({sheet.COLORS[word] for word in ("yes", "close", "no", "")}) == 4
+
+
 def rows(folder: Path, names, size=(160, 120)):
     found = []
     for name in names:

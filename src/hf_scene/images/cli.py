@@ -1,12 +1,14 @@
 """`hf scene image`: a thin layer over render_images()."""
 
 import argparse
+import re
 
 from .. import made_of
 from ..planner import duration
 from ..spec import Settings, UserError, parse_params
 from .make import MAX_USD, Result, render_images
 from .pictures import CUT_OUTS, FORMATS
+from .plan import enough
 from .sizes import NAMES
 
 EXAMPLES = """examples:
@@ -118,8 +120,17 @@ def text_of(result: Result, args) -> str:
         lines.append("This is a DRAFT: true light, materials and framing; small, and a little soft.")
         if result.finished:
             lines.append(f"Finished: {result.finished.text}")
-            lines.append(f"  {args.typed.replace(' --draft', '', 1)}")
+            lines.append(f"  {finished_command(args.typed, args.max_usd, result.finished.option)}")
     return "\n".join(lines)
+
+
+def finished_command(typed: str, cap: float, option) -> str:
+    """What was typed, without --draft, and with a --max-usd that the finished pictures fit in: the cap of a draft is often too low."""
+    typed = typed.replace(" --draft", "", 1)
+    if not option or enough(option) <= cap:
+        return typed
+    typed = re.sub(r" --max-usd[ =]\S+", "", typed)
+    return f"{typed} --max-usd {enough(option):g}"
 
 
 def _line(image: dict) -> str:

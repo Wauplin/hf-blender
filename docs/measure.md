@@ -3,7 +3,7 @@
 For a picture that answers a question before something is built: does it fit, who is in the shade, what is hidden? A good picture of a wrong scene is worse than none. So the scene writes down what it was given,
 and measures itself again before it is rendered. When the two differ, nothing is rendered.
 
-Examples: [a yard and its wall](../examples/places/yard/yard.py) (40 lines, used below), then [a bathroom for a wheelchair, a crossing, a square in July](../examples/places/README.md).
+Examples: [a yard and its wall](../examples/places/yard/yard.py) (40 lines, used below), then [a kitchen, a bathroom for a wheelchair, a crossing, a square in July](../examples/places/README.md).
 
 ## The record: given, built, assumed
 
@@ -20,6 +20,9 @@ record.answer("from the wall to the bench", lambda: measure.distance(wall, bench
 
 - `built` is an object, or a function that measures. A number is refused: it would be a copy of what was typed.
 - An answer is a function too, called on the finished scene. `at_least` and `at_most` say what is wanted, `check` is the same number found in another way (by hand, by plane geometry). Too far from its check: nothing is rendered.
+- **A wish that nobody gave is an assumption**: write it down, then name it. `record.assumed("room to pass", 0.90, "usual for one person")` and `at_least="room to pass"`: the sheet says "wanted 0.90 m or more, assumed".
+- **`plus_minus`: how far the number may be from reality.** `record.assumed("oven door, open", 0.45, "see its leaflet", plus_minus=0.05)` is said "0.45 ± 0.05 m". On an answer, add up what it rests on:
+  `record.answer(..., at_least=0.90, plus_minus=0.20)` with 0.95 m is **close**, in amber, not a green yes. Without `plus_minus`, 0.901 m is as green as 2 m.
 - `live=True`: it changes along a video, and the video shows it. Its check is then `{frame: number}`.
 
 What comes out: a table in the terminal, **`made-of.json`** next to the pictures (all of it), and the same words inside of each PNG (text `made-of`) and MP4 (comment), for a file that travels alone.
@@ -60,7 +63,7 @@ hf scene draft yard.py --vary height=1.2,2,3 --frames 1-121   # one video with a
 hf scene render yard.py --vary height=1.2,2,3 --frames 1-121
 ```
 
-The words of the page come from the record. A wanted number that is reached is green, else red. Several cameras (`--camera View,Plan`) go under each other.
+The words of the page come from the record. A wanted number that is reached is green, amber when it is closer to its limit than its `plus_minus`, else red. Several cameras (`--camera View,Plan`) go under each other.
 
 **A map keeps its scale.** A script that makes an orthographic camera decides how many metres it shows, whatever `--size` says. The camera of a `.blend` is still opened or closed to keep the middle of the picture, and the tool says from how many metres to how many.
 

@@ -397,6 +397,26 @@
     "rtx-pro-6000"
    ],
    "megabytes": 38.7
+  },
+  {
+   "scene": "square, 75 maps of the shade (5 plans x 15 hours), 600x600, 32 samples",
+   "pictures": 75,
+   "kind": "finished",
+   "date": "2026-12-25",
+   "wall_s": 149,
+   "job_s": 84.0,
+   "cost_usd": 0.3344,
+   "said": {
+    "usd": 0.1662,
+    "max_usd": 0.3505,
+    "seconds": 46.6,
+    "fleet": "50 x t4-small",
+    "pictures": 75,
+    "source": "from the times of its pictures so far"
+   },
+   "gpus": [
+    "t4-small"
+   ]
   }
  ]
 }

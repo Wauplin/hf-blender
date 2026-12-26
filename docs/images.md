@@ -3,7 +3,7 @@
 For one picture, or the same place in several versions to choose from. Start here before any video. One command, no project file:
 
 ```bash
-hf scene image robot.blend --draft            # small, half a minute, about a cent: how it looks, and the price of the finished one
+hf scene image robot.blend --draft            # small, 1 to 4 cents, a minute or several: how it looks, and the price of the finished one
 hf scene image robot.blend                    # out/images/robot.png
 ```
 
@@ -63,6 +63,9 @@ Measured on 25 December 2026 with `hf scene image` and its defaults (4K, 256 sam
 | 4 pictures | | 59 s, $0.28 | 1m43s, $0.37 |
 | 12 pictures | 65 s, $0.28 | 1m40s, $0.37 | 1m37s, $1.10 |
 | 50 pictures | | 2m53s, $0.92 | |
+
+A draft of all versions and views together: 1 to 4 cents, in a minute, or several when GPUs are busy.
+<a id="many-small-pictures"></a>75 small maps of the [square](../examples/places/README.md#a-square-in-july) (600 x 600, 32 samples): 2m29s and $0.33 on 50 `t4-small`, announced as about $0.17, usually under $0.36. Each GPU is paid for a whole minute; since then the tool takes fewer of them.
 
 One run of each, so count on differences of a minute when GPUs are scarce. The four [examples](../examples/images/README.md#time-and-price) are real pictures, with their times.
 The first command on a `.blend` also opens it on a CPU, to know its cameras and its size: about 30 seconds, less than a cent, once for each version of the file.

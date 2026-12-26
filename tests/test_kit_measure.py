@@ -171,6 +171,21 @@ def test_what_was_built_is_measured_and_a_copy_is_refused():
         record.answer("copy", 1.11)
 
 
+def test_a_wish_can_be_an_assumption_by_name():
+    record.assumed("room to pass", 0.9, "usual", plus_minus=0.1)
+    record.given("rule", 1.5, "a decree")
+    record.answer("beside", lambda: 0.95, at_least="room to pass", plus_minus=0.2)
+    record.answer("circle", lambda: 1.6, at_least="rule")
+    record.answer("plain", lambda: 1.6, at_least=1.5)
+    beside, circle, plain = record.read()["answers"]
+    assert beside["at_least"] == 0.9 and beside["wanted"] == "assumed" and beside["plus_minus"] == 0.2 and beside["reached"]
+    assert circle["at_least"] == 1.5 and "wanted" not in circle
+    assert set(plain) == {"name", "unit", "value", "at_least", "at_most", "reached"}  # as before
+    record.answer("lost", lambda: 1.0, at_least="no such name")
+    with pytest.raises(ValueError, match="no such name"):
+        record.read()
+
+
 def test_a_difference_is_said_loudly():
     bath = solid.box("Bath", (0, 0.75, 0.7, 2.4, 0, 0.56))
     record.given("bath", [0, 0.7, 0.7, 2.4, 0, 0.56], "plans.json", built=bath)

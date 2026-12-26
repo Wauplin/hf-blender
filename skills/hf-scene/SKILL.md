@@ -37,6 +37,7 @@ Never promise more than the scene knows: no word about structure, permits, safet
 1. **Never invent a dimension silently.** Given by the user or a file: `kit.record.given`, which measures it again in the scene ([measure.md](https://raw.githubusercontent.com/Wauplin/hf-scene/main/docs/measure.md)). Chosen by you: `kit.record.assumed`, and say it in your message.
 2. **Never call a picture good that you did not open.** Same for motion and consecutive frames. Say what you see, not what you coded. You cannot see pictures? Ask a model that can, or send them to the user and say that nobody has looked.
 3. **Say the price before, the bill after.** Jobs cost the user real money: `--max-usd` on every image, draft and render (`still` has no such option: about a cent each), nothing left running.
+   Quote the **upper** figure ("usually under $0.20"), never the "about" alone: a small run said about $0.11 and cost $0.184.
 4. **Draft first.** A small raw version goes to the user before any full-price render: of a picture, all versions side by side; of a film, the WHOLE film with its sound and text. Then go on without waiting.
 5. **Parallel by default.** One command for all versions, sizes and cameras, never a loop: the tool sizes the fleet.
 6. **Never write your own farm** over raw `hf jobs`. An existing `.blend` with one script per shot is a film: `script` and `blend` in the same `[[shot]]`. Any other command: `hf scene run`.
@@ -50,7 +51,7 @@ One scene, one command: no storyboard, no `film.toml`, no sound.
 
 1. A `.blend`: use it as it is. Nothing yet: `hf scene init my-picture` writes a scene to change, `def build(ctx)`; read [references/bpy.md](references/bpy.md) before you write bpy.
    Product, poster, miniature and cut-out to copy: [examples/images](https://github.com/Wauplin/hf-scene/tree/main/examples/images).
-2. **Draft**: half a minute, about a cent, with the real light and materials. Open the file, criticise it with [references/art-direction.md](references/art-direction.md), change the scene, again:
+2. **Draft**: 1 to 4 cents for all versions; a minute, or several when GPUs are busy; with the real light and materials. Open the file, criticise it with [references/art-direction.md](references/art-direction.md), change the scene, again:
    3 to 10 rounds. Send the user the best one with its `Link:`.
 3. **Say the price that it printed, then make it.** One 4K picture costs 5 to 10 cents, so go on without waiting for a yes, unless the user set a budget below it or the total is above $1
    (`--max-usd`, 1 by default). Open the result: the draft did not show fine grain and small text.

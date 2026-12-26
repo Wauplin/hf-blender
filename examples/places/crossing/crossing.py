@@ -81,7 +81,8 @@ def dimensions(version, row, child):
     record.given("height of the child, on the pavement", CHILD["height"], source, built=lambda: measure.box(child)[5] - measure.box(pavement)[5], tolerance=0.02)
     coat = child[0]
     record.given("place of the child: x, y", [CHILD["x"], check.child_y(version)], source, built=lambda: [sum(measure.box(coat)[i : i + 2]) / 2 for i in (0, 2)], tolerance=0.02)
-    record.assumed("eye of the driver: from the parking lane, height", [EYE["y"] - STREET["parking width"], EYE["height"]], "a usual car in the middle of its lane")
+    record.assumed("eye of the driver, height", EYE["height"], "a usual car")
+    record.assumed("eye of the driver, from the parking lane", EYE["y"] - STREET["parking width"], "a car in the middle of its lane")
     record.assumed("to stop: 1 s to react, then a braking of", check.STREET["stopping"]["braking"], "a dry road", unit="m/s2")
 
 

@@ -6,7 +6,7 @@ Start with [yard.py](yard/yard.py): 40 lines, a wall, the sun of one day, its sh
 
 ## A bathroom and a wheelchair
 
-![Three plans of a small bathroom from the door, from above and in the mirror, with their numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/bathroom-sheet-v2.jpg)
+![Three plans of a small bathroom from the door, from above and in the mirror, with their numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/bathroom-sheet-v3.jpg)
 
 Can a wheelchair turn here, and do you see your face in the mirror? Three plans of the same room of 2.20 x 2.40 m. The room is invented, nobody lives there.
 
@@ -27,14 +27,41 @@ With the shower alone, without the cabinet, the circle just reaches the wanted 1
 |---|---|
 | [plans.json](bathroom/plans.json) | every size, with its source. Change it for your own room |
 | [bathroom.py](bathroom/bathroom.py) | the room, the questions, the cameras |
-| [check.py](bathroom/check.py) | the same answers from the plan alone, without Blender: 1.08, 1.31, 1.71 m; 0.87, 0.67, 1.57 m; 1.45, 1.45, 0.77 m. The toilet is round in the scene and square on the plan, the grab bar and the folded seat are not on the plan |
+| [check.py](bathroom/check.py) | `uv run --with numpy python check.py`: the same answers from the plan alone, without Blender: 1.08, 1.31, 1.71 m; 0.87, 0.67, 1.57 m; 1.45, 1.45, 0.77 m. The toilet is round in the scene and square on the plan, the grab bar and the folded seat are not on the plan |
 | [things.py](bathroom/things.py) | how the things look |
 
 The wanted sizes are those of the French order of 24 December 2015 for new homes; the person's own chair matters more. It is no proof of conformity and no advice of an occupational therapist.
 
+## A kitchen for two
+
+![Two plans of a small kitchen from the door and from above, with somebody at the open oven and somebody behind, and their numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/kitchen-sheet-v1.jpg)
+
+Can we pass each other, and open the oven with somebody behind? Two plans of an invented kitchen of 2.60 x 3.10 m.
+
+```bash
+cd examples/places/kitchen
+hf scene image kitchen.py --assets plan.json check.py people.py --vary version=L,facing --camera Door,Above --size 1600x1200 --draft
+```
+
+| | Free in front of the units (wanted 1.22 m) | To pass behind somebody at work (wanted 0.60 m) | Behind the open oven door (wanted 0.90 m) |
+|---|---:|---:|---:|
+| An L: oven wall and window wall | 2.00 m | 1.55 m | 1.55 m |
+| Two lines that face each other | 1.40 m | 0.95 m | **0.95 m: close, not a yes** |
+
+The last number is above the wanted one, but it is shown in amber: it rests on an oven door of 0.45 ± 0.05 m and on two bodies of 0.55 ± 0.10 and 0.35 ± 0.05 m that nobody measured. Together that is 0.20 m, more than the 5 cm that are left. Measure your oven and yourselves, then write it in `plan.json`.
+
+| File | |
+|---|---|
+| [plan.json](kitchen/plan.json) | every size; `assumed` has those that nobody gave, with their range |
+| [kitchen.py](kitchen/kitchen.py) | the room, the questions, the cameras |
+| [check.py](kitchen/check.py) | `python check.py`: the same six numbers without Blender, by counting free squares of 5 mm on the plan |
+| [people.py](kitchen/people.py) | two simple figures, only drawn |
+
+Nobody gave the wanted sizes either: 1.22 m is 48 inches, the usual American advice for two cooks ([NKBA guideline 6, as a kitchen firm quotes it](https://www.crddesignbuild.com/blog/kitchen-dimensions-code-requirements-nkba-guidelines/)), the other two are our choice. Water, power and extraction are not in it.
+
 ## A crossing and a child behind a van
 
-![A crossing in five versions, seen by the driver and from the corner, with the distance from which the child is seen](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/crossing-sheet-v1.jpg)
+![A crossing in five versions, seen by the driver and from the corner, with the distance from which the child is seen](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/crossing-sheet-v2.jpg)
 
 When does the driver see the child who waits? Five versions of an invented street. In France, no parking place is allowed in the [5 m before a crossing](https://www.assemblee-nationale.fr/dyn/17/questions/QANR5L17QE9402).
 
@@ -54,7 +81,7 @@ To stop before the crossing, the driver must see the child from 15.3 m at 30 km/
 | 5 m free, pavement out to the lane | **20.0 m** | 19.8 m | 19.4 m |
 | 10 m free, pavement out to the lane | **37.9 m** | 37.9 m | 37.5 m |
 
-[street.json](crossing/street.json) has every size, [check.py](crossing/check.py) the two other ways (`python check.py`), [looks.py](crossing/looks.py) what is only drawn. Counted in rendered pictures the day before, one every 50 cm, it was 1.4, 8.9, 17.2, 20.1 and 38.1 m.
+[street.json](crossing/street.json) has every size, [check.py](crossing/check.py) the two other ways (`uv run --with numpy python check.py`), [looks.py](crossing/looks.py) what is only drawn. Counted in rendered pictures the day before, one every 50 cm, it was 1.4, 8.9, 17.2, 20.1 and 38.1 m.
 
 It depends on where the child stands: 1 m from the kerb instead of 0.5, "5 m and a wider pavement" gives about 13 m, too late at 30 km/h. Change `from kerb` and see. The windows of parked cars count as closed. Not in it: rain, night, slopes, a child who runs. It is no road safety study.
 
