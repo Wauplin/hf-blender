@@ -1,6 +1,6 @@
 # A song on given words, or music made by a model
 
-You cannot hear it. **Send the links of the takes to the user and let them choose.** Under a voice-over: `--instrumental`, or the free `mood` of [audio.md](audio.md).
+It makes 4 takes. You cannot hear them, and no measure judges a voice: **give the user the links of all 4, say which one is suggested and why, and let them choose** (`--use`). Under a voice-over: `--instrumental`, or the free `mood` of [audio.md](audio.md).
 
 ```bash
 hf blender song --lyrics monday.txt --style "bouncy indie pop, warm female voice, ukulele" --bpm 120
@@ -9,7 +9,7 @@ hf blender song --name monday --use take-3                       # another take,
 hf blender song --audio theirs.mp3 --lyrics theirs.txt           # a song that exists: only its beats and word times
 ```
 
-About 2 minutes and $0.09 on a Job, 1 minute on free quota. It prints the lines for `film.toml`: `[audio] file, beats` and `[captions] file`. The captions are whole lines in one box: leave their look alone unless asked. `film check` says how long the last shot must be to end with the song.
+About 2 minutes and $0.11. It prints the lines for `film.toml`: `[audio] file, beats` and `[captions] file`. The captions are whole lines in one box: leave their look alone unless asked. `film check` says how long the last shot must be to end with the song.
 **Song first, film second**: lengths in beats (`"16b"`), then `ctx.beats`, `ctx.words`, `ctx.word("lamp")` in the shots.
 
 Write lyrics that get sung:

@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-25",
+ "flavor": "rtx-pro-6000",
+ "usd_per_minute": 0.0458,
+ "how": "hf blender asset make, one Job for each row. ended_after_s: from the creation of the Job. wall_s: from Enter to the files. A bill counts the minutes of the clock that the Job touches, so the same work costs one minute more or less by chance",
+ "columns": ["object", "takes", "ended_after_s", "wall_s", "minutes_billed", "usd"],
+ "one_after_another": [
+  ["photo of a plush elephant, a hard back", 1, 108.7, 125, 2, 0.092],
+  ["photo of a plush elephant, a hard back", 2, 125.6, 142, 3, 0.138],
+  ["photo of a plush elephant, a hard back", 4, 156.7, 174, 3, 0.138],
+  ["photo of an armchair", 1, 107.3, 125, 2, 0.092],
+  ["photo of an armchair", 2, 121.5, 138, 2, 0.092],
+  ["photo of an armchair", 4, 149.3, 165, 4, 0.183],
+  ["sentence: a red tin toy robot", 1, 106.0, 123, 2, 0.092],
+  ["sentence: a red tin toy robot", 2, 124.5, 141, 3, 0.138],
+  ["sentence: a red tin toy robot", 4, 150.1, 165, 3, 0.138]
+ ],
+ "nine_at_the_same_time": [
+  ["photo of a plush elephant, a hard back", 1, 142.1, 155, 3, 0.138],
+  ["photo of a plush elephant, a hard back", 2, 156.5, 171, 3, 0.138],
+  ["photo of a plush elephant, a hard back", 4, 180.6, 194, 4, 0.183],
+  ["photo of an armchair", 1, 134.2, 146, 3, 0.138],
+  ["photo of an armchair", 2, 142.6, 156, 3, 0.138],
+  ["photo of an armchair", 4, 178.4, 191, 4, 0.183],
+  ["sentence: a red tin toy robot", 1, 131.3, 145, 3, 0.138],
+  ["sentence: a red tin toy robot", 2, 147.4, 161, 3, 0.138],
+  ["sentence: a red tin toy robot", 4, 183.4, 198, 4, 0.183]
+ ],
+ "do_the_takes_differ": "looked at 24 takes. Photo: the fronts are the same, the backs differ (cloth or a wooden panel behind the armchair; clean, faded or torn pink patches behind the ears of the elephant). Sentence: four different robots",
+ "smeared_back": "tried: local contrast of the back against the front, on 22 assets. Good plain backs had 0.26 to 0.54, a poor one 0.63: it does not tell them apart, so it is not used",
+ "container_image": {
+  "what": "an image with the packages (5.5 GB unpacked) instead of uv at each start, 3 machines that had never seen it",
+  "command_starts_after_s": [29.5, 31.6],
+  "uv_has_installed_after_s": 25,
+  "verdict": "not faster on a new machine, not used"
+ },
+ "songs": {
+  "what": "4 takes of 26 s: does it help to download the weights while uv installs?",
+  "columns": ["order", "ended_after_s"],
+  "rows": [
+   ["weights while the packages install", 77.6],
+   ["weights while the packages install", 81.8],
+   ["packages, then weights (as shipped)", 80.6],
+   ["packages, then weights (as shipped)", 76.6]
+  ],
+  "verdict": "no, not used"
+ }
+}

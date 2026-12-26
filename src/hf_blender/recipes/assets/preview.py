@@ -6,6 +6,8 @@ from PIL import Image
 
 BACKGROUND = (236, 233, 228)
 LENS = 25.0  # degrees
+TILE = 380  # pixels of one view, to compare takes: four fit in what a model sees at once
+RADIUS = 0.7  # of any asset, at most: it is made in a cube of 1
 LIGHTS = [((0.45, 0.75, 0.6), 0.75), ((-0.8, 0.25, 0.45), 0.3)]  # from the camera: right, up, towards it; strength
 
 
@@ -23,14 +25,22 @@ def sheet(light: dict, images: dict, photo: Image.Image, side: int = 640) -> Ima
     return result
 
 
-def draw(light: dict, images: dict, turn: float, height: float, side: int) -> Image.Image:
+def front_back(light: dict, images: dict) -> Image.Image:
+    """The front above, the back below, always at the same scale: every asset is made in the same cube. See shared/sheet.py."""
+    result = Image.new("RGB", (TILE, 2 * TILE), BACKGROUND)
+    for i, turn in enumerate((20, 200)):
+        result.paste(draw(light, images, turn, 12, TILE, RADIUS), (0, i * TILE))
+    return result
+
+
+def draw(light: dict, images: dict, turn: float, height: float, side: int, radius: float | None = None) -> Image.Image:
     """The asset from `turn` degrees around it (0: its front, 90: from +x) and `height` degrees above. Twice as large, then
-    reduced: soft edges."""
+    reduced: soft edges. `radius`: how far from its middle the picture reaches, else to its farthest point."""
     size = side * 2
     points, faces = light["points"], light["faces"]
     right, up, towards = camera(turn, height)
     centre = (points.min(0) + points.max(0)) / 2
-    radius = np.linalg.norm(points - centre, axis=1).max()
+    radius = radius or np.linalg.norm(points - centre, axis=1).max()
     far = radius / np.sin(np.radians(LENS / 2))
     local = (points - centre) @ np.stack([right, up, towards], 1)
     depth = far - local[:, 2]

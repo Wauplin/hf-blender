@@ -1,6 +1,5 @@
 """The parts of recipes/assets that need no GPU and no model: the mesh put on its feet, its textures, its GLB, what the user is told."""
 
-import ast
 import io
 import json
 import struct
@@ -28,7 +27,6 @@ def assets():
         patch.setenv("TQDM_DISABLE", "1")  # engine.py sets these: put back at the end
         patch.setenv("HF_XET_HIGH_PERFORMANCE", "1")
         patch.setenv("HF_HUB_DISABLE_PROGRESS_BARS", "1")
-        patch.delenv("SPACES_ZERO_GPU", raising=False)
         import recipe
 
         yield recipe
@@ -231,6 +229,11 @@ def test_the_preview_shows_the_photo_and_five_views(assets):
     assert sheet.size == (180, 120)
     for middle in [(30, 30), (90, 30), (150, 30), (30, 90), (90, 90), (150, 90)]:
         assert sheet.getpixel(middle) != assets.preview.BACKGROUND
+    pair, side = assets.preview.front_back(light, images), assets.preview.TILE
+    assert pair.size == (side, 2 * side) and all(pair.getpixel((side // 2, y)) != assets.preview.BACKGROUND for y in (side // 2, side + side // 2))
+    small = assets.preview.front_back(light_of(assets, *box((0.5, 0.25, 0.3), 4)), images)
+    seen = [int((np.asarray(one) != assets.preview.BACKGROUND).any(2).sum()) for one in (pair, small)]
+    assert seen[0] > 3 * seen[1]  # all the takes at one scale
 
 
 # ---- what is asked, what is said
@@ -283,27 +286,6 @@ def test_warnings(assets, found, pose, words):
     said = assets.warnings(FOUND | found, POSE | pose)
     assert len(said) == 1 and words in said[0]
     assert assets.warnings(FOUND, POSE) == []
-
-
-def test_read_ahead_reads_every_file(assets, tmp_path, monkeypatch):
-    (tmp_path / "models").mkdir()
-    (tmp_path / "models" / "a").write_bytes(b"x" * 1000)
-    (tmp_path / "models" / "b").write_bytes(b"")
-    seen = []
-    monkeypatch.setattr(assets.weights, "FOLDER", tmp_path)
-    monkeypatch.setattr(assets.weights, "PART", 400)
-    monkeypatch.setattr(assets.weights, "read", lambda path, at: seen.append((path.name, at)))
-    assert assets.weights.read_ahead(["a", "b"]) < 5
-    assert sorted(seen) == [("a", 0), ("a", 400), ("a", 800)]
-
-
-@pytest.mark.parametrize("space", ["assets"])
-def test_a_program_may_leave_inputs_out(space):
-    """Gradio takes an argument for optional only when its default is None."""
-    tree = ast.parse((RECIPES / space / "app.py").read_text())
-    make = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "make")
-    defaults = {arg.arg: value for arg, value in zip(reversed(make.args.args), reversed(make.args.defaults))}
-    assert all(defaults[name].value is None for name in ("image", "text", "settings"))
 
 
 def figure(low):

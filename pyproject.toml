@@ -39,4 +39,3 @@ ignore = ["E501", "B905"]  # the formatter wraps code; long strings and lengths 
 [tool.ruff.lint.per-file-ignores]
 # The published film: a fix would change its shots' hashes, and its frames would be rendered again.
 "examples/films/paper-plane/**" = ["B007", "B023", "F401", "F841"]
-"src/hf_blender/recipes/*/app.py" = ["B008"]  # Gradio finds the progress bar in the defaults of a function

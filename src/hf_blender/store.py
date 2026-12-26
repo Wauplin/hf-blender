@@ -162,13 +162,13 @@ class Store:
         A dropped connection or a busy server is tried again: it must not end the client of a run that goes on. Small files
         come from another server than large ones; where nobody can reach it (25 Dec 2026, for hours), the slower way works.
         """
-        if not self._detour:
+        for attempt in () if self._detour else (1, 2):  # with the waits of http_backoff, each command lost 24 s there
             try:
                 return self._read(path)
             except HfHubHTTPError:
                 raise
             except Exception:  # of the network: the client of huggingface_hub has its own classes for it
-                self._detour = True
+                self._detour = attempt == 2
                 warnings.filterwarnings("ignore", message="File .* not found in bucket")  # here that is an answer
         with tempfile.TemporaryDirectory() as folder:
             local = Path(folder) / "file"
@@ -177,7 +177,7 @@ class Store:
 
     def _read(self, path: str) -> bytes | None:
         url = f"{self.api.endpoint}/buckets/{self.bucket}/resolve/{quote(path)}"
-        response = http_backoff("GET", url, headers=self.api._build_hf_headers(), follow_redirects=True, timeout=30)
+        response = http_backoff("GET", url, headers=self.api._build_hf_headers(), follow_redirects=True, timeout=30, retry_on_exceptions=())
         if response.status_code == 404:
             return None
         hf_raise_for_status(response)

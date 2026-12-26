@@ -37,27 +37,19 @@ CARD = {
         "singer": (
             "auto",
             ("auto", *singer.SINGERS),
-        ),  # auto: turbo; on a Job, then sft when no take of turbo is good enough
+        ),  # auto: turbo, then sft when no take of turbo is good enough
         "steps": (0, 0, 100),  # 0: 8 for turbo, 50 for sft. More does not help
     },
 }
 
 
-def on_space() -> bool:
-    return bool(os.environ.get("SPACES_ZERO_GPU"))
-
-
 def load() -> None:
     with ThreadPoolExecutor(5) as pool:
-        if not on_space():  # there, no GPU is present yet
-            pool.submit(wake)
-        second = pool.submit(fetch, singer.model("sft"), ["transformer/*"]) if on_space() else None
+        pool.submit(wake)
         folders = list(pool.map(fetch, [singer.model("turbo"), *LISTENERS]))
     singer.load("turbo", folders[0])
     separate.load(folders[1])
     hear.load(*folders[2:])
-    if second:  # it waits in CPU memory: on the GPU it would slow every call down
-        singer.load("sft", second.result(), "cpu")
 
 
 def fetch(model: dict, only=("*.json", "*.safetensors", "*.txt", "*.model", "*.py", "*.jinja", separate.FILE)) -> str:
@@ -107,21 +99,8 @@ def read(path):
 
 
 def singers(settings: dict) -> list[str]:
-    """Who may sing, in order. A Space keeps to the first: the second is another call, which the caller chooses to pay."""
-    if settings["singer"] != "auto":
-        return [settings["singer"]]
-    return ["turbo"] if on_space() else ["turbo", "sft"]
-
-
-def gpu_seconds(work, settings: dict) -> int:
-    """Usual seconds on ZeroGPU, with 6 for the models to reach the GPU, and 4 more for the second singer."""
-    length = (work or {}).get("ask") or settings["duration"] or fit.LONGEST / 2
-    listening = 0.04 if work is None or work["words"] else 0.0  # per second of song
-    if work and work["song"] is not None:
-        return round(6 + listening * len(work["song"]) / 48000)
-    name = singers(settings)[0]
-    one = singer.gpu_seconds(name, length, settings["steps"]) + listening * length
-    return round(6 + 4 * (name != "turbo") + settings["takes"] * one)
+    """Who may sing, in order."""
+    return ["turbo", "sft"] if settings["singer"] == "auto" else [settings["singer"]]
 
 
 def generate(work: dict, settings: dict):

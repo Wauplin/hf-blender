@@ -36,9 +36,6 @@ def painter_vae():
     return engine.vae(weights.PAINTER_VAE)
 
 
-PAINTERS = [painter_reader, painter, painter_vae]
-
-
 def draw(sentence: str, seed: int) -> torch.Tensor:
     """A sentence -> the kind of picture that the 3D model likes, [1, height, width, 3]."""
     engine.pool.submit(painter)

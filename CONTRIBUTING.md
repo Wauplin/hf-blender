@@ -27,8 +27,8 @@ The tests need neither Blender nor network nor money. A change that touches Blen
 |---|---|
 | `src/hf_blender/` | the CLI. `planner.py` prices, `render.py` launches, `remote/` runs in the jobs |
 | `src/hf_blender/film/`, `kit/`, `audio/` | films, scene helpers, sound: each works alone |
-| `src/hf_blender/generate/` | `asset` and `song`: chooses the Space or a Job, price, takes, `assets/` and `audio/` |
-| `src/hf_blender/recipes/` | what runs the models, the same code on a Space and on a Job: `assets`, `songs`, `motion`. `presets.toml` is the only table of models for `best` and `fast`. The two Spaces are built by `spaces/build.py` and deployed by `.github/workflows/spaces.yml` |
+| `src/hf_blender/generate/` | `asset` and `song`: price, the Job, takes, `assets/` and `audio/` |
+| `src/hf_blender/recipes/` | what runs the models in a Job: `assets`, `songs`, `motion`. `presets.toml` is the only table of models for `best` and `fast`. |
 | `studio/` | the web page [hf-blender studio](https://wauplin-hf-blender-studio.static.hf.space). Plain files, deployed by `.github/workflows/studio.yml`. Try it with sample data: `node tests/studio/serve.mjs`. `node --test studio/test/*.js tests/studio/*.test.js` |
 | `runtime/` | the Docker image |
 | `benchmarks/` | scripts and raw data behind every number |

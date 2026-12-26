@@ -63,7 +63,7 @@ const many = (number, word) => `${number} ${word}${number === 1 ? "" : "s"}`;
 /** "3 assets and 1 song" */
 export const madeWords = (makes) => ["asset", "song"].map((kind) => [makes.filter((make) => make.kind === kind).length, kind]).filter(([number]) => number).map(([number, kind]) => many(number, kind)).join(" and ");
 
-/** What the runs that made them cost. A Space costs no money and leaves no run. */
+/** What the runs that made them cost. A Space, where some were made until December 2026, left no run and no price. */
 export const priceOfMakes = (runs) => runs.filter((run) => MAKES.has(run.kind)).reduce((sum, run) => sum + (run.cost ?? 0), 0);
 
 /** "every word", "94% of the words" */

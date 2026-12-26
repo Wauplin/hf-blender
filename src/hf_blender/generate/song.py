@@ -27,7 +27,6 @@ def make(
     count: int = 4,
     preset: str | None = None,
     settings: dict | None = None,
-    on: str = "auto",
     max_usd: float = 1.0,
     project: str | None = None,
     typed: str = "",
@@ -60,31 +59,11 @@ def make(
     inputs = {"style": style, "lyrics": words, "audio": Path(audio).expanduser() if audio else None}
     two = bool(words) and not audio and asked.get("singer") == "auto"  # the second one has the numbers after those of the first
     request = work.Request(inputs, asked, f"audio/{name}/takes/{first}", number * seconds / 60, number * (1 + two))
-    made = {first: work.make("song", preset, [request], place, on, max_usd, typed, say)}
-    if two and made[first].place == "space" and not enough(place, name, first):
-        made |= second_singer(preset, request, seconds, place, name, first + number, on, max_usd, typed, say)
+    made = work.make("song", preset, [request], place, max_usd, typed, say, f"{number} takes" if number > 1 else "")
     source = Path(lyrics or audio).name if lyrics or audio else style
     song = record(place, name, source, words, style, preset.name, made, range(first, first + request.takes))
     update_project_page(place.store, place.project)
     return song
-
-
-def enough(place: Place, name: str, number: int) -> bool:
-    """Whether the recipe found a take of this call good enough: nearly every word is sung, and clear."""
-    said = place.store.read_json(f"{place.folder('song', name)}/takes/{number}/result.json") or {}
-    return said.get("enough", True)
-
-
-def second_singer(preset, request: work.Request, seconds: float, place: Place, name: str, first: int, on, max_usd, typed, say) -> dict[int, work.Made]:
-    """A Job does this by itself. On a Space it is another call: a model that is slower and skips fewer words."""
-    say("No take sings every word clearly: a second singer tries, slower and more careful.")
-    settings = {**request.settings, "singer": "sft", "duration": request.settings["duration"] or seconds}
-    try:
-        again = work.Request(request.inputs, settings, f"audio/{name}/takes/{first}", request.amount, request.settings["takes"])
-        return {first: work.make("song", preset, [again], place, on, max_usd, typed, say)}
-    except UserError as error:  # the first takes are there, and paid
-        say(f"{error} Keeping the takes of the first singer.")
-        return {}
 
 
 def read_lyrics(path: str | None) -> str:
@@ -151,26 +130,30 @@ def guess(words: str) -> str:
     return best if count[best] > count["en"] else "en"
 
 
-def record(place: Place, name: str, source: str, words: str, style: str, preset: str, made: dict[int, work.Made], numbers: range) -> Asset:
-    """Writes song.json with the new takes, and chooses the one with the best measures. `made`: {first take of a call: how it was made}.
-    `numbers`: those kept for this command, more than were needed when the first singer was good enough."""
-    said = {number: one for number, one in takes.results(place, "song", name, list(numbers)).items() if number in made or one != takes.NOTHING}
+def record(place: Place, name: str, source: str, words: str, style: str, preset: str, made: work.Made, numbers: range) -> Asset:
+    """Writes song.json with the new takes, and chooses the one with the best measures. `numbers`: those kept for this command,
+    more than were needed when the first singer was good enough."""
+    said = {number: one for number, one in takes.results(place, "song", name, list(numbers)).items() if number == numbers[0] or one != takes.NOTHING}
     takes.free(place, "song", name, [number for number in numbers if number not in said])
     failed = {number: one["error"] for number, one in said.items() if one.get("error")}
     good = {number: one for number, one in said.items() if number not in failed}
     if not good:
-        raise UserError(f"No take of {name} worked: {'; '.join(dict.fromkeys(failed.values()))}\n{next(iter(made.values())).trouble}".strip())
+        raise UserError(f"No take of {name} worked: {'; '.join(dict.fromkeys(failed.values()))}\n{made.trouble}".strip())
     if words:
         root = f"{place.folder('song', name)}/takes"
         place.store.upload({f"{root}/{number}/lyrics.txt": f"{words}\n".encode() for number in good})
     known = takes.read(place, "song", name) or {"takes": []}
-    call = {number: max(first for first in made if first <= number) for number in good}
+    cost = round(made.cost_usd / len(good), 4)
     for number, one in good.items():
-        how = made[call[number]]
-        cost = round(how.cost_usd / list(call.values()).count(call[number]), 4)
-        known["takes"].append(takes.described(number, one | {"settings": {"style": style, **one.get("settings", {})}}, source, preset, how.run.id if how.run else None, cost))
+        known["takes"].append(takes.described(number, one | {"settings": {"style": style, **one.get("settings", {})}}, source, preset, made.run.id, cost))
     best = max(good, key=lambda number: (good[number].get("enough", False) and good[number].get("best", False), good[number].get("score", 0)))
+    known["suggested"] = {"take": best, "why": why(good[best])}
     return Asset(place, "song", name, takes.choose(place, "song", name, known, best), list(good), failed)
+
+
+def why(facts: dict) -> str:
+    said = [facts.get("sung") is not None and f"{facts['sung']:.0%} of the words", bool(facts.get("bpm")) and f"{facts['bpm']:.0f} BPM", not facts.get("warnings") and "no warning"]
+    return "best measures: " + ", ".join(filter(None, said))
 
 
 def film_lines(song: Asset) -> list[str]:

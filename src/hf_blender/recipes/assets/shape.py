@@ -81,7 +81,7 @@ def colours(shape, seed: int, steps: int):
 
 def paint(voxels, seen, maps, mask):
     """Writes the materials of the photo on the voxels that it shows, and shifts the colours of the others in the same way.
-    Returns the voxels and the share of the photo that has nothing behind it."""
+    Returns the voxels, the share of the photo that has nothing behind it, and how much the two outlines agree."""
     from comfy.ldm.trellis2 import texture_guide
 
     where = seen[0][0][1]["proj_feat_pack"]
@@ -100,7 +100,7 @@ def paint(voxels, seen, maps, mask):
         values[~visible, :5] = torch.cat([known_hues(hidden[:, :3], wanted[:, :3]), hidden[:, 3:]], 1)
     values[visible, :5] = wanted
     values[:, 3] = metal_or_not(values[:, 3], values[:, 4])
-    return cells, values[:, :5].clamp(0, 1), lost(cells, size, camera, solid[0, 0] > 0.5)
+    return cells, values[:, :5].clamp(0, 1), *outline(cells, size, camera, solid[0, 0] > 0.5)
 
 
 def carry(before: torch.Tensor, after: torch.Tensor, hidden: torch.Tensor, groups: int = 24) -> torch.Tensor:
@@ -153,8 +153,9 @@ def metal_or_not(metal: torch.Tensor, rough: torch.Tensor) -> torch.Tensor:
     return step(metal, 0.35, 0.75) * (1 - step(rough, 0.6, 0.8))
 
 
-def lost(cells: torch.Tensor, size: int, camera, mask: torch.Tensor) -> float:
-    """The share of the object in the photo that the asset does not have: thin parts, mostly."""
+def outline(cells: torch.Tensor, size: int, camera, mask: torch.Tensor) -> tuple[float, float]:
+    """The asset seen like the photo. The share of the object in the photo that it does not have: thin parts, mostly. And what the
+    two outlines have in common, 1 when they are the same."""
     from comfy.ldm.trellis2 import texture_guide
 
     side = mask.shape[0]
@@ -163,8 +164,10 @@ def lost(cells: torch.Tensor, size: int, camera, mask: torch.Tensor) -> float:
     at = texture_guide.sample_view(cells, size, *camera, pixels).round().long()  # where each voxel is in the photo
     covered = torch.zeros(1, 1, side, side, device="cuda")
     covered[0, 0, at[:, 1], at[:, 0]] = 1
-    covered = torch.nn.functional.max_pool2d(covered, 9, 1, 4)[0, 0] > 0
-    return round(float((mask & ~covered).sum() / mask.sum()), 4)
+    covered = torch.nn.functional.max_pool2d(covered, 9, 1, 4)
+    lost = float((mask & ~(covered[0, 0] > 0)).sum() / mask.sum())
+    covered = -torch.nn.functional.max_pool2d(-covered, 9, 1, 4)[0, 0] > 0  # as wide as before, without holes between the voxels
+    return round(lost, 4), round(float((mask & covered).sum() / (mask | covered).sum()), 4)
 
 
 def clean(dense, grid: int):

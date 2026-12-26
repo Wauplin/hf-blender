@@ -5,7 +5,7 @@ Three ways to give a film its sound, from the simplest:
 | | Where it runs | Time and price | Cuts on the beat |
 | --- | --- | --- | --- |
 | **Procedural** `make_soundtrack` | locally or in the coordinator, CPU | 6 to 16 s for 60 s of music, no job | exact: you give the sections and events |
-| **Generated** `hf blender song`, with or without a voice: [songs.md](songs.md) | a Space or a GPU job | 1 to 2 minutes, free quota or about $0.09 for four takes | on its detected beats |
+| **Generated** `hf blender song`, with or without a voice: [songs.md](songs.md) | a GPU job | about 2 minutes and $0.11 for four takes | on its detected beats |
 | **Your own track** `fit`, `beats` | locally | seconds | on its detected beats |
 
 Start with the procedural one: it follows the film, and a new version is free. Take the generated one for words that are sung, or for a fuller sound. **Nobody has listened to any of this yet**: see [What was checked](#what-was-checked), and do listen.

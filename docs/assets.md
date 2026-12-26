@@ -1,7 +1,7 @@
 # 3D assets from a photo or a sentence
 
 ```bash
-hf blender asset make lamp.jpg                                # assets/lamp/lamp.glb, and preview.jpg to look at
+hf blender asset make lamp.jpg                                # assets/lamp/lamp.glb, and takes.jpg to choose among 4
 hf blender asset make "a red tin toy robot, arms stretched out to the sides, legs apart" --name robot
 hf blender asset animate robot --motion "walks in and waves"  # prints the lines for the scene, and motion.jpg to look at
 ```
@@ -29,42 +29,48 @@ an exact size or a readable small text. Take `asset make` for what is long to mo
 | `<name>.glb` | one textured mesh that stands on the ground, its front to the camera |
 | `preview.jpg` | the cut-out input, then the asset: front, side, back, other side, from above |
 | `motion.jpg` | after `animate`: twelve moments |
+| `takes.jpg` | all the takes, numbered, front and back, to choose one |
 | `input.png` | what the model saw: your photo without its background, or the picture drawn from your sentence |
 | `asset.json` | models and their revisions, settings, seed, price, warnings, every take |
 
-**Always look at the back in `preview.jpg`.** The model sees one side and invents the others. When the back is bad: keep the camera in front, or make other takes.
+## Choose a take
+
+The model sees one side and invents the others, and no machine judges what it invented. So each command makes **four takes** in one Job, and puts them on one picture, `takes.jpg`: each one from the front, and from the back below, at the same scale.
+
+- From a photo the fronts are the same: look at the backs. From a sentence each take is another object, made from another picture.
+- The command prints what can be measured, and suggests a take with its reason: fewest warnings, fewest loose pieces, the outline closest to the picture. Often the measures do not tell them apart, and it says so.
+- All the backs are bad? Keep the camera in front, or make other takes: the same command again adds four.
 
 ```bash
-hf blender asset make lamp.jpg --takes 3              # other backs, the front stays. take-1.jpg, take-2.jpg... to compare
-hf blender asset make --name lamp --use take-2        # another choice, free
-hf blender asset make lamp.jpg chair.jpg plant.jpg    # a set in one Job
+hf blender asset make --name lamp --use take-2        # another choice, free, without a Job
+hf blender asset make lamp.jpg --takes 1              # a single one
+hf blender asset make lamp.jpg chair.jpg plant.jpg    # a set in one Job, four takes of each
 hf blender asset make model.glb --name lamp           # a GLB made elsewhere: same folder, same record
 ```
 
+`--json` gives the same: the takes with their measures and links, and `suggested`.
 A shot is rendered again when its asset changes, and only then. The takes that you did not choose stay in the bucket until `hf blender clean my-film --also takes_unused`; the chosen one is never deleted by `clean`.
 The [studio](../studio) shows each asset in 3D, with its takes, moves and price.
 
 ## Where it runs, how long, how much
 
-By itself (`--on auto`) a Space with a free GPU while your [ZeroGPU day](https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers) lasts, else a GPU Job. It says which one, and the price or the quota, before it starts.
+In a GPU Job on your account, always. The command says the price before it starts. The Job gets no token of yours, and all the models are open.
 
-- A Space gets your Hugging Face token, to count the time on your account; a warning says so when the Space is neither ours nor yours. A Job gets no token.
-- A Space that sleeps is waited for 90 s, then a Job starts (`--on space`: 10 minutes, and never a Job). When a Space stops in the middle, a Job makes only what is missing.
 - Ctrl-C does not stop a Job: it prints the `hf blender stop` to type. The takes of a Job that goes on are found later with `--name lamp --use take-1`; those of `animate` are not.
 
 | Measured on 25 December 2026, from Enter to the files | Time | Price |
 |---|---|---|
-| Space, one photo | 1m30s | $0, 34 s of quota |
-| Job, one sentence | 2m26s to 3m43s | $0.09 to $0.14 |
-| Job, one photo, three takes | 3m30s | $0.18 |
-| Job, three sentences, `--draft` | 3m01s | $0.14 |
+| One object, **four takes** | 2m45s to 3m20s | $0.14 to $0.18 |
+| One object, two takes | 2m20s to 2m50s | $0.09 to $0.14 |
+| One object, `--takes 1` | 2m05s to 2m35s | $0.09 to $0.14 |
 | `animate`, a lamp that dances | 1m30s | $0.01 |
 | `animate`, a robot that walks and waves, a dog that trots | 3m30s to 4m20s | $0.04 to $0.05 |
 | `animate`, a dog that sits down (a video drives it) | 4m50s | $0.23 |
 
-A Job spends most of its time on loading the models: each further picture takes 13 to 18 s. So give all your pictures at once. `--draft` gives 30,000 faces and 2 MB instead of 100,000 and 6 to 8 MB,
+A photo and a sentence take the same time. A Job spends most of it on loading the models: each further take adds 15 s, each further picture 15 to 20 s. So three more takes cost 45 s and about $0.05, and it is better to give all your pictures at once.
+A bill counts the minutes of the clock that the Job touches: the same command costs $0.05 more or less by chance. `--draft` gives 30,000 faces and 2 MB instead of 100,000 and 6 to 8 MB,
 for sets, crowds and small things; it is not cheaper for one asset. `--max-usd` (1 by default) refuses a dearer Job, and stops it before it costs more.
-Raw data: [asset_runs.json](../benchmarks/data/asset_runs.json), [motion_runs.json](../benchmarks/data/motion_runs.json).
+Raw data: [take_runs.json](../benchmarks/data/take_runs.json), [asset_runs.json](../benchmarks/data/asset_runs.json), [motion_runs.json](../benchmarks/data/motion_runs.json).
 
 ## A good photo
 
@@ -85,7 +91,7 @@ twice, before the 3D step; a warning says when that did not help. The picture ma
 | Large text on the side of the photo | | Parts that open or turn: it is one mesh |
 
 It has no real size: `height` gives it one. Things often look 20 to 40 degrees to the side, as in their photo: turn them with `facing`. The same seed does not give exactly the same asset again: keep the GLB.
-A warning is printed for a cut object, a small one, thin parts that got lost, a shaky base. **None is given for a bad back, two objects in one picture, or a photo from the front.** Seen on about 50 objects, from generated pictures: no real phone photo was tried.
+A warning is printed for a cut object, a small one, thin parts that got lost, a shaky base. **None is given for a bad back, two objects in one picture, or a photo from the front.** We tried to measure smeared backs: good and bad ones gave the same numbers. Seen on about 50 objects, from generated pictures: no real phone photo was tried.
 
 ## Make it move
 
@@ -152,14 +158,12 @@ def prepare(inputs, settings):                        # inputs["image"] is a pat
     if not inputs.get("image"):
         raise Refused("Give a picture.")
     return Image.open(inputs["image"])
-def gpu_seconds(work, settings): return 60
 def generate(work, settings):                         # the GPU part. Each yield is a line of progress
     yield 0.1, "making the mesh"
     return MODEL(work)
-def finish(result, settings, folder):                 # writes model.glb, and preview.jpg if you can
+def finish(result, settings, folder):                 # writes model.glb, preview.jpg and front-back.jpg (for takes.jpg) if you can
     result.export(folder / "model.glb")
     return {"model.glb": folder / "model.glb"}, {"faces": len(result.faces), "warnings": []}
 ```
 
-**A Space**: `--preset owner/space` calls a Space made from such a recipe (`recipes/shared/` has its page). **Your own copy** of ours: duplicate `Wauplin/hf-blender-assets` on ZeroGPU, then `export HF_BLENDER_SPACE_OWNER=<you>`.
 **Any other tool**: bring its GLB, `hf blender asset make model.glb --name lamp`.

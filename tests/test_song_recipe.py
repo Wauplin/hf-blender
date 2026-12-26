@@ -278,7 +278,6 @@ def recipe(songs, monkeypatch):
     pytest.importorskip("scipy")
     shared = RECIPE.parent / "shared"
     monkeypatch.syspath_prepend(str(shared))
-    monkeypatch.delenv("SPACES_ZERO_GPU", raising=False)
     calls: list = []
     about = {"name": "a model", "id": "me/model", "revision": "1"}
 
@@ -290,7 +289,7 @@ def recipe(songs, monkeypatch):
     fake = {
         "singer": SimpleNamespace(
             SINGERS={"turbo": about, "sft": about}, pipes={"turbo": 1, "sft": 1}, sing=sing,
-            model=lambda name: {"id": f"me/{name}", "revision": "1"}, gpu_seconds=lambda name, *_: {"turbo": 1, "sft": 12}[name],
+            model=lambda name: {"id": f"me/{name}", "revision": "1"},
         ),
         "separate": SimpleNamespace(MODEL={}, FILE="", voice=lambda song, rate: voice),
         "hear": SimpleNamespace(LETTERS={}, BOUNDS={}, hear=lambda *_: "heard"),
@@ -344,11 +343,7 @@ def test_the_second_singer_stays_away_when_the_first_is_good(recipe, tmp_path):
     assert run(module, tmp_path)[1]["enough"] and {call[0] for call in calls} == {"turbo"}
 
 
-def test_a_space_only_says_that_words_are_missing(recipe, tmp_path, monkeypatch):
+def test_one_singer_alone_only_says_that_words_are_missing(recipe, tmp_path):
     module, calls = recipe
-    monkeypatch.setenv("SPACES_ZERO_GPU", "1")
-    assert not run(module, tmp_path)[1]["enough"] and {call[0] for call in calls} == {"turbo"}
-    settings = {"duration": 60, "takes": 2, "steps": 0}
-    turbo, sft = (module.gpu_seconds(None, {**settings, "singer": name}) for name in ("auto", "sft"))
-    assert sft > 2 * turbo
+    assert not run(module, tmp_path, singer="turbo")[1]["enough"] and {call[0] for call in calls} == {"turbo"}
     assert run(module, tmp_path, singer="sft")[1]["enough"] and calls[-1][0] == "sft"

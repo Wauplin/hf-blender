@@ -14,6 +14,9 @@ from .place import Place
 
 PICTURES = (".jpg", ".jpeg", ".png", ".webp", ".avif", ".bmp", ".tif", ".tiff")
 SENTENCE_LETTERS = 500  # what the recipe takes
+SHEET = "takes.jpg"  # all the takes on one picture, drawn by the Job: recipes/shared/sheet.py
+TELLING = ("faces", "mesh", "likeness", "arms_out", "seconds", "bpm", "sung", "missing", "ending", "warnings")  # facts to choose by
+SAME = 0.03  # likeness: closer than that says nothing
 GLASS = "glass bottle vase crystal window lens water transparent jar aquarium bulb".split()
 
 
@@ -40,11 +43,16 @@ class Asset:
         """For people, in a browser."""
         return self.place.store.link(f"{self.place.folder(self.kind, self.name)}/{file}")
 
+    def look_at(self, row: dict) -> str:
+        """What a person opens to judge this take."""
+        return self.link(f"takes/{row['take']}/{'song.flac' if self.kind == 'song' else 'preview.jpg'}")
+
     def to_dict(self) -> dict:
-        """The chosen take in full, a line for each of the others: asset.json or song.json has everything."""
+        """The chosen take in full, and what tells the takes apart: asset.json or song.json has everything."""
+        sheet = {"sheet": self.link(SHEET)} if (self.folder / SHEET).is_file() else {}
         files = sorted(str(shown(path)) for path in self.folder.iterdir())
-        rows = [{"take": row["take"], "warnings": row["facts"].get("warnings", [])} for row in self.record["takes"]]
-        return {**self.record, "chosen": self.chosen, "takes": rows, "project": self.place.project, "files": files, "made_now": self.takes, "failed": self.failed}
+        rows = [{"take": row["take"], "link": self.look_at(row), **{key: row["facts"][key] for key in TELLING if key in row["facts"]}} for row in self.record["takes"]]
+        return {**self.record, "chosen": self.chosen, "takes": rows, **sheet, "project": self.place.project, "files": files, "made_now": self.takes, "failed": self.failed}
 
 
 class SomeFailed(UserError):
@@ -75,10 +83,9 @@ def make(
     sources: list[str],
     *,
     name: str | None = None,
-    count: int = 1,
+    count: int = 4,
     preset: str | None = None,
     settings: dict | None = None,
-    on: str = "auto",
     max_usd: float = 1.0,
     project: str | None = None,
     typed: str = "",
@@ -99,7 +106,7 @@ def make(
         takes.check_free(place, "asset", name)
     done, wrong = [bring(place, name, Path(source).expanduser()) for name, source in brought.items()], []
     if asked:
-        made, wrong = generate(place, asked, count, presets.find("asset", preset), settings or {}, on, max_usd, typed, say)
+        made, wrong = generate(place, asked, count, presets.find("asset", preset), settings or {}, max_usd, typed, say)
         done += made
     update_project_page(place.store, place.project)
     if wrong:
@@ -118,7 +125,7 @@ def unique(names: list[str]) -> list[str]:
     return found
 
 
-def generate(place: Place, asked: dict[str, str], count: int, preset, settings: dict, on, max_usd, typed, say) -> tuple[list[Asset], list[str]]:
+def generate(place: Place, asked: dict[str, str], count: int, preset, settings: dict, max_usd, typed, say) -> tuple[list[Asset], list[str]]:
     requests, numbers = [], {}
     first_seed = seed_of(settings, -1)
     for name, source in asked.items():
@@ -129,7 +136,9 @@ def generate(place: Place, asked: dict[str, str], count: int, preset, settings: 
             seed = first_seed + i if first_seed >= 0 else number - 1
             out = f"assets/{name}/takes/{number}"
             requests.append(work.Request(inputs_of(source), {**preset.settings, **settings, "seed": seed}, out))
-    made = work.make("asset", preset, requests, place, on, max_usd, typed, say)
+    each_one = f"{count} takes" if count > 1 else ""
+    what = f"{len(asked)} objects{', ' + each_one + ' of each' if each_one else ''}" if len(asked) > 1 else each_one
+    made = work.make("asset", preset, requests, place, max_usd, typed, say, what)
     return each(asked, lambda name: record(place, name, asked[name], numbers[name], preset.name, made))
 
 
@@ -181,7 +190,7 @@ def warn(source: str, say) -> None:
 
 
 def record(place: Place, name: str, source: str, numbers: list[int], preset: str, made: work.Made) -> Asset:
-    """Writes asset.json with the new takes, and chooses the first good one."""
+    """Writes asset.json with the new takes, and chooses the one that measures best."""
     said = takes.results(place, "asset", name, numbers)
     failed = {number: one["error"] for number, one in said.items() if one.get("error")}
     good = {number: one for number, one in said.items() if number not in failed}
@@ -189,14 +198,25 @@ def record(place: Place, name: str, source: str, numbers: list[int], preset: str
         raise UserError(f"No take of {name} worked: {'; '.join(dict.fromkeys(failed.values()))}\n{made.trouble}".strip())
     known = takes.read(place, "asset", name) or {"takes": []}
     source = Path(source).name if is_file(Path(source)) else source
-    paid = {number: made.paid(f"assets/{name}/takes/{number}") for number in good}
-    known["takes"] = [*known["takes"], *(takes.described(n, one, source, preset, *paid[n]) for n, one in good.items())]
-    best = min(good, key=lambda number: (len(good[number].get("warnings", [])), number))
-    if len(good) > 1:  # to compare them. They leave with the next choice
-        pictures = {f"{place.folder('asset', name)}/takes/{n}/preview.jpg": place.local("asset", name) / f"take-{n}.jpg" for n in good}
-        there = place.store.files(f"{place.folder('asset', name)}/takes/")  # another recipe may draw none
-        place.store.fetch({path: local for path, local in pictures.items() if path in there})
+    known["takes"] = [*known["takes"], *(takes.described(n, one, source, preset, made.run.id, made.each) for n, one in good.items())]
+    best, known["suggested"] = suggest(good)
+    sheet = f"{place.folder('asset', name)}/{SHEET}"
+    if sheet in place.store.files(sheet):  # not for a single take, nor from every recipe
+        place.store.fetch({sheet: place.local("asset", name) / SHEET})
     return Asset(place, "asset", name, takes.choose(place, "asset", name, known, best), list(good), failed)
+
+
+def suggest(good: dict[int, dict]) -> tuple[int, dict]:
+    """The take with the best measures, and why in one line. A bad back is not measured: we found nothing that tells it from a plain one."""
+    like = {number: facts.get("likeness", 1) for number, facts in good.items()}
+    flaws = {
+        number: (len(facts.get("warnings", [])), (facts.get("mesh") or {}).get("pieces", 1), like[number] < max(like.values()) - SAME)
+        for number, facts in good.items()
+    }
+    best = min(good, key=lambda number: (*flaws[number], number))
+    better = [mine < max(all_) for mine, all_ in zip(flaws[best], zip(*flaws.values()))]
+    words = ("fewest warnings", "fewest loose pieces", f"its outline is {like[best]:.0%} that of the picture")
+    return best, {"take": best, "why": ", ".join(word for word, yes in zip(words, better) if yes) or "the measures do not tell them apart"}
 
 
 def bring(place: Place, name: str, path: Path) -> Asset:

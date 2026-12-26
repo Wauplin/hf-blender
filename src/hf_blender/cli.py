@@ -265,7 +265,6 @@ def doctor_checks(store: Store) -> list[tuple]:
             "gpus",
             lambda: ", ".join(f.name for f in hardware.flavors(store.api).values() if f.availability == "available"),
         ),
-        ("spaces", _free_spaces),
     ]
 
 
@@ -296,21 +295,6 @@ def cmd_doctor(args) -> int:
     lines = [f"{'ok  ' if r['ok'] else 'FAIL'} {r['check']:9} {r['detail']}" for r in results]
     emit(args, results, "\n".join(lines))
     return 0 if all(result["ok"] for result in results) else 1
-
-
-def _free_spaces() -> str:
-    """Never a failure: without them, a Job does the same."""
-    from .generate import presets, work
-    from .space_client import Space
-
-    names = sorted({presets.find("asset", None).space, presets.find("song", None).space})
-    try:
-        closed = [name for name in names if not Space(name, api=work.space_api()).is_open()]
-    except Exception as error:
-        return f"not checked ({error}). Without them, asset and song use a GPU Job"
-    if closed:
-        return "the free Spaces are not open to your account: asset and song use a GPU Job instead, about $0.09 each. Nothing to do"
-    return f"{', '.join(names)}: free for asset and song while your ZeroGPU quota lasts"
 
 
 def _private(store: Store) -> str:

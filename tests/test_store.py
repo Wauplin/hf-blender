@@ -61,7 +61,7 @@ def test_small_files_have_a_second_way(monkeypatch):
     monkeypatch.setattr(Store, "_read", no_way)
     store = Store(SimpleNamespace(download_bucket_files=download), bucket="me/projects")
     assert store.read_json("a.json") == {} and store.read("missing.json") is None
-    assert asked == ["a.json"]  # and never again the way that does not work
+    assert asked == ["a.json"] * 2  # and never again the way that does not work
 
 
 def test_new_attempts_are_announced_once_and_only_when_it_lasts(monkeypatch):

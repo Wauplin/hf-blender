@@ -98,11 +98,11 @@ hf blender song --lyrics monday.txt --style "bouncy indie pop, ukulele"   # prin
 ```
 
 <table align="left"><tr><td><a href="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.mp4"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/monday-lamp-v1.webp" width="380" alt="A brass lamp on a desk dances and sings about Mondays"></a><br><b>A lamp sings about Monday</b>, 43 s in 1080p, 27 lines of Python:<br>1m47s, $1.65 for the film, about $0.20 for the lamp and the song</td></tr></table>
-<table align="left"><tr><td><a href="docs/assets.md"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/toys-v1.webp" width="380" alt="A red toy robot, a fox and a kettle"></a><br><b><a href="docs/assets.md">From a sentence or a photo</a></b>:<br>1m30s to 4 min, free quota or about $0.09</td></tr></table>
+<table align="left"><tr><td><a href="docs/assets.md"><img src="https://huggingface.co/buckets/Wauplin/hf-blender-media/resolve/generate/toys-v1.webp" width="380" alt="A red toy robot, a fox and a kettle"></a><br><b><a href="docs/assets.md">From a sentence or a photo</a></b>:<br>four takes to choose from, about 3 min and $0.16</td></tr></table>
 
 <br clear="all">
 
-Free [ZeroGPU quota](https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers) while you have some, else a GPU Job; the command says which one and the price before it starts. The model invents the side that the photo does not show: look at it.
+One GPU Job makes four takes, on one picture to compare them; the command says the price before it starts. The model invents the side that the photo does not show: look at the backs, then choose.
 [What works, what does not](docs/assets.md) · [songs](docs/songs.md)
 
 ## What will it cost?

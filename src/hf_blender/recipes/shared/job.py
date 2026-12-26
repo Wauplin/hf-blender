@@ -1,4 +1,4 @@
-"""The recipe on a GPU Job: the same code as in the Space, taken from the version of hf-blender that asks for it.
+"""The recipe on a GPU Job, with the code of the version of hf-blender that asks for it.
 
     image ghcr.io/astral-sh/uv:python3.12-bookworm, the project's folder of the bucket at /project, the package at /project/runs/<run>/code
     bash /project/runs/<run>/code/hf_blender/recipes/shared/job.sh <recipe> /project/runs/<run>/requests.json
@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import host
+import sheet
 import takes
 
 FILES = ("image", "audio")  # the inputs that are files
@@ -38,6 +39,8 @@ def main(request_file: str) -> int:
     with ThreadPoolExecutor(AT_ONCE) as pool:
         numbers = range(1, len(requests) + 1)
         done = list(pool.map(lambda n: one(recipe, generate, requests[n - 1], n, path.parent, loaded), numbers))
+    for folder in {(path.parent / request.get("out", ".")).parent for request in requests}:
+        sheet.write(folder)
     return 0 if all(done) else 1
 
 
@@ -47,7 +50,7 @@ def one_by_one(generate):
 
     def run(work, settings):
         with gpu:
-            yield from generate(work, settings)
+            return (yield from generate(work, settings))
 
     return run
 

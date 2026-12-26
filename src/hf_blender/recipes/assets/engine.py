@@ -22,7 +22,6 @@ from warm_up import PARTS
 CODE = "9d14e3326bcb3e7ada2afbd12ec6d19cd92c9935"  # commit of comfyanonymous/ComfyUI
 NODES = ["trellis2", "mesh_postprocess", "images", "bg_removal", "moge", "custom_sampler", "model_advanced", "qwen", "sd3"]  # fmt: skip
 KINDS = ["diffusion_models", "vae", "clip_vision", "background_removal", "geometry_estimation", "loras", "text_encoders"]  # fmt: skip
-SPACE = bool(os.environ.get("SPACES_ZERO_GPU"))  # half a card, for a short time, in a new process for each call
 
 pool = ThreadPoolExecutor(12)
 readers = ThreadPoolExecutor(3)  # of models: more would only wait for each other
@@ -32,25 +31,18 @@ making: dict[str, RLock] = defaultdict(RLock)
 
 def start() -> None:
     """Imports ComfyUI. Meanwhile the weights come down, and the GPU gets ready."""
-    for file in weights.SOURCES if not SPACE else weights.SOURCES | weights.FOR_SENTENCES:
+    for file in weights.SOURCES:
         pool.submit(weights.download, file)
-    if not SPACE:
-        for part in PARTS:
-            subprocess.Popen([sys.executable, Path(__file__).with_name("warm_up.py"), part])
+    for part in PARTS:
+        subprocess.Popen([sys.executable, Path(__file__).with_name("warm_up.py"), part])
     root = weights.FOLDER / f"ComfyUI-{CODE}"
     if not root.is_dir():
         url = f"https://codeload.github.com/comfyanonymous/ComfyUI/tar.gz/{CODE}"
         with urllib.request.urlopen(url, timeout=120) as answer:
             tarfile.open(fileobj=io.BytesIO(answer.read())).extractall(weights.FOLDER, filter="data")
     sys.path.insert(0, str(root))
-    from comfy.cli_args import args
-
-    args.disable_pinned_memory = SPACE  # pinning takes longer than the one copy it would speed up
-    import comfy.model_management
     import folder_paths
 
-    if SPACE:  # there is no GPU yet: text models would be made on it
-        comfy.model_management.text_encoder_initial_device = lambda load, offload, size=0: offload
     for kind in KINDS:
         folder_paths.add_model_folder_path(kind, str(weights.FOLDER / "models" / kind), True)
         folder_paths.add_model_folder_path(kind, str(weights.FOLDER / "models" / "split_files" / kind))

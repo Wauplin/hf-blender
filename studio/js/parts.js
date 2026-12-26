@@ -125,7 +125,7 @@ export const money = (project) => (project.unpriced ? `${usd(project.cost)}+` : 
 /** Two prices that must not be taken for one another: the film or the pictures as they are now, and all that the project spent. */
 export const FILM_COST = "As it is now: each frame of the film and each picture once, whichever run made it, and the run that finished it";
 export const ALL_COST = "Everything the project spent: earlier versions, stills, animatics, drafts, estimates, failed runs";
-export const MADE_COST = "All their takes. What a Space made costs quota, not money";
+export const MADE_COST = "All their takes. Those made on a Space, until December 2026, cost no money";
 const finished = (project) => project.films.length + project.pictures.length > 0 || project.onlyMakes;
 export const filmName = (project) => [project.films.length > 1 ? `${project.films.length} films` : project.films.length ? "Film" : "", project.pictures.length > 0 && "pictures"].filter(Boolean).join(", ").replace(/^p/, "P");
 export const filmMoney = (project) => (!finished(project) ? "–" : project.resultCost === null ? "not known" : usd(project.resultCost));

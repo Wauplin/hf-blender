@@ -1,14 +1,12 @@
-"""The code that a Space and a Job share (recipes/shared/host.py), with a small recipe and without a GPU."""
+"""What the recipes have in common (recipes/shared/host.py), with a small recipe and without a GPU."""
 
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-ROOT = Path(__file__).parents[1]
-SHARED = ROOT / "src" / "hf_blender" / "recipes" / "shared"
+SHARED = Path(__file__).parents[1] / "src" / "hf_blender" / "recipes" / "shared"
 
 
 @pytest.fixture
@@ -68,16 +66,3 @@ def test_make_gives_the_files_and_the_facts(host, tmp_path):
 def test_wrong_settings_are_refused(host, given, message):
     with pytest.raises(host.Refused, match=message):
         host.settings_of(recipe(host), given)
-
-
-@pytest.mark.parametrize("name", ["hf-blender-assets", "hf-blender-songs"])
-def test_a_space_is_its_folder_and_the_shared_files(tmp_path, name):
-    subprocess.run([sys.executable, ROOT / "spaces" / "build.py", name, tmp_path / "space"], check=True)
-    names = {path.name for path in (tmp_path / "space").iterdir()}
-    assert {"app.py", "recipe.py", "README.md", "requirements.txt", "host.py", "job.py", "page.py", "VERSION"} <= names
-
-
-def test_client_and_spaces_speak_the_same_api(host):
-    from hf_blender import space_client
-
-    assert space_client.API == host.API

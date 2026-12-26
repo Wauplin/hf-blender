@@ -48,13 +48,10 @@ MODELS = [
 
 
 def load() -> None:
-    """On a Job the models are read in the background, those for a sentence only when one is asked: the first photo does not wait.
-    On a Space all are read before the first call, into main memory."""
+    """The models are read in the background, those for a sentence only when one is asked: the first photo does not wait."""
     engine.start()
-    for model in MODELS if not engine.SPACE else [*MODELS, *picture.PAINTERS]:
-        model() if engine.SPACE else engine.readers.submit(model)
-    if engine.SPACE:
-        print(f"weights read in {weights.read_ahead(weights.SOURCES | weights.FOR_SENTENCES)} s", flush=True)
+    for model in MODELS:
+        engine.readers.submit(model)
 
 
 def prepare(inputs: dict, settings: dict) -> dict:
@@ -63,10 +60,7 @@ def prepare(inputs: dict, settings: dict) -> dict:
         raise Refused("Give a picture of the object, or a sentence that describes it.")
     if len(sentence) > SENTENCE_LETTERS:
         raise Refused(f"The sentence is too long: at most {SENTENCE_LETTERS} letters.")
-    work = {"text": sentence} if sentence else {"photo": read(inputs["image"])}
-    if engine.SPACE:  # what the machine forgot since the last call: here it costs no GPU time
-        weights.read_ahead(weights.needed([inputs]))
-    return work
+    return {"text": sentence} if sentence else {"photo": read(inputs["image"]), "file": str(inputs["image"])}
 
 
 def read(path) -> Image.Image:
@@ -79,11 +73,6 @@ def read(path) -> Image.Image:
         raise Refused(f"This picture cannot be read: {error}") from None
     image.thumbnail((2048, 2048), Image.LANCZOS)
     return image
-
-
-def gpu_seconds(work, settings: dict) -> int:
-    """Measured on ZeroGPU's half card: 30 to 45 s for best, 31 s for fast when the models must also be copied to a new worker."""
-    return {"best": 55, "fast": 40}[settings["quality"]]
 
 
 def tensors(photo: Image.Image):
@@ -105,16 +94,20 @@ def generate(work: dict, settings: dict):
 
 def make(work: dict, settings: dict):
     quality, seed = QUALITY[settings["quality"]], settings["seed"]
+
+    def once(what: str, make):
+        """The takes of one photo share what does not depend on the seed: 5 s less for each after the first."""
+        return engine.keep(f"{what} of {work['file']}", make) if "file" in work else make()
+
     if "text" in work:
         image, mask, found = yield from drawn(work["text"], seed)
     else:
-        photo, alpha = tensors(work["photo"])
         yield 0.1, "cutting out the object"
-        image, mask, found = picture.cut_out(photo, alpha)
+        image, mask, found = once("cut-out", lambda: picture.cut_out(*tensors(work["photo"])))
     yield 0.15, "reading its materials"
-    maps = picture.materials(image, mask)
+    maps = once("materials", lambda: picture.materials(image, mask))
     yield 0.25, "looking at it"
-    seen = shape.look(image)
+    seen = once("look", lambda: shape.look(image))
     yield 0.3, "finding the volume"
     volume, small, fine, tint = quality["steps"]
     cells = shape.volume(seen, seed, volume)
@@ -122,7 +115,7 @@ def make(work: dict, settings: dict):
     dense, form, resolution = shape.surface(seen, cells, seed, (small, fine))
     yield 0.55, "painting"
     voxels = shape.colours(form, seed, tint)
-    cells, values, lost = shape.paint(voxels, seen, maps, mask)
+    cells, values, lost, likeness = shape.paint(voxels, seen, maps, mask)
     yield 0.65, "cleaning the mesh"
     mesh = shape.clean(dense, quality["grid"])
     yield 0.8, "making it light"
@@ -135,7 +128,7 @@ def make(work: dict, settings: dict):
     }
     result = {part: {name: t.cpu().numpy() for name, t in group.items()} for part, group in result.items()}
     result["voxels"]["size"] = int(voxels.resolution)
-    facts = {**found, "lost": lost, "strays": strays, "resolution": resolution}
+    facts = {**found, "lost": lost, "likeness": likeness, "strays": strays, "resolution": resolution}
     return {**result, "input": picture.to_pil(image, mask), "facts": facts}
 
 
@@ -168,15 +161,18 @@ def finish(result: dict, settings: dict, folder: Path):
     pose = put_down(light, settings["turn"] == "auto")
     size = np.ptp(light["points"], 0)
     data = glb.write(light, images, {"front": 0, "size": [round(float(x), 4) for x in size]})
-    files = {name: folder / name for name in ("model.glb", "preview.jpg", "input.png")}
+    files = {name: folder / name for name in ("model.glb", "preview.jpg", "input.png", "front-back.jpg")}
     files["model.glb"].write_bytes(data)
     result["input"].save(files["input.png"])
     preview.sheet(light, images, result["input"]).save(files["preview.jpg"], quality=90)
+    preview.front_back(light, images).save(files["front-back.jpg"], quality=90)
     return files, {
         "faces": len(light["faces"]),
         "bytes": len(data),
         "size": [round(float(x), 4) for x in size],
         "front": 0,
+        "likeness": found.pop("likeness"),
+        **({"arms_out": found["hands"] <= picture.ARMS_UP} if "hands" in found else {}),  # when the sentence asked for it
         "warnings": warnings(found, pose),
         "texture": texture,
         "pose": pose,

@@ -2,14 +2,11 @@
 
 import os
 import tempfile
-import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 os.environ |= {"HF_XET_HIGH_PERFORMANCE": "1", "HF_HUB_DISABLE_PROGRESS_BARS": "1"}  # read at import
 
 FOLDER = Path(tempfile.gettempdir()) / "hf-blender-assets"
-PART = 1 << 28  # bytes read by one thread at a time
 
 BIREFNET = ("Comfy-Org/BiRefNet", "884af709e9b795d89dafbf97f29c8d6a2386f5c6")
 SDFORCER = ("Comfy-Org/SDForcer", "4458aea05cfb55fbd0353433187b219495cc49d1")
@@ -60,26 +57,3 @@ def download(file: str) -> str:
     repo, revision = (SOURCES | FOR_SENTENCES)[file]
     hf_hub_download(repo, file, revision=revision, local_dir=FOLDER / "models", token=False)
     return Path(file).name
-
-
-def read_ahead(files) -> float:
-    """Reads files into the memory of the machine, for the copy to the GPU: models are only mapped from the disk, whose reading would
-    count as time on the GPU. Takes a moment when they are there already. Returns the seconds."""
-    start = time.time()
-    parts = [(FOLDER / "models" / file, at) for file in files for at in range(0, size(file), PART)]
-    with ThreadPoolExecutor(8) as pool:
-        list(pool.map(lambda part: read(*part), parts))
-    return round(time.time() - start, 1)
-
-
-def size(file: str) -> int:
-    return (FOLDER / "models" / file).stat().st_size
-
-
-def read(path: Path, at: int, step: int = 1 << 22) -> None:
-    buffer = bytearray(step)
-    with open(path, "rb", buffering=0) as file:
-        file.seek(at)
-        for _ in range(PART // step):
-            if not file.readinto(buffer):
-                return

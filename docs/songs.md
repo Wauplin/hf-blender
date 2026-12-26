@@ -26,17 +26,14 @@ file = "audio/monday/captions.json"      # each line on screen while it is sung;
 
 `audio/<name>/`: `song.flac` (48 kHz stereo, -14 LUFS), `beats.json`, `captions.json` (the time of every word), `lyrics.txt`, `song.json` (models, settings, seeds, price, every take).
 
-**Nobody listened.** Four takes are made, the most for one command; the chosen one measures best: words sung, then tempo, ending, silences. That says nothing about taste. Send the user the links of the takes, then choose: `hf blender song --name monday --use take-3`, free.
+**Nobody listened.** Four takes are made in one Job, the most for one command. The suggested one measures best: words sung, then tempo, ending, silences. No machine can judge a voice. Open the links of the takes, or send them to who decides, then choose: `hf blender song --name monday --use take-3`, free.
 It says which words are missing, and `song.json` lists the words whose time is not sure (`unsure`): do not cut on those.
 
 | Measured on 25 December 2026, from Enter to the files | Time | Price |
 |---|---|---|
-| Space, four takes of 24 to 30 s | 50 to 60 s | $0, 8 to 14 s of quota |
-| Job, four takes of 20 to 43 s | 1m55s to 2m10s | $0.09 |
+| Four takes of 20 to 43 s | 1m30s to 2m10s | $0.09 to $0.14 |
 
-As for assets, `--on auto` takes the Space while your ZeroGPU day lasts, else a Job, and says so.
-
-**Two singers.** The first is quick and sometimes skips a line. When none of its takes has all the words, a second one tries, slower and more careful: on a Job in the same run (30 s and $0.02 more), on the Space in a second call.
+**Two singers.** The first is quick and sometimes skips a line. When none of its takes has all the words, a second one tries, slower and more careful, in the same Job: 30 s and $0.02 more.
 `--preset fast` leaves it out. On four hard songs, words heard by a speech recogniser:
 
 | | one take | best of 4 |
@@ -74,5 +71,5 @@ A line is still missing: more seconds (30 % more gave 6 points), then other take
 Check the licence of each one for your use: [ACE-Step 1.5 XL turbo](https://huggingface.co/ACE-Music/acestep-v15-xl-turbo-diffusers) and [sft](https://huggingface.co/ACE-Music/acestep-v15-xl-sft-diffusers) sing,
 [Mel-band RoFormer](https://huggingface.co/KimberleyJSN/melbandroformer) takes the voice out, [omniASR CTC](https://huggingface.co/SajayR/omniasr-ctc-300m-forced-aligner) and
 [Cohere Transcribe](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) find the words. Nine song models were compared; these two kept the length and the tempo.
-Another model: `--preset mine.py` or `--preset owner/space`, as for [assets](assets.md#another-model); its files are `song.flac`, `beats.json`, `captions.json`, and it has the settings `duration`, `bpm`, `key`, `language`, `takes` and `seed`. Your copy of our Space: `HF_BLENDER_SPACE_OWNER`.
+Another model: `--preset mine.py`, as for [assets](assets.md#another-model); its files are `song.flac`, `beats.json`, `captions.json`, and it has the settings `duration`, `bpm`, `key`, `language`, `takes` and `seed`.
 Raw data: [song_runs.json](../benchmarks/data/song_runs.json).

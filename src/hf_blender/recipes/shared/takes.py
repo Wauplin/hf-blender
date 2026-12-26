@@ -1,4 +1,4 @@
-"""The files of a recipe, put in the folders of their takes. Standard library only: the Job and the command line both use it.
+"""The files of a recipe, put in the folders of their takes. Standard library only.
 
 A recipe that makes one thing gives `model.glb`; one that makes several in one call gives `take-1.song.flac`, `take-2.song.flac`...,
 and `takes`, a list with the facts of each. Every take gets its own folder with plain names, and its own `result.json`.
