@@ -5,12 +5,17 @@ Next to the pictures it writes what you gave, what it really built, and what it 
 
 > **Agents:** follow [the skill](skills/hf-scene/SKILL.md). It replaces this page.
 
+[![From the film: a crossing in five layouts as the driver sees it, with the distance from which the child is seen](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/film/three-questions-v1.jpg)](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/film/three-questions-v1.mp4)
+
+[The film](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/film/three-questions-v1.mp4): 70 seconds, no words spoken.
+
 ## Will the wheelchair turn?
 
-[![Three versions of a small bathroom from the door, from above with the circle to turn in, and in the mirror, with the measured numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/bathroom-sheet-v1.jpg)](examples/places/README.md#a-bathroom-and-a-wheelchair)
+[![Three versions of a small bathroom from the door, from above with the circle to turn in, and in the mirror, with the measured numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/bathroom-sheet-v2.jpg)](examples/places/README.md#a-bathroom-and-a-wheelchair)
 
-A bathroom of 2.20 x 2.40 m. Replacing the bath by a shower looks like the answer, but the circle to turn in only grows from 1.1 to 1.3 m (1.5 is wanted), and the space beside the toilet **shrinks from 87 to 67 cm** (80 are wanted), because the shower is wider than the bath.
-With everything moved, both fit, and a seated person can see their face in the mirror.
+A bathroom of 2.20 x 2.40 m. Replacing the bath by a shower and a cabinet looks like the answer, but the circle to turn in only grows from 1.1 to 1.3 m (1.5 is wanted). The cabinet is in the way: with the shower alone, the circle just reaches 1.5 m.
+The space beside the toilet **shrinks from 87 to 67 cm** (80 are wanted) with or without the cabinet, because the shower is wider than the bath.
+With no bath, no cabinet, no step and a wider sliding door, both fit, and a seated person can see their face in the mirror.
 
 *[Invented room](examples/places/README.md#a-bathroom-and-a-wheelchair). Wanted sizes: French rule for new homes. No therapist or builder has reviewed it.*
 
@@ -28,7 +33,7 @@ Widening the pavement as well as keeping the 5 m does more: 20.0 m. A second pro
 [![Five versions of a square in July: today, young trees, the same trees ten years later and as large as the old ones, sails, with the share in the shade](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/square-sheet-v1.jpg)](examples/places/README.md#a-square-in-july)
 
 Place de la République, Paris, on 21 July at 15:00. 24 new trees raise the shade of the bare middle from 4.5% to 6.2%. After about ten years they give 21%, eight sails 26%.
-Compared with an aerial photo of another day, sun and shade agree on 91% of the open ground.
+Compared with an aerial photo of another day, sun and shade agree on 92% of the open ground. A map without any shade would score 59%. The monument and its shadow are not counted: its height was fitted to that photo.
 
 *[Open data](examples/places/README.md#a-square-in-july) of IGN and Ville de Paris; the plans are invented. The hour of the photo and the width of the crowns were fitted to it, so trust the order more than the figures. Shade is not temperature.*
 
@@ -69,8 +74,8 @@ The drafts and corrections of a project often cost more than its last render. [P
 The bathroom prints this, saves it as `made-of.json`, and writes it inside each picture (extract):
 
 ```text
-A shower instead of the bath: free circle to turn 1.31 m (wanted 1.50 m or more: NO; check: 1.31 m);
-                              beside the toilet 0.67 m (wanted 0.80 m or more: NO; check: 0.67 m)
+A shower and a cabinet instead of the bath: free circle to turn 1.31 m (wanted 1.50 m or more: NO; check: 1.31 m);
+                                            beside the toilet 0.67 m (wanted 0.80 m or more: NO; check: 0.67 m)
           given                             built                             source
   shower  0.00 0.90 1.50 2.40 0.00 0.15 m   0.00 0.90 1.50 2.40 0.00 0.15 m   plans.json
   assumed  eyes of the person: 1.15 m (usual for somebody seated: measure yours)

@@ -19,7 +19,7 @@
       "mirror": [2.18, 2.188, 0.55, 1.10, 1.30, 2.00]
     },
     "swap": {
-      "name": "A shower instead of the bath",
+      "name": "A shower and a cabinet instead of the bath",
       "door": [0.10, 0.83],
       "door leaf": [0.10, 0.14, 0.00, 0.73, 0.01, 2.03],
       "shower": [0.00, 0.90, 1.50, 2.40, 0.00, 0.15],
@@ -28,8 +28,17 @@
       "basin": [1.75, 2.20, 0.55, 1.10, 0.69, 0.86],
       "mirror": [2.18, 2.188, 0.55, 1.10, 1.30, 2.00]
     },
+    "shower": {
+      "name": "A shower alone instead of the bath",
+      "door": [0.10, 0.83],
+      "door leaf": [0.10, 0.14, 0.00, 0.73, 0.01, 2.03],
+      "shower": [0.00, 0.90, 1.50, 2.40, 0.00, 0.15],
+      "toilet": [1.57, 1.93, 1.72, 2.40, 0.00, 0.41],
+      "basin": [1.75, 2.20, 0.55, 1.10, 0.69, 0.86],
+      "mirror": [2.18, 2.188, 0.55, 1.10, 1.30, 2.00]
+    },
     "open": {
-      "name": "Everything moved, no step",
+      "name": "No bath, no cabinet, no step, a wider sliding door",
       "door": [0.08, 0.98],
       "toilet": [1.57, 1.93, 1.75, 2.40, 0.06, 0.48],
       "basin": [1.70, 2.20, 0.50, 1.10, 0.70, 0.84],

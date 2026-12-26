@@ -6,7 +6,7 @@ Start with [yard.py](yard/yard.py): 40 lines, a wall, the sun of one day, its sh
 
 ## A bathroom and a wheelchair
 
-![Three plans of a small bathroom from the door, from above and in the mirror, with their numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/bathroom-sheet-v1.jpg)
+![Three plans of a small bathroom from the door, from above and in the mirror, with their numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/bathroom-sheet-v2.jpg)
 
 Can a wheelchair turn here, and do you see your face in the mirror? Three plans of the same room of 2.20 x 2.40 m. The room is invented, nobody lives there.
 
@@ -18,8 +18,10 @@ hf scene image bathroom.py --assets plans.json check.py things.py --vary layout=
 | | Free circle (wanted 1.50 m) | Beside the toilet (wanted 0.80 m) | Lowest point of yourself in the mirror |
 |---|---:|---:|---:|
 | Today: a bath | 1.12 m | 0.87 m | 1.45 m: not your face |
-| A shower instead of the bath | 1.31 m | **0.67 m, worse than before** | 1.45 m |
-| Everything moved, no step | 1.69 m | 1.52 m | 0.77 m |
+| A shower and a cabinet instead of the bath | 1.31 m | **0.67 m, worse than before** | 1.45 m |
+| No bath, no cabinet, no step, a wider sliding door | 1.69 m | 1.52 m | 0.77 m |
+
+With the shower alone, without the cabinet, the circle just reaches the wanted 1.50 m (1.51 m in the scene, 1.50 m from the plan), but the space beside the toilet stays at 0.67 m: the cabinet limits the turn, and the width of the shower limits the space beside the toilet. (`--vary layout=shower`)
 
 | File | |
 |---|---|

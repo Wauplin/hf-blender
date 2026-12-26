@@ -7,7 +7,7 @@ Copy the nearest one, or give its address to your agent.
 
 | The question | What was compared | |
 |---|---|---|
-| **[Will the wheelchair turn?](places/README.md#a-bathroom-and-a-wheelchair)** | a small bathroom: today, a shower instead of the bath, everything moved | invented room, wanted sizes from a French rule |
+| **[Will the wheelchair turn?](places/README.md#a-bathroom-and-a-wheelchair)** | a small bathroom: today, a shower and a cabinet instead of the bath, neither of them | invented room, wanted sizes from a French rule |
 | **[Does the driver see the child in time?](places/README.md)** | five versions of a crossing, seen by the driver | invented street, checked by a second program |
 | **[How much shade will the trees give, and when?](places/README.md)** | five versions of a square in Paris, hour by hour | open data, invented plans, checked on an aerial photo |
 

@@ -1,7 +1,7 @@
 """What a picture is made of: what was given, what was built, what was assumed, and the answers. So that nobody lies by accident.
 
 record.question("Can a wheelchair turn here?")
-record.version("A shower instead of the bath")                                    # the label of this picture on the sheet
+record.version("A shower and a cabinet instead of the bath")                      # the label of this picture on the sheet
 record.given("bath", [0, 0.7, 0.7, 2.4, 0, 0.56], "plans.json", built=bath)       # an object: its sides are measured
 record.given("height of the door", 2.04, "tape measure", built=lambda: kit.measure.box(door)[5])
 record.assumed("eyes of a seated person", 1.15, "usual height, not that of the person")

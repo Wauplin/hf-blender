@@ -26,7 +26,7 @@ def module(folder, name):
         sys.path.pop(0)
 
 
-@pytest.mark.parametrize("layout, circle, beside, lowest", [("today", 1.08, 0.87, 1.45), ("swap", 1.31, 0.67, 1.45), ("open", 1.71, 1.57, 0.772)])
+@pytest.mark.parametrize("layout, circle, beside, lowest", [("today", 1.08, 0.87, 1.45), ("swap", 1.31, 0.67, 1.45), ("shower", 1.50, 0.67, 1.45), ("open", 1.71, 1.57, 0.772)])
 def test_bathroom_by_plane_geometry(layout, circle, beside, lowest):
     pytest.importorskip("numpy")
     check = module("bathroom", "check")
@@ -51,7 +51,7 @@ def answers(folder, frames, **params):
     return [one["value"] for one in found["answers"]]
 
 
-@pytest.mark.parametrize("layout, circle, beside, lowest", [("today", 1.12, 0.87, 1.45), ("swap", 1.31, 0.67, 1.45), ("open", 1.69, 1.52, 0.77)])
+@pytest.mark.parametrize("layout, circle, beside, lowest", [("today", 1.12, 0.87, 1.45), ("swap", 1.31, 0.67, 1.45), ("shower", 1.51, 0.67, 1.45), ("open", 1.69, 1.52, 0.77)])
 def test_bathroom_in_the_scene(layout, circle, beside, lowest):
     assert answers("bathroom", [1], layout=layout) == pytest.approx([circle, beside, lowest], abs=0.01)
 
