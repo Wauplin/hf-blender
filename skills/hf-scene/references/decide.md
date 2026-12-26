@@ -128,7 +128,7 @@ hf scene image room.py --assets plan.json --vary version=none,small,large --came
 The draft is smaller than `--size` on purpose. `contact.jpg` has all versions side by side, with their numbers: send that one. When the sun or a car moves, `hf scene draft room.py --vary ...` makes one video of all versions at the same moment.
 
 - **`record.given(name, value, source, built=...)`**: `built` is the object, or a function that measures it. More than 1 cm apart (`tolerance`), nothing is rendered: correct the scene, not the tolerance.
-- **`record.assumed(name, value, why)`**: every number that decides something and that nobody gave. For a count or a word: `unit=""`.
+- **`record.assumed(name, value, why)`**: every number that decides something and that nobody gave. A whole number alone is a count: write `3.0` for 3 metres.
 - **`record.answer(name, function, at_least=, check=, tolerance=)`**: the number that settles the question. `check` is the same found **in another way**: by hand from the plan, never by the same function.
 - `measure`: `box size distance free_circle clearance seen shade`. The sun of a place and hour: `kit.sunlight.sun(latitude, longitude, "2026-06-21 18:00", "Europe/Paris", north=0)`.
 - A wall between the camera and the room: `wall.visible_camera = False`. It still gives light and shade.

@@ -7,7 +7,7 @@ Next to the pictures it writes what you gave, what it really built, and what it 
 
 ## Will the wheelchair turn?
 
-[![Three versions of a small bathroom from the door, from above with the circle to turn in, and in the mirror, with the measured numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/blog/bathroom-versions-v2.jpg)](examples/places/README.md#a-bathroom-and-a-wheelchair)
+[![Three versions of a small bathroom from the door, from above with the circle to turn in, and in the mirror, with the measured numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/bathroom-sheet-v1.jpg)](examples/places/README.md#a-bathroom-and-a-wheelchair)
 
 A bathroom of 2.20 x 2.40 m. Replacing the bath by a shower looks like the answer, but the circle to turn in only grows from 1.1 to 1.3 m (1.5 is wanted), and the space beside the toilet **shrinks from 87 to 67 cm** (80 are wanted), because the shower is wider than the bath.
 With everything moved, both fit, and a seated person can see their face in the mirror.
@@ -16,21 +16,21 @@ With everything moved, both fit, and a seated person can see their face in the m
 
 ## Does the driver see the child in time?
 
-[![The same crossing seen by a driver, in five versions, with the distance from which the child is seen](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/blog/crossing-v1.jpg)](examples/places/README.md)
+[![The same crossing seen by a driver, in five versions, with the distance from which the child is seen](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/crossing-sheet-v1.jpg)](examples/places/README.md#a-crossing-and-a-child-behind-a-van)
 
 At 30 km/h, a driver must see the child from 15.3 m away to stop in time. Behind a parked van, half of the child is seen from 1.4 m. With 5 m kept free before the crossing, which is French law, from 8.9 m. With 10 m free, from 17.2 m.
-Widening the pavement as well as keeping the 5 m does more: 20.1 m. A second program, which shares only the sizes, finds the same within 25 cm behind a van. [Watch the car arrive](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/blog/crossing-v1.mp4).
+Widening the pavement as well as keeping the 5 m does more: 20.0 m. A second program, which shares only the sizes, finds the same within 25 cm behind a van. [Watch the car arrive](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/blog/crossing-v1.mp4).
 
-*[Invented street](examples/places/README.md), dry road. If the child stands 1 m from the kerb instead of 0.5, the wider pavement is no longer enough. Not a road safety study.*
+*[Invented street](examples/places/README.md#a-crossing-and-a-child-behind-a-van), dry road. If the child stands 1 m from the kerb instead of 0.5, the wider pavement is no longer enough. Not a road safety study.*
 
 ## How much shade will the trees give, and when?
 
-[![Five versions of a square in July: today, young trees, the same trees at 8 and 20 m, sails, with maps of the shade](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/blog/square-versions-v1.jpg)](examples/places/README.md)
+[![Five versions of a square in July: today, young trees, the same trees ten years later and as large as the old ones, sails, with the share in the shade](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/square-sheet-v1.jpg)](examples/places/README.md#a-square-in-july)
 
-Place de la République, Paris, on 21 July at 15:00. 24 new trees raise the shade of the bare middle from 4.9% to 6.5%. At 8 m high they give 22%, eight sails 27%.
+Place de la République, Paris, on 21 July at 15:00. 24 new trees raise the shade of the bare middle from 4.5% to 6.2%. After about ten years they give 21%, eight sails 26%.
 Compared with an aerial photo of another day, sun and shade agree on 91% of the open ground.
 
-*[Open data](examples/places/README.md) of IGN and Ville de Paris; the plans are invented. The hour of the photo and the width of the crowns were fitted to it, so trust the order more than the figures. Shade is not temperature.*
+*[Open data](examples/places/README.md#a-square-in-july) of IGN and Ville de Paris; the plans are invented. The hour of the photo and the width of the crowns were fitted to it, so trust the order more than the figures. Shade is not temperature.*
 
 ## Ask for yours
 
