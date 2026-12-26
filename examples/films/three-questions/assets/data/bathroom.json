@@ -1,0 +1,26 @@
+{
+ "from": "examples/places/bathroom, made-of.json",
+ "layouts": {
+  "today": {
+   "name": "Today: a bath",
+   "free circle": 1.1166,
+   "wanted": 1.5,
+   "lowest point in the mirror": 1.452,
+   "eyes": 1.15
+  },
+  "swap": {
+   "name": "A shower instead of the bath",
+   "free circle": 1.315,
+   "wanted": 1.5,
+   "lowest point in the mirror": 1.452,
+   "eyes": 1.15
+  },
+  "open": {
+   "name": "Everything moved, no step",
+   "free circle": 1.6919,
+   "wanted": 1.5,
+   "lowest point in the mirror": 0.77,
+   "eyes": 1.15
+  }
+ }
+}

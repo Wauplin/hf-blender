@@ -1,0 +1,17 @@
+{
+  "_": "An invented street. Metres. x: along the drive, the crossing starts at 0 and the driver comes from -x. y: 0 is the old kerb, the pavement is below 0.",
+  "crossing_length": 4.0, "parking_width": 2.0, "lane_width": 3.0, "lanes": 2, "kerb_height": 0.14, "pavement_width": 2.6,
+  "eye": {"height": 1.2, "y": 3.85, "nose_ahead": 2.0},
+  "child": {"height": 1.1, "x": 0.5, "y": -0.5, "y_built_out": 1.5},
+  "from_kerb": 0.1, "between_parked": 0.9,
+  "gap": {"today": 0.5, "law": 5.0, "ten": 10.0, "built": 5.0, "both": 10.0},
+  "vehicles": {
+    "van": {"width": 2.05,
+            "body": [[0, 0.35], [0, 0.95], [0.75, 1.2], [1.35, 1.75], [1.75, 2.45], [2.1, 2.5], [5.4, 2.5], [5.4, 0.35]]},
+    "car": {"width": 1.75,
+            "body": [[0, 0.3], [0, 0.7], [0.25, 0.8], [1.15, 0.95], [3.95, 0.95], [4.05, 0.7], [4.05, 0.3]],
+            "cabin": [[1.0, 0.94], [1.75, 1.42], [2.2, 1.46], [3.2, 1.42], [3.9, 0.94]], "cabin_width": 1.45}
+  },
+  "row": ["car", "car", "van", "car", "car", "car"],
+  "stopping": {"30": 13.3, "50": 27.7}, "reaction_s": 1.0, "braking_m_s2": 7.0
+}

@@ -1,0 +1,39 @@
+{
+  "about": "An invented bathroom: nobody lives there. Metres, from the inner south-west corner. A box: x from, x to, y from, y to, bottom, top.",
+  "source": "invented for this example",
+  "terms": "none, like the code of this repository",
+  "room": [2.20, 2.40, 2.50],
+  "wanted": {
+    "circle": 1.50,
+    "beside the toilet": 0.80,
+    "source": "French order of 24 December 2015 for new homes, https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000031692481"
+  },
+  "layouts": {
+    "today": {
+      "name": "Today: a bath",
+      "door": [0.10, 0.83],
+      "door leaf": [0.10, 0.14, 0.00, 0.73, 0.01, 2.03],
+      "bath": [0.00, 0.70, 0.70, 2.40, 0.00, 0.56],
+      "toilet": [1.57, 1.93, 1.72, 2.40, 0.00, 0.41],
+      "basin": [1.75, 2.20, 0.55, 1.10, 0.69, 0.86],
+      "mirror": [2.18, 2.188, 0.55, 1.10, 1.30, 2.00]
+    },
+    "swap": {
+      "name": "A shower instead of the bath",
+      "door": [0.10, 0.83],
+      "door leaf": [0.10, 0.14, 0.00, 0.73, 0.01, 2.03],
+      "shower": [0.00, 0.90, 1.50, 2.40, 0.00, 0.15],
+      "cabinet": [0.00, 0.45, 0.80, 1.40, 0.00, 1.80],
+      "toilet": [1.57, 1.93, 1.72, 2.40, 0.00, 0.41],
+      "basin": [1.75, 2.20, 0.55, 1.10, 0.69, 0.86],
+      "mirror": [2.18, 2.188, 0.55, 1.10, 1.30, 2.00]
+    },
+    "open": {
+      "name": "Everything moved, no step",
+      "door": [0.08, 0.98],
+      "toilet": [1.57, 1.93, 1.75, 2.40, 0.06, 0.48],
+      "basin": [1.70, 2.20, 0.50, 1.10, 0.70, 0.84],
+      "mirror": [2.18, 2.188, 0.45, 1.15, 0.90, 1.90]
+    }
+  }
+}

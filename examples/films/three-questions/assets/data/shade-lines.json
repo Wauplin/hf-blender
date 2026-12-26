@@ -1,0 +1,10 @@
+{
+ "from": "examples/places/square, counted by lines to the sun, 21 July 15:00 (table of examples/places/README.md at d44db3a)",
+ "share of the zone in the shade, %": {
+  "today": 4.5,
+  "planted": 6.2,
+  "grown": 21.4,
+  "old": 61.2,
+  "sails": 26.4
+ }
+}

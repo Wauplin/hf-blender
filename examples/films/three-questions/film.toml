@@ -1,0 +1,1006 @@
+# 69.9 s. Three questions, each answered by a number that can be checked. Written by tools/write.py, which reads the numbers in assets/data: change that file, not this one.
+
+[film]
+title = "See it before you build it"
+fps = 30
+resolution = "1080p"
+formats = ["16:9"]
+quality = "standard"
+engine = "cycles"
+outputs = ["youtube", "social"]
+fade_in = 0.4
+fade_out = 0.5
+fade_color = "#D2D0CC"
+thumbnail = 34.58
+seed = 5
+
+[palette]
+bg = "#D2D0CC"
+ink = "#1D2329"
+muted = "#565F69"
+accent = "#1E8A5B"
+accent2 = "#D2452B"
+good = "#0F6A43"
+bad = "#B5321B"
+light = "#FCFBF8"
+
+[fonts]
+display = "Inter"
+text = "Inter"
+mono = "Inter"
+
+[audio]
+file = "audio/bed.ogg"
+bpm = 60
+
+[[shot]]
+id = "room"
+script = "shots/room_door.py"
+duration = 3.2
+transition = { type = "crossfade", duration = 0.6 }
+params = { layout = "today" }
+
+[[shot]]
+id = "plan-today"
+script = "shots/room_above.py"
+duration = 3.3
+transition = { type = "crossfade", duration = 0.6 }
+params = { layout = "today", turns = false }
+
+[[shot]]
+id = "plan-swap"
+script = "shots/room_above.py"
+duration = 2.8
+transition = { type = "crossfade", duration = 0.6 }
+params = { layout = "swap", turns = false }
+
+[[shot]]
+id = "plan-open"
+script = "shots/room_above.py"
+duration = 4.7
+params = { layout = "open", turns = true }
+
+[[shot]]
+id = "mirror-today"
+script = "shots/room_seat.py"
+duration = 3.1
+transition = { type = "crossfade", duration = 0.6 }
+params = { layout = "today" }
+
+[[shot]]
+id = "mirror-open"
+script = "shots/room_seat.py"
+duration = 2.9
+params = { layout = "open" }
+
+[[shot]]
+id = "home"
+script = "shots/room_door.py"
+duration = 2.3
+params = { layout = "open", home = true }
+
+[[shot]]
+id = "street"
+script = "shots/street_corner.py"
+duration = 3.2
+params = { version = "today", move = [[8.6, 9.7, 3.0], [7.4, 9.5, 2.7], [-1.6, 0.6, 1.05]], lens = 32 }
+
+[[shot]]
+id = "five"
+script = "shots/five.py"
+duration = 11.9
+transition = { type = "crossfade", duration = 0.6 }
+
+[[shot]]
+id = "street-new"
+script = "shots/street_corner.py"
+duration = 3.1
+params = { version = "built", move = [[7.6, 10.6, 2.7], [6.7, 10.1, 2.5], [-1.2, 1.4, 0.95]], lens = 32, settle = 1.5 }
+
+[[shot]]
+id = "sun"
+script = "shots/square_shot.py"
+duration = 5.2
+transition = { type = "crossfade", duration = 0.6 }
+params = { camera = "Air", clock = [9, 15], hold = 0.8 }
+
+[[shot]]
+id = "shade-today"
+script = "shots/square_shot.py"
+duration = 2.6
+transition = { type = "crossfade", duration = 0.6 }
+params = { camera = "Walk", plan = "today", clock = [15, 15] }
+
+[[shot]]
+id = "shade-planted"
+script = "shots/square_shot.py"
+duration = 2.8
+transition = { type = "crossfade", duration = 0.6 }
+params = { camera = "Walk", plan = "planted", clock = [15, 15] }
+
+[[shot]]
+id = "shade-grown"
+script = "shots/square_shot.py"
+duration = 2.9
+transition = { type = "crossfade", duration = 0.6 }
+params = { camera = "Walk", plan = "grown", clock = [15, 15] }
+
+[[shot]]
+id = "shade-old"
+script = "shots/square_shot.py"
+duration = 3.0
+params = { camera = "Walk", plan = "old", clock = [15, 15] }
+
+[[shot]]
+id = "check"
+script = "shots/check.py"
+duration = 8.6
+
+[[shot]]
+id = "name"
+script = "shots/name.py"
+duration = 4.3
+
+# room
+[[text]]
+style = "subtitle"
+text = "Can a wheelchair turn in here?"
+at = 0.2
+duration = 3.15
+leave = 0.3
+position = "top-left"
+offset = [-0.0163, -0.00857]
+size = 70.4
+weight = 680
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# room
+[[text]]
+style = "subtitle"
+text = "An invented bathroom, 2.20 × 2.40 m"
+at = 0.5
+duration = 2.85
+leave = 0.3
+position = "top-left"
+offset = [-0.02669, 0.85316]
+size = 35.2
+weight = 600
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# plan-today
+[[text]]
+style = "subtitle"
+text = "Today: a bath"
+at = 3.1
+duration = 3.4
+leave = 0.3
+position = "top-left"
+offset = [0.46604, 0.17259]
+size = 48.1
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# plan-today
+[[text]]
+style = "subtitle"
+text = "1.1 m"
+at = 3.4
+duration = 3.1
+leave = 0.3
+position = "top-left"
+offset = [0.46187, 0.25407]
+size = 194.4
+weight = 700
+color = "bad"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# plan-swap
+[[text]]
+style = "subtitle"
+text = "A shower and a cabinet\ninstead of the bath"
+at = 6.4
+duration = 2.9
+leave = 0.3
+position = "top-left"
+offset = [0.46604, 0.10778]
+size = 48.1
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# plan-swap
+[[text]]
+style = "subtitle"
+text = "1.3 m"
+at = 6.7
+duration = 2.6
+leave = 0.3
+position = "top-left"
+offset = [0.46187, 0.25407]
+size = 194.4
+weight = 700
+color = "bad"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# plan-open
+[[text]]
+style = "subtitle"
+text = "No bath, no cabinet, no step,\na wider sliding door"
+at = 9.2
+duration = 4.8
+leave = 0.0
+position = "top-left"
+offset = [0.46604, 0.10778]
+size = 48.1
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# plan-open
+[[text]]
+style = "subtitle"
+text = "1.7 m"
+at = 9.5
+duration = 4.5
+leave = 0.0
+position = "top-left"
+offset = [0.46187, 0.25407]
+size = 194.4
+weight = 700
+color = "good"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# plan-today
+[[text]]
+style = "subtitle"
+text = "the largest free circle on the floor"
+at = 3.5
+duration = 10.5
+leave = 0.0
+position = "top-left"
+offset = [0.46604, 0.49481]
+size = 38.9
+weight = 560
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# plan-today
+[[text]]
+style = "subtitle"
+text = "dashes: 1.5 m, wanted in new French homes"
+at = 3.5
+duration = 10.5
+leave = 0.0
+position = "top-left"
+offset = [0.46604, 0.55593]
+size = 35.2
+weight = 560
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# mirror-today
+[[text]]
+style = "subtitle"
+text = "And do you see your face?"
+at = 14.0
+duration = 6.0
+leave = 0.0
+position = "top-left"
+offset = [-0.0163, -0.00857]
+size = 70.4
+weight = 680
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# mirror-today
+[[text]]
+style = "subtitle"
+text = "Of you, it shows what is above 1.45 m.\nYour eyes are at 1.15 m."
+at = 14.4
+duration = 2.85
+leave = 0.3
+position = "top-left"
+offset = [-0.02505, 0.79246]
+size = 40.7
+weight = 600
+color = "bad"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# mirror-open
+[[text]]
+style = "subtitle"
+text = "Now: what is above 0.77 m."
+at = 16.8
+duration = 3.2
+leave = 0.0
+position = "top-left"
+offset = [-0.02505, 0.84746]
+size = 40.7
+weight = 600
+color = "good"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# street
+[[text]]
+style = "subtitle"
+text = "When does the driver see\nthe child behind the van?"
+at = 22.4
+duration = 3.1
+leave = 0.0
+position = "top-left"
+offset = [-0.0163, -0.00857]
+size = 70.4
+weight = 680
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# street
+[[text]]
+style = "subtitle"
+text = "An invented street"
+at = 22.7
+duration = 2.8
+leave = 0.0
+position = "top-left"
+offset = [-0.02669, 0.85316]
+size = 35.2
+weight = 600
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# five
+[[text]]
+style = "subtitle"
+text = "What the driver sees"
+at = 25.5
+duration = 1.5
+leave = 0.3
+position = "top-left"
+offset = [-0.01958, -0.01184]
+size = 59.3
+weight = 680
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# five
+[[text]]
+style = "subtitle"
+text = "Same street, same van, same place: five layouts"
+at = 27.9
+duration = 9.5
+leave = 0.3
+position = "top-left"
+offset = [-0.035, -0.03296]
+size = 46.3
+weight = 660
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "Parked up to the crossing"
+at = 28.0
+duration = 9.4
+leave = 0.3
+position = "top-left"
+offset = [-0.035, 0.36796]
+size = 35.2
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "child seen from 1.4 m: too late"
+at = 31.98
+duration = 5.42
+leave = 0.3
+position = "top-left"
+offset = [-0.035, 0.41056]
+size = 35.2
+weight = 600
+color = "bad"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "5 m free, the French law"
+at = 28.06
+duration = 9.34
+leave = 0.3
+position = "top-left"
+offset = [0.28583, 0.36796]
+size = 35.2
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "child seen from 8.9 m: too late"
+at = 31.98
+duration = 5.42
+leave = 0.3
+position = "top-left"
+offset = [0.28583, 0.41056]
+size = 35.2
+weight = 600
+color = "bad"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "10 m free"
+at = 28.12
+duration = 9.28
+leave = 0.3
+position = "top-left"
+offset = [0.60667, 0.36796]
+size = 35.2
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "child seen from 17 m"
+at = 31.27
+duration = 6.13
+leave = 0.3
+position = "top-left"
+offset = [0.60667, 0.41056]
+size = 35.2
+weight = 600
+color = "good"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "5 m free, wider pavement"
+at = 28.18
+duration = 9.22
+leave = 0.3
+position = "top-left"
+offset = [-0.035, 0.78926]
+size = 35.2
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "child seen from 20 m"
+at = 30.81
+duration = 6.59
+leave = 0.3
+position = "top-left"
+offset = [-0.035, 0.83185]
+size = 35.2
+weight = 600
+color = "good"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "10 m free, wider pavement"
+at = 28.24
+duration = 9.16
+leave = 0.3
+position = "top-left"
+offset = [0.28583, 0.78926]
+size = 35.2
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "child seen from 38 m"
+at = 28.2
+duration = 9.2
+leave = 0.3
+position = "top-left"
+offset = [0.28583, 0.83185]
+size = 35.2
+weight = 600
+color = "good"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "from the driver's eye\nto the crossing"
+at = 28.1
+duration = 4.031
+leave = 0.3
+position = "top-left"
+offset = [0.60667, 0.62722]
+size = 37.0
+weight = 560
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "At 30 km/h, the driver\nmust brake here."
+at = 32.18
+duration = 5.22
+leave = 0.3
+position = "top-left"
+offset = [0.60667, 0.62722]
+size = 40.7
+weight = 660
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# five
+[[text]]
+style = "subtitle"
+text = "1 s to react, dry road.\nSeen: half of the child."
+at = 32.48
+duration = 4.92
+leave = 0.3
+position = "top-left"
+offset = [0.60667, 0.76426]
+size = 35.2
+weight = 560
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.0
+
+# street-new
+[[text]]
+style = "subtitle"
+text = "5 m free and a wider pavement:\nseen from 20 m, in time to stop"
+at = 37.1
+duration = 3.4
+leave = 0.0
+position = "top-left"
+offset = [-0.02286, 0.77486]
+size = 48.1
+weight = 600
+color = "good"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# sun
+[[text]]
+style = "subtitle"
+text = "Who is in the shade in July?"
+at = 40.6
+duration = 4.85
+leave = 0.3
+position = "top-left"
+offset = [-0.0163, -0.00857]
+size = 70.4
+weight = 680
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# sun
+[[text]]
+style = "subtitle"
+text = "Place de la République, Paris. Model\nfrom open data: IGN, Ville de Paris"
+at = 40.9
+duration = 4.55
+leave = 0.3
+position = "top-left"
+offset = [-0.02669, 0.80566]
+size = 35.2
+weight = 600
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# shade-today
+[[text]]
+style = "subtitle"
+text = "4.5%"
+at = 45.4
+duration = 3.05
+leave = 0.3
+position = "top-left"
+offset = [0.00393, 0.01157]
+size = 138.9
+weight = 700
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# shade-today
+[[text]]
+style = "subtitle"
+text = "Today"
+at = 45.4
+duration = 3.05
+leave = 0.3
+position = "top-left"
+offset = [0.2574, -0.01401]
+size = 51.9
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# shade-planted
+[[text]]
+style = "subtitle"
+text = "6.2%"
+at = 48.0
+duration = 3.25
+leave = 0.3
+position = "top-left"
+offset = [0.00393, 0.01157]
+size = 138.9
+weight = 700
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# shade-planted
+[[text]]
+style = "subtitle"
+text = "24 trees, the summer they are planted"
+at = 48.0
+duration = 3.25
+leave = 0.3
+position = "top-left"
+offset = [0.2574, -0.01401]
+size = 51.9
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# shade-grown
+[[text]]
+style = "subtitle"
+text = "21%"
+at = 50.8
+duration = 3.35
+leave = 0.3
+position = "top-left"
+offset = [0.00393, 0.01157]
+size = 138.9
+weight = 700
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# shade-grown
+[[text]]
+style = "subtitle"
+text = "The same trees at 8 m, about ten years later"
+at = 50.8
+duration = 3.35
+leave = 0.3
+position = "top-left"
+offset = [0.2574, -0.01401]
+size = 51.9
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# shade-old
+[[text]]
+style = "subtitle"
+text = "61%"
+at = 53.7
+duration = 3.3
+leave = 0.0
+position = "top-left"
+offset = [0.00393, 0.01157]
+size = 138.9
+weight = 700
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# shade-old
+[[text]]
+style = "subtitle"
+text = "Decades later, at 20 m"
+at = 53.7
+duration = 3.3
+leave = 0.0
+position = "top-left"
+offset = [0.2574, -0.01401]
+size = 51.9
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# shade-today
+[[text]]
+style = "subtitle"
+text = "of the open middle in the shade, 21 July, 15:00"
+at = 45.4
+duration = 11.6
+leave = 0.0
+position = "top-left"
+offset = [0.25357, 0.11417]
+size = 38.9
+weight = 560
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# shade-planted
+[[text]]
+style = "subtitle"
+text = "The plan is invented"
+at = 48.0
+duration = 9.0
+leave = 0.0
+position = "top-left"
+offset = [-0.02669, 0.85316]
+size = 35.2
+weight = 600
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# check
+[[text]]
+style = "subtitle"
+text = "Do the shadows fall in the right place?"
+at = 57.0
+duration = 2.1
+leave = 0.3
+position = "top-left"
+offset = [-0.0163, -0.00857]
+size = 70.4
+weight = 680
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# check
+[[text]]
+style = "subtitle"
+text = "The model, seen from above"
+at = 57.0
+duration = 2.1
+leave = 0.3
+position = "top-left"
+offset = [-0.02669, 0.85316]
+size = 35.2
+weight = 600
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# check
+[[text]]
+style = "subtitle"
+text = "Aerial photo, 27 August 2024 (IGN).\nRed: the edges of the computed shadows."
+at = 59.5
+duration = 6.1
+leave = 0.0
+position = "top-left"
+offset = [-0.02396, -0.01619]
+size = 44.4
+weight = 600
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# check
+[[text]]
+style = "subtitle"
+text = "92%"
+at = 60.9
+duration = 4.7
+leave = 0.0
+position = "top-left"
+offset = [0.00393, 0.59235]
+size = 138.9
+weight = 700
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# check
+[[text]]
+style = "subtitle"
+text = "of the open ground: model and photo agree"
+at = 60.9
+duration = 4.7
+leave = 0.0
+position = "top-left"
+offset = [0.22813, 0.56459]
+size = 44.4
+weight = 640
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# check
+[[text]]
+style = "subtitle"
+text = "A map without any shadow would score 59%."
+at = 61.1
+duration = 4.5
+leave = 0.0
+position = "top-left"
+offset = [0.22648, 0.69495]
+size = 38.9
+weight = 560
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# check
+[[text]]
+style = "subtitle"
+text = "Fitted to this photo: the hour,\nthe tree widths, the monument.\nNot counted: roofs, trees, monument."
+at = 61.3
+duration = 4.3
+leave = 0.0
+position = "top-left"
+offset = [-0.02669, 0.75816]
+size = 35.2
+weight = 540
+color = "ink"
+width = 0.9
+shade = 0.0
+plate = 0.88
+
+# name
+[[text]]
+style = "subtitle"
+text = "hf scene"
+at = 65.8
+duration = 4.1
+leave = 0.0
+position = "center"
+offset = [0.0, -0.13]
+size = 175.9
+weight = 720
+color = "ink"
+width = 0.95
+shade = 0.0
+plate = 0.0
+
+# name
+[[text]]
+style = "subtitle"
+text = "See it before you build it."
+at = 66.1
+duration = 3.8
+leave = 0.0
+position = "center"
+offset = [0.0, 0.02]
+size = 57.4
+weight = 560
+color = "ink"
+width = 0.95
+shade = 0.0
+plate = 0.0
+
+# name
+[[text]]
+style = "subtitle"
+text = "3D scenes written by your coding agent,\nrendered on Hugging Face Jobs"
+at = 66.4
+duration = 3.5
+leave = 0.0
+position = "center"
+offset = [0.0, 0.155]
+size = 40.7
+weight = 500
+color = "ink"
+width = 0.95
+shade = 0.0
+plate = 0.0
+
+# name
+[[text]]
+style = "subtitle"
+text = "github.com/Wauplin/hf-scene"
+at = 66.4
+duration = 3.5
+leave = 0.0
+position = "center"
+offset = [0.0, 0.27]
+size = 40.7
+weight = 640
+color = "ink"
+width = 0.95
+shade = 0.0
+plate = 0.0
