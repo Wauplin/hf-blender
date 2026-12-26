@@ -6,6 +6,8 @@ Start with [yard.py](yard/yard.py): 40 lines, a wall, the sun of one day, its sh
 
 ## A bathroom and a wheelchair
 
+![Three plans of a small bathroom from the door, from above and in the mirror, with their numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/bathroom-sheet-v1.jpg)
+
 Can a wheelchair turn here, and do you see your face in the mirror? Three plans of the same room of 2.20 x 2.40 m. The room is invented, nobody lives there.
 
 ```bash
@@ -27,3 +29,58 @@ hf scene image bathroom.py --assets plans.json check.py things.py --vary layout=
 | [things.py](bathroom/things.py) | how the things look |
 
 The wanted sizes are those of the French order of 24 December 2015 for new homes; the person's own chair matters more. It is no proof of conformity and no advice of an occupational therapist.
+
+## A crossing and a child behind a van
+
+![A crossing in five versions, seen by the driver and from the corner, with the distance from which the child is seen](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/crossing-sheet-v1.jpg)
+
+When does the driver see the child who waits? Five versions of an invented street. In France, no parking place is allowed in the [5 m before a crossing](https://www.assemblee-nationale.fr/dyn/17/questions/QANR5L17QE9402).
+
+```bash
+cd examples/places/crossing
+hf scene image crossing.py --assets street.json check.py looks.py --vary version=today,law,ten,built,both --camera Driver,Corner --size 1200x900 --draft
+hf scene draft crossing.py --assets street.json check.py looks.py --vary version=today,law,built --params '{"drive": 1}' --frames 1-101   # the driver comes closer
+```
+
+To stop before the crossing, the driver must see the child from 15.3 m at 30 km/h, and from 29.7 m at 50: one second to react, a dry road, and 2 m of bonnet.
+
+| | Half of the child is seen from | Straight lines, without Blender | By hand, two triangles |
+|---|---:|---:|---:|
+| Parked up to the crossing | 1.4 m | 1.3 m | 1.1 m |
+| 5 m free, the law | 8.9 m | 8.7 m | 8.5 m |
+| 10 m free | **17.2 m** | 17.0 m | 16.7 m |
+| 5 m free, pavement out to the lane | **20.0 m** | 19.8 m | 19.4 m |
+| 10 m free, pavement out to the lane | **37.9 m** | 37.9 m | 37.5 m |
+
+[street.json](crossing/street.json) has every size, [check.py](crossing/check.py) the two other ways (`python check.py`), [looks.py](crossing/looks.py) what is only drawn. Counted in rendered pictures the day before, one every 50 cm, it was 1.4, 8.9, 17.2, 20.1 and 38.1 m.
+
+It depends on where the child stands: 1 m from the kerb instead of 0.5, "5 m and a wider pavement" gives about 13 m, too late at 30 km/h. Change `from kerb` and see. The windows of parked cars count as closed. Not in it: rain, night, slopes, a child who runs. It is no road safety study.
+
+## A square in July
+
+![A square in five versions from the air and from the ground, with the share in the shade](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/places/square-sheet-v1.jpg)
+
+Who is in the shade at 15:00 on 21 July, and what would 24 trees or 8 sails change? Place de la République in Paris, from open data; the plans are invented and nobody proposes them.
+
+```bash
+cd examples/places/square
+hf scene image square.py --assets square.json roofs.npz plans.json looks.py --vary plan=today,planted,grown,old,sails --at 85 --camera Air,Walk --size 1200x900 --draft
+```
+
+| | In the shade, lines to the sun | Grey pixels of a map rendered from above |
+|---|---:|---:|
+| Today | 4.5% | 4.9% |
+| 24 trees, first summer | 6.2% | 6.5% |
+| The same trees, about ten years later | 21.4% | 22.2% |
+| As large as the old trees of the square | 61.2% | 61.6% |
+| 8 sails of 10 x 10 m | 26.4% | 26.7% |
+
+Of a zone of 60 x 60 m, without the monument. The scene stops when the two are more than 1 point apart.
+
+| File | |
+|---|---|
+| [square.json](square/square.json), [roofs.npz](square/roofs.npz) | buildings, roofs, kerbs and 502 trees, from IGN and Ville de Paris: its `sources` and `terms` say which files. Look at their terms before you publish your own picture |
+| [plans.json](square/plans.json) | the trees and sails of each plan, and the numbers of the maps |
+| [square.py](square/square.py) | the square, the sun of the day (frame 1 is 08:00, one every 5 minutes), the count |
+
+Measured by others: buildings, places and heights of the trees. Assumed: the width of the crowns, fitted to an aerial photo, and how dense they are. So trust the order more than the figures. Shade is not temperature.

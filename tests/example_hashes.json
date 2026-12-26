@@ -72,6 +72,8 @@
 "loops/marbles.py": "marbles-3c87a451",
 "loops/twirl.py": "twirl-99100d1c",
 "manual/idler.py": "idler-ac9668fe",
-"places/bathroom/bathroom.py": "bathroom-7b89e6b4",
-"places/yard/yard.py": "yard-21b46b7a"
+"places/bathroom/bathroom.py": "bathroom-92c74880",
+"places/crossing/crossing.py": "crossing-ca2bd28b",
+"places/square/square.py": "square-dc34d95c",
+"places/yard/yard.py": "yard-9f8070cb"
 }

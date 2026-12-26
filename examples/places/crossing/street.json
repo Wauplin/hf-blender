@@ -1,0 +1,29 @@
+{
+  "about": "An invented street. Metres. x: along the drive, the crossing starts at 0 and the driver comes from -x. y: 0 is the old kerb, the pavement is below 0, the parked vehicles stand from 0 to 2.",
+  "source": "invented for this example, with usual sizes: measure your own street",
+  "terms": "none, like the code of this repository",
+  "crossing length": 4.0, "parking width": 2.0, "lane width": 3.0, "lanes": 2, "kerb height": 0.14, "pavement width": 2.6,
+  "from kerb": 0.10, "between parked": 0.90,
+  "eye": {"height": 1.20, "y": 3.85, "behind the bonnet": 2.0},
+  "child": {"height": 1.10, "x": 0.50, "from kerb": 0.50},
+  "row": ["van", "car", "car", "van", "car", "car", "car"],
+  "vehicles": {
+    "about": "seen from the side: [metres behind the nose, height]",
+    "van": {"width": 2.05, "body": [[0, 0.35], [0, 0.95], [0.75, 1.2], [1.35, 1.75], [1.75, 2.45], [2.1, 2.5], [5.4, 2.5], [5.4, 0.35]]},
+    "car": {"width": 1.75, "body": [[0, 0.3], [0, 0.7], [0.25, 0.8], [1.15, 0.95], [3.95, 0.95], [4.05, 0.7], [4.05, 0.3]],
+            "cabin": [[1.0, 0.94], [1.75, 1.42], [2.2, 1.46], [3.2, 1.42], [3.9, 0.94]], "cabin width": 1.45}
+  },
+  "versions": {
+    "today": {"name": "Parked up to the crossing", "free": 0.5, "wider pavement": false},
+    "law": {"name": "5 m free (the French law)", "free": 5.0, "wider pavement": false},
+    "ten": {"name": "10 m free", "free": 10.0, "wider pavement": false},
+    "built": {"name": "5 m free, pavement out to the lane", "free": 5.0, "wider pavement": true},
+    "both": {"name": "10 m free, pavement out to the lane", "free": 10.0, "wider pavement": true}
+  },
+  "law": "no parking place in the 5 m before a crossing: article L118-5-1 of the Code de la voirie routière, https://www.assemblee-nationale.fr/dyn/17/questions/QANR5L17QE9402",
+  "stopping": {
+    "about": "1 s to react, then 7 m/s2 on a dry road: 13.3 m at 30 km/h and 27.7 m at 50. The guide of Cerema says 10 to 15 m and 25 to 30 m",
+    "source": "https://www.cerema.fr/system/files/documents/2021/04/cerema-reglementation.pdf",
+    "reaction": 1.0, "braking": 7.0
+  }
+}

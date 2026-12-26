@@ -1,0 +1,18 @@
+{
+  "about": "Invented plans for a real square: nobody proposes them. Metres, from the monument: along the square, then across it.",
+  "along": [0.729, -0.685],
+  "zone": {"middle": [2.5, 4], "side": 60, "without the monument": 10.2},
+  "tree places": [[-22, -13.5, 17.5, 26], [-20, -10.5, -1, 8.5, 18, 27.5]],
+  "sail places": [[-18, 21.5], [-15.5, -4, 7.5, 19]],
+  "plans": {
+    "today": {"name": "Today"},
+    "planted": {"name": "24 trees, first summer", "tree": {"height": 5.0, "crown": 1.85, "leaves": 0.45}},
+    "grown": {"name": "24 trees, about ten years later", "tree": {"height": 8.0, "crown": 6.1, "leaves": 1.0}},
+    "old": {"name": "24 trees as large as the old ones", "tree": {"height": 20.0, "crown": 13.0, "leaves": 1.0}},
+    "sails": {"name": "8 sails of 10 x 10 m", "sail": {"side": 10, "low": 3.5, "high": 4.9}}
+  },
+  "check": {
+    "about": "Share of the zone in the shade on 21 July 2026 at 15:00, in %, by the grey pixels of maps rendered from above on 25 December 2026",
+    "today": 4.9, "planted": 6.5, "grown": 22.2, "old": 61.6, "sails": 26.7
+  }
+}

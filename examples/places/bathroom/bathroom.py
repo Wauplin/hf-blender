@@ -35,6 +35,7 @@ def build(ctx):
     questions(plan, wanted, made, you, eye)
     lights()
     cameras(ctx.scene, eye)
+    plan_cut([thing for thing in bpy.data.objects if thing.name.split(".")[0].endswith((" wall", " tiles", "Door", " door", "Cabinet"))])
 
 
 def walls(wide, long, high, door, t=0.10):
@@ -129,6 +130,23 @@ def lights():
     lamp.visible_camera = lamp.visible_glossy = False
 
 
+CUT = 1.32  # a plan is cut at this height: the camera above draws nothing over it
+
+
+def plan_cut(solids):
+    """What the plan cuts through is grey, with the name of the cabinet: thin plates inside of the walls, that only the camera above sees."""
+    grey, light = things.from_above("#4A5056", "Cut"), things.from_above("#C9CDD0", "Cut cabinet")
+    for thing in solids:
+        x1, x2, y1, y2, low, high = measure.box(thing)
+        if low < CUT < high:
+            solid.box("Cut", (x1 + 0.001, x2 - 0.001, y1 + 0.001, y2 - 0.001, CUT - 0.02, CUT - 0.01), light if thing.name == "Cabinet" else grey)
+        if thing.name == "Door":  # open, with 10 cm of dark behind it
+            solid.box("Behind the door", (0.009, x1, y1, y2, CUT - 0.02, CUT - 0.01), light)
+        if thing.name == "Cabinet":
+            name = kit.text.add("cabinet", size=0.10, depth=0, bevel=0, standing=False, location=((x1 + x2) / 2, (y1 + y2) / 2 - 0.03, CUT - 0.005))
+            kit.material.assign(name, grey)
+
+
 def cameras(scene, eye):
     def camera(name, place, target, lens):
         obj = bpy.data.objects.new(name, bpy.data.cameras.new(name))
@@ -142,5 +160,5 @@ def cameras(scene, eye):
     above = camera("Above", (1.1, 1.2, 6), (1.1, 1.2, 0), 50)
     above.rotation_euler = (0, 0, 0)
     above.data.type, above.data.ortho_scale = "ORTHO", 3.6  # metres across the picture
-    above.data.clip_start = 6 - 1.32  # a plan is cut at 1.32 m: nothing above it is drawn
+    above.data.clip_start = 6 - CUT
     scene.view_settings.look, scene.view_settings.exposure = "AgX - Medium High Contrast", 0.1

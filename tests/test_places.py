@@ -69,3 +69,26 @@ def test_yard_against_the_length_of_a_shadow(height):
     bench = 100 * 2 * 0.5 / 48
     assert found[0] == pytest.approx(4)
     assert found[2] == pytest.approx(100 * strip / 6 + bench, abs=1.5)
+
+
+@pytest.mark.parametrize("plan, shade", [("today", 4.9), ("planted", 6.5), ("grown", 22.2), ("old", 61.6), ("sails", 26.7)])
+def test_square_against_the_pixels_of_a_map(plan, shade):
+    assert answers("square", [85], plan=plan)[1] == pytest.approx(shade, abs=1)
+
+
+# counted in rendered pictures, one every 50 cm of the way, on 25 December 2026; the scene and check.py look every centimetre
+CROSSING = [("today", 1.4), ("law", 8.9), ("ten", 17.2), ("built", 20.1), ("both", 38.1)]
+
+
+@pytest.mark.parametrize("version, half", CROSSING)
+def test_crossing_by_straight_lines_and_by_hand(version, half):
+    pytest.importorskip("numpy")
+    check = module("crossing", "check")
+    plan = check.STREET["versions"][version]
+    assert check.half_seen(plan) == pytest.approx(half, abs=0.4)
+    assert check.by_hand(plan) == pytest.approx(half, abs=0.8)
+
+
+@pytest.mark.parametrize("version, half", CROSSING)
+def test_crossing_in_the_scene(version, half):
+    assert answers("crossing", [1], version=version)[0] == pytest.approx(half, abs=0.25)

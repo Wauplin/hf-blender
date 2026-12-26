@@ -34,6 +34,23 @@ def tiles(name, color, side, joint, upright=False):
     return material
 
 
+def from_above(color, name):
+    """Glows for who looks straight down on it, is not there for the others."""
+    material = kit.material.glow(color, 1.0, name=name)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    where, split, down, mix, nothing = (nodes.new(f"ShaderNode{kind}") for kind in ("NewGeometry", "SeparateXYZ", "Math", "MixShader", "BsdfTransparent"))
+    output = next(node for node in nodes if node.type == "OUTPUT_MATERIAL")
+    glow = output.inputs["Surface"].links[0].from_socket
+    down.operation, down.inputs[1].default_value = "GREATER_THAN", 0.999
+    links.new(where.outputs["Incoming"], split.inputs[0])
+    links.new(split.outputs[2], down.inputs[0])
+    links.new(down.outputs[0], mix.inputs[0])
+    links.new(nothing.outputs[0], mix.inputs[1])
+    links.new(glow, mix.inputs[2])
+    links.new(mix.outputs[0], output.inputs["Surface"])
+    return material
+
+
 def rod(name, start, end, radius, material):
     start, end = Vector(start), Vector(end)
     obj = kit.stage.cylinder((start + end) / 2, radius, (end - start).length, bevel=0, sides=24, name=name)
@@ -105,7 +122,12 @@ def person(eye):
     skin, black = kit.material.plastic("#A8765A", roughness=0.55, name="Skin"), kit.material.plastic("#23262A", roughness=0.6, name="Black")
     shirt, trousers = kit.material.fabric("#2F5D73", name="Shirt"), kit.material.fabric("#4A4A52", name="Trousers")
     steel = kit.material.metal("steel", roughness=0.35, name="Chair")
+    lips, smile = kit.material.plastic("#6E3B30", roughness=0.6, name="Lips"), []
+    for k in range(-4, 5):  # on the skin of the head, a little higher at both ends
+        side, up = 0.006 * k, -0.062 + 14 * (0.006 * k) ** 2
+        smile.append((x - 0.07 + 0.095 * math.sqrt(1 - (side / 0.075) ** 2 - (up / 0.12) ** 2), y + side, z + up))
     parts = [
+        *(rod("Mouth", *ends, 0.0025, lips) for ends in zip(smile, smile[1:])),
         blob("Head", (x - 0.07, y, z), (0.095, 0.075, 0.12), skin),
         blob("Hair", (x - 0.095, y, z + 0.04), (0.095, 0.084, 0.115), black),
         blob("Nose", (x + 0.024, y, z - 0.025), (0.016, 0.012, 0.02), skin),

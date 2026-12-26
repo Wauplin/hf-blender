@@ -49,8 +49,9 @@ def given(name, value, source, built=None, unit="m", tolerance=0.01):
     _add(GIVEN, name, {"given": value, "source": str(source), "built": built, "unit": unit, "tolerance": tolerance})
 
 
-def assumed(name, value, why, unit="m"):
-    """What nobody gave and you chose. `why`: in a few words."""
+def assumed(name, value, why, unit=None):
+    """What nobody gave and you chose. `why`: in a few words. Metres, but a whole number alone (24) or a word is a count or a name: 3.0 is 3 metres."""
+    unit = unit if unit is not None else "" if isinstance(value, (int, str)) else "m"
     _add(ASSUMED, name, {"value": value, "why": str(why), "unit": unit})
 
 

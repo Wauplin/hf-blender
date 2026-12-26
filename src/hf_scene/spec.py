@@ -172,6 +172,8 @@ class Shot:
             return raw
         code = "\n".join(python_code(p) for p in self.files().values() if p.suffix == ".py")
         found = []
+        if self.frames and self.frames[0] < self.frames[1] and not (self.context or self.picture) and asks_the_scene_for_its_range(code):
+            found.append("remote/frame_range.py")
         if self.context and self.context.startswith("hf_scene."):
             found.append(self.context.partition(":")[0].partition(".")[2].replace(".", "/") + ".py")
             if found[0] == "film/runtime_blend.py":
@@ -341,6 +343,25 @@ def kit_modules(code: str) -> set[str]:
     aliases = re.findall(r"(\w+)\s*=\s*(?:\w+\.)*kit\b(?!\s*\.)", code) + re.findall(r"\bkit\s+as\s+(\w+)", code)
     hidden = set(aliases) - {"kit"} or re.search(r"getattr\([^)]*\bkit\b", code)
     return known if hidden or not names & known else names & known
+
+
+def asks_the_scene_for_its_range(code: str) -> bool:
+    """Whether a script depends on scene.frame_start and frame_end, which it did not set: itself, or through a camera or a model of the kit
+    that was not told its frames. `ctx.frame_start` is no question to the scene."""
+    try:
+        nodes = list(ast.walk(ast.parse(code)))
+    except SyntaxError:
+        return False
+    ranges = [node for node in nodes if isinstance(node, ast.Attribute) and node.attr in ("frame_start", "frame_end")]
+    if any(isinstance(node.ctx, ast.Store) for node in ranges):
+        return False
+    of_a_scene = [node for node in ranges if ast.unparse(node.value).rpartition(".")[2] in ("scene", "sc")]
+    places = {"Rig": 3, "from_matrices": 2}  # where `frames` is among their arguments
+    for call in (node for node in nodes if isinstance(node, ast.Call)):
+        name = ast.unparse(call.func).rpartition(".")[2]
+        if name in places and "kit" in code and len(call.args) < places[name] and "frames" not in [word.arg for word in call.keywords]:
+            return True
+    return bool(of_a_scene) or "asset" in kit_modules(code)
 
 
 def _names_module(code: str, name: str) -> bool:

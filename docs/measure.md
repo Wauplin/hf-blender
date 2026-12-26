@@ -3,7 +3,7 @@
 For a picture that answers a question before something is built: does it fit, who is in the shade, what is hidden? A good picture of a wrong scene is worse than none. So the scene writes down what it was given,
 and measures itself again before it is rendered. When the two differ, nothing is rendered.
 
-Two examples: [a yard and its wall](../examples/places/yard/yard.py) (40 lines, used below) and [a bathroom for a wheelchair](../examples/places/README.md).
+Examples: [a yard and its wall](../examples/places/yard/yard.py) (40 lines, used below), then [a bathroom for a wheelchair, a crossing, a square in July](../examples/places/README.md).
 
 ## The record: given, built, assumed
 
@@ -14,7 +14,7 @@ record.question("How much of the yard does the wall shade?")          # the titl
 record.version("A wall of 2 m")                                       # the name of this version
 wall = solid.box("Wall", (-5, 5, -3.2, -3, 0, 2), paint)
 record.given("wall", [-5, 5, -3.2, -3, 0, 2], "the plan", built=wall) # its sides are measured in the scene, to 1 cm (tolerance=0.01)
-record.assumed("eyes", 1.60, "a standing adult")                      # nobody gave it: you chose it, and say why
+record.assumed("eyes", 1.60, "a standing adult")                      # nobody gave it: you chose it, and say why (a whole number is a count: 24 trees)
 record.answer("from the wall to the bench", lambda: measure.distance(wall, bench), at_least=1.50, check=4.0, tolerance=0.01)
 ```
 

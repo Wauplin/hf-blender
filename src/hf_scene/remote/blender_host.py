@@ -22,7 +22,7 @@ from pathlib import Path
 
 import bpy
 
-from hf_scene.remote import meshes, physics, picture, shipped, view
+from hf_scene.remote import frame_range, meshes, physics, picture, shipped, view
 
 STUCK_SECONDS = 60
 PRINTED_LINES = 100  # of build(ctx), kept for whoever launched the job
@@ -111,6 +111,8 @@ def load(shot: dict, folder: Path, allow_cpu: bool, measured: bool = False) -> d
         framed = PLAIN_SIZE
     if script:
         apply_settings(bpy.context.scene, shot["settings"])
+        if "remote/frame_range.py" in shot.get("package", ()):
+            frame_range.give(bpy.context.scene, shot["frames"])
         with contextlib.redirect_stdout(Tee(sys.stdout)) as tee:
             run_script(shot, folder)
         shipped.relink()  # what the script took from another .blend
