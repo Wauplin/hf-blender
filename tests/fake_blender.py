@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stands in for Blender in tests: speaks the protocol of blender_host.py and writes tiny PNG files.
 
-Behaviour comes from the params of the shot: `crash_at` (once), `fail_at` (always), `range`, `broken`, `no_gpu`, `delay`,
+Behaviour comes from the params of the shot: `crash_at` (once), `loses_gpu_at` (once), `fail_at` (always), `range`, `broken`, `no_gpu`, `delay`,
 `dies_loading` (so many loads are killed),
 `crowded` (so many processes find the memory full),
 `paces`,
@@ -69,6 +69,12 @@ with os.fdopen(commands_fd) as commands, os.fdopen(answers_fd, "w") as answers:
                 marker.touch()
                 print("Segmentation fault, says Blender", flush=True)
                 os._exit(11)
+            if frame == params.get("loses_gpu_at") and not (folder / "lost").exists():
+                (folder / "lost").touch()
+                lost = {"ok": False, "kind": "render", "error": "OPTIX_ERROR_UNKNOWN in optixDeviceContextCreate"}
+                print(json.dumps(lost), file=answers, flush=True)
+                params["frames_after_the_loss_are_black"] = True
+                continue
             answer = {"ok": True, "seconds": 0.01}
             if paces := params.get("paces"):  # seconds per frame when 1, 2, 3... processes render
                 (folder / f"pid-{os.getpid()}").touch()
@@ -77,5 +83,5 @@ with os.fdopen(commands_fd) as commands, os.fdopen(answers_fd, "w") as answers:
             if frame == params.get("fail_at"):
                 answer = {"ok": False, "kind": "render", "error": "CUDA error: out of memory"}
             else:
-                Path(command["path"]).write_bytes(png(frame * 7))
+                Path(command["path"]).write_bytes(png(0 if "frames_after_the_loss_are_black" in params else frame * 7))
         print(json.dumps(answer), file=answers, flush=True)

@@ -37,6 +37,8 @@ COORDINATOR_LOST_SECONDS = 90
 LEAD_SECONDS = 90
 SILENT_SECONDS = 180  # state.json is written every 3 s, and reaches other machines within about 30 s
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # the coordinator is on our own network
+# errors after which a Blender process never renders again
+GPU_LOST = re.compile(r"CUDA error code: 700|OPTIX_ERROR_(UNKNOWN|INVALID_DEVICE_CONTEXT)|Illegal address in cu")
 
 
 class CoordinatorGone(Exception):
@@ -151,6 +153,7 @@ class Blender:
         self.gpu = gpu
         self.process: subprocess.Popen | None = None
         self.killed = False
+        self.gpu_lost = False
         self.log: collections.deque[str] = collections.deque(maxlen=400)
 
     def start(self) -> None:
@@ -176,7 +179,7 @@ class Blender:
         )
         os.close(commands_read)
         os.close(answers_write)
-        self.killed = False
+        self.killed = self.gpu_lost = False
         self.commands, self.answers = os.fdopen(commands_write, "w"), os.fdopen(answers_read)
         self.reader = threading.Thread(target=self._keep_output, args=(self.process.stdout,), daemon=True)
         self.reader.start()
@@ -185,6 +188,7 @@ class Blender:
         for line in stream:
             if not re.match(r"\s*$|Fra:\d+|.*\| (Rendering|Sample|Synchronizing|Updating)|.*\| Saved: ", line):
                 self.log.append(line.rstrip())
+                self.gpu_lost |= bool(GPU_LOST.search(line))
                 if line.startswith("Fatal Python error"):
                     # Blender crashed, but the process can take minutes to end (core dump of a GPU program)
                     threading.Timer(2, self.kill).start()
@@ -290,6 +294,7 @@ class Worker:
         self.doing: tuple[str, int] | None = None  # the frame at work, loading included
         self.lock = threading.Lock()  # for `doing`, and to stop Blender only while it still does that
         self.restarted = False
+        self.lost = 0  # times that Blender lost its GPU
         self.surplus = False  # set by Ramp: leave after this frame
         self.steady: list[tuple[str, float, int]] = []  # (shot, seconds, processes on the GPU), without first frames
 
@@ -398,11 +403,16 @@ class Worker:
             answer = {"ok": False, "kind": "render", "error": str(error)}
             self.loaded = None
             self.cool_down()
+        lost = self.blender.gpu_lost or bool(GPU_LOST.search(answer.get("error", "")))
+        if lost and answer["ok"]:
+            answer = {"ok": False, "kind": "render", "error": "Blender lost its GPU: the picture would be black."}
         if not answer["ok"]:
             self.leave_if_crowded(name, frame, answer)
             self.explain_restart(answer)
             log(f"{name} frame {frame} failed: {answer['error']}")
             self.report("frame_failed", name, frame, answer)
+            if lost:
+                self.replace_lost_gpu()
             return
         if not self.warm:
             self.gpu.count(1)
@@ -422,6 +432,16 @@ class Worker:
         timing |= {key: value for key, value in answer.items() if key.endswith("_seconds")}
         self.coordinator.post("rendered", timing, shot=name, frame=frame)
         self.uploader.send(path, shot=name, frame=frame)
+
+    def replace_lost_gpu(self) -> None:
+        """After such an error, the same Blender process returns black pictures at once and calls them good."""
+        self.lost += 1
+        if self.lost > 1:
+            self.leave("its GPU failed twice")
+            raise Dismissed
+        log("Blender lost its GPU: starting it again")
+        self.blender.kill()
+        self.loaded = None
 
     def explore(self, frame: int, path: Path) -> dict:
         """Probes only: render the first frame three more times, to tell warm-up from steady speed and to see what half

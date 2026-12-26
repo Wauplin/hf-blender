@@ -117,6 +117,14 @@ def test_range_from_the_scene(run):
     assert json.loads((project / "shots" / "a-00000000" / "shot.json").read_text())["info"]["frames"] == [3, 6]
 
 
+def test_a_process_that_lost_its_gpu_renders_nothing_more(run):
+    """It would return black pictures at once and say that all is well."""
+    state, project = run(frames=[1, 6], loses_gpu_at=2)
+    assert state["status"] == "done"
+    images = {path.read_bytes() for path in project.glob("shots/*/frames/**/*.png")}
+    assert len(images) == 6
+
+
 def test_blender_crash_is_survived(run):
     state, project = run(frames=[1, 6], crash_at=4)
     assert state["status"] == "done"
