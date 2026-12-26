@@ -87,12 +87,12 @@ Heavier scenes, a [benchmark](benchmarks/scenes) each. The price is that of a 5 
 
 <br clear="all">
 
-## Your own things, and songs
+## Objects and songs for a scene
 
 A photo or a sentence becomes a 3D object; a sentence makes it move; your words become a song, with its beats and the time of each word. A picture to look at after each step:
 
 ```bash
-hf blender asset make lamp.jpg                                         # the photo of my lamp: assets/lamp/lamp.glb
+hf blender asset make "a brass desk lamp" --name lamp                  # or a photo: lamp.jpg. Makes assets/lamp/lamp.glb
 hf blender asset animate lamp --motion "dances and sings"              # prints the lines for the scene
 hf blender song --lyrics monday.txt --style "bouncy indie pop, ukulele"   # prints the lines for film.toml
 ```
@@ -102,7 +102,7 @@ hf blender song --lyrics monday.txt --style "bouncy indie pop, ukulele"   # prin
 
 <br clear="all">
 
-One GPU Job makes four takes, on one picture to compare them; the command says the price before it starts. The model invents the side that the photo does not show: look at the backs, then choose.
+One GPU Job makes four takes, on one picture to compare them; the command says the price before it starts. The model invents the side that the photo does not show: look at the backs, then choose. The objects shown here were made from sentences, or from pictures that a model drew: we have not tested real phone photos yet.
 [What works, what does not](docs/assets.md) · [songs](docs/songs.md)
 
 ## What will it cost?
