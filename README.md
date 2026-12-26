@@ -7,7 +7,7 @@ Next to the pictures it writes what you gave, what it really built, and what it 
 
 ## Will the wheelchair turn?
 
-[![Four pictures of a small bathroom from the door, from above with a circle to turn in, and in the mirror](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/blog/bathroom-versions-v1.jpg)](examples/places/README.md#a-bathroom-and-a-wheelchair)
+[![Three versions of a small bathroom from the door, from above with the circle to turn in, and in the mirror, with the measured numbers](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/blog/bathroom-versions-v2.jpg)](examples/places/README.md#a-bathroom-and-a-wheelchair)
 
 A bathroom of 2.20 x 2.40 m. Replacing the bath by a shower looks like the answer, but the circle to turn in only grows from 1.1 to 1.3 m (1.5 is wanted), and the space beside the toilet **shrinks from 87 to 67 cm** (80 are wanted), because the shower is wider than the bath.
 With everything moved, both fit, and a seated person can see their face in the mirror.
