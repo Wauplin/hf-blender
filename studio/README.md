@@ -7,7 +7,7 @@ sdk: static
 app_file: index.html
 pinned: true
 license: apache-2.0
-short_description: Your Blender films and pictures, their price, free space
+short_description: Your Blender pictures and films, their price, free space
 hf_oauth: true
 hf_oauth_scopes:
   - read-repos

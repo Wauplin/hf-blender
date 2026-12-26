@@ -3,8 +3,8 @@
 For the agents that build this repo. Change it when a measurement proves it wrong; say so in the commit message.
 
 ## Goal
-Any coding agent, given one prompt or one install command, can make a good-looking Blender video on HF Jobs, know the
-price and duration BEFORE paying, and never leave a job running. Opinionated defaults, every layer usable alone.
+Any coding agent, given one prompt or one install command, can show somebody a place or a thing before it is built: pictures of each version, with the dimensions
+that were given, built and assumed. Films when time or the viewpoint matters. It knows the price and duration BEFORE paying, and never leaves a job running. Opinionated defaults, every layer usable alone.
 Real measured numbers only: each number states measured / extrapolated, with date, scene, flavor and settings. Never hype beyond data.
 
 ## Layers (each usable without the ones above)

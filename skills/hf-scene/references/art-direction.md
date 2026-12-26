@@ -3,6 +3,9 @@
 Open the picture at full size. Say out loud, in one sentence, what you see first. If that is not the subject of the shot, start there. Then go down this list, and **write the three worst
 faults before you change anything**. Fix the largest first: composition, then light, then colour, then materials, then details. "It looks nice" is not a review.
 
+**A picture to decide with** is judged by something else first: is each thing where the user said and as large as they said, is what they hesitate about in plain view, are the versions the same but for that? Then use this list, without making one version look better than another.
+Ask of any picture: what does it let somebody decide or understand? If nothing, say so.
+
 ## 1. Composition
 
 - One subject. Is it the largest, sharpest or most contrasted thing? Squint, or shrink the picture to 160 pixels: does it still read?

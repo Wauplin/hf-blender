@@ -5,7 +5,7 @@ Read the message first: errors of `hf scene` say what to do. Then `hf scene stat
 | What you see | Why, and what to do |
 |---|---|
 | `Bucket ... does not exist` | `hf scene init`, once per account |
-| an option of these pages is unknown | old version: `hf extensions update blender` |
+| an option of these pages is unknown | old version: `hf extensions update scene` |
 | `The scene has no active camera` | set `ctx.scene.camera`; the kit's `Rig` does it |
 | `external file(s) are missing` | `--assets <file or folder>`, also for relative paths, or pack them in the `.blend` |
 | `No module named` a file of yours | scene: send it with `--assets`; film: keep it in `shots/` |

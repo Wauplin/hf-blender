@@ -15,7 +15,9 @@ kit.asset.groove(lamp, ctx.beats)                      # dances to the music of 
 
 ![A red toy robot, a fox and a kettle made by hf scene assets make, in one Blender scene](https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/generate/toys-v1.webp)
 
-*A sentence, a picture of a fox, a picture of a kettle. Rendered in Blender with Cycles.*
+*A sentence, a picture of a fox, a picture of a kettle. A model drew both pictures: we have not tested real phone photos yet. Rendered in Blender with Cycles.*
+
+**These are props.** A model invents the sides that it does not see, and the size is the one you type: never measure a room, or decide if something fits, with one of them. Build that thing as a box with its real dimensions.
 
 **When not to**: a shape that you can say in ten lines of Python (a box, a bottle, a phone, a logo) is better modelled: exact, light, and free. So is everything that light goes through, that must open or turn, or that must have
 an exact size or a readable small text. Take `assets make` for what is long to model: toys, animals, plants, tools, furniture, vehicles, characters.

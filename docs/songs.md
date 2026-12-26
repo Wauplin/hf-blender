@@ -26,7 +26,7 @@ file = "audio/monday/captions.json"      # each line on screen while it is sung;
 
 `audio/<name>/`: `song.flac` (48 kHz stereo, -14 LUFS), `beats.json`, `captions.json` (the time of every word), `lyrics.txt`, `song.json` (models, settings, seeds, price, every take).
 
-**Nobody listened.** Four takes are made in one Job, the most for one command. The suggested one measures best: words sung, then tempo, ending, silences. No machine can judge a voice. Open the links of the takes, or send them to who decides, then choose: `hf scene assets pick monday take-3`, free.
+**You choose: listen to the takes.** Four are made in one Job, the most for one command. The suggested one measures best: words sung, then tempo, ending, silences. No machine can judge a voice. Open the links of the takes, or send them to who decides, then choose: `hf scene assets pick monday take-3`, free.
 It says which words are missing, and `song.json` lists the words whose time is not sure (`unsure`): do not cut on those.
 
 | Measured on 25 December 2026, from Enter to the files | Time | Price |

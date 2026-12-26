@@ -74,7 +74,7 @@ async function choose() {
   const sure = buckets.filter((one) => one.score === 0), likely = buckets.filter((one) => one.score < 3);
   const pick = sure[0] ?? (likely.length === 1 && likely[0].score === 1 ? likely[0] : null);
   if (pick) return location.replace(path(pick.id));
-  fill(main, likely.length ? h("div.center.wide", {}, h("h1", {}, "Which bucket?"), h("p", {}, "Several could hold your projects."), bucketList(likely)) : firstFilm("No projects yet", "Your first video makes it. Ask your coding agent, or install the command line.",
+  fill(main, likely.length ? h("div.center.wide", {}, h("h1", {}, "Which bucket?"), h("p", {}, "Several could hold your projects."), bucketList(likely)) : firstFilm("No projects yet", "Your first scene makes it. Ask your coding agent, or install the command line.",
     h("button.button.quiet", { type: "button", onclick: pickBucket }, "My projects are in another bucket")));
 }
 

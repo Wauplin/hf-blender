@@ -151,7 +151,7 @@ GitHub README **[M]**, through its rendering API and image proxy:
 
 - Loader: a venv in `~/.local/share/hf/extensions/hf-scene/venv`, with `uv` if present, else pip. 3.6 s with a warm cache. Works on Windows, unlike shell extensions.
 - It installs the **HEAD of the default branch**: no tag, version or branch can be chosen. Keep `main` working at all times.
-- `hf extensions update blender` compares commit SHAs and reinstalls; the package version is ignored. Users get a hint at most once a day.
+- `hf extensions update scene` compares commit SHAs and reinstalls; the package version is ignored. Users get a hint at most once a day.
 - Arguments, `--help`, `--json`, `--`, stdin, stderr and exit code pass through unchanged. Overhead 0.25 s. `hf --format json blender` fails: `--json` goes after the command.
 - Get the token with `huggingface_hub.get_token()`: the docs promise `HF_TOKEN`, the loader does not set it.
 - `hf scene` is not a reserved name. The topic `hf-extension` lists the repo in `hf extensions search`.

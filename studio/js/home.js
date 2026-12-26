@@ -118,7 +118,7 @@ export function homeView({ library }) {
     const figure = (value, name, note) => h("div.figure", { class: done ? "" : "counting" }, h("b", {}, ready.length || done ? value : "–"), h("span", {}, name), h("small", {}, note));
     const none = library.state !== "loading" && !library.list.length; // an empty bucket, or one that cannot be read
     summary.hidden = tools.hidden = title.hidden = none;
-    if (none && done && !first.firstChild) fill(first, firstFilm("No film yet", ["Your bucket ", h("b", {}, bucket), " holds no project. Ask your coding agent for the first one."]));
+    if (none && done && !first.firstChild) fill(first, firstFilm("Nothing here yet", ["Your bucket ", h("b", {}, bucket), " holds no project. Ask your coding agent for the first one."]));
     if (!none) fill(first);
     fill(summary,
       h("div.figures", {},

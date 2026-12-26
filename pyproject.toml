@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "hf-scene"
 version = "0.1.0"
-description = "Render Blender videos on Hugging Face Jobs, with the price known before you pay"
+description = "See it before you build it: Blender pictures and films from your dimensions, on Hugging Face Jobs, with the price known before you pay"
 license = "Apache-2.0"
 requires-python = ">=3.10"
 dependencies = ["huggingface_hub>=2.7", "tomli; python_version < '3.11'"]

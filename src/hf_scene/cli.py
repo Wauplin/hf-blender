@@ -851,7 +851,7 @@ def cmd_projects(args) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hf scene",
-        description="3D scenes made with Blender: pictures and videos on Hugging Face Jobs, with the price known before you pay. "
+        description="See it before you build it: Blender pictures and films on Hugging Face Jobs, with the price known before you pay. "
         "Typical use: init, then image for finished pictures; still, draft, estimate, render for a video. A film is a folder with film.toml: "
         "several shots, text, sound.",
     )

@@ -47,6 +47,8 @@ Limits: we depend on HF Jobs availability, you need credits, and we have no supp
 
 ## When to use something else
 
+- **A plan, or a quick look at furniture:** [Sweet Home 3D](https://www.sweethome3d.com/), free, by hand, on your machine. A shop's own planner if you will buy its kitchen.
+- **Structure, permits, road safety, accessibility:** the person whose job it is. Our pictures can go with the question, never replace the answer.
 - **Titles, charts, captions, UI demos:** Remotion or HyperFrames. Remotion's own example renders a one-minute video for [about $0.02](https://www.remotion.dev/docs/lambda/cost-example).
 - **Maths explainers:** Manim.
 - **One quick render with no HF account:** JANCTION, which needs no card to start.

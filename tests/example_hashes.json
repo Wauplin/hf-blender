@@ -60,15 +60,18 @@
 "transitions/s15-coil": "s15-coil-6f68071f",
 "transitions/s16-blocks": "s16-blocks-8eda9af4",
 "transitions/s17-orb": "s17-orb-2d6a5f51",
+"flood/water_at_the_door.py": "water-at-the-door-deee3505",
 "images/cutout/echeveria.py": "echeveria-fca29d79",
 "images/miniature/book_nook.py": "book-nook-56e5f73b",
 "images/poster/tide.py": "tide-752f89ce",
 "images/product/radio.py": "radio-818ea846",
+"labels/parts.py": "parts-dfdcbcdd",
 "loops/bloom.py": "bloom-a1748438",
 "loops/daylight.py": "daylight-e3bcd94b",
 "loops/islet.py": "islet-77da4ac5",
 "loops/marbles.py": "marbles-3c87a451",
 "loops/twirl.py": "twirl-99100d1c",
+"manual/idler.py": "idler-ac9668fe",
 "places/bathroom/bathroom.py": "bathroom-7b89e6b4",
 "places/yard/yard.py": "yard-21b46b7a"
 }

@@ -1,7 +1,7 @@
 """What will it cost? Price and time of a finished video by kind of picture, size and length. No network, no job.
 
     PYTHONPATH=src python3 benchmarks/cost_table.py            # print the tables and the check against real runs
-    PYTHONPATH=src python3 benchmarks/cost_table.py --write    # also update them in README.md, docs/costs.md and data/cost_table.json
+    PYTHONPATH=src python3 benchmarks/cost_table.py --write    # also update them in docs/costs.md and data/cost_table.json
 
 Measured: seconds per frame on five GPUs at every size (motion graphics, product, interior: data/lowres_sizes.json), at 1080p on
 one or two GPUs (social ad, fog). Extrapolated: the other sizes of these two (planner.resize_times) and their other GPUs
@@ -227,7 +227,6 @@ def main(write: bool) -> None:
     if write:
         text = {"about": "Made by benchmarks/cost_table.py", "fps": FPS, "cells": cells, "checks": rows}
         (DATA / "cost_table.json").write_text(json.dumps(text, indent=1) + "\n")
-        put(ROOT / "README.md", "cost-table", price_table(cells, ""))
         put(ROOT / "docs/costs.md", "cost-table", price_table(cells, "../"))
         put(ROOT / "docs/costs.md", "fleet-table", fleet_table(cells))
         put(ROOT / "docs/costs.md", "check-table", check_table(rows))

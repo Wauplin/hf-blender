@@ -4,7 +4,7 @@ import { command, copy, h, icon, toast } from "./dom.js";
 import { calm } from "./parts.js";
 
 const REPO = "https://github.com/Wauplin/hf-scene";
-const FILM = "https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/films/paper-plane/paper-plane-v1";
+const FILM = "https://huggingface.co/buckets/Wauplin/hf-scene-media/resolve/blog/crossing-v1";
 const SIZES = { xl: [290, 48], lg: [246, 36] };
 
 /** The official button of Hugging Face, unmodified: the white one on the dark page, the dark one on the light page (style.css). */
@@ -16,10 +16,10 @@ export function signInButton(size = "xl") {
 }
 
 const GIVES = [
-  ["grid", "All your films in one place", "The studio finds your scene-projects bucket. Watch every project and compare the versions of a film."],
-  ["price", "What each one cost", "Price and time of the film, of every test before it, and of each shot."],
+  ["grid", "All your projects in one place", "The studio finds your scene-projects bucket. Look at every picture and film, and compare their versions."],
+  ["price", "What each one cost", "Price and time of the pictures or the film, of every test before it, and of each shot."],
   ["play", "What is rendering now", "Frames done, money spent so far, time left."],
-  ["broom", "Space back when you are done", "Frames are heavy. See exactly what would go, then delete it. The latest version of each film always stays."],
+  ["broom", "Space back when you are done", "Frames are heavy. See exactly what would go, then delete it. The latest version always stays."],
 ];
 
 const ASKS = [
@@ -30,34 +30,35 @@ const ASKS = [
 
 /** problem: why the last sign-in did not work. place: what an address that was opened signed out names. */
 export function landingView({ problem, place }) {
-  const film = calm() ? null : h("video", { src: `${FILM}-small.mp4`, muted: true, loop: true, playsInline: true, autoplay: true, "aria-hidden": "true" });
+  const film = calm() ? null : h("video", { src: `${FILM}.mp4`, muted: true, loop: true, playsInline: true, autoplay: true, "aria-hidden": "true" });
   film?.addEventListener("playing", () => film.classList.add("on"), { once: true });
   return h("div.landing", {},
     h("section.hero", {},
-      h("div", {}, h("h1", {}, "See your films. Know their price. Free the space."),
+      h("div", {}, h("h1", {}, "See your scenes. Know their price. Free the space."),
         h("p", {}, "The studio shows everything that you made in Blender with ", h("span.name", {}, "hf-scene"), "."),
         problem && h("div.notice.bad", { role: "alert" }, icon("warn"), h("div", {}, h("b", {}, "You are not signed in."), h("p", {}, problem))),
         h("div.sign-in-row", {}, signInButton()),
         h("p.fine", {}, place ? ["Next: ", h("b", {}, place), ". "] : null, "It asks to read. Nothing can be deleted until you allow it.")),
-      h("a.hero-film", { href: `${FILM}.mp4`, "aria-label": "Watch Paper Plane, a film made with hf-scene" }, h("span.screen", {}, h("img", { src: `${FILM}-poster.jpg`, alt: "", width: 1920, height: 1080 }), film),
-        h("span.hero-caption", {}, h("b", {}, "Paper Plane"), h("span", {}, "made with hf-scene")))),
+      h("a.hero-film", { href: `${FILM}.mp4`, "aria-label": "Watch five versions of a crossing, seen by the driver" }, h("span.screen", {}, h("img", { src: `${FILM}.jpg`, alt: "", width: 1920, height: 1080 }), film),
+        h("span.hero-caption", {}, h("b", {}, "When does the driver see the child?"), h("span", {}, "five versions of an invented street")))),
     h("section", {}, h("h2", {}, "Once you are signed in"),
       h("ul.gives", {}, GIVES.map(([mark, name, text]) => h("li", {}, icon(mark), h("h3", {}, name), h("p", {}, text))))),
     h("section.trust", {}, h("div", {}, h("h2", {}, "What it asks for"),
       h("p", {}, "There is no server behind this page and no analytics. Your browser talks to Hugging Face, and to nobody else. It keeps the records of your runs to open faster, and erases them when you sign out.")),
       h("dl.asks", {}, ASKS.map(([when, text]) => h("div", {}, h("dt", {}, when), h("dd", {}, text))))),
-    h("section.promo", {}, h("div", {}, h("h2", {}, "No film yet?"),
-      h("p", {}, "With hf-scene, your coding agent makes a Blender video on Hugging Face Jobs, and tells you the price before you pay. No Blender and no GPU on your machine.")),
+    h("section.promo", {}, h("div", {}, h("h2", {}, "Nothing to see yet?"),
+      h("p", {}, "Give your coding agent the dimensions of a room, a shop or a street. With hf-scene it makes Blender pictures of each version on Hugging Face Jobs, and tells you the price before you pay. No Blender and no GPU on your machine.")),
       h("div", {}, command("hf extensions install Wauplin/hf-scene", "Install it"),
         h("p.row", {}, h("a.button", { href: REPO }, "hf-scene on GitHub", icon("arrow"))))),
     h("section.again", {}, signInButton("lg")));
 }
 
 const PROMPT = `Read https://raw.githubusercontent.com/Wauplin/hf-scene/main/skills/hf-scene/SKILL.md and follow it.
-Make me a 10-second video: <what it shows, for whom, the mood, where it will be posted>.
-Show me stills first. Tell me the price and the time before the final render. Stay under $3 in total.`;
+I have to decide: <the island in the kitchen, or a table?>
+I measured: <the room, doors, windows, heights, what stays where it is>.
+Show me each version from <the door>, and from above. Tell me what you had to assume, and the price before the finished pictures. Stay under $1 in total.`;
 
-/** Signed in, and nothing to show yet: how to make the first film. */
+/** Signed in, and nothing to show yet: how to make the first scene. */
 export function firstFilm(title, text, ...more) {
   return h("div.center.wide", {}, h("h1", {}, title), h("p", {}, text),
     h("div.command.block", {}, h("span.command-label", {}, "For your agent"), h("pre", {}, PROMPT), h("button.icon-button", { type: "button", "aria-label": "Copy the prompt", onclick: () => copy(PROMPT) }, icon("copy"))),

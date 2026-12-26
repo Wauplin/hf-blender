@@ -1,6 +1,6 @@
 # Pictures
 
-For one good picture, or a series, instead of a video. One command, no project file:
+For one picture, or the same place in several versions to choose from. Start here before any video. One command, no project file:
 
 ```bash
 hf scene image robot.blend --draft            # small, half a minute, about a cent: how it looks, and the price of the finished one
@@ -20,7 +20,7 @@ It takes a `.blend`, or a [`.py` with a `build(ctx)`](scenes.md) (`hf scene init
 | One picture | `hf scene image robot.blend` |
 | Several angles | `--camera Front,Side`, or `--camera all`: one picture for each camera of the file |
 | Several moments of an animation | `--at 1,60,120` |
-| Variants: colours, labels, shapes | `--vary colour=tomato,moss,cobalt` with a `.py` that reads `ctx.params["colour"]` |
+| Versions to compare: plans, colours, shapes | `--vary colour=tomato,moss,cobalt` with a `.py` that reads `ctx.params["colour"]` |
 | The formats of a campaign | `--size 16:9,square,story,a3` |
 | A cut-out, to place on another page | `--transparent`: the object and its shadow. `--transparent clean`: no shadow |
 | A poster | `--size a3 --text "Night market\|Every Friday, 6 pm"`, or [`--text poster.toml`](#text) |

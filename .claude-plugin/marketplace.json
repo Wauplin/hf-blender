@@ -1,12 +1,12 @@
 {
   "name": "hf-scene",
   "owner": {"name": "Wauplin"},
-  "description": "Blender videos on Hugging Face Jobs",
+  "description": "See it before you build it: Blender pictures and films on Hugging Face Jobs",
   "plugins": [
     {
       "name": "hf-scene",
       "source": "./",
-      "description": "Make Blender videos on Hugging Face Jobs, with the price known before you pay"
+      "description": "See a room, a shop or a street before you build it: Blender pictures and films from your dimensions, on Hugging Face Jobs, with the price known before you pay"
     }
   ]
 }
